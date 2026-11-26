@@ -350,6 +350,12 @@ export function SomaticOccurrenceSheetContent({
         somatic_pc_tn_wgs={expandResult.data.somatic_pc_tn_wgs}
         somatic_pn_tn_wgs={expandResult.data.somatic_pn_tn_wgs}
         somatic_pf_tn_wgs={expandResult.data.somatic_pf_tn_wgs}
+        somatic_pc_to_wxs={expandResult.data.somatic_pc_to_wxs}
+        somatic_pn_to_wxs={expandResult.data.somatic_pn_to_wxs}
+        somatic_pf_to_wxs={expandResult.data.somatic_pf_to_wxs}
+        somatic_pc_tn_wxs={expandResult.data.somatic_pc_tn_wxs}
+        somatic_pn_tn_wxs={expandResult.data.somatic_pn_tn_wxs}
+        somatic_pf_tn_wxs={expandResult.data.somatic_pf_tn_wxs}
         cmc_sample_mutated={expandResult.data.cmc_sample_mutated}
         cmc_sample_ratio={expandResult.data.cmc_sample_ratio}
         cmc_tier={expandResult.data.cmc_tier}

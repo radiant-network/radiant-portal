@@ -28,7 +28,7 @@ describe('Case Entity - Variants - Germline - SNV - Table - Hyperlinks', () => {
     CaseEntity_Variants_SNV_Table.germline.validations.shouldShowResultsCount(resultCount, false /*beEqual*/);
   });
 
-  it('Freq.', () => {
+  it('Freq. G (WGS)', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.germline.actions.clickTableCellLink(data.variantGermline, 'freq');
     VariantEntity_Patients.validations.shouldHaveActiveTab();

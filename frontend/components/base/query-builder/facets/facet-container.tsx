@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useRef } from 'react';
 
 import { BooleanFacet } from '@/components/base/query-builder/facets/boolean-facet';
 import FavoriteFacetButton from '@/components/base/query-builder/facets/favorite/favorite-facet-button';
@@ -11,10 +11,12 @@ import {
   AccordionTrigger,
   useAccordionContext,
 } from '@/components/base/shadcn/accordion';
+import { Badge } from '@/components/base/shadcn/badge';
 import { Card, CardHeader } from '@/components/base/shadcn/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
 import { type Aggregation as AggregationConfig, FilterTypes } from '@/components/cores/applications-config';
 import { useI18n } from '@/components/hooks/i18n';
+import useIsTruncated from '@/components/hooks/use-is-truncated';
 import { cn } from '@/components/lib/utils';
 
 interface FacetContainerProps {
@@ -33,19 +35,15 @@ export function AccordionContainer({ field, isOpen, children }: AccordionContain
   const { history } = useAccordionContext();
   const { isFavorite, toggleFavorite } = useFavorites();
   const descriptionId = useId();
+  const titleRef = useRef<HTMLSpanElement>(null);
 
   const label = t(`common.facets.labels.${field.translation_key}`, { defaultValue: field.key });
   const tooltipKey = `common.facets.labels.${field.translation_key}_tooltip`;
   const tooltipContent = t(tooltipKey) === tooltipKey ? null : t(tooltipKey);
+  const badgeLabel = field.badge ? t(`common.facets.badge_${field.badge}`, { defaultValue: field.badge }) : null;
   const favorite = isFavorite(field.key);
-
-  function renderTrigger() {
-    return (
-      <div className="flex items-center justify-between w-full text-xs">
-        <span>{label}</span>
-      </div>
-    );
-  }
+  const isTitleTruncated = useIsTruncated(titleRef, label);
+  const hasTooltip = Boolean(tooltipContent) || isTitleTruncated;
 
   return (
     <Card size="sm">
@@ -64,18 +62,26 @@ export function AccordionContainer({ field, isOpen, children }: AccordionContain
             aria-describedby={tooltipContent ? descriptionId : undefined}
             className="pr-8"
           >
-            {tooltipContent ? (
+            <div className="flex min-w-0 w-full items-center gap-1.5 text-xs">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span data-cy={`facet-tooltip-trigger-${field.key}`}>{renderTrigger()}</span>
+                  <span ref={titleRef} className="min-w-0 truncate" data-cy={`facet-tooltip-trigger-${field.key}`}>
+                    {label}
+                  </span>
                 </TooltipTrigger>
-                <TooltipContent>
-                  <span>{tooltipContent}</span>
-                </TooltipContent>
+                {hasTooltip && (
+                  <TooltipContent className="flex flex-col gap-1">
+                    {isTitleTruncated && <span>{label}</span>}
+                    {tooltipContent && <span>{tooltipContent}</span>}
+                  </TooltipContent>
+                )}
               </Tooltip>
-            ) : (
-              renderTrigger()
-            )}
+              {badgeLabel && (
+                <Badge variant="outline" className="shrink-0" data-cy={`facet-badge-${field.key}`}>
+                  {badgeLabel}
+                </Badge>
+              )}
+            </div>
           </AccordionTrigger>
           <FavoriteFacetButton
             facetLabel={label}

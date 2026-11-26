@@ -266,13 +266,25 @@ function getGermlineSNVOccurrenceColumns({
       size: 124,
       minSize: 40,
     }),
-    // Freq.
+    // Freq. G (WGS)
     columnHelper.accessor(row => row.germline_pf_wgs, {
       id: 'germline_pf_wgs',
       cell: info => <ParticipantFrequencyCell locusId={info.row.original.locus_id} value={info.getValue()} />,
       header: () => (
         <TooltipHeader tooltip={t('variant.headers.germline_pf_wgs_tooltip')}>
           {t('variant.headers.germline_pf_wgs')}
+        </TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+    }),
+    // Freq. G (WXS)
+    columnHelper.accessor(row => row.germline_pf_wxs, {
+      id: 'germline_pf_wxs',
+      cell: info => <ParticipantFrequencyCell locusId={info.row.original.locus_id} value={info.getValue()} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.germline_pf_wxs_tooltip')}>
+          {t('variant.headers.germline_pf_wxs')}
         </TooltipHeader>
       ),
       size: 124,
@@ -444,9 +456,15 @@ const defaultGermlineSNVSettings = createColumnSettings([
   },
   {
     id: 'germline_pf_wgs',
-    visible: true,
+    visible: false,
     label: 'variant.headers.germline_pf_wgs',
     additionalFields: ['germline_pf_wgs'],
+  },
+  {
+    id: 'germline_pf_wxs',
+    visible: false,
+    label: 'variant.headers.germline_pf_wxs',
+    additionalFields: ['germline_pf_wxs'],
   },
   {
     id: 'genotype_quality',

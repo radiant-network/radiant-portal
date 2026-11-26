@@ -40,6 +40,16 @@ apps/<app>/src/<area>/table/
 - Props are a small named `type <Name>CellProps = { … }` — accept the concrete values the cell needs (`value`, `days`, `patient`), not the whole `CellContext` unless several fields are read.
 - Reuse the shared primitives from `components/base/data-table/cells/` (`BadgeCell`, `AnchorLinkCell`, `TextTooltipCell`, `DateCell`, `EmptyCell`, `NumberCell`, …) inside the extracted cell rather than reaching for raw shadcn components.
 
+## Ticket vocabulary
+
+Terms used in tickets and specs, and what they mean in code:
+
+| Term | Meaning | In code |
+| --- | --- | --- |
+| **User-defined column** | Hidden by default; the user must turn it on in the table's column settings to see it. | `visible: false` in the table's default column settings (e.g. `comphet_genes`, `ad_ratio`). In Cypress page objects: `isVisibleByDefault: false`. |
+
+When a ticket uses a term that is not in this table and could be read more than one way, ask before implementing, then add it here.
+
 ## No barrel files
 
 Never add `index.ts` / `index.tsx` barrel files to re-export module contents. The codebase convention is: consumers import directly from the file that defines a component.

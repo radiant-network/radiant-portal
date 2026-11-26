@@ -259,7 +259,7 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
       size: 124,
       minSize: 40,
     }),
-    // Freq. TO
+    // Freq. TO (WGS)
     columnHelper.accessor(row => row, {
       id: 'somatic_pf_to_wgs',
       cell: info => (
@@ -275,7 +275,25 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
       size: 124,
       minSize: 40,
     }),
-    // Freq. TN
+    // Freq. TO (WXS)
+    columnHelper.accessor(row => row, {
+      id: 'somatic_pf_to_wxs',
+      cell: info => (
+        <SomaticFrequencyCell
+          locusId={info.row.original.locus_id}
+          pc={info.row.original.somatic_pc_to_wxs}
+          pf={info.row.original.somatic_pf_to_wxs}
+        />
+      ),
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.freq_to_wxs_tooltip')}>
+          {t('variant.headers.freq_to_wxs')}
+        </TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+    }),
+    // Freq. TN (WGS)
     columnHelper.accessor(row => row, {
       id: 'somatic_pf_tn_wgs',
       cell: info => (
@@ -291,7 +309,25 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
       size: 124,
       minSize: 40,
     }),
-    // Freq. G
+    // Freq. TN (WXS)
+    columnHelper.accessor(row => row, {
+      id: 'somatic_pf_tn_wxs',
+      cell: info => (
+        <SomaticFrequencyCell
+          locusId={info.row.original.locus_id}
+          pc={info.row.original.somatic_pc_tn_wxs}
+          pf={info.row.original.somatic_pf_tn_wxs}
+        />
+      ),
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.freq_tn_wxs_tooltip')}>
+          {t('variant.headers.freq_tn_wxs')}
+        </TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+    }),
+    // Freq. G (WGS)
     columnHelper.accessor(row => row, {
       id: 'germline_pf_wgs',
       cell: info => (
@@ -303,6 +339,24 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
       ),
       header: () => (
         <TooltipHeader tooltip={t('variant.headers.freq_g_tooltip')}>{t('variant.headers.freq_g')}</TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+    }),
+    // Freq. G (WXS)
+    columnHelper.accessor(row => row, {
+      id: 'germline_pf_wxs',
+      cell: info => (
+        <SomaticGermlineFrequencyCell
+          locusId={info.row.original.locus_id}
+          pc={info.row.original.germline_pc_wxs}
+          pf={info.row.original.germline_pf_wxs}
+        />
+      ),
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.freq_g_wxs_tooltip')}>
+          {t('variant.headers.freq_g_wxs')}
+        </TooltipHeader>
       ),
       size: 124,
       minSize: 40,
@@ -439,19 +493,37 @@ const defaultSomaticSNVSettings = createColumnSettings([
   },
   {
     id: 'somatic_pf_to_wgs',
-    visible: true,
+    visible: false,
     label: 'variant.headers.freq_to',
   },
   {
-    id: 'somatic_pf_tn_wgs',
+    id: 'somatic_pf_to_wxs',
     visible: true,
+    label: 'variant.headers.freq_to_wxs',
+    additionalFields: ['somatic_pf_to_wxs', 'somatic_pc_to_wxs'],
+  },
+  {
+    id: 'somatic_pf_tn_wgs',
+    visible: false,
     label: 'variant.headers.freq_tn',
   },
   {
-    id: 'germline_pf_wgs',
+    id: 'somatic_pf_tn_wxs',
     visible: true,
+    label: 'variant.headers.freq_tn_wxs',
+    additionalFields: ['somatic_pf_tn_wxs', 'somatic_pc_tn_wxs'],
+  },
+  {
+    id: 'germline_pf_wgs',
+    visible: false,
     label: 'variant.headers.freq_g',
     additionalFields: ['germline_pf_wgs'],
+  },
+  {
+    id: 'germline_pf_wxs',
+    visible: false,
+    label: 'variant.headers.freq_g_wxs',
+    additionalFields: ['germline_pf_wxs', 'germline_pc_wxs'],
   },
   {
     id: 'sq',
