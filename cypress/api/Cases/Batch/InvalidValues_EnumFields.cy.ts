@@ -21,7 +21,7 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
             "affected_status_code": "InvalidValue",
             "family_history": [
                 {
-                    "family_member_code": "Cypress",
+                    "family_member_code": "mgrmth",
                     "condition": "Cypress"
                 }
             ],

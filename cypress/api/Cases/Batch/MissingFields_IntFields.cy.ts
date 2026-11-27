@@ -21,7 +21,7 @@ describe('Cases - Batch - Missing fields - Int fields', () => {
             "affected_status_code": "affected",
             "family_history": [
                 {
-                    "family_member_code": "Cypress",
+                    "family_member_code": "mgrmth",
                     "condition": "Cypress"
                 }
             ],
