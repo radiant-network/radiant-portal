@@ -3,7 +3,7 @@ INSERT INTO "family_history" (id,
                                   patient_id,
                                   family_member_code,
                                   condition, tenant_code)
-VALUES (1, 16, 44, 'uncle', 'Diabetes', 'radiant')
+VALUES (1, 16, 44, 'muncle', 'Diabetes', 'radiant')
 ON CONFLICT (id) DO NOTHING;
 
 

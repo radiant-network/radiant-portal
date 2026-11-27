@@ -28,12 +28,6 @@ const ExternalIdRegexp = `^[a-zA-Z0-9\- ._'À-ÿ]*$`
 
 var ExternalIdRegexpCompiled = regexp.MustCompile(ExternalIdRegexp)
 
-// FamilyMemberCodeRegExp defines a regular expression pattern that matches strings containing
-// uppercase and lowercase letters (A-Z, a-z) and hyphens.
-const FamilyMemberCodeRegExp = `^[A-Za-z\- ]+$`
-
-var FamilyMemberCodeRegExpCompiled = regexp.MustCompile(FamilyMemberCodeRegExp)
-
 // TextRegExp defines a regular expression pattern that matches strings containing
 // alphanumeric characters (A-Z, a-z, 0-9), hyphens, underscores, periods, commas, colons, and spaces.
 const TextRegExp = `^[A-Za-z0-9\-\_\.\,\: ]+$`
@@ -190,6 +184,7 @@ type CaseValidationRecord struct {
 	CategoryCodes                     []string
 	PatientAffectedStatusCodes        []string
 	PatientRelationshipToProbandCodes []string
+	FamilyMemberCodes                 []string
 	DocumentDataCategoryCodes         []string
 	DocumentDataTypeCodes             []string
 	DocumentFormatCodes               []string
@@ -347,13 +342,17 @@ func (r *CaseValidationRecord) fetchPatientCodes(ctx context.Context) error {
 	}
 	r.PatientAffectedStatusCodes = affectedStatusCodes
 
-	relationshipToProbandCodes, err := r.Cache.GetValueSetCodes(ctx, postgres.ValueSetFamilyRelationship)
+	familyRelationshipCodes, err := r.Cache.GetValueSetCodes(ctx, postgres.ValueSetFamilyRelationship)
 	if err != nil {
-		return fmt.Errorf("error retrieving patient relationship to proband codes: %w", err)
+		return fmt.Errorf("error retrieving family relationship codes: %w", err)
 	}
-	// "fetus" is set by persistFetuses, never submitted — a patient's relation_to_proband can't
-	// take it, so drop it from the codes accepted here.
-	r.PatientRelationshipToProbandCodes = slices.DeleteFunc(relationshipToProbandCodes, func(code string) bool {
+	// A family history entry is about a relative, never the proband or a fetus.
+	// DeleteFunc works in place, hence the clone.
+	r.FamilyMemberCodes = slices.DeleteFunc(slices.Clone(familyRelationshipCodes), func(code string) bool {
+		return code == RelationshipProbandCode || code == RelationshipFetusCode
+	})
+	// "fetus" is set by persistFetuses, never submitted: a patient's relation_to_proband can't take it.
+	r.PatientRelationshipToProbandCodes = slices.DeleteFunc(familyRelationshipCodes, func(code string) bool {
 		return code == RelationshipFetusCode
 	})
 	return nil
@@ -696,9 +695,8 @@ func (cr *CaseValidationRecord) formatSeqExpFieldPath(seqExpIndex *int) string {
 
 func (cr *CaseValidationRecord) validateFamilyMemberCode(patientIndex int, fhIndex int) {
 	fh := cr.Case.Patients[patientIndex].FamilyHistory[fhIndex]
-	fieldName := "family_member_code"
 	path := cr.formatPatientsFieldPath(&patientIndex, "family_history", &fhIndex)
-	cr.ValidateStringField(fh.FamilyMemberCode, fieldName, path, PatientInvalidField, caseResourceLabel, TextMaxLength, FamilyMemberCodeRegExpCompiled, []string{}, true)
+	cr.ValidateCode(caseResourceLabel, path, "family_member_code", PatientInvalidField, fh.FamilyMemberCode, cr.FamilyMemberCodes, []string{}, true)
 }
 
 func (cr *CaseValidationRecord) validateCondition(patientIndex int, fhIndex int) {
