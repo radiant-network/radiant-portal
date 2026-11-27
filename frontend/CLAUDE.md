@@ -128,6 +128,8 @@ const { t } = useI18n();
 
 Use `<Trans>` component for translations containing React elements (links, badges, etc.).
 
+A new value-set code comes with its English and French translations, in the same PR as its migration: value sets are labelled from their code.
+
 ### shadcn Components
 
 New shadcn primitives must be installed via CLI inside `frontend/components/`:

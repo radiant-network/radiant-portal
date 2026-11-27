@@ -358,3 +358,5 @@ make migrate   # creates a new timestamped migration file in scripts/init-sql/mi
 ```
 
 Migrations run automatically on startup (`internal/database/postgres.go`).
+
+A new value-set code comes with its English and French translations in `frontend/translations/common/{en,fr}.json`, in the same PR: the frontend labels value sets from their code.

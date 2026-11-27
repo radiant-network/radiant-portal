@@ -65,7 +65,7 @@
           "family_history": [
             {
               "condition": "Epilepsy",
-              "family_member_code": "uncle"
+              "family_member_code": "muncle"
             }
           ]
         },
@@ -79,7 +79,7 @@
           "family_history": [
             {
               "condition": "Febrile seizures",
-              "family_member_code": "uncle"
+              "family_member_code": "muncle"
             }
           ]
         },

@@ -74,6 +74,7 @@ func Test_fetchPatientCodes_ExcludesFetusRelationship(t *testing.T) {
 	err := record.fetchPatientCodes(t.Context())
 	assert.NoError(t, err)
 	assert.ElementsMatch(t, []string{"proband", "mother", "father", "sibling"}, record.PatientRelationshipToProbandCodes)
+	assert.ElementsMatch(t, []string{"mother", "father", "sibling"}, record.FamilyMemberCodes)
 }
 
 func newFetusValidationRecord(fetuses []*types.CaseFetusBatch) *CaseValidationRecord {
