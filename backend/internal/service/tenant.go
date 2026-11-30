@@ -6,9 +6,13 @@ import (
 	"fmt"
 )
 
-type TenantStore interface {
-	EnsureTenant(ctx context.Context, code, name string) error
+type DefaultRoleSeeder interface {
 	SeedDefaultRoles(ctx context.Context, tenantCode string) error
+}
+
+type TenantStore interface {
+	DefaultRoleSeeder
+	EnsureTenant(ctx context.Context, code, name string) error
 }
 
 type ViewColumnSource interface {
@@ -114,6 +118,18 @@ func RefreshAllTenantViews(ctx context.Context, reader TenantReader, sr Starrock
 		}
 	}
 	return codes, errors.Join(errs...)
+}
+
+// SeedAllDefaultRoles adds to each given tenant the default roles and actions it lacks,
+// continuing past a per-tenant failure and returning the failures joined.
+func SeedAllDefaultRoles(ctx context.Context, store DefaultRoleSeeder, codes []string) error {
+	var errs []error
+	for _, code := range codes {
+		if err := store.SeedDefaultRoles(ctx, code); err != nil {
+			errs = append(errs, fmt.Errorf("seed default roles %q: %w", code, err))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 type GenePanelMVProvisioner interface {

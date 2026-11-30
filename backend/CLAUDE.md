@@ -194,7 +194,7 @@ The remaining tenant-scoped tables carry `tenant_code varchar(50) NOT NULL` with
 
 `types.DefaultTenantCode` ("radiant") remains the seed/launch tenant (migration backfill + the value test fixtures use); it is no longer a write-time fallback. Test seed fixtures and inline test inserts list `tenant_code` explicitly — there is no test-only default. Handler unit/integration tests that register `/:tenant` routes directly use a `tenantRouter()` helper that mirrors `RequireTenantAccess`'s context write.
 
-**Seeded** (idempotent, `ON CONFLICT DO NOTHING`): the `radiant` default tenant + 8 actions (`can_read_pii`, `can_interpret_variant`, `can_comment_variant`, `can_flag_variant`, `can_download_file`, `can_ingest_data`, `can_search_case`, `can_view_kb`). No default roles — tenants define their own. User backfill is out of scope.
+**Seeded** (idempotent, `ON CONFLICT DO NOTHING`): the `radiant` default tenant + 8 actions (`can_read_pii`, `can_interpret_variant`, `can_comment_variant`, `can_flag_variant`, `can_download_file`, `can_ingest_data`, `can_search_case`, `can_view_kb`). Default roles come from `postgres.DefaultRoles`, seeded by `create-tenant` and re-seeded add-only by `refresh-tenants`: a new default action needs only that template and a `refresh-tenants` run, no backfill migration; removing one stays a migration. User backfill is out of scope.
 
 #### Enforcement
 

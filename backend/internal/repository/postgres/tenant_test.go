@@ -92,6 +92,44 @@ func Test_TenantRepository_SeedDefaultRoles_GeneticistHoldsEditCase(t *testing.T
 	})
 }
 
+func Test_TenantRepository_SeedDefaultRoles_AddsMissingActionToExistingDefaultRole(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		const code = "zz_reseed_missing"
+		scratchTenant(t, env.Postgres, code)
+		repo := NewTenantRepository(database.PostgresDB{DB: env.Postgres})
+		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code))
+		require.NoError(t, env.Postgres.Exec(
+			"DELETE FROM role_action WHERE tenant_code = ? AND role_code = 'data_manager' AND action_code = ?",
+			code, types.ActionManageAnalysisCatalog).Error)
+
+		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code))
+
+		var actions []string
+		require.NoError(t, env.Postgres.Raw(
+			"SELECT action_code FROM role_action WHERE tenant_code = ? AND role_code = 'data_manager'", code).
+			Scan(&actions).Error)
+		assert.Contains(t, actions, types.ActionManageAnalysisCatalog)
+	})
+}
+
+func Test_TenantRepository_SeedDefaultRoles_LeavesCustomRoleWithDefaultCodeUnchanged(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		withScratchTenant(t, env, "zz_reseed_custom", func(roles *RolesRepository, tenant string) {
+			seedCustomRole(t, roles, tenant, types.CreateRoleRequest{
+				Code: "data_manager", NameEn: "Custom Data Manager", Actions: []string{types.ActionViewKb},
+			})
+
+			require.NoError(t, NewTenantRepository(database.PostgresDB{DB: env.Postgres}).SeedDefaultRoles(t.Context(), tenant))
+
+			var actions []string
+			require.NoError(t, env.Postgres.Raw(
+				"SELECT action_code FROM role_action WHERE tenant_code = ? AND role_code = 'data_manager'", tenant).
+				Scan(&actions).Error)
+			assert.Equal(t, []string{types.ActionViewKb}, actions)
+		})
+	})
+}
+
 func Test_TenantRepository_ListTenants_IncludesSeededDefault(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
 		codes, err := NewTenantRepository(database.PostgresDB{DB: env.Postgres}).ListTenants(t.Context())
