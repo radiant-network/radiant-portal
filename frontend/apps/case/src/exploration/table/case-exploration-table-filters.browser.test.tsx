@@ -4,11 +4,7 @@ import { userEvent } from 'vitest/browser';
 
 import { SavedFilterType } from '@/api/api';
 import { ApplicationId, type PortalConfig } from '@/components/cores/applications-config';
-import {
-  httpCaseAutocompleteResponse,
-  httpCaseFiltersApiResponse,
-  httpCaseSearchApiResponse,
-} from '@/components/stories/api/api-case';
+import { httpCaseAutocompleteResponse, httpCaseFiltersApiResponse } from '@/components/stories/api/api-case';
 import { renderWithProviders, TEST_TENANT } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
 
@@ -51,8 +47,7 @@ describe('CaseExplorationTableFilters', () => {
   it('requests the autocomplete with the typed prefix', async () => {
     const autocompleteRequests: URL[] = [];
     worker.use(
-      http.post('*/api/:tenant/cases/search', httpCaseSearchApiResponse),
-      http.post('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse),
+      http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse),
       http.get('*/api/:tenant/cases/autocomplete', ({ request }) => {
         autocompleteRequests.push(new URL(request.url));
         return httpCaseAutocompleteResponse();

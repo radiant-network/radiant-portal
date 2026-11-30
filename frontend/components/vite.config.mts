@@ -7,10 +7,10 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   resolve: {
     alias: {
-      '@assets': path.resolve(__dirname, `../themes/${process.env.THEME}/assets`),
-      '@styles/tailwind.css': path.resolve(__dirname, `../themes/tailwind.base.css`),
-      '@styles': path.resolve(__dirname, `../themes/${process.env.THEME}`),
-      '@translations': path.resolve(__dirname, '../translations'),
+      '@assets': path.resolve(import.meta.dirname, `../themes/${process.env.THEME}/assets`),
+      '@styles/tailwind.css': path.resolve(import.meta.dirname, `../themes/tailwind.base.css`),
+      '@styles': path.resolve(import.meta.dirname, `../themes/${process.env.THEME}`),
+      '@translations': path.resolve(import.meta.dirname, '../translations'),
     },
   },
   plugins: [react(), tailwindcss()],
