@@ -37,9 +37,9 @@ const expectBadges = async (canvasElement: HTMLElement, labels: string[]) => {
 
     const fullBadge = full[index].parentElement!;
     await expect(full[index]).toHaveClass(ICON_CLASSES[code]);
-    const text = within(fullBadge).getByTitle(label);
-    await expect(text).toHaveTextContent(label);
+    const text = within(fullBadge).getByText(label);
     await expect(text).toBeVisible();
+    await expect(fullBadge.querySelector('[title]')).toBeNull();
   }
 };
 
@@ -133,7 +133,7 @@ export const Default: Story = {
     </StorySection>
   ),
   play: async ({ canvasElement }) => {
-    await expectBadges(canvasElement, ['Somatic', 'Family germline', 'Solo germline']);
+    await expectBadges(canvasElement, ['Somatic', 'Germline family', 'Germline solo']);
   },
 };
 
@@ -155,7 +155,7 @@ export const IconOnlyTooltip: Story = {
   ),
   play: async ({ canvasElement }) => {
     await userEvent.hover(canvasElement.querySelector('svg')!.parentElement!);
-    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent('Family germline');
+    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent('Germline family');
   },
 };
 
@@ -169,8 +169,36 @@ export const Truncated: Story = {
     </StorySection>
   ),
   play: async ({ canvas }) => {
-    const text = await canvas.findByTitle('Family germline');
+    const text = await canvas.findByText('Germline family');
     await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+  },
+};
+
+export const FullLabelNoTooltip: Story = {
+  args: { code: 'germline_family' },
+  parameters: { screenshot: false },
+  render: args => (
+    <StorySection title="Full label, no tooltip">
+      <AnalysisTypeCodeBadge {...args} />
+    </StorySection>
+  ),
+  play: async ({ canvas }) => {
+    const text = await canvas.findByText('Germline family');
+    await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+
+    await userEvent.hover(text);
+    // The trigger opens after the tooltip delay; only then can the missing content be asserted
+    await waitFor(() => expect(text).toHaveAttribute('data-state', 'delayed-open'));
+    await expect(within(document.body).queryByRole('tooltip')).toBeNull();
+  },
+};
+
+export const TruncatedTooltip: Story = {
+  ...Truncated,
+  parameters: { screenshot: false },
+  play: async ({ canvas }) => {
+    await userEvent.hover(await canvas.findByText('Germline family'));
+    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent('Germline family');
   },
 };
 
@@ -188,7 +216,17 @@ export const TruncatedFrench: Story = {
   ...Truncated,
   globals: { locale: 'fr' },
   play: async ({ canvas }) => {
-    const text = await canvas.findByTitle('Germinal familial');
+    const text = await canvas.findByText('Germinal familial');
     await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+  },
+};
+
+export const TruncatedTooltipFrench: Story = {
+  ...TruncatedTooltip,
+  globals: { locale: 'fr' },
+  play: async ({ canvas }) => {
+    await userEvent.hover(await canvas.findByText('Germinal familial'));
+    const tooltip = await within(document.body).findByRole('tooltip');
+    await waitFor(() => expect(tooltip).toHaveTextContent('Germinal familial'));
   },
 };

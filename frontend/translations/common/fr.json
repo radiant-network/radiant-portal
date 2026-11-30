@@ -2716,7 +2716,7 @@
     "header": {
       "case": "Cas",
       "cases": "Cas",
-      "germline": "Germinal",
+      "germline": "Germinal solo",
       "germline_family": "Germinal familial",
       "somatic": "Somatique",
       "priority_tooltip": "Priorité",

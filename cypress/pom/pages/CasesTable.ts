@@ -84,7 +84,7 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 6,
-    tooltip: /(?=.*Somatic)(?=.*Solo germline)(?=.*Family germline)/, // RegExp that checks that all 3 are present (in any order)
+    tooltip: /(?=.*Somatic)(?=.*Germline solo)(?=.*Germline family)/, // RegExp that checks that all 3 are present (in any order)
   },
   {
     id: 'analysis',

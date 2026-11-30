@@ -1453,8 +1453,8 @@
         "empty": "No genomic case for this patient.",
         "type": {
           "somatic": "Somatic",
-          "germline": "Solo germline",
-          "germline_family": "Family germline"
+          "germline": "Germline solo",
+          "germline_family": "Germline family"
         },
         "headers": {
           "case": "Case",
@@ -1784,8 +1784,8 @@
     },
     "analysis_type_code": {
       "somatic": "Somatic",
-      "germline": "Solo germline",
-      "germline_family": "Family germline"
+      "germline": "Germline solo",
+      "germline_family": "Germline family"
     },
     "status": {
       "completed": "Closed",
@@ -2715,8 +2715,8 @@
     "header": {
       "case": "Case",
       "cases": "Cases",
-      "germline": "Germline Solo",
-      "germline_family": "Germline Family",
+      "germline": "Germline solo",
+      "germline_family": "Germline family",
       "somatic": "Somatic",
       "priority_tooltip": "Priority",
       "status_tooltip": "Status",
