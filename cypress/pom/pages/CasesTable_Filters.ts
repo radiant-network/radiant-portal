@@ -34,15 +34,15 @@ export const filters = [
     isVisibleByDefault: true,
   },
   {
-    key: 'project_code',
-    label: 'Project',
-    field: 'project_code',
-    isVisibleByDefault: false,
-  },
-  {
     key: 'analysis_catalog_code',
     label: 'Analysis',
     field: 'analysis_catalog_code',
+    isVisibleByDefault: true,
+  },
+  {
+    key: 'project_code',
+    label: 'Project',
+    field: 'project_code',
     isVisibleByDefault: false,
   },
   {
