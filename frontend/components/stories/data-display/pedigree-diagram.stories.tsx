@@ -24,8 +24,11 @@ const LEGEND: PedigreeMember[] = [
   { key: 'female-affected', label: 'Female, affected', sex: 'female', isAffected: true },
   { key: 'unknown', label: 'Unknown sex', sex: 'unknown' },
   { key: 'unknown-affected', label: 'Unknown sex, affected', sex: 'unknown', isAffected: true },
+  { key: 'carrier', label: 'Carrier', sex: 'female', isCarrier: true },
+  { key: 'deceased', label: 'Deceased', sex: 'male', isDeceased: true },
   { key: 'not-sequenced', label: 'Not sequenced', sex: 'male', isSequenced: false },
-  { key: 'proband', label: 'Proband', sex: 'male', isProband: true, isAffected: true },
+  { key: 'proband', label: 'Proband', sex: 'male', isProband: true },
+  { key: 'proband-affected', label: 'Proband, affected', sex: 'male', isProband: true, isAffected: true },
   { key: 'failed', label: 'Failed check', sex: 'female', status: 'error' },
 ];
 
