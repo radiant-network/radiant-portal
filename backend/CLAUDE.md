@@ -137,7 +137,7 @@ Keycloak realm `radiant` (`scripts/init-keycloak/radiant.json`) holds the demo u
 
 **Entry point:** `cmd/api/main.go`
 
-At each startup, before serving, the API recreates every tenant's StarRocks views (`cmd/api/view_refresh.go`: advisory-locked across replicas, fatal on error). Tenant *creation* stays in `cmd/create-tenant`.
+At each startup, before serving, the API recreates every tenant's StarRocks views (`cmd/api/view_refresh.go`: advisory-locked across replicas, fatal on error). With the startup migrations, this means a local API must never point at QA or PRD databases: it would change them. Tenant *creation* stays in `cmd/create-tenant`.
 
 Route groups:
 - `GET /status` — health check (public, no auth): DB connections plus `notification_templates` and `report_templates` (`ok` / `warning` / `error`, the template load outcome; always HTTP 200)
