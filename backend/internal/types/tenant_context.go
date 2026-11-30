@@ -8,10 +8,8 @@ import (
 // SharedDatabaseEnv overrides the shared base database name defaults to "radiant".
 const SharedDatabaseEnv = "SHARED_DATABASE"
 
-// FederationSchema is the radiant_jdbc catalog schema the API reads when no tenant is bound
-// to the request context. It is the prefix every FederationName carries
-// ("radiant_jdbc.public.<table>"); until the tenant-views read path is enabled, reads keep
-// targeting it, so behavior is unchanged.
+// FederationSchema is the radiant_jdbc catalog schema read when no tenant is bound to the
+// context: outside the /:tenant routes, and in the repository tests' single-database fixtures.
 const FederationSchema = "radiant_jdbc.public"
 
 var SharedDatabase = sharedDatabaseFromEnv()
@@ -26,7 +24,7 @@ func sharedDatabaseFromEnv() string {
 type tenantContextKey struct{}
 
 // ContextWithTenant binds a tenant code to ctx so the read path resolves that tenant's view
-// database (see TenantSchema). RequireTenantAccess sets it (gated) on the request context.
+// database (see TenantSchema). RequireTenantAccess sets it on the request context.
 func ContextWithTenant(ctx context.Context, tenantCode string) context.Context {
 	return context.WithValue(ctx, tenantContextKey{}, tenantCode)
 }
@@ -39,7 +37,7 @@ func TenantFromContext(ctx context.Context) (string, bool) {
 
 // TenantSchema returns the StarRocks schema the API should read federated tables from for the
 // active request: the tenant's view database (<code>_tenant) when a tenant is bound to ctx,
-// else the radiant_jdbc federation (unchanged pre-rollout behavior).
+// else the radiant_jdbc federation.
 func TenantSchema(ctx context.Context) string {
 	if code, ok := TenantFromContext(ctx); ok && code != "" {
 		return TenantDatabase(code)
@@ -47,8 +45,8 @@ func TenantSchema(ctx context.Context) string {
 	return FederationSchema
 }
 
-// TenantDatabaseOrEmpty returns tenant prefix if in context, otherwise returns empty.
-// This is useful for keeping legacy single-database deployment.
+// TenantDatabaseOrEmpty returns the tenant database if a tenant is bound to ctx, otherwise empty:
+// the repository tests load their fixtures into a single database and bind no tenant.
 func TenantDatabaseOrEmpty(ctx context.Context) string {
 	if code, ok := TenantFromContext(ctx); ok && code != "" {
 		return TenantDatabase(code)
@@ -56,8 +54,7 @@ func TenantDatabaseOrEmpty(ctx context.Context) string {
 	return ""
 }
 
-// SharedDatabaseOrEmpty returns shared database prefix if in context, otherwise returns empty.
-// This is useful for keeping legacy single-database deployment.
+// SharedDatabaseOrEmpty is TenantDatabaseOrEmpty for the shared database.
 func SharedDatabaseOrEmpty(ctx context.Context) string {
 	if code, ok := TenantFromContext(ctx); ok && code != "" {
 		return SharedDatabase

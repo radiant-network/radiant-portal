@@ -67,6 +67,8 @@ func Test_SNVOccurrences_Comphet_Join_TenantIsolation(t *testing.T) {
 	})
 }
 
+// The repository tests load their fixtures into a single database and bind no tenant, so they
+// all rely on unqualified table names.
 func Test_SNVOccurrences_NoTenant_KeepsBareNames(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		db := env.Starrocks.Session(&gorm.Session{DryRun: true}).WithContext(env.Ctx)

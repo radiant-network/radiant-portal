@@ -9,7 +9,7 @@ keeps passing when the real CSVs replace the fake ones:
                for patients with a portal case), calendar dates are NULL elsewhere
   portal       Ranger masks the patient's identifiers for a user without PHI access (API case page)
   patient_key  every patient of the list view has one key, unique, and the same keys for every user
-Needs docker on the host and the stack started with STARROCKS_PROXY_READ_ENABLED on (the default).
+Needs docker on the host and the stack started with make docker-run.
 """
 import base64, json, os, subprocess, sys, urllib.parse, urllib.request
 

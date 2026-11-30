@@ -104,3 +104,10 @@ func Test_starrocksTLSParam_CATakesPrecedenceOverMode(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "&tls=starrocks-ca-wins", param)
 }
+
+func Test_CheckStarrocksProxyAddr_Unset_Errors(t *testing.T) {
+	previous := dbProxyAddr
+	dbProxyAddr = ""
+	t.Cleanup(func() { dbProxyAddr = previous })
+	assert.EqualError(t, CheckStarrocksProxyAddr(), "STARROCKS_PROXY_ADDR is not set")
+}
