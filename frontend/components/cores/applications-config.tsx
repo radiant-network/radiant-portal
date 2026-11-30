@@ -73,6 +73,7 @@ export interface Aggregation {
   intervalDecimal?: { [key: string]: number };
   withDictionary?: boolean;
   facetHidden?: boolean;
+  badge?: string;
 }
 
 export interface AggregationGroup {

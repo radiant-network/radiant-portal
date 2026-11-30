@@ -135,14 +135,15 @@ func (r *TenantRepository) SeedDefaultRoles(ctx context.Context, tenantCode stri
 				tenantCode, role.Code, role.NameEn, role.DescriptionEn, role.NameFr, role.DescriptionFr).Error; err != nil {
 				return fmt.Errorf("seed role %s/%s: %w", tenantCode, role.Code, err)
 			}
-			for _, action := range role.Actions {
-				if err := tx.Exec(`
-					INSERT INTO public.role_action (tenant_code, role_code, action_code)
-					VALUES (?, ?, ?)
-					ON CONFLICT (tenant_code, role_code, action_code) DO NOTHING`,
-					tenantCode, role.Code, action).Error; err != nil {
-					return fmt.Errorf("seed role_action %s/%s/%s: %w", tenantCode, role.Code, action, err)
-				}
+			// A custom role holding a default code keeps the role insert a no-op: it must not get the default actions.
+			if err := tx.Exec(`
+				INSERT INTO public.role_action (tenant_code, role_code, action_code)
+				SELECT r.tenant_code, r.code, a.code
+				FROM public.role r JOIN public.action a ON a.code IN ?
+				WHERE r.tenant_code = ? AND r.code = ? AND r.is_default
+				ON CONFLICT (tenant_code, role_code, action_code) DO NOTHING`,
+				role.Actions, tenantCode, role.Code).Error; err != nil {
+				return fmt.Errorf("seed role_action %s/%s: %w", tenantCode, role.Code, err)
 			}
 		}
 		return nil

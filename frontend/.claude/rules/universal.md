@@ -40,6 +40,16 @@ apps/<app>/src/<area>/table/
 - Props are a small named `type <Name>CellProps = { … }` — accept the concrete values the cell needs (`value`, `days`, `patient`), not the whole `CellContext` unless several fields are read.
 - Reuse the shared primitives from `components/base/data-table/cells/` (`BadgeCell`, `AnchorLinkCell`, `TextTooltipCell`, `DateCell`, `EmptyCell`, `NumberCell`, …) inside the extracted cell rather than reaching for raw shadcn components.
 
+## Ticket vocabulary
+
+Terms used in tickets and specs, and what they mean in code:
+
+| Term | Meaning | In code |
+| --- | --- | --- |
+| **User-defined column** | Hidden by default; the user must turn it on in the table's column settings to see it. | `visible: false` in the table's default column settings (e.g. `comphet_genes`, `ad_ratio`). In Cypress page objects: `isVisibleByDefault: false`. |
+
+When a ticket uses a term that is not in this table and could be read more than one way, ask before implementing, then add it here.
+
 ## No barrel files
 
 Never add `index.ts` / `index.tsx` barrel files to re-export module contents. The codebase convention is: consumers import directly from the file that defines a component.
@@ -120,7 +130,8 @@ Stories live under `frontend/components/stories/` and are the source of truth fo
 
 - **Edit an existing story when you change the primitive's API.** If you add a prop, change a default, rename an export, or alter the rendered output of a component that already has a story, update that story in the same PR. A story that no longer matches the component is worse than no story.
 - **Add a story only when you introduce a new reusable primitive in `frontend/components/base/` (not `shadcn/`).** The story documents the public surface and makes the primitive discoverable to the next consumer. Keep it minimal: one `default` export + representative `args` or `render`, no fetch calls, no router, no auth, no app-level state.
-- **Do not add a story for app-level or page-level compositions in `frontend/apps/` or `frontend/portals/`.** Those are one-off assemblies, not reusable primitives — they belong in Cypress, not Storybook.
+- **Do not add a story for app-level or page-level compositions in `frontend/apps/` or `frontend/portals/`.** Those are one-off assemblies, not reusable primitives. Test their behaviour with a co-located `*.browser.test.tsx` (MSW, no backend); Cypress is only for user journeys. The `frontend-tests` skill decides where a test goes.
+- **A story of a `components/base/` primitive can carry the `vitest` tag and a `play` function** to become a test (assertions + screenshot), as in `stories/badges/badge.stories.tsx`.
 - If the pattern you need already has a story but the story is missing a variant you depend on (empty state, loading, long content), add that variant to the existing story rather than creating a new one.
 
 ## No narrative comments

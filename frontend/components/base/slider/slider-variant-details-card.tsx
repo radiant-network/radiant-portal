@@ -18,11 +18,17 @@ import { DescriptionRow, DescriptionSection } from '@/components/base/slider/des
 import SliderCard from '@/components/base/slider/slider-card';
 import AminoAcidChange from '@/components/base/variant/amino-acid-change';
 import TranscriptIdLink from '@/components/base/variant/transcript-id-link';
-import { getDbSnpUrl, getEnsemblUrl, getFranklinSnvUrl, getOmimOrgUrl } from '@/components/base/variant/utils';
 import { CaseEntityCasesTabs } from '@/components/cores/types/case-tabs';
 import { VariantEntityTabs } from '@/components/cores/types/variant-tabs';
 import { useI18n } from '@/components/hooks/i18n';
 import { useLocalPath } from '@/components/hooks/use-local-path';
+import {
+  getDbSnpUrl,
+  getEnsemblUrl,
+  getFranklinSnvUrl,
+  getGnomadVariantUrl,
+  getOmimOrgUrl,
+} from '@/components/lib/external-links';
 import { toExponentialNotation, toExponentialNotationAtThreshold } from '@/components/lib/number-format';
 import { cn } from '@/components/lib/utils';
 
@@ -70,12 +76,24 @@ const SliderVariantDetailsCard = ({
   germline_pc_wgs_not_affected,
   germline_pn_wgs_not_affected,
   germline_pf_wgs_not_affected,
+  germline_pc_wxs_affected,
+  germline_pn_wxs_affected,
+  germline_pf_wxs_affected,
+  germline_pc_wxs_not_affected,
+  germline_pn_wxs_not_affected,
+  germline_pf_wxs_not_affected,
   somatic_pc_to_wgs,
   somatic_pn_to_wgs,
   somatic_pf_to_wgs,
   somatic_pc_tn_wgs,
   somatic_pn_tn_wgs,
   somatic_pf_tn_wgs,
+  somatic_pc_to_wxs,
+  somatic_pn_to_wxs,
+  somatic_pf_to_wxs,
+  somatic_pc_tn_wxs,
+  somatic_pn_tn_wxs,
+  somatic_pf_tn_wxs,
   cadd_phred,
   cadd_score,
   lrt_pred,
@@ -163,12 +181,24 @@ const SliderVariantDetailsCard = ({
           germline_pc_wgs_not_affected={germline_pc_wgs_not_affected}
           germline_pn_wgs_not_affected={germline_pn_wgs_not_affected}
           germline_pf_wgs_not_affected={germline_pf_wgs_not_affected}
+          germline_pc_wxs_affected={germline_pc_wxs_affected}
+          germline_pn_wxs_affected={germline_pn_wxs_affected}
+          germline_pf_wxs_affected={germline_pf_wxs_affected}
+          germline_pc_wxs_not_affected={germline_pc_wxs_not_affected}
+          germline_pn_wxs_not_affected={germline_pn_wxs_not_affected}
+          germline_pf_wxs_not_affected={germline_pf_wxs_not_affected}
           somatic_pc_to_wgs={somatic_pc_to_wgs}
           somatic_pn_to_wgs={somatic_pn_to_wgs}
           somatic_pf_to_wgs={somatic_pf_to_wgs}
           somatic_pc_tn_wgs={somatic_pc_tn_wgs}
           somatic_pn_tn_wgs={somatic_pn_tn_wgs}
           somatic_pf_tn_wgs={somatic_pf_tn_wgs}
+          somatic_pc_to_wxs={somatic_pc_to_wxs}
+          somatic_pn_to_wxs={somatic_pn_to_wxs}
+          somatic_pf_to_wxs={somatic_pf_to_wxs}
+          somatic_pc_tn_wxs={somatic_pc_tn_wxs}
+          somatic_pn_tn_wxs={somatic_pn_tn_wxs}
+          somatic_pf_tn_wxs={somatic_pf_tn_wxs}
           cadd_phred={cadd_phred}
           cadd_score={cadd_score}
           dann_score={dann_score}
@@ -291,12 +321,24 @@ type PredictionCardProps = SliderVariantType & {
   germline_pc_wgs_not_affected?: number;
   germline_pn_wgs_not_affected?: number;
   germline_pf_wgs_not_affected?: number;
+  germline_pc_wxs_affected?: number;
+  germline_pn_wxs_affected?: number;
+  germline_pf_wxs_affected?: number;
+  germline_pc_wxs_not_affected?: number;
+  germline_pn_wxs_not_affected?: number;
+  germline_pf_wxs_not_affected?: number;
   somatic_pc_to_wgs?: number;
   somatic_pn_to_wgs?: number;
   somatic_pf_to_wgs?: number;
   somatic_pc_tn_wgs?: number;
   somatic_pn_tn_wgs?: number;
   somatic_pf_tn_wgs?: number;
+  somatic_pc_to_wxs?: number;
+  somatic_pn_to_wxs?: number;
+  somatic_pf_to_wxs?: number;
+  somatic_pc_tn_wxs?: number;
+  somatic_pn_tn_wxs?: number;
+  somatic_pf_tn_wxs?: number;
   cadd_phred?: number;
   cadd_score?: number;
   dann_score?: number;
@@ -335,12 +377,24 @@ export const PredictionCard = ({
   germline_pc_wgs_not_affected,
   germline_pn_wgs_not_affected,
   germline_pf_wgs_not_affected,
+  germline_pc_wxs_affected,
+  germline_pn_wxs_affected,
+  germline_pf_wxs_affected,
+  germline_pc_wxs_not_affected,
+  germline_pn_wxs_not_affected,
+  germline_pf_wxs_not_affected,
   somatic_pc_to_wgs,
   somatic_pn_to_wgs,
   somatic_pf_to_wgs,
   somatic_pc_tn_wgs,
   somatic_pn_tn_wgs,
   somatic_pf_tn_wgs,
+  somatic_pc_to_wxs,
+  somatic_pn_to_wxs,
+  somatic_pf_to_wxs,
+  somatic_pc_tn_wxs,
+  somatic_pn_tn_wxs,
+  somatic_pf_tn_wxs,
   cadd_phred,
   cadd_score,
   lrt_pred,
@@ -374,61 +428,38 @@ export const PredictionCard = ({
   const { t } = useI18n();
   const localPath = useLocalPath();
 
+  const renderNetworkFrequency = (pc?: number, pn?: number, pf?: number, href?: string) =>
+    pc && pn && pf ? (
+      <AnchorLink size="sm" href={href} target="_blank" mono>
+        {pc} / {pn} ({pf.toExponential(2)})
+      </AnchorLink>
+    ) : (
+      <EmptyField />
+    );
+  const variantCasesHref = localPath(`/variants/entity/${locusId}?tab=${VariantEntityTabs.Cases}`);
+  const variantOtherCasesHref = localPath(
+    `/variants/entity/${locusId}?tab=${VariantEntityTabs.Cases}&cases=${CaseEntityCasesTabs.OtherCases}`,
+  );
+
   // Frequencies differ from somatic to germline
   const frequencies = [];
   if (type == 'somatic') {
-    // Tumor-only
-    frequencies.push(
-      <DescriptionRow
-        key="to"
-        label={
-          <span className="inline-flex gap-1 items-center">
-            {t('preview_sheet.variant_details.sections.frequencies.to')}
-          </span>
-        }
-      >
-        {somatic_pc_to_wgs && somatic_pn_to_wgs && somatic_pf_to_wgs?.toExponential(2) ? (
-          <AnchorLink
-            size="sm"
-            href={localPath(
-              `/variants/entity/${locusId}?tab=${VariantEntityTabs.Cases}&cases=${CaseEntityCasesTabs.OtherCases}`,
-            )}
-            target="_blank"
-            mono
-          >
-            {somatic_pc_to_wgs} / {somatic_pn_to_wgs} ({somatic_pf_to_wgs?.toExponential(2)})
-          </AnchorLink>
-        ) : (
-          <EmptyField />
-        )}
-      </DescriptionRow>,
-    );
-    // Tumor-Normal
-    frequencies.push(
-      <DescriptionRow
-        key="tn"
-        label={
-          <span className="inline-flex gap-1 items-center">
-            {t('preview_sheet.variant_details.sections.frequencies.tn')}
-          </span>
-        }
-      >
-        {somatic_pc_tn_wgs && somatic_pn_tn_wgs && somatic_pf_tn_wgs?.toExponential(2) ? (
-          <AnchorLink
-            size="sm"
-            href={localPath(
-              `/variants/entity/${locusId}?tab=${VariantEntityTabs.Cases}&cases=${CaseEntityCasesTabs.OtherCases}`,
-            )}
-            target="_blank"
-            mono
-          >
-            {somatic_pc_tn_wgs} / {somatic_pn_tn_wgs} ({somatic_pf_tn_wgs?.toExponential(2)})
-          </AnchorLink>
-        ) : (
-          <EmptyField />
-        )}
-      </DescriptionRow>,
-    );
+    const somaticNetworkFrequencies = [
+      { key: 'to', sequencingType: 'WGS', pc: somatic_pc_to_wgs, pn: somatic_pn_to_wgs, pf: somatic_pf_to_wgs },
+      { key: 'tn', sequencingType: 'WGS', pc: somatic_pc_tn_wgs, pn: somatic_pn_tn_wgs, pf: somatic_pf_tn_wgs },
+      { key: 'to', sequencingType: 'WXS', pc: somatic_pc_to_wxs, pn: somatic_pn_to_wxs, pf: somatic_pf_to_wxs },
+      { key: 'tn', sequencingType: 'WXS', pc: somatic_pc_tn_wxs, pn: somatic_pn_tn_wxs, pf: somatic_pf_tn_wxs },
+    ];
+    somaticNetworkFrequencies.forEach(({ key, sequencingType, pc, pn, pf }) => {
+      frequencies.push(
+        <DescriptionRow
+          key={`${key}-${sequencingType}`}
+          label={t(`preview_sheet.variant_details.sections.frequencies.${key}_sequencing`, { sequencingType })}
+        >
+          {renderNetworkFrequency(pc, pn, pf, variantOtherCasesHref)}
+        </DescriptionRow>,
+      );
+    });
     // COSMIC
     frequencies.push(
       <DescriptionRow
@@ -470,68 +501,70 @@ export const PredictionCard = ({
       </DescriptionRow>,
     );
   } else {
-    // Germline Affected
-    frequencies.push(
-      <DescriptionRow
-        key="affected"
-        label={
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex gap-1 items-center">
-                {t('preview_sheet.variant_details.sections.frequencies.affected')}
-                <ShapeDiamondIcon className="size-[13px] text-red-500" />
-                <span className="sr-only">{t('occurrence_expand.frequencies.affected_tooltip')}</span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{t('occurrence_expand.frequencies.affected_tooltip')}</TooltipContent>
-          </Tooltip>
-        }
-      >
-        {germline_pc_wgs_affected && germline_pn_wgs_affected && germline_pf_wgs_affected?.toExponential(2) ? (
-          <span className="font-mono">{`${germline_pc_wgs_affected} / ${germline_pn_wgs_affected} (${germline_pf_wgs_affected?.toExponential(2)})`}</span>
-        ) : (
-          <EmptyField />
-        )}
-      </DescriptionRow>,
-    );
-
-    // Germline Non Affected
-    frequencies.push(
-      <DescriptionRow
-        key="non-affected"
-        label={
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex gap-1 items-center">
-                {t('occurrence_expand.frequencies.non_affected')}
-                <Diamond className="size-[13px] text-green-500" />
-                <span className="sr-only">{t('occurrence_expand.frequencies.non_affected_tooltip')}</span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{t('occurrence_expand.frequencies.non_affected_tooltip')}</TooltipContent>
-          </Tooltip>
-        }
-      >
-        {germline_pc_wgs_not_affected &&
-        germline_pn_wgs_not_affected &&
-        germline_pf_wgs_not_affected?.toExponential(2) ? (
-          <span className="font-mono">{`${germline_pc_wgs_not_affected} / ${germline_pn_wgs_not_affected} (${germline_pf_wgs_not_affected?.toExponential(2)})`}</span>
-        ) : (
-          <EmptyField />
-        )}
-      </DescriptionRow>,
-    );
+    const germlineNetworkFrequencies = [
+      {
+        sequencingType: 'WGS',
+        affected: { pc: germline_pc_wgs_affected, pn: germline_pn_wgs_affected, pf: germline_pf_wgs_affected },
+        nonAffected: {
+          pc: germline_pc_wgs_not_affected,
+          pn: germline_pn_wgs_not_affected,
+          pf: germline_pf_wgs_not_affected,
+        },
+      },
+      {
+        sequencingType: 'WXS',
+        affected: { pc: germline_pc_wxs_affected, pn: germline_pn_wxs_affected, pf: germline_pf_wxs_affected },
+        nonAffected: {
+          pc: germline_pc_wxs_not_affected,
+          pn: germline_pn_wxs_not_affected,
+          pf: germline_pf_wxs_not_affected,
+        },
+      },
+    ];
+    germlineNetworkFrequencies.forEach(({ sequencingType, affected, nonAffected }) => {
+      frequencies.push(
+        <DescriptionRow
+          key={`affected-${sequencingType}`}
+          label={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex gap-1 items-center">
+                  {t('preview_sheet.variant_details.sections.frequencies.affected_sequencing', { sequencingType })}
+                  <ShapeDiamondIcon className="size-[13px] text-red-500" />
+                  <span className="sr-only">{t('occurrence_expand.frequencies.affected_tooltip')}</span>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{t('occurrence_expand.frequencies.affected_tooltip')}</TooltipContent>
+            </Tooltip>
+          }
+        >
+          {renderNetworkFrequency(affected.pc, affected.pn, affected.pf, variantCasesHref)}
+        </DescriptionRow>,
+        <DescriptionRow
+          key={`non-affected-${sequencingType}`}
+          label={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex gap-1 items-center">
+                  {t('preview_sheet.variant_details.sections.frequencies.non_affected_sequencing', { sequencingType })}
+                  <Diamond className="size-[13px] text-green-500" />
+                  <span className="sr-only">{t('occurrence_expand.frequencies.non_affected_tooltip')}</span>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{t('occurrence_expand.frequencies.non_affected_tooltip')}</TooltipContent>
+            </Tooltip>
+          }
+        >
+          {renderNetworkFrequency(nonAffected.pc, nonAffected.pn, nonAffected.pf, variantCasesHref)}
+        </DescriptionRow>,
+      );
+    });
 
     // GnomAD
     frequencies.push(
       <DescriptionRow key="gnomad" label={t('preview_sheet.variant_details.sections.frequencies.gnomad')}>
         {gnomad_v3_af ? (
-          <AnchorLink
-            size="sm"
-            href={`https://gnomad.broadinstitute.org/variant/${locus}?dataset=gnomad_r4`}
-            target="_blank"
-            mono
-          >
+          <AnchorLink size="sm" href={locus ? getGnomadVariantUrl(locus) : undefined} target="_blank" mono>
             {toExponentialNotation(gnomad_v3_af)}
           </AnchorLink>
         ) : (

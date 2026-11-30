@@ -69,6 +69,9 @@
       "sorted_desc": "Sorted descending",
       "unpin_row": "Unpin row"
     },
+    "distribution_filter": {
+      "label": "Filter by category"
+    },
     "date_picker": {
       "open_calendar": "Open calendar"
     },
@@ -121,6 +124,19 @@
     },
     "omim_link": {
       "open": "Open {{symbol}} in OMIM (new tab)"
+    },
+    "pedigree": {
+      "affected": "affected",
+      "carrier": "carrier",
+      "deceased": "deceased",
+      "failed": "failed check",
+      "female": "female",
+      "male": "male",
+      "members": "Family members",
+      "not_affected": "not affected",
+      "not_sequenced": "not sequenced",
+      "proband": "proband",
+      "unknown_sex": "unknown sex"
     },
     "pubmed_form_field": {
       "remove_citation": "Remove citation"
@@ -1016,6 +1032,12 @@
         "germline_pf_wgs_not_affected": "Non-Affected Patient Freq.",
         "germline_pf_wgs_not_affected_tooltip": "Frequency across non-affected patients of the network (WGS)",
         "germline_pf_wgs_tooltip": "Frequency across all patients of the network (WGS)",
+        "germline_pf_wxs": "All Patient Freq.",
+        "germline_pf_wxs_affected": "Affected Patient Freq.",
+        "germline_pf_wxs_affected_tooltip": "Frequency across affected patients of the network (WXS)",
+        "germline_pf_wxs_not_affected": "Non-Affected Patient Freq.",
+        "germline_pf_wxs_not_affected_tooltip": "Frequency across non-affected patients of the network (WXS)",
+        "germline_pf_wxs_tooltip": "Frequency across all patients of the network (WXS)",
         "polyphen2_hvar_pred": "PolyPhen-2 HVAR",
         "polyphen2_hvar_pred_tooltip": "Polymorphism Phenotyping v2 HumVar",
         "project_code": "Project",
@@ -1046,6 +1068,10 @@
         "somatic_pf_tn_wgs_tooltip": "Frequency across all patients of the network who had a tumor-normal analysis (WGS)",
         "somatic_pf_to_wgs": "Freq. TO All Patients",
         "somatic_pf_to_wgs_tooltip": "Frequency across all patients of the network who had a tumor-only analysis (WGS)",
+        "somatic_pf_tn_wxs": "Freq. TN All Patients",
+        "somatic_pf_tn_wxs_tooltip": "Frequency across all patients of the network who had a tumor-normal analysis (WXS)",
+        "somatic_pf_to_wxs": "Freq. TO All Patients",
+        "somatic_pf_to_wxs_tooltip": "Frequency across all patients of the network who had a tumor-only analysis (WXS)",
         "sq": "Somatic Quality",
         "start": "Position",
         "study_code": "Study Code",
@@ -1259,6 +1285,8 @@
       "occurrence_parental_divider": "Parental Analysis",
       "frequency_divider_my_organization": "My Organization",
       "frequency_divider_pulic_cohorts": "Public Cohorts",
+      "badge_wgs": "WGS",
+      "badge_wxs": "WXS",
       "zygosity_divider_parental_analysis": "Parental Analysis",
       "with_dictionary": "Dictionary",
       "more": "More"
@@ -2174,12 +2202,18 @@
       "exomiser_gene_combined_score": "Exo.",
       "exomiser_gene_combined_score_tooltip": "Exomiser score based on variant properties and patient phenotypes",
       "filter": "Filter",
-      "freq_tn": "Freq. TN",
+      "freq_tn": "Freq. TN (WGS)",
       "freq_tn_tooltip": "Number of tumor-normal genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.",
-      "freq_to": "Freq. TO",
+      "freq_tn_wxs": "Freq. TN (WXS)",
+      "freq_tn_wxs_tooltip": "Number of tumor-normal exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.",
+      "freq_to": "Freq. TO (WGS)",
       "freq_to_tooltip": "Number of tumor-only genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.",
-      "freq_g": "Freq. G",
+      "freq_to_wxs": "Freq. TO (WXS)",
+      "freq_to_wxs_tooltip": "Number of tumor-only exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.",
+      "freq_g": "Freq. G (WGS)",
       "freq_g_tooltip": "Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.",
+      "freq_g_wxs": "Freq. G (WXS)",
+      "freq_g_wxs_tooltip": "Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.",
       "gene_length": "Length",
       "gene_length_tooltip": "Gene base length",
       "genotype_quality": "GQ",
@@ -2222,8 +2256,10 @@
       "panels": "Overlapping with CNV",
       "pe": "PE",
       "pe_tooltip": "Number of improperly paired end reads at start and stop breakpoints",
-      "germline_pf_wgs": "Freq.",
+      "germline_pf_wgs": "Freq. G (WGS)",
       "germline_pf_wgs_tooltip": "Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.",
+      "germline_pf_wxs": "Freq. G (WXS)",
+      "germline_pf_wxs_tooltip": "Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.",
       "picked_consequences": "Consequence",
       "picked_consequences_tooltip": "Most deleterious consequence annotated using VEP",
       "quality": "Qual.",
@@ -2518,11 +2554,13 @@
         },
         "frequencies": {
           "title": "Frequencies",
-          "affected": "Affected",
-          "to": "Tumor-only",
           "tn": "Tumor-normal",
           "cosmic": "COSMIC",
           "cosmic_tooltip": "Number of samples in COSMIC with this mutation followed by its ratio",
+          "affected_sequencing": "Affected ({{sequencingType}})",
+          "non_affected_sequencing": "Non-affected ({{sequencingType}})",
+          "to_sequencing": "Tumor-only ({{sequencingType}})",
+          "tn_sequencing": "Tumor-normal ({{sequencingType}})",
           "gnomad": "gnomAD"
         },
         "functional_scores": {

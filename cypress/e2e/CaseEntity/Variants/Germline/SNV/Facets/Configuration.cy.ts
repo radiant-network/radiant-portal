@@ -37,6 +37,11 @@ describe('Case Entity - Variants - Germline - SNV - Facets - Configuration', () 
     CaseEntity_Variants_Facets.snv.validations.shouldHaveDictionary();
   });
 
+  it('Badge', () => {
+    setupTest();
+    CaseEntity_Variants_Facets.snv.validations.shouldShowBadges('Frequency');
+  });
+
   it('Tooltip', () => {
     setupTest();
     CaseEntity_Variants_Facets.snv.validations.shouldHaveTooltip();

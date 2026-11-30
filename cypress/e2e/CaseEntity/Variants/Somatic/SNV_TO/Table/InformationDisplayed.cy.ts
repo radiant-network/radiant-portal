@@ -69,15 +69,15 @@ describe('Case Entity - Variants - Somatic - SNV (TO) - Table - Information disp
     CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowColumnContent('gnomad', data.variantSomaticTO);
   });
 
-  it('Freq. TO', () => {
+  it('Freq. TO (WGS)', () => {
     CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowColumnContent('freq_to', data.variantSomaticTO);
   });
 
-  it('Freq. TN', () => {
+  it('Freq. TN (WGS)', () => {
     CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowColumnContent('freq_tn', data.variantSomaticTO);
   });
 
-  it('Freq. G', () => {
+  it('Freq. G (WGS)', () => {
     CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowColumnContent('freq_g', data.variantSomaticTO);
   });
 

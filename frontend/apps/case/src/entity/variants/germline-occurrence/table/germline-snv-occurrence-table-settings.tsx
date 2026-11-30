@@ -20,7 +20,7 @@ import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import { Badge } from '@/components/base/shadcn/badge';
-import { getFranklinSnvUrl } from '@/components/base/variant/utils';
+import { getDbSnpUrl, getFranklinSnvUrl } from '@/components/lib/external-links';
 
 import InterpretationCell from '../../interpretation/interpretation-cell';
 import HgvsgCell from '../../table/cells/hgvsg-cell';
@@ -158,11 +158,7 @@ function getGermlineSNVOccurrenceColumns({
     columnHelper.accessor(row => row.rsnumber, {
       id: 'dbSNP',
       cell: info => (
-        <AnchorLinkCell
-          href={info.getValue() ? `https://www.ncbi.nlm.nih.gov/snp/${info.getValue()}` : undefined}
-          target="_blank"
-          external
-        >
+        <AnchorLinkCell href={info.getValue() ? getDbSnpUrl(info.getValue()) : undefined} target="_blank" external>
           {info.getValue() && <span className="overflow-hidden text-ellipsis">{info.getValue()}</span>}
         </AnchorLinkCell>
       ),
@@ -270,13 +266,25 @@ function getGermlineSNVOccurrenceColumns({
       size: 124,
       minSize: 40,
     }),
-    // Freq.
+    // Freq. G (WGS)
     columnHelper.accessor(row => row.germline_pf_wgs, {
       id: 'germline_pf_wgs',
       cell: info => <ParticipantFrequencyCell locusId={info.row.original.locus_id} value={info.getValue()} />,
       header: () => (
         <TooltipHeader tooltip={t('variant.headers.germline_pf_wgs_tooltip')}>
           {t('variant.headers.germline_pf_wgs')}
+        </TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+    }),
+    // Freq. G (WXS)
+    columnHelper.accessor(row => row.germline_pf_wxs, {
+      id: 'germline_pf_wxs',
+      cell: info => <ParticipantFrequencyCell locusId={info.row.original.locus_id} value={info.getValue()} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.germline_pf_wxs_tooltip')}>
+          {t('variant.headers.germline_pf_wxs')}
         </TooltipHeader>
       ),
       size: 124,
@@ -448,9 +456,15 @@ const defaultGermlineSNVSettings = createColumnSettings([
   },
   {
     id: 'germline_pf_wgs',
-    visible: true,
+    visible: false,
     label: 'variant.headers.germline_pf_wgs',
     additionalFields: ['germline_pf_wgs'],
+  },
+  {
+    id: 'germline_pf_wxs',
+    visible: false,
+    label: 'variant.headers.germline_pf_wxs',
+    additionalFields: ['germline_pf_wxs'],
   },
   {
     id: 'genotype_quality',

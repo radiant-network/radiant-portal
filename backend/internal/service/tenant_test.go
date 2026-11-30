@@ -96,16 +96,26 @@ func Test_CreateTenant_StopsAndWrapsOnFirstFailure(t *testing.T) {
 	assert.Equal(t, []string{"EnsureTenant", "SeedDefaultRoles", "EnsureAuthDatabase", "FederatableColumnsForViews", "EnsureClinicalViews"}, d.calls)
 }
 
-// refreshRecorder records which tenants EnsureClinicalViews / EnsureGenePanelMV were called
-// for, and can be told to fail for specific tenant codes.
+// refreshRecorder records which tenants EnsureClinicalViews / EnsureGenePanelMV /
+// SeedDefaultRoles were called for, and can be told to fail for specific tenant codes.
 type refreshRecorder struct {
-	tenants      []string
-	refreshed    []string
-	mvs          []string
-	authCalls    int
-	columnCalls  int
-	failTenant   map[string]bool
-	failMVTenant map[string]bool
+	tenants        []string
+	refreshed      []string
+	mvs            []string
+	seeded         []string
+	authCalls      int
+	columnCalls    int
+	failTenant     map[string]bool
+	failMVTenant   map[string]bool
+	failSeedTenant map[string]bool
+}
+
+func (d *refreshRecorder) SeedDefaultRoles(ctx context.Context, tenantCode string) error {
+	d.seeded = append(d.seeded, tenantCode)
+	if d.failSeedTenant[tenantCode] {
+		return errors.New("boom")
+	}
+	return nil
 }
 
 func (d *refreshRecorder) ListTenants(ctx context.Context) ([]string, error) { return d.tenants, nil }
@@ -195,6 +205,24 @@ func Test_EnsureAllGenePanelMVs_ContinuesPastAFailingTenantAndJoinsErrors(t *tes
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), `refresh gene panel mv "demo"`)
 	assert.Equal(t, []string{"radiant", "demo", "cbtn"}, d.mvs, "a failing MV must not stop the others")
+}
+
+func Test_SeedAllDefaultRoles_NoTenants_IsNoOp(t *testing.T) {
+	d := &refreshRecorder{}
+
+	require.NoError(t, SeedAllDefaultRoles(context.Background(), d, nil))
+
+	assert.Empty(t, d.seeded)
+}
+
+func Test_SeedAllDefaultRoles_ContinuesPastAFailingTenantAndJoinsErrors(t *testing.T) {
+	d := &refreshRecorder{failSeedTenant: map[string]bool{"demo": true}}
+
+	err := SeedAllDefaultRoles(context.Background(), d, []string{"radiant", "demo", "cbtn"})
+
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `seed default roles "demo"`)
+	assert.Equal(t, []string{"radiant", "demo", "cbtn"}, d.seeded, "a failing tenant must not stop the others")
 }
 
 func Test_TenantMaterializedViewAccessPolicy_NamingConvention(t *testing.T) {

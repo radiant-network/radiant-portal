@@ -1,9 +1,9 @@
 # refresh-tenants
 
-A control-plane CLI that re-applies a tenant's derived StarRocks + Ranger configuration
-(or every tenant's) after a schema or policy change. Idempotent; touches **StarRocks**
-(view DDL), **PostgreSQL** (reads), and **Ranger** (PII-masking policies). It is not part
-of the request-serving API.
+A control-plane CLI that re-applies a tenant's derived Postgres, StarRocks and Ranger
+configuration (or every tenant's) after a schema or policy change. Idempotent; touches
+**PostgreSQL** (default roles), **StarRocks** (view DDL), and **Ranger** (PII-masking
+policies), in that order. It is not part of the request-serving API.
 
 ```bash
 go run ./cmd/refresh-tenants            # every tenant
@@ -12,17 +12,23 @@ go run ./cmd/refresh-tenants -code demo # one tenant
 
 ## What it refreshes
 
-1. **Per-tenant StarRocks views.** A StarRocks view freezes its column list at creation
+1. **Default role catalog.** Each tenant gets the default roles (`DefaultRoles` in
+   `internal/repository/postgres/tenant.go`) and the actions it lacks, so a new default action
+   needs only that change and a run of this command. Add-only: an action the template no
+   longer lists is not revoked (that stays a migration), labels are not updated, and a custom
+   role (`is_default = false`) with a default code is left unchanged. A tenant that fails does
+   not stop the others; the command then exits non-zero before the StarRocks step.
+2. **Per-tenant StarRocks views.** A StarRocks view freezes its column list at creation
    time, so a migration that adds, drops, or renames a column on a federated table requires
    the per-tenant views to be recreated. (See [`create-tenant`](../create-tenant) for how
    the views are built — this command re-runs that same view DDL.) Recreating is safe: each
    view is `DROP` + `CREATE`, and a missing tenant database is created on the fly.
-2. **Per-tenant gene panel MV.** `<code>_tenant.gene_panel_mv` is created if missing
+3. **Per-tenant gene panel MV.** `<code>_tenant.gene_panel_mv` is created if missing
    (`IF NOT EXISTS`, so a definition change needs a manual drop first), then refreshed
    synchronously from Postgres. Run this once for existing tenants before the gene panel
    filter is exposed: without the MV the filter fails with "unknown table". Only this
    command (and `create-tenant`) does it, never the API startup refresh.
-3. **Global Ranger PII-masking policies.** The masking-subject marker role, SELECT on the
+4. **Global Ranger PII-masking policies.** The masking-subject marker role, SELECT on the
    `auth` database + a row-filter per `auth` view, and the `patient` column masks — plus re-nesting each
    tenant role under the marker so its members are masking subjects. These are static
    (independent of tenant count) and idempotently upserted. The per-tenant reconcile also

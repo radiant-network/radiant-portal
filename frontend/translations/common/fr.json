@@ -69,6 +69,9 @@
       "sorted_desc": "Trié par ordre décroissant",
       "unpin_row": "Désépingler la ligne"
     },
+    "distribution_filter": {
+      "label": "Filtrer par catégorie"
+    },
     "date_picker": {
       "open_calendar": "Ouvrir le calendrier"
     },
@@ -121,6 +124,19 @@
     },
     "omim_link": {
       "open": "Ouvrir {{symbol}} dans OMIM (nouvel onglet)"
+    },
+    "pedigree": {
+      "affected": "atteint",
+      "carrier": "porteur",
+      "deceased": "décédé",
+      "failed": "vérification en échec",
+      "female": "femme",
+      "male": "homme",
+      "members": "Membres de la famille",
+      "not_affected": "non atteint",
+      "not_sequenced": "non séquencé",
+      "proband": "proband",
+      "unknown_sex": "sexe inconnu"
     },
     "pubmed_form_field": {
       "remove_citation": "Retirer la citation"
@@ -1017,6 +1033,12 @@
         "germline_pf_wgs_not_affected": "Fréq. patients non atteints",
         "germline_pf_wgs_not_affected_tooltip": "Fréquence parmi les patients non atteints du réseau (WGS)",
         "germline_pf_wgs_tooltip": "Fréquence sur l’ensemble des patients du réseau (WGS)",
+        "germline_pf_wxs": "Fréq. tous les patients",
+        "germline_pf_wxs_affected": "Fréq. patients atteints",
+        "germline_pf_wxs_affected_tooltip": "Fréquence parmi les patients atteints du réseau (WXS)",
+        "germline_pf_wxs_not_affected": "Fréq. patients non atteints",
+        "germline_pf_wxs_not_affected_tooltip": "Fréquence parmi les patients non atteints du réseau (WXS)",
+        "germline_pf_wxs_tooltip": "Fréquence sur l’ensemble des patients du réseau (WXS)",
         "polyphen2_hvar_pred": "PolyPhen-2 HVAR",
         "polyphen2_hvar_pred_tooltip": "Polymorphism Phenotyping v2 HumVar",
         "project_code": "Projet",
@@ -1047,6 +1069,10 @@
         "somatic_pf_tn_wgs_tooltip": "Fréquence sur l’ensemble des patients du réseau ayant eu une analyse tumeur-normal (WGS)",
         "somatic_pf_to_wgs": "Fréq. TO tous les patients",
         "somatic_pf_to_wgs_tooltip": "Fréquence sur l’ensemble des patients du réseau ayant eu une analyse tumeur seule (WGS)",
+        "somatic_pf_tn_wxs": "Fréq. TN tous les patients",
+        "somatic_pf_tn_wxs_tooltip": "Fréquence sur l’ensemble des patients du réseau ayant eu une analyse tumeur-normal (WXS)",
+        "somatic_pf_to_wxs": "Fréq. TO tous les patients",
+        "somatic_pf_to_wxs_tooltip": "Fréquence sur l’ensemble des patients du réseau ayant eu une analyse tumeur seule (WXS)",
         "sq": "Qualité somatique",
         "start": "Position",
         "study_code": "Code d'étude",
@@ -1260,6 +1286,8 @@
       "occurrence_parental_divider": "Analyse parentale",
       "frequency_divider_my_organization": "Mon organisation",
       "frequency_divider_pulic_cohorts": "Cohortes publiques",
+      "badge_wgs": "WGS",
+      "badge_wxs": "WXS",
       "zygosity_divider_parental_analysis": "Analyse parentale",
       "with_dictionary": "Dictionnaire",
       "more": "Plus"
@@ -2174,12 +2202,18 @@
       "exomiser_acmg_classification_tooltip": "ACMG de Exomiser",
       "exomiser_gene_combined_score": "Exo.",
       "exomiser_gene_combined_score_tooltip": "Score Exomiser calculé en fonction des caractéristiques du variant et des phénotypes du patient",
-      "freq_tn": "Fréq. TN",
+      "freq_tn": "Fréq. TN (WGS)",
       "freq_tn_tooltip": "Nombre de génomes tumeur-normal comportant ce variant et la fréquence sur l'ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
-      "freq_to": "Fréq. TO",
+      "freq_tn_wxs": "Fréq. TN (WXS)",
+      "freq_tn_wxs_tooltip": "Nombre d’exomes tumeur-normal comportant ce variant et la fréquence sur l'ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
+      "freq_to": "Fréq. TO (WGS)",
       "freq_to_tooltip": "Nombre de génomes tumeur seule comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
-      "freq_g": "Fréq. G",
+      "freq_to_wxs": "Fréq. TO (WXS)",
+      "freq_to_wxs_tooltip": "Nombre d’exomes tumeur seule comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
+      "freq_g": "Fréq. G (WGS)",
       "freq_g_tooltip": "Nombre de génomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
+      "freq_g_wxs": "Fréq. G (WXS)",
+      "freq_g_wxs_tooltip": "Nombre d’exomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
       "filter": "Filtre",
       "gene_length": "Longueur du gène",
       "gene_length_tooltip": "Longueur du gène en bases",
@@ -2223,8 +2257,10 @@
       "panels": "Chevauchement avec le CNV",
       "pe": "PE",
       "pe_tooltip": "Nombre de fragments incorrectement appariés au début et à la fin des points de cassure",
-      "germline_pf_wgs": "Fréq.",
+      "germline_pf_wgs": "Fréq. G (WGS)",
       "germline_pf_wgs_tooltip": "Nombre de génomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
+      "germline_pf_wxs": "Fréq. G (WXS)",
+      "germline_pf_wxs_tooltip": "Nombre d’exomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
       "picked_consequences": "Conséquence",
       "picked_consequences_tooltip": "Conséquence la plus délétère annotée avec VEP",
       "quality": "Qual.",
@@ -2519,11 +2555,13 @@
         },
         "frequencies": {
           "title": "Fréquences",
-          "affected": "Affectés",
-          "to": "Tumeur seule",
           "tn": "Tumeur-normal",
           "cosmic": "COSMIC",
           "cosmic_tooltip": "Nombre d’échantillons dans COSMIC avec cette mutation suivi de son ratio",
+          "affected_sequencing": "Affectés ({{sequencingType}})",
+          "non_affected_sequencing": "Non affectés ({{sequencingType}})",
+          "to_sequencing": "Tumeur seule ({{sequencingType}})",
+          "tn_sequencing": "Tumeur-normal ({{sequencingType}})",
           "gnomad": "gnomAD"
         },
         "functional_scores": {

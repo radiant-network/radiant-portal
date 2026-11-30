@@ -35,6 +35,7 @@ describe('Case Entity - Variants - Somatic - SNV (TN) - Table - Sort', () => {
   it('Multiple', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.somatic.actions.showColumn('ad_ratio');
+    CaseEntity_Variants_SNV_Table.somatic.actions.showColumn('freq_tn'); // Freq. TN (WGS) is hidden by default
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('freq_tn');
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('ad_ratio');
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('ad_ratio');

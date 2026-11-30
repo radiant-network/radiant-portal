@@ -214,14 +214,25 @@ const tableGermlineSNVColumns = [
   },
   {
     id: 'freq',
-    name: 'Freq.',
+    name: 'Freq. G (WGS)',
     apiField: 'germline_pf_wgs',
-    isVisibleByDefault: true,
+    isVisibleByDefault: false,
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
     position: 17,
     tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
+  },
+  {
+    id: 'freq_wxs',
+    name: 'Freq. G (WXS)',
+    apiField: 'germline_pf_wxs',
+    isVisibleByDefault: false,
+    pinByDefault: null,
+    isSortable: true,
+    isPinnable: true,
+    position: 18,
+    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'gq',
@@ -231,7 +242,7 @@ const tableGermlineSNVColumns = [
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
-    position: 18,
+    position: 19,
     tooltip: 'Genotype quality: only occurrences with GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
@@ -242,7 +253,7 @@ const tableGermlineSNVColumns = [
     pinByDefault: null,
     isSortable: false,
     isPinnable: true,
-    position: 19,
+    position: 20,
     tooltip: 'Zygosity',
   },
   {
@@ -253,7 +264,7 @@ const tableGermlineSNVColumns = [
     pinByDefault: null,
     isSortable: false,
     isPinnable: true,
-    position: 20,
+    position: 21,
     tooltip: 'Compound heterozygous (slivar): only PASS, impactful variants (LoF, Missense, Inframe, Splice Region) heterozygous in the proband with GQ ≥ 20, depth ≥ 6 and allele balance between 0.2 and 0.8 are considered. In trios, exactly one parent must carry the variant and neither may be homozygous.',
   },
   {
@@ -264,7 +275,7 @@ const tableGermlineSNVColumns = [
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
-    position: 21,
+    position: 22,
     tooltip: null,
   },
   {
@@ -275,7 +286,7 @@ const tableGermlineSNVColumns = [
     pinByDefault: 'right',
     isSortable: false,
     isPinnable: true,
-    position: 22,
+    position: 23,
     tooltip: null,
   },
 ];
@@ -481,9 +492,9 @@ const tableSomaticSNVColumns = [
   },
   {
     id: 'freq_to',
-    name: 'Freq. TO',
+    name: 'Freq. TO (WGS)',
     apiField: 'somatic_pf_to_wgs',
-    isVisibleByDefault: true,
+    isVisibleByDefault: false,
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
@@ -491,26 +502,59 @@ const tableSomaticSNVColumns = [
     tooltip: 'Number of tumor-only genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
-    id: 'freq_tn',
-    name: 'Freq. TN',
-    apiField: 'somatic_pf_tn_wgs',
+    id: 'freq_to_wxs',
+    name: 'Freq. TO (WXS)',
+    apiField: 'somatic_pf_to_wxs',
     isVisibleByDefault: true,
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
     position: 17,
-    tooltip: 'Number of tumor-normal genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
+    tooltip: 'Number of tumor-only exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
-    id: 'freq_g',
-    name: 'Freq. G',
-    apiField: 'germline_pf_wgs',
-    isVisibleByDefault: true,
+    id: 'freq_tn',
+    name: 'Freq. TN (WGS)',
+    apiField: 'somatic_pf_tn_wgs',
+    isVisibleByDefault: false,
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
     position: 18,
+    tooltip: 'Number of tumor-normal genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
+  },
+  {
+    id: 'freq_tn_wxs',
+    name: 'Freq. TN (WXS)',
+    apiField: 'somatic_pf_tn_wxs',
+    isVisibleByDefault: true,
+    pinByDefault: null,
+    isSortable: true,
+    isPinnable: true,
+    position: 19,
+    tooltip: 'Number of tumor-normal exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
+  },
+  {
+    id: 'freq_g',
+    name: 'Freq. G (WGS)',
+    apiField: 'germline_pf_wgs',
+    isVisibleByDefault: false,
+    pinByDefault: null,
+    isSortable: true,
+    isPinnable: true,
+    position: 20,
     tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
+  },
+  {
+    id: 'freq_g_wxs',
+    name: 'Freq. G (WXS)',
+    apiField: 'germline_pf_wxs',
+    isVisibleByDefault: false,
+    pinByDefault: null,
+    isSortable: true,
+    isPinnable: true,
+    position: 21,
+    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'sq',
@@ -520,7 +564,7 @@ const tableSomaticSNVColumns = [
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
-    position: 19,
+    position: 22,
     tooltip: 'Somatic Quality',
   },
   {
@@ -531,7 +575,7 @@ const tableSomaticSNVColumns = [
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
-    position: 20,
+    position: 23,
     tooltip: 'Systematic noise score (AQ)',
   },
   {
@@ -542,7 +586,7 @@ const tableSomaticSNVColumns = [
     pinByDefault: null,
     isSortable: true,
     isPinnable: true,
-    position: 21,
+    position: 24,
     tooltip: 'Allele depth ratio ALT/(ALT+REF)',
   },
   {
@@ -553,7 +597,7 @@ const tableSomaticSNVColumns = [
     pinByDefault: 'right',
     isSortable: false,
     isPinnable: true,
-    position: 22,
+    position: 25,
     tooltip: null,
   },
 ];
@@ -1139,7 +1183,7 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
 const germlineConfig: SNVTableConfig = {
   tableColumns: tableGermlineSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]', toggle: '[data-cy="tabs-trigger-SNV"]' },
-  newTabLinkColumns: ['freq'],
+  newTabLinkColumns: ['freq', 'freq_wxs'],
   contentHandlers: germlineContentHandlers,
   linkResolver: (columnID, dataVariant) => getUrlLink(columnID, dataVariant),
 };
@@ -1147,14 +1191,17 @@ const germlineConfig: SNVTableConfig = {
 const somaticConfig: SNVTableConfig = {
   tableColumns: tableSomaticSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]' },
-  newTabLinkColumns: ['freq_to', 'freq_tn', 'freq_g'],
+  newTabLinkColumns: ['freq_to', 'freq_to_wxs', 'freq_tn', 'freq_tn_wxs', 'freq_g', 'freq_g_wxs'],
   contentHandlers: somaticContentHandlers,
   linkResolver: (columnID, dataVariant) => {
     switch (columnID) {
       case 'freq_to':
+      case 'freq_to_wxs':
       case 'freq_tn':
+      case 'freq_tn_wxs':
         return `/${Cypress.expose('api_tenant')}/variants/entity/${dataVariant.locus_id}?tab=patients&cases=OtherCases`;
       case 'freq_g':
+      case 'freq_g_wxs':
         return `/${Cypress.expose('api_tenant')}/variants/entity/${dataVariant.locus_id}?tab=patients&cases=InterpretedCases`;
       default:
         return getUrlLink(columnID, dataVariant);
