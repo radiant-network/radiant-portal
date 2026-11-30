@@ -30,11 +30,18 @@ func RangerConfigFromEnv() RangerConfig {
 	}
 }
 
+// RoleLocker serializes the edits of one Ranger role: Ranger rewrites the whole member list, even
+// through its grant/revoke endpoints, so two concurrent read-modify-writes lose one of the changes.
+type RoleLocker interface {
+	LockRole(ctx context.Context, role string) (unlock func(), err error)
+}
+
 // RangerAdminClient talks to the Ranger REST API with stdlib net/http and basic auth.
 type RangerAdminClient struct {
 	cfg        RangerConfig
 	authHeader string
 	httpClient *http.Client
+	roleLock   RoleLocker
 }
 
 func NewRangerAdminClient(cfg RangerConfig) *RangerAdminClient {
@@ -44,6 +51,12 @@ func NewRangerAdminClient(cfg RangerConfig) *RangerAdminClient {
 		authHeader: "Basic " + creds,
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
+}
+
+// WithRoleLocker makes the role membership edits hold l for the role between their read and their write.
+func (c *RangerAdminClient) WithRoleLocker(l RoleLocker) *RangerAdminClient {
+	c.roleLock = l
+	return c
 }
 
 // EnsureUser creates the Ranger user if it does not already exist. An existing user (HTTP 400) is treated as success.
@@ -282,65 +295,72 @@ func (c *RangerAdminClient) upsertPolicy(ctx context.Context, name string, polic
 	return nil
 }
 
-// AddUserToRole adds user to roleName via read-modify-write so it never clobbers
-// existing members. The role must already exist, a missing role is an error.
-// Idempotent: a user already in the role is a no-op.
+// AddUserToRole adds user to roleName, keeping its other members. The role must already exist, a
+// missing role is an error. Idempotent: a user already in the role is a no-op.
 func (c *RangerAdminClient) AddUserToRole(ctx context.Context, roleName, user string) error {
-	role, err := c.fetchRole(ctx, roleName)
-	if err != nil {
-		return err
-	}
-
-	for _, m := range role.Users {
-		if m.Name == user {
-			return nil // already a member
+	return c.editRole(ctx, roleName, func(role *rangerRole) bool {
+		for _, m := range role.Users {
+			if m.Name == user {
+				return false
+			}
 		}
-	}
-	role.Users = append(role.Users, rangerRoleMember{Name: user, IsAdmin: false})
-
-	return c.saveRole(ctx, role)
+		role.Users = append(role.Users, rangerRoleMember{Name: user, IsAdmin: false})
+		return true
+	})
 }
 
-// RemoveUserFromRole drops user from roleName via read-modify-write so it never clobbers the
-// other members. Idempotent: a user who is not a member is a no-op, which is what lets the
-// revoke path be retried. The role must already exist — it is created with the tenant, so its
-// absence is a provisioning fault rather than an already-satisfied removal.
+// RemoveUserFromRole drops user from roleName, keeping its other members. Idempotent: a user who
+// is not a member is a no-op, which is what lets the revoke path be retried. The role must already
+// exist — it is created with the tenant, so its absence is a provisioning fault rather than an
+// already-satisfied removal.
 func (c *RangerAdminClient) RemoveUserFromRole(ctx context.Context, roleName, user string) error {
+	return c.editRole(ctx, roleName, func(role *rangerRole) bool {
+		kept := make([]rangerRoleMember, 0, len(role.Users))
+		for _, m := range role.Users {
+			if m.Name != user {
+				kept = append(kept, m)
+			}
+		}
+		if len(kept) == len(role.Users) {
+			return false
+		}
+		role.Users = kept
+		return true
+	})
+}
+
+// AddRoleToRole adds child as a sub-role of parent, keeping its other members. parent must already
+// exist. Idempotent: a child already nested is a no-op. Used to nest each tenant role under the
+// masking-subject marker role.
+func (c *RangerAdminClient) AddRoleToRole(ctx context.Context, parent, child string) error {
+	return c.editRole(ctx, parent, func(role *rangerRole) bool {
+		for _, m := range role.Roles {
+			if m.Name == child {
+				return false
+			}
+		}
+		role.Roles = append(role.Roles, rangerRoleMember{Name: child, IsAdmin: false})
+		return true
+	})
+}
+
+// editRole reads roleName, applies edit and writes the role back when edit changed it, holding the
+// role lock from the read to the write so a concurrent edit cannot write a stale member list.
+func (c *RangerAdminClient) editRole(ctx context.Context, roleName string, edit func(*rangerRole) bool) error {
+	if c.roleLock != nil {
+		unlock, err := c.roleLock.LockRole(ctx, roleName)
+		if err != nil {
+			return fmt.Errorf("lock role %q: %w", roleName, err)
+		}
+		defer unlock()
+	}
 	role, err := c.fetchRole(ctx, roleName)
 	if err != nil {
 		return err
 	}
-
-	kept := make([]rangerRoleMember, 0, len(role.Users))
-	for _, m := range role.Users {
-		if m.Name != user {
-			kept = append(kept, m)
-		}
+	if !edit(role) {
+		return nil
 	}
-	if len(kept) == len(role.Users) {
-		return nil // not a member
-	}
-	role.Users = kept
-
-	return c.saveRole(ctx, role)
-}
-
-// AddRoleToRole adds child as a sub-role of parent via read-modify-write so it never
-// clobbers existing members. parent must already exist. Idempotent: a child already
-// nested is a no-op. Used to nest each tenant role under the masking-subject marker role.
-func (c *RangerAdminClient) AddRoleToRole(ctx context.Context, parent, child string) error {
-	role, err := c.fetchRole(ctx, parent)
-	if err != nil {
-		return err
-	}
-
-	for _, m := range role.Roles {
-		if m.Name == child {
-			return nil // already nested
-		}
-	}
-	role.Roles = append(role.Roles, rangerRoleMember{Name: child, IsAdmin: false})
-
 	return c.saveRole(ctx, role)
 }
 

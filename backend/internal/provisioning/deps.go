@@ -21,7 +21,7 @@ import (
 func NewAdminDeps(pg database.PostgresDB, sr database.StarrocksDB) service.AdminDeps {
 	return service.AdminDeps{
 		Keycloak:  client.NewKeycloakAdminClient(client.KeycloakConfigFromEnv()),
-		Ranger:    client.NewRangerAdminClient(client.RangerConfigFromEnv()),
+		Ranger:    client.NewRangerAdminClient(client.RangerConfigFromEnv()).WithRoleLocker(postgres.NewRangerRoleLocker(pg)),
 		Starrocks: starrocks.NewStarrocksUserRepository(sr, starrocks.StarrocksJWTConfigFromEnv()),
 		Auth:      postgres.NewAuthRepository(pg),
 	}

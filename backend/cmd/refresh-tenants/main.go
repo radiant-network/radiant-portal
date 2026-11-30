@@ -46,7 +46,7 @@ func main() {
 	}
 	tenants := postgres.NewTenantRepository(database.PostgresDB{DB: pg})
 	views := starrocks.NewStarrocksTenantRepository(database.StarrocksDB{DB: sr})
-	ranger := client.NewRangerAdminClient(client.RangerConfigFromEnv())
+	ranger := client.NewRangerAdminClient(client.RangerConfigFromEnv()).WithRoleLocker(postgres.NewRangerRoleLocker(database.PostgresDB{DB: pg}))
 
 	ctx := context.Background()
 
