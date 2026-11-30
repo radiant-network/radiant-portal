@@ -127,6 +127,8 @@
     },
     "pedigree": {
       "affected": "atteint",
+      "carrier": "porteur",
+      "deceased": "décédé",
       "failed": "vérification en échec",
       "female": "femme",
       "male": "homme",

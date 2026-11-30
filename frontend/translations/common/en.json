@@ -127,6 +127,8 @@
     },
     "pedigree": {
       "affected": "affected",
+      "carrier": "carrier",
+      "deceased": "deceased",
       "failed": "failed check",
       "female": "female",
       "male": "male",
