@@ -40,9 +40,12 @@ function AnalysisTypeCodeBadge({ code, iconOnly = false }: AnalysisTypeCodeProps
   return (
     <Badge variant="secondary" className="max-w-full">
       <Icon />
-      <span className="truncate" title={label}>
-        {label}
-      </span>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="truncate">{label}</span>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
     </Badge>
   );
 }
