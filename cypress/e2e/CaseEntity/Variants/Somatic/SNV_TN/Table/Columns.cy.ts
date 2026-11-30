@@ -39,10 +39,6 @@ describe('Case Entity - Variants - Somatic - SNV (TN) - Table - Columns', { test
       CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowSortableColumns();
     });
 
-    it('Tooltip', () => {
-      CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowColumnTooltips();
-    });
-
     it('Hide and show column', () => {
       CaseEntity_Variants_SNV_Table.somatic.validations.shouldDisplayColumn('type');
       CaseEntity_Variants_SNV_Table.somatic.actions.hideColumn('type');

@@ -12,7 +12,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'interpretation',
@@ -23,7 +22,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'note',
@@ -34,7 +32,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'flag',
@@ -45,7 +42,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'variant',
@@ -56,7 +52,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 2,
-    tooltip: null,
   },
   {
     id: 'gene',
@@ -67,7 +62,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'aa_change',
@@ -78,7 +72,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 4,
-    tooltip: 'Amino acid change',
   },
   {
     id: 'type',
@@ -89,7 +82,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'consequence',
@@ -100,7 +92,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 6,
-    tooltip: 'Most deleterious consequence annotated using VEP',
   },
   {
     id: 'mane',
@@ -111,7 +102,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 7,
-    tooltip: null,
   },
   {
     id: 'dbsnp',
@@ -122,7 +112,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'omim',
@@ -133,7 +122,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 9,
-    tooltip: 'MIM inheritance modes',
   },
   {
     id: 'tier',
@@ -144,7 +132,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 10,
-    tooltip: 'CMC Tier. Mutation significance. 1 - high significance, 2 - medium significance, 3 - low significance, Other - No predicted significance (other mutations)',
   },
   {
     id: 'cmc',
@@ -155,7 +142,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 11,
-    tooltip: 'Number of samples in COSMIC with this mutation followed by its ratio',
   },
   {
     id: 'clinvar',
@@ -166,7 +152,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 12,
-    tooltip: null,
   },
   {
     id: 'my_network',
@@ -177,7 +162,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 13,
-    tooltip: 'My Network interpretations',
   },
   {
     id: 'exomiser',
@@ -188,7 +172,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 14,
-    tooltip: 'Exomiser score based on variant properties and patient phenotypes',
   },
   {
     id: 'acmg_exomiser',
@@ -199,7 +182,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 15,
-    tooltip: 'Exomiser ACMG',
   },
   {
     id: 'gnomad',
@@ -210,7 +192,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 16,
-    tooltip: 'gnomAD 4.1.0 Joint (Frequency)',
   },
   {
     id: 'freq',
@@ -221,7 +202,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 17,
-    tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'freq_wxs',
@@ -232,7 +212,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 18,
-    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'gq',
@@ -243,7 +222,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 19,
-    tooltip: 'Genotype quality: only occurrences with GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'zyg',
@@ -254,7 +232,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 20,
-    tooltip: 'Zygosity',
   },
   {
     id: 'comphet_genes',
@@ -265,7 +242,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 21,
-    tooltip: 'Compound heterozygous (slivar): only PASS, impactful variants (LoF, Missense, Inframe, Splice Region) heterozygous in the proband with GQ ≥ 20, depth ≥ 6 and allele balance between 0.2 and 0.8 are considered. In trios, exactly one parent must carry the variant and neither may be homozygous.',
   },
   {
     id: 'ad_ratio',
@@ -276,7 +252,6 @@ const tableGermlineSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 22,
-    tooltip: null,
   },
   {
     id: 'actions',
@@ -287,7 +262,6 @@ const tableGermlineSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 23,
-    tooltip: null,
   },
 ];
 
@@ -301,7 +275,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'interpretation',
@@ -312,7 +285,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'note',
@@ -323,7 +295,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'flag',
@@ -334,7 +305,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'variant',
@@ -345,7 +315,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 2,
-    tooltip: null,
   },
   {
     id: 'gene',
@@ -356,7 +325,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'aa_change',
@@ -367,7 +335,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 4,
-    tooltip: 'Amino acid change',
   },
   {
     id: 'type',
@@ -378,7 +345,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'consequence',
@@ -389,7 +355,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 6,
-    tooltip: 'Most deleterious consequence annotated using VEP',
   },
   {
     id: 'mane',
@@ -400,7 +365,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 7,
-    tooltip: null,
   },
   {
     id: 'dbsnp',
@@ -411,7 +375,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'omim',
@@ -422,7 +385,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 9,
-    tooltip: 'MIM inheritance modes for the gene associated with the most deleterious consequence',
   },
   {
     id: 'hotspot',
@@ -433,7 +395,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 10,
-    tooltip: 'Hotspot Cancer',
   },
   {
     id: 'tier',
@@ -444,7 +405,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 11,
-    tooltip: 'CMC Tier. Mutation significance. 1 - high significance, 2 - medium significance, 3 - low significance, Other - No predicted significance (other mutations)',
   },
   {
     id: 'cmc',
@@ -455,7 +415,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 12,
-    tooltip: 'Number of samples in COSMIC with this mutation followed by its ratio',
   },
   {
     id: 'clinvar',
@@ -466,7 +425,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 13,
-    tooltip: null,
   },
   {
     id: 'my_network',
@@ -477,7 +435,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 14,
-    tooltip: 'My Network interpretations',
   },
   {
     id: 'gnomad',
@@ -488,7 +445,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 15,
-    tooltip: 'gnomAD 4.1.0 Joint (Frequency)',
   },
   {
     id: 'freq_to',
@@ -499,7 +455,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 16,
-    tooltip: 'Number of tumor-only genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_to_wxs',
@@ -510,7 +465,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 17,
-    tooltip: 'Number of tumor-only exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_tn',
@@ -521,7 +475,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 18,
-    tooltip: 'Number of tumor-normal genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_tn_wxs',
@@ -532,7 +485,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 19,
-    tooltip: 'Number of tumor-normal exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_g',
@@ -543,7 +495,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 20,
-    tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'freq_g_wxs',
@@ -554,7 +505,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 21,
-    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'sq',
@@ -565,7 +515,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 22,
-    tooltip: 'Somatic Quality',
   },
   {
     id: 'aq',
@@ -576,7 +525,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 23,
-    tooltip: 'Systematic noise score (AQ)',
   },
   {
     id: 'ad_ratio',
@@ -587,7 +535,6 @@ const tableSomaticSNVColumns = [
     isSortable: true,
     isPinnable: true,
     position: 24,
-    tooltip: 'Allele depth ratio ALT/(ALT+REF)',
   },
   {
     id: 'actions',
@@ -598,7 +545,6 @@ const tableSomaticSNVColumns = [
     isSortable: false,
     isPinnable: true,
     position: 25,
-    tooltip: null,
   },
 ];
 
@@ -805,12 +751,6 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
      */
     showColumn(columnID: string) {
       cy.showColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Shrink all columns in the table.
-     */
-    shrinkAllColumns() {
-      cy.get(CommonSelectors.tableHeadCell()).invoke('css', 'width', '1px');
     },
     /**
      * Sorts a column, optionally using an intercept.
@@ -1072,23 +1012,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates the tooltips on columns.
-     */
-    shouldShowColumnTooltips() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              actions.shrinkAllColumns();
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldHaveTooltip(column);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

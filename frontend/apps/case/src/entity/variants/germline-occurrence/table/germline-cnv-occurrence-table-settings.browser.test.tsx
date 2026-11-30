@@ -1,0 +1,76 @@
+import { describe, it } from 'vitest';
+
+import i18n from '@/components/.storybook/i18n';
+import { expectColumnHeaders, type ExpectedColumnHeader, renderColumnHeaders } from '@/components/tests/column-headers';
+
+import { defaultGermlineCNVSettings, getGermlineCNVOccurrenceColumns } from './germline-cnv-occurrence-table-settings';
+
+const EN: ExpectedColumnHeader[] = [
+  { id: 'symbol', label: 'Genes', tooltip: 'List of genes overlapped by CNV' },
+  { id: 'cytoband', label: 'Cytoband' },
+  { id: 'nb_snv', label: '# SNVs', tooltip: 'Number of SNVs included in the CNV' },
+  { id: 'name', label: 'Variant' },
+  { id: 'clingen', label: 'ClinGen' },
+  { id: 'chromosome', label: 'Chr', tooltip: 'Chromosome' },
+  { id: 'start', label: 'Start' },
+  { id: 'end', label: 'End' },
+  { id: 'type', label: 'Type' },
+  { id: 'length', label: 'Length', tooltip: 'CNV bases length' },
+  { id: 'cn', label: 'CN', tooltip: 'Copy Number' },
+  { id: 'gnomad_sf', label: 'gnomAD SF', tooltip: 'gnomAD 4.1.0 (Site Frequency)' },
+  { id: 'gnomad_af', label: 'gnomAD AF', tooltip: 'gnomAD 4.1.0 (Allele Frequency)' },
+  { id: 'gnomad_ac', label: 'gnomAD AC', tooltip: 'gnomAD 4.1.0 (Allele Count)' },
+  { id: 'gnomad_sc', label: 'gnomAD SC', tooltip: 'gnomAD 4.1.0 (Site Count)' },
+  { id: 'nb_genes', label: '# Genes', tooltip: 'Number of genes overlapped by CNV' },
+  { id: 'calls', label: 'GT', tooltip: 'Genotype' },
+  { id: 'filter', label: 'Filter' },
+  { id: 'quality', label: 'Qual.', tooltip: 'CNV Quality' },
+  { id: 'bc', label: 'BC', tooltip: 'Number of bins in the region' },
+  { id: 'pe', label: 'PE', tooltip: 'Number of improperly paired end reads at start and stop breakpoints' },
+];
+
+const FR: ExpectedColumnHeader[] = [
+  { id: 'symbol', label: 'Gènes', tooltip: 'Liste des gènes chevauchant le CNV' },
+  { id: 'cytoband', label: 'Cytobande' },
+  { id: 'nb_snv', label: '# SNVs', tooltip: 'Nombre de SNVs inclus par le CNV' },
+  { id: 'name', label: 'Variant' },
+  { id: 'clingen', label: 'ClinGen' },
+  { id: 'chromosome', label: 'Chr', tooltip: 'Chromosome' },
+  { id: 'start', label: 'Début' },
+  { id: 'end', label: 'Fin' },
+  { id: 'type', label: 'Type' },
+  { id: 'length', label: 'Longueur', tooltip: 'Longueur du CNV en bases' },
+  { id: 'cn', label: 'CN', tooltip: 'Nombre de copies' },
+  { id: 'gnomad_sf', label: 'gnomAD SF', tooltip: 'gnomAD 4.1.0 (fréquence de site)' },
+  { id: 'gnomad_af', label: 'gnomAD AF', tooltip: 'gnomAD 4.1.0 (fréquence allélique)' },
+  { id: 'gnomad_ac', label: 'gnomAD AC', tooltip: "gnomAD 4.1.0 (nombre d'allèles)" },
+  { id: 'gnomad_sc', label: 'gnomAD SC', tooltip: 'gnomAD 4.1.0 (nombre de sites)' },
+  { id: 'nb_genes', label: '# Gènes', tooltip: 'Nombre de gènes chevauchant le CNV' },
+  { id: 'calls', label: 'GT', tooltip: 'Génotype' },
+  { id: 'filter', label: 'Filtre' },
+  { id: 'quality', label: 'Qual.', tooltip: 'Qualité du CNV' },
+  { id: 'bc', label: 'BC', tooltip: 'Nombre de bins dans la région' },
+  {
+    id: 'pe',
+    label: 'PE',
+    tooltip: 'Nombre de fragments incorrectement appariés au début et à la fin des points de cassure',
+  },
+];
+
+describe('Germline CNV occurrence table headers', () => {
+  it('shows the English label and tooltip of each column', async () => {
+    const screen = await renderColumnHeaders(
+      getGermlineCNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
+      defaultGermlineCNVSettings,
+    );
+    await expectColumnHeaders(screen, EN);
+  }, 30_000);
+
+  it('shows the French label and tooltip of each column', async () => {
+    const screen = await renderColumnHeaders(
+      getGermlineCNVOccurrenceColumns({ t: i18n.getFixedT('fr') }),
+      defaultGermlineCNVSettings,
+    );
+    await expectColumnHeaders(screen, FR);
+  }, 30_000);
+});
