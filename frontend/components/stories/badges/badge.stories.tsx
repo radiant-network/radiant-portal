@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { User } from 'lucide-react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Badge } from '@/components/base/shadcn/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -89,7 +89,10 @@ export const Clickable: Story = {
     </StorySection>
   ),
   play: async ({ canvas, args }) => {
-    await userEvent.click(canvas.getByText('default'));
+    const badge = canvas.getByText('default');
+    await expect(badge).toHaveClass('hover:cursor-pointer');
+
+    await userEvent.click(badge);
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
@@ -117,6 +120,14 @@ export const WithTooltip: Story = {
       </div>
     </StorySection>
   ),
+  play: async ({ canvas }) => {
+    const badge = canvas.getByText('default');
+    // The tooltip trigger passes an onClick: the badge must still not look clickable
+    await expect(badge).not.toHaveClass('hover:cursor-pointer');
+
+    await userEvent.hover(badge);
+    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent('Tooltip of the default badge');
+  },
 };
 
 export const WithIcon: Story = {
