@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -199,9 +198,6 @@ func processCreatePatientBatch(ctx context.Context, bv *batchval.BatchValidation
 
 	records, unexpectedErr := validatePatientsBatch(ctx, bv, patients, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error patient batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -209,9 +205,6 @@ func processCreatePatientBatch(ctx context.Context, bv *batchval.BatchValidation
 	slog.InfoContext(ctx, "patient batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndPatientRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing patient batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
@@ -350,9 +343,6 @@ func processUpdatePatientBatch(ctx context.Context, bv *batchval.BatchValidation
 
 	records, unexpectedErr := validateUpdatePatientsBatch(ctx, bv, patients, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error update patient batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -360,9 +350,6 @@ func processUpdatePatientBatch(ctx context.Context, bv *batchval.BatchValidation
 	slog.InfoContext(ctx, "update patient batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndUpdatePatientRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update patient batch records: %w", err), bv.BatchRepo)
 		return nil
 	}

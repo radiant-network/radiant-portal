@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -181,9 +180,6 @@ func processCreateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 
 	records, unexpectedErr := validateSamplesBatch(ctx, bv, cache, samplesbatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error sample batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -191,9 +187,6 @@ func processCreateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 	slog.InfoContext(ctx, "sample batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndSampleRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
@@ -479,9 +472,6 @@ func processUpdateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 
 	records, unexpectedErr := validateUpdateSamplesBatch(ctx, bv, cache, samplesBatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error update sample batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -489,9 +479,6 @@ func processUpdateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 	slog.InfoContext(ctx, "update sample batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndUpdateSampleRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}

@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -301,9 +300,6 @@ func processCreateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 
 	records, unexpectedErr := validateSequencingExperimentBatch(ctx, bv, experimentsBatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error sequencing experiment batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -311,9 +307,6 @@ func processCreateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 	slog.InfoContext(ctx, "sequencing_experiment batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndSequencingExperimentRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sequencing experiment batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
@@ -475,9 +468,6 @@ func processUpdateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 
 	records, unexpectedErr := validateUpdateSequencingExperimentBatch(ctx, bv, experimentsBatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error update sequencing experiment batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -485,9 +475,6 @@ func processUpdateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 	slog.InfoContext(ctx, "update sequencing_experiment batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndUpdateSequencingExperimentRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sequencing experiment batch records: %w", err), bv.BatchRepo)
 		return nil
 	}

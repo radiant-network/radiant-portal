@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 
@@ -239,9 +238,6 @@ func processPatchCaseBatch(ctx context.Context, bv *batchval.BatchValidationCont
 	slog.InfoContext(ctx, "patch_case batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndPatchCaseRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing patch_case batch records: %w", err), bv.BatchRepo)
 		return nil
 	}

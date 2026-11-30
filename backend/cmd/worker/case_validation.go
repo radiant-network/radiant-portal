@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -1555,9 +1554,6 @@ func processCreateCaseBatch(ctx context.Context, bv *batchval.BatchValidationCon
 
 	records, unexpectedErr := validateCaseBatch(ctx, bv, caseBatches, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error case batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
@@ -1565,9 +1561,6 @@ func processCreateCaseBatch(ctx context.Context, bv *batchval.BatchValidationCon
 	slog.InfoContext(ctx, "case batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndCaseRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
 		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing case batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
