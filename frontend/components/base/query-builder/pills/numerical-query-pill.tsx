@@ -1,11 +1,10 @@
 import { useCallback } from 'react';
 
-import { useI18n } from '@/components/hooks/i18n';
-
 import { Popover, PopoverContent, PopoverTrigger } from '../../shadcn/popover';
 import { FacetComponent } from '../facets/facet-container';
-import { QBActionType, useQBAggregations, useQBContext, useQBDispatch } from '../hooks/use-query-builder';
-import { findAggregationByField, getAggregationByField } from '../libs/aggregations';
+import { usePillLabel } from '../hooks/use-pill-label';
+import { QBActionType, useQBContext, useQBDispatch } from '../hooks/use-query-builder';
+import { getAggregationByField } from '../libs/aggregations';
 import type { IValueFacet } from '../type';
 
 import QueryPillContainer from './containers/query-pill-container';
@@ -25,13 +24,10 @@ type NumericalPillProps = {
  *          └───────────────────┘
  */
 function NumericalQueryPill({ queryId, sqon }: NumericalPillProps) {
-  const { t, lazyTranslate } = useI18n();
   const { aggregations } = useQBContext();
   const aggregation = getAggregationByField(aggregations, sqon.content.field);
   const dispatch = useQBDispatch();
-  const qbAggregations = useQBAggregations();
-  const labelAggregation = findAggregationByField(qbAggregations, sqon.content.field);
-  const translationKey = labelAggregation?.translation_key ?? sqon.content.field;
+  const label = usePillLabel(sqon.content.field);
 
   const onRemovePill = useCallback(() => {
     dispatch({
@@ -45,9 +41,7 @@ function NumericalQueryPill({ queryId, sqon }: NumericalPillProps) {
     <QueryPillContainer onRemovePill={onRemovePill}>
       <div className="flex gap-2">
         <div className="flex items-center">
-          <span className="ml-1 mr-0.5 text-xs font-medium">
-            {t(`common.facets.labels.${translationKey}`, { defaultValue: lazyTranslate(sqon.content.field) })}
-          </span>
+          <span className="ml-1 mr-0.5 text-xs font-medium">{label}</span>
           <span className="ml-1 mr-0.5">
             <Operator size={14} type={sqon.op} />
           </span>

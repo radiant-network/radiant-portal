@@ -324,6 +324,12 @@ function GermlineInterpretationDialog({
                     germline_pc_wgs_not_affected={occurrenceExpand?.data?.germline_pc_wgs_not_affected}
                     germline_pn_wgs_not_affected={occurrenceExpand?.data?.germline_pn_wgs_not_affected}
                     germline_pf_wgs_not_affected={occurrenceExpand?.data?.germline_pf_wgs_not_affected}
+                    germline_pc_wxs_affected={occurrenceExpand?.data?.germline_pc_wxs_affected}
+                    germline_pn_wxs_affected={occurrenceExpand?.data?.germline_pn_wxs_affected}
+                    germline_pf_wxs_affected={occurrenceExpand?.data?.germline_pf_wxs_affected}
+                    germline_pc_wxs_not_affected={occurrenceExpand?.data?.germline_pc_wxs_not_affected}
+                    germline_pn_wxs_not_affected={occurrenceExpand?.data?.germline_pn_wxs_not_affected}
+                    germline_pf_wxs_not_affected={occurrenceExpand?.data?.germline_pf_wxs_not_affected}
                     cadd_phred={occurrenceExpand?.data?.cadd_phred}
                     cadd_score={occurrenceExpand?.data?.cadd_score}
                     dann_score={occurrenceExpand?.data?.dann_score}

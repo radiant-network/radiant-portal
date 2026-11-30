@@ -70,7 +70,7 @@ describe('Case Entity - Variants - Germline - SNV - Table - Information displaye
     CaseEntity_Variants_SNV_Table.germline.validations.shouldShowColumnContent('gnomad', data.variantGermline);
   });
 
-  it('Freq.', () => {
+  it('Freq. G (WGS)', () => {
     CaseEntity_Variants_SNV_Table.germline.validations.shouldShowColumnContent('freq', data.variantGermline);
   });
 

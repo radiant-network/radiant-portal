@@ -31,21 +31,21 @@ describe('Case Entity - Variants - Somatic - SNV (TO) - Table - Hyperlinks', () 
     CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowResultsCount(resultCount, false /*beEqual*/);
   });
 
-  it('Freq. TO', () => {
+  it('Freq. TO (WGS)', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.somatic.actions.clickTableCellLink(data.variantSomaticTO, 'freq_to');
     VariantEntity_Patients.validations.shouldHaveTitle(data.variantSomaticTO);
     VariantEntity_Patients.validations.shouldHaveActiveTab();
   });
 
-  it('Freq. TN', () => {
+  it('Freq. TN (WGS)', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.somatic.actions.clickTableCellLink(data.variantSomaticTO, 'freq_tn');
     VariantEntity_Patients.validations.shouldHaveTitle(data.variantSomaticTO);
     VariantEntity_Patients.validations.shouldHaveActiveTab();
   });
 
-  it('Freq. G', () => {
+  it('Freq. G (WGS)', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.somatic.actions.clickTableCellLink(data.variantSomaticTO, 'freq_g');
     VariantEntity_Patients.validations.shouldHaveTitle(data.variantSomaticTO);

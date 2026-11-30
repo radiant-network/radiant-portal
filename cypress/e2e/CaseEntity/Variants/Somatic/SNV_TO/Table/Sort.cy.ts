@@ -35,6 +35,7 @@ describe('Case Entity - Variants - Somatic - SNV (TO) - Table - Sort', () => {
   it('Multiple', () => {
     setupTest();
     CaseEntity_Variants_SNV_Table.somatic.actions.showColumn('ad_ratio');
+    CaseEntity_Variants_SNV_Table.somatic.actions.showColumn('freq_to'); // Freq. TO (WGS) is hidden by default
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('freq_to');
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('ad_ratio');
     CaseEntity_Variants_SNV_Table.somatic.actions.sortColumn('ad_ratio');

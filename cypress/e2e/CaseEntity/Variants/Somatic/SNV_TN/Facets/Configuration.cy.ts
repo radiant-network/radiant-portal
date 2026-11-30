@@ -37,6 +37,11 @@ describe('Case Entity - Variants - Somatic - SNV (TN) - Facets - Configuration',
     CaseEntity_Variants_Facets.somatic.validations.shouldHaveDictionary();
   });
 
+  it('Badge', () => {
+    setupTest();
+    CaseEntity_Variants_Facets.somatic.validations.shouldShowBadges('Frequency');
+  });
+
   it('Tooltip', () => {
     setupTest();
     CaseEntity_Variants_Facets.somatic.validations.shouldHaveTooltip();

@@ -227,6 +227,24 @@ const globalData = {
           count: /\d{1}/,
         },
         {
+          field: 'germline_pf_wxs',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'germline_pf_wxs_affected',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'germline_pf_wxs_not_affected',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
           field: 'gnomad_v3_af',
           value: '0.5',
           op: '<',
@@ -712,6 +730,18 @@ const globalData = {
           count: /\d{1}/,
         },
         {
+          field: 'somatic_pf_to_wxs',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'somatic_pf_tn_wxs',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
           field: 'germline_pf_wgs',
           value: '0.5',
           op: '<',
@@ -725,6 +755,24 @@ const globalData = {
         },
         {
           field: 'germline_pf_wgs_not_affected',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'germline_pf_wxs',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'germline_pf_wxs_affected',
+          value: '0.5',
+          op: '<',
+          count: /\d{1}/,
+        },
+        {
+          field: 'germline_pf_wxs_not_affected',
           value: '0.5',
           op: '<',
           count: /\d{1}/,

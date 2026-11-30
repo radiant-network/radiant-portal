@@ -320,6 +320,12 @@ function SomaticInterpretationDialog({
                     somatic_pc_tn_wgs={occurrenceExpand?.data?.somatic_pc_tn_wgs}
                     somatic_pn_tn_wgs={occurrenceExpand?.data?.somatic_pn_tn_wgs}
                     somatic_pf_tn_wgs={occurrenceExpand?.data?.somatic_pf_tn_wgs}
+                    somatic_pc_to_wxs={occurrenceExpand?.data?.somatic_pc_to_wxs}
+                    somatic_pn_to_wxs={occurrenceExpand?.data?.somatic_pn_to_wxs}
+                    somatic_pf_to_wxs={occurrenceExpand?.data?.somatic_pf_to_wxs}
+                    somatic_pc_tn_wxs={occurrenceExpand?.data?.somatic_pc_tn_wxs}
+                    somatic_pn_tn_wxs={occurrenceExpand?.data?.somatic_pn_tn_wxs}
+                    somatic_pf_tn_wxs={occurrenceExpand?.data?.somatic_pf_tn_wxs}
                     cadd_phred={occurrenceExpand?.data?.cadd_phred}
                     cadd_score={occurrenceExpand?.data?.cadd_score}
                     dann_score={occurrenceExpand?.data?.dann_score}

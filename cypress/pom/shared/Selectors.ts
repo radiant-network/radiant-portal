@@ -26,6 +26,7 @@ export const CommonSelectors = {
   editLineIcon: '[class*="lucide-pencil-line"]',
   expandIcon: '[class*="lucide-chevron-righ"]',
   expandCollapseButton: (text: string) => `[data-cy="expand-collapse-button"]:contains("${text}")`,
+  facetBadge: (id: string) => `[data-cy="facet-badge-${id}"]`,
   facetClearButton: (id: string) => `[data-cy="facet-clear-button-${id}"]`,
   facetDictionaryButton: (id: string) => `[data-cy="facet-dictionary-button-${id}"]`,
   facetHeader: (id: string) => (id ? `[data-cy="facet-header-${id}"]` : `[data-cy^="facet-header-"]`),

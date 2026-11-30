@@ -12,11 +12,44 @@ const panelAggregation = {
   items: [{ key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE }],
 };
 
-/**
- * Facets shared by both somatic SNV cohorts. The analysis defines a single somatic facet set:
- * the facet database carries no TN/TO discriminator, and saved filters are shared between the
- * two sub-tabs, so both must expose the same fields.
- */
+type SequencingType = 'wgs' | 'wxs';
+
+const frequencyFacet = (key: string, badge: SequencingType) => ({
+  key,
+  translation_key: key,
+  type: FilterTypes.NUMERICAL,
+  badge,
+  defaults: {
+    min: 0,
+    max: 100,
+    defaultOperator: RangeOperators.LessThan,
+    defaultMin: 0,
+    defaultMax: 100,
+  },
+});
+
+const networkFrequencyFacets = (sequencingType: SequencingType, withSomatic: boolean) => [
+  ...(withSomatic
+    ? [
+        frequencyFacet(`somatic_pf_to_${sequencingType}`, sequencingType),
+        frequencyFacet(`somatic_pf_tn_${sequencingType}`, sequencingType),
+      ]
+    : []),
+  frequencyFacet(`germline_pf_${sequencingType}`, sequencingType),
+  frequencyFacet(`germline_pf_${sequencingType}_affected`, sequencingType),
+  frequencyFacet(`germline_pf_${sequencingType}_not_affected`, sequencingType),
+];
+
+const myOrganizationFrequencyItems = (withSomatic: boolean) => [
+  {
+    key: 'frequency_divider_my_organization',
+    translation_key: 'frequency_divider_my_organization',
+    type: FilterTypes.DIVIDER,
+  },
+  ...networkFrequencyFacets('wgs', withSomatic),
+  ...networkFrequencyFacets('wxs', withSomatic),
+];
+
 const somaticSNVAggregations = {
   panel: panelAggregation,
   variant: {
@@ -166,71 +199,7 @@ const somaticSNVAggregations = {
   },
   frequency: {
     items: [
-      {
-        key: 'frequency_divider_my_organization',
-        translation_key: 'frequency_divider_my_organization',
-        type: FilterTypes.DIVIDER,
-      },
-      {
-        key: 'somatic_pf_to_wgs',
-        translation_key: 'somatic_pf_to_wgs',
-        type: FilterTypes.NUMERICAL,
-        defaults: {
-          min: 0,
-          max: 100,
-          defaultOperator: RangeOperators.LessThan,
-          defaultMin: 0,
-          defaultMax: 100,
-        },
-      },
-      {
-        key: 'somatic_pf_tn_wgs',
-        translation_key: 'somatic_pf_tn_wgs',
-        type: FilterTypes.NUMERICAL,
-        defaults: {
-          min: 0,
-          max: 100,
-          defaultOperator: RangeOperators.LessThan,
-          defaultMin: 0,
-          defaultMax: 100,
-        },
-      },
-      {
-        key: 'germline_pf_wgs',
-        translation_key: 'germline_pf_wgs',
-        type: FilterTypes.NUMERICAL,
-        defaults: {
-          min: 0,
-          max: 100,
-          defaultOperator: RangeOperators.LessThan,
-          defaultMin: 0,
-          defaultMax: 100,
-        },
-      },
-      {
-        key: 'germline_pf_wgs_affected',
-        translation_key: 'germline_pf_wgs_affected',
-        type: FilterTypes.NUMERICAL,
-        defaults: {
-          min: 0,
-          max: 100,
-          defaultOperator: RangeOperators.LessThan,
-          defaultMin: 0,
-          defaultMax: 100,
-        },
-      },
-      {
-        key: 'germline_pf_wgs_not_affected',
-        translation_key: 'germline_pf_wgs_not_affected',
-        type: FilterTypes.NUMERICAL,
-        defaults: {
-          min: 0,
-          max: 100,
-          defaultOperator: RangeOperators.LessThan,
-          defaultMin: 0,
-          defaultMax: 100,
-        },
-      },
+      ...myOrganizationFrequencyItems(true),
       {
         key: 'frequency_divider_pulic_cohorts',
         translation_key: 'frequency_divider_pulic_cohorts',
@@ -538,47 +507,7 @@ export const includeConfig = {
       },
       frequency: {
         items: [
-          {
-            key: 'frequency_divider_my_organization',
-            translation_key: 'frequency_divider_my_organization',
-            type: FilterTypes.DIVIDER,
-          },
-          {
-            key: 'germline_pf_wgs',
-            translation_key: 'germline_pf_wgs',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-          {
-            key: 'germline_pf_wgs_affected',
-            translation_key: 'germline_pf_wgs_affected',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-          {
-            key: 'germline_pf_wgs_not_affected',
-            translation_key: 'germline_pf_wgs_not_affected',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
+          ...myOrganizationFrequencyItems(false),
           {
             key: 'frequency_divider_pulic_cohorts',
             translation_key: 'frequency_divider_pulic_cohorts',
