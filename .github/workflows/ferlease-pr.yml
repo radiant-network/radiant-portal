@@ -94,11 +94,12 @@ jobs:
             -H 'Content-Type: application/json' \
             -d "{\"attachments\":[{\"title\":\"New Radiant Release : Ticket: ${PR_TITLE}\",\"text\":\"You can find the new release for Radiant at ${URL}\",\"color\":\"good\"}]}"
 
-  # Runs beside the redeploy, so the run in progress stops before the Ferlease changes under it
+  # Runs beside the redeploy, so the run in progress stops before the Ferlease changes under it.
+  # Also on `labeled` and `reopened`: GitHub keeps one pending run per concurrency group, so they can drop the `unlabeled` or `closed` run that would have stopped it.
   cypress-stop:
     if: >
-      ((contains(fromJSON('["synchronize", "closed"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'cypress')) ||
-       (github.event.action == 'unlabeled' && github.event.label.name == 'cypress')) &&
+      ((contains(fromJSON('["synchronize", "reopened", "closed"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'cypress')) ||
+       (contains(fromJSON('["labeled", "unlabeled"]'), github.event.action) && github.event.label.name == 'cypress')) &&
       (startsWith(github.event.pull_request.head.ref, 'feat/') || startsWith(github.event.pull_request.head.ref, 'fix/') ||
        startsWith(github.event.pull_request.head.ref, 'refactor/') || startsWith(github.event.pull_request.head.ref, 'perf/'))
     runs-on: ubuntu-latest
@@ -130,7 +131,9 @@ jobs:
           RELEASE=$(echo "${BRANCH#*/}" | tr '[:upper:]' '[:lower:]')
           case "$ACTION" in
             synchronize) REASON="A new commit was pushed (${HEAD_SHA:0:9})" ;;
+            labeled) REASON="The cypress label was added again" ;;
             unlabeled) REASON="The cypress label was removed" ;;
+            reopened) REASON="The PR was reopened" ;;
             closed) REASON="The PR was closed" ;;
           esac
           bash .github/scripts/stop-cypress-run.sh "ferlease-$RELEASE" "Ferlease - Cypress run stopped ⏹️" "branch: $RELEASE" "$REASON"
