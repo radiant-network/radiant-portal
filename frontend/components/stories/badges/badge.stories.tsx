@@ -3,6 +3,7 @@ import { User } from 'lucide-react';
 import { expect, fn, userEvent } from 'storybook/test';
 
 import { Badge } from '@/components/base/shadcn/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
 
 import { StorySection } from '../story-section';
 
@@ -73,10 +74,11 @@ export const Closable: Story = {
 export const Clickable: Story = {
   args: {
     children: 'Badge',
+    clickable: true,
     onClick: fn(),
   },
   render: args => (
-    <StorySection title="Clickable">
+    <StorySection title="Clickable" description="Hover state and pointer cursor only with the clickable prop.">
       <div className="flex flex-col items-start gap-2">
         {badgeVariants.map((variant, index) => (
           <Badge key={index} variant={variant} {...args}>
@@ -90,6 +92,31 @@ export const Clickable: Story = {
     await userEvent.click(canvas.getByText('default'));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
+};
+
+export const WithTooltip: Story = {
+  args: {
+    children: 'Badge',
+  },
+  render: args => (
+    <StorySection
+      title="With tooltip"
+      description="A badge that only shows a tooltip has no hover state and keeps the default cursor."
+    >
+      <div className="flex flex-col items-start gap-2">
+        {badgeVariants.map((variant, index) => (
+          <Tooltip key={index}>
+            <TooltipTrigger asChild>
+              <Badge variant={variant} {...args}>
+                {variant}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent>Tooltip of the {variant} badge</TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </StorySection>
+  ),
 };
 
 export const WithIcon: Story = {

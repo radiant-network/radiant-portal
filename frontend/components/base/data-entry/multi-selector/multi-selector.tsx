@@ -393,7 +393,7 @@ function MultiSelector({
           })}
           {selected.length > visibleBadgesCount && (
             <Badge
-              className="cursor-pointer"
+              clickable
               onClick={e => {
                 e.stopPropagation();
                 setShowHiddenBadgesDropdown(true);
