@@ -592,6 +592,34 @@ func Test_PcxOrgsForPatientKey_OrganizationOfThePatient(t *testing.T) {
 	})
 }
 
+func Test_PcxPatients_TenantWithoutPcxViewsHasNoPatient(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewPcxPatientsRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		query, err := types.NewListQueryFromCriteria(types.PcxPatientsQueryConfig, nil, nil, &types.Pagination{Limit: 10}, nil)
+		require.NoError(t, err)
+		patients, count, err := repo.SearchPatients(t.Context(), query)
+		require.NoError(t, err)
+		assert.Equal(t, int64(0), count)
+		assert.Equal(t, []types.PatientListItem{}, patients)
+
+		filters, err := repo.GetPatientsFilters(t.Context())
+		require.NoError(t, err)
+		assert.Empty(t, filters.CnsDiagnosisCategory)
+		assert.Empty(t, filters.OrganizationCode)
+
+		results, err := repo.AutocompletePatients(t.Context(), "mrn", 10)
+		require.NoError(t, err)
+		assert.Equal(t, []types.AutocompleteResult{}, results)
+
+		orgs, err := repo.OrgsForPatientKey(t.Context(), pcxPatientKey("1"))
+		require.NoError(t, err)
+		assert.Empty(t, orgs)
+
+		assert.Nil(t, getPcxPatient(t, env, pcxPatientKey("1")))
+	})
+}
+
 func Test_PcxOrgsForPatientKey_UnknownKeyHasNone(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "pcx_patients"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewPcxPatientsRepository(database.StarrocksDB{DB: env.Starrocks})

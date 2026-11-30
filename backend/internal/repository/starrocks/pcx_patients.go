@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/radiant-network/radiant-api/internal/database"
@@ -24,6 +25,21 @@ type PcxPatientsRepository struct {
 
 func NewPcxPatientsRepository(db database.StarrocksDB) *PcxPatientsRepository {
 	return &PcxPatientsRepository{db: db.DB}
+}
+
+var pcxViewMissingWarned sync.Map
+
+// pcxViewMissing reports that the tenant lacks view, read as no patient: a tenant without PCX data has none. The
+// warning, once per tenant and process, is the only sign left of a PCX tenant whose views were never loaded.
+func pcxViewMissing(ctx context.Context, err error, view types.Table) bool {
+	if !isUnknownTable(err, view.Name) {
+		return false
+	}
+	tenant, _ := types.TenantFromContext(ctx)
+	if _, warned := pcxViewMissingWarned.LoadOrStore(tenant, true); !warned {
+		slog.WarnContext(ctx, "PCX view missing, read as no patient", slog.String("tenant", tenant), slog.Any("error", err))
+	}
+	return true
 }
 
 type pcxPatientListRow struct {
@@ -54,6 +70,9 @@ func (r *PcxPatientsRepository) SearchPatients(ctx context.Context, query types.
 
 	rows := []pcxPatientListRow{}
 	if err := tx.Find(&rows).Error; err != nil {
+		if pcxViewMissing(ctx, err, types.PcxPatientListTable) {
+			return []types.PatientListItem{}, 0, nil
+		}
 		return nil, 0, fmt.Errorf("error searching patients: %w", err)
 	}
 
@@ -87,6 +106,9 @@ func (r *PcxPatientsRepository) AutocompletePatients(ctx context.Context, prefix
 			escaped+"%", "% "+escaped+"%").
 		Order("value asc, type asc").Limit(limit)
 	if err := tx.Find(&results).Error; err != nil {
+		if pcxViewMissing(ctx, err, types.PcxDemographicsTable) {
+			return []types.AutocompleteResult{}, nil
+		}
 		return nil, fmt.Errorf("error autocompleting patients: %w", err)
 	}
 	return results, nil
@@ -139,9 +161,15 @@ func (r *PcxPatientsRepository) GetPatientsFilters(ctx context.Context) (*types.
 		array_agg(DISTINCT u.agent) AS chemotherapy_agents,
 		array_agg(DISTINCT [organization_code, organization_name]) AS organizations`, booleanFilterSQL("got_radiation_ever")))
 	if err := tx.Scan(&arrays).Error; err != nil {
+		if pcxViewMissing(ctx, err, types.PcxPatientListTable) {
+			return pcxPatientFilters(pcxPatientFilterArrays{})
+		}
 		return nil, fmt.Errorf("error fetching patient filters: %w", err)
 	}
+	return pcxPatientFilters(arrays)
+}
 
+func pcxPatientFilters(arrays pcxPatientFilterArrays) (*types.PatientFilters, error) {
 	filters := types.PatientFilters{AgeAtInitialDxGroup: []types.FiltersValue{}}
 	for _, group := range ageAtInitialDxGroups {
 		filters.AgeAtInitialDxGroup = append(filters.AgeAtInitialDxGroup, types.FiltersValue{Key: group})
@@ -246,6 +274,9 @@ func (r *PcxPatientsRepository) patientIdentifier(ctx context.Context, patientKe
 	tx := r.db.WithContext(ctx).Table(types.PcxPatientKeyTable.TenantQualifiedName(ctx)).
 		Select("organization_code, patient_id_type, patient_id").Where("patient_key = ?", patientKey).Limit(1)
 	if err := tx.Find(&rows).Error; err != nil {
+		if pcxViewMissing(ctx, err, types.PcxPatientKeyTable) {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("error fetching patient key: %w", err)
 	}
 	if len(rows) == 0 {
