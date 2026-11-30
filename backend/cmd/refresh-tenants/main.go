@@ -1,8 +1,8 @@
-// Command refresh-tenants re-applies the derived StarRocks + Ranger configuration for
-// every tenant — or one with -code — after a schema or policy change. It refreshes the
-// per-tenant StarRocks views, creates or refreshes each tenant's gene panel MV, AND the
-// global Ranger PII-masking policies (self-access + row-filter on auth.pii_grant, patient
-// column masks) plus each tenant role's nesting under the masking-subject marker.
+// Command refresh-tenants re-applies the derived Postgres, StarRocks and Ranger configuration
+// for every tenant — or one with -code — after a schema or policy change. It adds the default
+// roles and actions a tenant lacks, refreshes the per-tenant StarRocks views, creates or
+// refreshes each tenant's gene panel MV, AND the global Ranger PII-masking policies
+// (self-access + row-filter on auth.pii_grant, patient column masks) plus each tenant role's nesting under the masking-subject marker.
 // Idempotent, control-plane only.
 //
 // Unlike the API-startup view refresh (cmd/api/view_refresh.go), this needs Ranger admin
@@ -52,13 +52,26 @@ func main() {
 
 	codes := []string{*code}
 	if *code != "" {
+		if err := types.ValidateTenantCode(*code); err != nil {
+			fatal("invalid tenant code", err)
+		}
+	} else if codes, err = tenants.ListTenants(ctx); err != nil {
+		fatal("list tenants", err)
+	}
+
+	if err := service.SeedAllDefaultRoles(ctx, tenants, codes); err != nil {
+		fatal("seed default roles", err)
+	}
+	slog.Info("seeded default roles", slog.Any("codes", codes))
+
+	if *code != "" {
 		refreshOne(ctx, tenants, views, *code)
 	} else {
-		codes, err = service.RefreshAllTenantViews(ctx, tenants, views)
+		refreshed, err := service.RefreshAllTenantViews(ctx, tenants, views)
 		if err != nil {
 			fatal("refresh all views", err)
 		}
-		slog.Info("refreshed tenant views", slog.Int("tenants", len(codes)), slog.Any("codes", codes))
+		slog.Info("refreshed tenant views", slog.Int("tenants", len(refreshed)), slog.Any("codes", refreshed))
 		if err := service.EnsureAllGenePanelMVs(ctx, views, codes); err != nil {
 			fatal("ensure gene panel mvs", err)
 		}
@@ -72,9 +85,6 @@ func main() {
 }
 
 func refreshOne(ctx context.Context, tenants *postgres.TenantRepository, views *starrocks.StarrocksTenantRepository, code string) {
-	if err := types.ValidateTenantCode(code); err != nil {
-		fatal("invalid tenant code", err)
-	}
 	if err := views.EnsureAuthDatabase(ctx); err != nil {
 		fatal("ensure auth database", err)
 	}
