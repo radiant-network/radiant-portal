@@ -57,6 +57,13 @@ function getPatientExplorationColumns(t: TFunction<string, undefined>) {
       size: 180,
       minSize: 100,
     }),
+    columnHelper.accessor(row => row.cns_diagnosis_category, {
+      id: 'cns_diagnosis_category',
+      cell: info => info.getValue(),
+      header: t('patient_exploration.columns.cns_diagnosis_category'),
+      size: 180,
+      minSize: 100,
+    }),
     columnHelper.accessor(row => row.vital_status, {
       id: 'vital_status',
       cell: info => <VitalStatusCell value={info.getValue()} />,
@@ -85,6 +92,7 @@ const defaultSettings = createColumnSettings([
     visible: true,
     label: 'patient_exploration.columns.cns_integrated_diagnosis',
   },
+  { id: 'cns_diagnosis_category', visible: true, label: 'patient_exploration.columns.cns_diagnosis_category' },
   { id: 'vital_status', visible: true, label: 'patient_exploration.columns.vital_status' },
   { id: 'survival', visible: true, label: 'patient_exploration.columns.survival' },
 ]);

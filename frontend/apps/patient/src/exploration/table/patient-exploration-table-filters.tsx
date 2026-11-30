@@ -25,9 +25,10 @@ const CRITERIAS = {
   vital_status: { key: 'vital_status', weight: 1, visible: true },
   organization_code: { key: 'organization_code', weight: 2, visible: true },
   cns_integrated_diagnosis: { key: 'cns_integrated_diagnosis', weight: 3, visible: true },
-  age_at_initial_dx_group: { key: 'age_at_initial_dx_group', weight: 4, visible: true },
-  chemotherapy_agents: { key: 'chemotherapy_agents', weight: 5, visible: true },
-  got_radiation_ever: { key: 'got_radiation_ever', weight: 6, visible: true },
+  cns_diagnosis_category: { key: 'cns_diagnosis_category', weight: 4, visible: true },
+  age_at_initial_dx_group: { key: 'age_at_initial_dx_group', weight: 5, visible: true },
+  chemotherapy_agents: { key: 'chemotherapy_agents', weight: 6, visible: true },
+  got_radiation_ever: { key: 'got_radiation_ever', weight: 7, visible: true },
   diagnosis_type_cohort: { key: 'diagnosis_type_cohort', visible: false },
 };
 
@@ -47,6 +48,7 @@ export const FILTER_DEFAULTS: StringArrayRecord = {
   vital_status: [],
   organization_code: [],
   cns_integrated_diagnosis: [],
+  cns_diagnosis_category: [],
   age_at_initial_dx_group: [],
   chemotherapy_agents: [],
   got_radiation_ever: [],
@@ -112,6 +114,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria }: FiltersGroupFor
           };
         case 'organization_code':
         case 'cns_integrated_diagnosis':
+        case 'cns_diagnosis_category':
         case 'chemotherapy_agents':
           return {
             ...baseOption,
