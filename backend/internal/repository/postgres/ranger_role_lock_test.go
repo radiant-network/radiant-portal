@@ -12,17 +12,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_RangerRoleLocker_SameRole_WaitsForUnlock(t *testing.T) {
+func Test_RangerRoleLocker_SameRole_WaitsForUnlockUpToTheWaitLimit(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
 		locker := NewRangerRoleLocker(database.PostgresDB{DB: env.Postgres})
+		locker.wait = 300 * time.Millisecond
 		role := fmt.Sprintf("locktest_%d", time.Now().UnixNano())
 		unlock, err := locker.LockRole(t.Context(), role)
 		require.NoError(t, err)
 
-		waiting, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
-		defer cancel()
-		_, err = locker.LockRole(waiting, role)
-		assert.Error(t, err, "the second lock must wait for the first one")
+		_, err = locker.LockRole(t.Context(), role)
+		assert.ErrorIs(t, err, context.DeadlineExceeded, "the second lock must wait for the first one, then give up")
 
 		unlock()
 		unlockAgain, err := locker.LockRole(t.Context(), role)
