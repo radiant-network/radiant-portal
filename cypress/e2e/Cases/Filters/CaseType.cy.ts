@@ -14,11 +14,11 @@ describe('Cases - Filters - Case Type', () => {
     CasesTable_Filters.validations.shouldRequestOnFilterSelect('case_type');
   });
 
-  it('Family germline', () => {
+  it('Germline family', () => {
     setupTest();
     CasesTable_Filters.actions.openFilter('case_type');
     CasesTable_Filters.actions.selectOption('case_type', 'germline_family');
-    CasesTable.validations.shouldHaveValueOnEveryRow('Family germline', 'type');
+    CasesTable.validations.shouldHaveValueOnEveryRow('Germline family', 'type');
   });
 
   it('Somatic', () => {
