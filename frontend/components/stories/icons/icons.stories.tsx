@@ -11,6 +11,7 @@ import LessThanOperatorIcon from '@/components/base/icons/less-than-operator-ico
 import LessThanOrEqualOperatorIcon from '@/components/base/icons/less-than-or-equal-operator-icon';
 import NotInOperatorIcon from '@/components/base/icons/not-in-operator-icon';
 import PedigreeFemaleAffectedIcon from '@/components/base/icons/pedigree-female-affected-icon';
+import PedigreeFemaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-female-affected-not-sequenced-icon';
 import PedigreeFemaleCarrierIcon from '@/components/base/icons/pedigree-female-carrier-icon';
 import PedigreeFemaleDeceasedIcon from '@/components/base/icons/pedigree-female-deceased-icon';
 import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-female-not-affected-icon';
@@ -18,6 +19,7 @@ import PedigreeFemaleNotSequencedIcon from '@/components/base/icons/pedigree-fem
 import PedigreeFemaleProbandAffectedIcon from '@/components/base/icons/pedigree-female-proband-affected-icon';
 import PedigreeFemaleProbandIcon from '@/components/base/icons/pedigree-female-proband-icon';
 import PedigreeMaleAffectedIcon from '@/components/base/icons/pedigree-male-affected-icon';
+import PedigreeMaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-male-affected-not-sequenced-icon';
 import PedigreeMaleCarrierIcon from '@/components/base/icons/pedigree-male-carrier-icon';
 import PedigreeMaleDeceasedIcon from '@/components/base/icons/pedigree-male-deceased-icon';
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
@@ -25,6 +27,7 @@ import PedigreeMaleNotSequencedIcon from '@/components/base/icons/pedigree-male-
 import PedigreeMaleProbandAffectedIcon from '@/components/base/icons/pedigree-male-proband-affected-icon';
 import PedigreeMaleProbandIcon from '@/components/base/icons/pedigree-male-proband-icon';
 import PedigreeUnknownAffectedIcon from '@/components/base/icons/pedigree-unknown-affected-icon';
+import PedigreeUnknownAffectedNotSequencedIcon from '@/components/base/icons/pedigree-unknown-affected-not-sequenced-icon';
 import PedigreeUnknownCarrierIcon from '@/components/base/icons/pedigree-unknown-carrier-icon';
 import PedigreeUnknownDeceasedIcon from '@/components/base/icons/pedigree-unknown-deceased-icon';
 import PedigreeUnknownNotAffectedIcon from '@/components/base/icons/pedigree-unknown-not-affected-icon';
@@ -114,6 +117,11 @@ export const Default: Story = {
               <IconDisplay icon={PedigreeMaleProbandIcon} title="Male Proband" args={args} />
               <IconDisplay icon={PedigreeMaleProbandAffectedIcon} title="Male Proband Affected" args={args} />
               <IconDisplay icon={PedigreeMaleNotSequencedIcon} title="Male Not Sequenced" args={args} />
+              <IconDisplay
+                icon={PedigreeMaleAffectedNotSequencedIcon}
+                title="Male Affected Not Sequenced"
+                args={args}
+              />
             </div>
             <div className="grid grid-cols-12 gap-2">
               <IconDisplay icon={PedigreeFemaleAffectedIcon} title="Female Affected" args={args} />
@@ -123,6 +131,11 @@ export const Default: Story = {
               <IconDisplay icon={PedigreeFemaleProbandIcon} title="Female Proband" args={args} />
               <IconDisplay icon={PedigreeFemaleProbandAffectedIcon} title="Female Proband Affected" args={args} />
               <IconDisplay icon={PedigreeFemaleNotSequencedIcon} title="Female Not Sequenced" args={args} />
+              <IconDisplay
+                icon={PedigreeFemaleAffectedNotSequencedIcon}
+                title="Female Affected Not Sequenced"
+                args={args}
+              />
             </div>
             <div className="grid grid-cols-12 gap-2">
               <IconDisplay icon={PedigreeUnknownAffectedIcon} title="Unknown Affected" args={args} />
@@ -132,6 +145,11 @@ export const Default: Story = {
               <IconDisplay icon={PedigreeUnknownProbandIcon} title="Unknown Proband" args={args} />
               <IconDisplay icon={PedigreeUnknownProbandAffectedIcon} title="Unknown Proband Affected" args={args} />
               <IconDisplay icon={PedigreeUnknownNotSequencedIcon} title="Unknown Not Sequenced" args={args} />
+              <IconDisplay
+                icon={PedigreeUnknownAffectedNotSequencedIcon}
+                title="Unknown Affected Not Sequenced"
+                args={args}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
               Failed check: the same icons with the text-destructive class (currentColor fill).
