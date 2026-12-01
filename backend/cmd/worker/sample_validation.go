@@ -34,6 +34,7 @@ const (
 	// SAMPLE-011 was "fetus does not belong to this patient". Resolving submitter_fetus_id against
 	// the mother made it unreachable: an unrelated key is simply not found. Not reused, so an old
 	// report stays readable.
+	SampleParentLoopCode = "SAMPLE-012"
 )
 
 type SampleKey struct {
@@ -120,14 +121,47 @@ func (r *SampleValidationRecord) validateExistingSampleInDb(existingSample *type
 
 func (r *SampleValidationRecord) validateExistingParentSampleInDb(existingParentSample *types.Sample) {
 	fieldName := "submitter_parent_sample_id"
-	path := r.getFormattedPath(fieldName)
 	if existingParentSample != nil {
 		if existingParentSample.PatientID != r.PatientId {
-			message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Invalid parent sample %s for this sample.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
-			r.AddErrors(message, SampleInvalidPatientForParentSampleCode, path)
+			r.addInvalidParentPatientError()
 		} else {
 			validateIsDifferentExistingSampleField(r, fieldName, existingParentSample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
 		}
+	}
+}
+
+func (r *SampleValidationRecord) addInvalidParentPatientError() {
+	fieldName := "submitter_parent_sample_id"
+	message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Invalid parent sample %s for this sample.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
+	r.AddErrors(message, SampleInvalidPatientForParentSampleCode, r.getFormattedPath(fieldName))
+}
+
+func (r *SampleValidationRecord) validateParentSampleInBatchPatient(patient *types.Patient, parentPatient *types.Patient) {
+	if patient == nil || parentPatient == nil {
+		return
+	}
+	if patient.ID != parentPatient.ID {
+		r.addInvalidParentPatientError()
+	}
+}
+
+func (r *SampleValidationRecord) validateNoParentLoop(samples map[SampleKey]*types.SampleBatch) {
+	self := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId.String())
+	key := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterParentSampleId.String())
+	visited := make(map[SampleKey]bool)
+	for !visited[key] {
+		if key == self {
+			fieldName := "submitter_parent_sample_id"
+			message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Sample %s is its own parent or ancestor.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterSampleId)
+			r.AddErrors(message, SampleParentLoopCode, r.getFormattedPath(fieldName))
+			return
+		}
+		visited[key] = true
+		parent, inBatch := samples[key]
+		if !inBatch || parent.SubmitterParentSampleId == "" {
+			return
+		}
+		key = getSampleKey(parent.SampleOrganizationCode, parent.SubmitterParentSampleId.String())
 	}
 }
 
@@ -239,9 +273,11 @@ func insertSampleRecords(ctx context.Context, records []*SampleValidationRecord,
 					OrganizationCode:  record.Sample.SampleOrganizationCode,
 					SubmitterSampleId: record.Sample.SubmitterParentSampleId.String(),
 				}
-				if parentId, exists := createdSamples[parentKey]; exists {
-					parentSampleId = &parentId
+				parentId, exists := createdSamples[parentKey]
+				if !exists {
+					return fmt.Errorf("parent sample %s of sample (%s / %s) was not created before it", record.Sample.SubmitterParentSampleId, record.Sample.SampleOrganizationCode, record.Sample.SubmitterSampleId)
 				}
+				parentSampleId = &parentId
 			}
 
 			sample := types.Sample{
@@ -449,11 +485,19 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 
 				if existingParentSample == nil {
 					// 8. If parent sample does not exist in DB, check if it exists in the current batch
-					_, parentSampleIsInBatch := samplesMap[SampleKey{
+					parentInBatch, parentSampleIsInBatch := samplesMap[SampleKey{
 						OrganizationCode:  sample.SampleOrganizationCode,
 						SubmitterSampleId: sample.SubmitterParentSampleId.String(),
 					}]
 					record.validateExistingParentSampleInBatch(parentSampleIsInBatch)
+					if parentSampleIsInBatch {
+						record.validateNoParentLoop(samplesMap)
+						parentPatient, parentPatientErr := cache.GetPatientByOrgCodeAndSubmitterPatientId(ctx, parentInBatch.PatientOrganizationCode, parentInBatch.SubmitterPatientId.String(), tenantCode)
+						if parentPatientErr != nil {
+							return nil, fmt.Errorf("error getting patient of parent sample: %w", parentPatientErr)
+						}
+						record.validateParentSampleInBatchPatient(patient, parentPatient)
+					}
 				} else {
 					// Parent sample exists in DB, set the parent sample ID
 					record.ParentSampleId = &existingParentSample.ID
