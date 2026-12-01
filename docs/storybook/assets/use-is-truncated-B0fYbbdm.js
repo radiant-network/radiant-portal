@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{t}from"./react-Cva3sfk7.js";function n(e,t){let[n,i]=(0,r.useState)(!1);return(0,r.useEffect)(()=>{let t=e.current;if(!t)return;let n=()=>i(t.scrollWidth>t.clientWidth);n();let r=new ResizeObserver(n);return r.observe(t),()=>r.disconnect()},[e,t]),n}var r;function i(){return(i=e((()=>{r=t()})))()}export{n,i as t};
