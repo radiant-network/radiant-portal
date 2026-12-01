@@ -114,7 +114,7 @@ export function useTableGetPreferenceEffect({
 
   useEffect(
     () => () => {
-      mutate(cacheId, fetcher, { revalidate: true });
+      mutate(cacheId, fetcher, { revalidate: true, throwOnError: false });
     },
     [],
   );
@@ -175,7 +175,7 @@ export function useTableUpdatePreferenceEffect({
   columnVisibility,
   pagination,
 }: useTableStateObserverProps) {
-  const { trigger } = useSWRMutation(`data-table-post-${id}`, postUserPreference);
+  const { trigger } = useSWRMutation(`data-table-post-${id}`, postUserPreference, { throwOnError: false });
 
   useEffect(() => {
     const handler = setTimeout(() => {

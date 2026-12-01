@@ -39,6 +39,7 @@ const config: PortalConfig = {
   },
   portal: {
     name: '',
+    default_language: 'en',
     navigation: {},
   },
   somatic_snv_to_occurrence: {

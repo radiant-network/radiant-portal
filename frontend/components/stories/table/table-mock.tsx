@@ -1,8 +1,8 @@
 /* eslint-disable no-use-before-define */
-import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import uniqBy from 'lodash/uniqBy';
 
 import NumberCell from '@/components/base/data-table/cells/number-cell';
+import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
 
 export type TableMockData = {
@@ -62,7 +62,7 @@ export const mockDefaultColumnSettings = createColumnSettings([
   {
     id: 'visits',
     visible: true,
-    label: 'firstName',
+    label: 'Visits',
   },
   {
     id: 'status',

@@ -1,6 +1,7 @@
 import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useCreateAtom, useSelector } from '@tanstack/react-store';
 import {
+  aggregationFns,
   type CellContext,
   type Column,
   type ColumnDef,
@@ -142,6 +143,8 @@ export const features = tableFeatures({
   filteredRowModel: createFilteredRowModel(),
   expandedRowModel: createExpandedRowModel(),
   groupedRowModel: createGroupedRowModel(),
+  // aggregation functions resolved by name (aggregationFn: 'sum', 'mean', …) on grouped rows
+  aggregationFns,
   paginatedRowModel: createPaginatedRowModel(),
   columnMeta: metaHelper<TableColumnMeta>(),
 });
@@ -1163,6 +1166,10 @@ function DataTable<T extends RowData>({
           </div>
         </div>
       </div>
+
+      <span role="status" className="sr-only">
+        {tableState === DataTableState.LOADING ? t('a11y.data_table.loading') : ''}
+      </span>
 
       {/* Skeleton */}
       {tableState === DataTableState.LOADING && (

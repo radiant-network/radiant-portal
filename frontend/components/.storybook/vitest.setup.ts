@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { afterEach, beforeAll, expect } from 'vitest';
 import { page } from 'vitest/browser';
+import '@fontsource-variable/inter';
 import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
 import { type Decorator, setProjectAnnotations } from '@storybook/react-vite';
 import * as projectAnnotations from './preview';
@@ -39,9 +40,37 @@ disableMotion.textContent =
   '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }';
 document.head.appendChild(disableMotion);
 
+// The design font, bundled: the system fallback differs between machines (in Docker, a centered ellipsis).
+const designFont = document.createElement('style');
+designFont.textContent = "body { font-family: 'Inter Variable', sans-serif; }";
+document.head.appendChild(designFont);
+
 const settle = async () => {
   await document.fonts.ready;
   await new Promise(requestAnimationFrame);
+};
+
+const DARK_THEME_CLASS = 'dark';
+
+/** Captures the story in the light theme, then in the dark theme; both run even when the first one fails. */
+const captureBothThemes = async (root: ReturnType<typeof page.elementLocator>, name: string) => {
+  const errors: unknown[] = [];
+  const capture = async (reference: string) => {
+    await settle();
+    await expect
+      .element(root)
+      .toMatchScreenshot(reference)
+      .catch(error => errors.push(error));
+  };
+
+  await capture(name);
+  document.documentElement.classList.add(DARK_THEME_CLASS);
+  try {
+    await capture(`${name}-dark`);
+  } finally {
+    document.documentElement.classList.remove(DARK_THEME_CLASS);
+  }
+  if (errors.length) throw errors[0];
 };
 
 afterEach(async context => {
@@ -55,8 +84,7 @@ afterEach(async context => {
   const viewports = Object.entries(screenshot?.viewports ?? {});
 
   if (!viewports.length) {
-    await settle();
-    await expect.element(root).toMatchScreenshot(storyId);
+    await captureBothThemes(root, storyId);
     return;
   }
 
@@ -64,8 +92,7 @@ afterEach(async context => {
   try {
     for (const [name, [width, height]] of viewports) {
       await page.viewport(width, height);
-      await settle();
-      await expect.element(root).toMatchScreenshot(`${storyId}-${name}`);
+      await captureBothThemes(root, `${storyId}-${name}`);
     }
   } finally {
     await page.viewport(...initial);

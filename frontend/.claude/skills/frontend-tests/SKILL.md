@@ -57,7 +57,7 @@ export const Variants: Story = {
 export const French: Story = { ...Default, globals: { locale: 'fr' }, play: /* French labels */ };
 ```
 
-- Every story with the `vitest` tag gets a screenshot after its `play` (`.storybook/vitest.setup.ts`), framed on the component.
+- Every story with the `vitest` tag gets a screenshot after its `play` (`.storybook/vitest.setup.ts`), framed on the component, in the light theme and again in the dark theme (`dark` class on `<html>`, reference `…-dark`). Every capture has its dark twin, including each viewport.
 - Every story with the `vitest` tag must pass axe: the test run sets `a11y.test: 'error'` with the `color-contrast` rule off (theme palette, not fixable per component); names, roles and keyboard rules still apply. Fix a violation in the component (see `frontend/docs/accessibility.md`), never by weakening the test. `parameters: { a11y: { test: 'todo' } }` on a story is a last resort, with a one-line `TODO:` giving the reason.
 - Every story whose assertions read translated text gets a `…French` twin (spread the English story, add `globals: { locale: 'fr' }`) asserting the French text, as in `analysis-type-code-badge.stories.tsx`. Text set by a `useEffect` after the locale switch needs `findBy…` or `waitFor`. Browser tests that only check a request stay in one language.
 - When a translation changes on purpose, update the tests that assert the old text in the same PR (`grep` the old text in `components/stories` and `apps`), and re-run the screenshot update if it is visible in a capture.
@@ -120,7 +120,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 | `npm run test:unit`   | The `unit` project only, in Node, without Docker                                             |
 | `npm run test:update` | Same as `npm test`, and (re)writes the reference screenshots                                 |
 
-`npm test` takes Vitest arguments: `npm test -- --project browser`, `npm test -- <file name part>`. The JUnit report and the failure captures go to `test-results/vitest/` at the portal root. Reference screenshots come only from the Docker image, so that a capture never depends on the host OS.
+`npm test` takes Vitest arguments: `npm test -- --project browser`, `npm test -- <file name part>`. The JUnit report and the failure captures go to `test-results/vitest/` at the portal root. Reference screenshots, light and dark, come only from the Docker image, so that a capture never depends on the host OS.
 
 ## Known pitfalls
 

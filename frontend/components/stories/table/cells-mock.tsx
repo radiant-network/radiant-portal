@@ -54,7 +54,7 @@ import TextCell from '@/components/base/data-table/cells/text-cell';
 import TextListCell from '@/components/base/data-table/cells/text-list-cell';
 import TextTooltipCell from '@/components/base/data-table/cells/text-tooltip-cell';
 import ZygosityCell from '@/components/base/data-table/cells/zygosity-cell';
-import { createAppColumnHelper } from '@/components/base/data-table/data-table';
+import { createAppColumnHelper, type TableColumnDef } from '@/components/base/data-table/data-table';
 import { createColumnSettings } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import AnchorLink from '@/components/base/navigation/anchor-link';
@@ -326,7 +326,7 @@ export const firstSetCellColumns = [
     cell: info => <BooleanCell value={info.getValue() ?? false} />,
     header: 'BooleanCell',
   }),
-];
+] as TableColumnDef<BaseCellMockData, any>[];
 
 export const firstSetCellData = [
   {
@@ -1174,7 +1174,7 @@ export const applicationFirstSetCellColumns = [
       </TooltipHeader>
     ),
   }),
-];
+] as TableColumnDef<BaseCellMockData, any>[];
 
 export const applicationCellData = [
   {

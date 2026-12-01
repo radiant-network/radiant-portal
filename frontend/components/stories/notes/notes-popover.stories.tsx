@@ -45,6 +45,7 @@ const config: PortalConfig = {
   },
   portal: {
     name: '',
+    default_language: 'en',
     navigation: {},
   },
 };

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { UniqueIdentifier } from '@dnd-kit/core';
 
 import { Checkbox } from '@/components/base/shadcn/checkbox';
@@ -16,15 +17,21 @@ type VisibilityColumnSettingProps = {
  */
 function VisibilityColumnSetting({ id, label, checked, handleCheckboxChange }: VisibilityColumnSettingProps) {
   const { t } = useI18n();
+  const checkboxId = useId();
   return (
     <>
       <Checkbox
+        id={checkboxId}
         checked={checked}
         onCheckedChange={value => {
           handleCheckboxChange(id as string, !!value);
         }}
       />
-      {label && <label className="flex pl-[4px] text-[15px] leading-none">{t(label)}</label>}
+      {label && (
+        <label htmlFor={checkboxId} className="flex pl-[4px] text-[15px] leading-none">
+          {t(label)}
+        </label>
+      )}
     </>
   );
 }

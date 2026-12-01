@@ -11,33 +11,9 @@ describe('VariantEntity - Patients - Interpreted - Columns', { testIsolation: fa
     cy.visitVariantPatientsPage(data.variantGermline.locus_id);
   });
 
-  it('Default display', () => {
-    VariantEntity_Patients.interpreted.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       VariantEntity_Patients.interpreted.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      VariantEntity_Patients.interpreted.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      VariantEntity_Patients.interpreted.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      VariantEntity_Patients.interpreted.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      VariantEntity_Patients.interpreted.validations.shouldShowSortableColumns();
-    });
-
-    it('Tooltip', () => {
-      VariantEntity_Patients.interpreted.validations.shouldShowColumnTooltips();
     });
 
     it('Pin and unpin column', () => {

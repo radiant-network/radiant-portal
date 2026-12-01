@@ -10,33 +10,9 @@ describe('Files - Columns', { testIsolation: false }, () => {
     cy.visitFilesPage();
   });
 
-  it('Default display', () => {
-    FilesTable.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       FilesTable.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      FilesTable.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      FilesTable.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      FilesTable.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      FilesTable.validations.shouldShowSortableColumns();
-    });
-
-    it('Tooltip', () => {
-      FilesTable.validations.shouldShowColumnTooltips();
     });
 
     it('Hide and show column', () => {

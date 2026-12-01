@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CellContext, HeaderContext, RowSelectionState } from '@tanstack/react-table';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { SavedFilterType } from '@/api/api';
 import RowSelectionCell from '@/components/base/data-table/cells/row-selection-cell';
@@ -15,6 +16,23 @@ import { StorySection } from '../story-section';
 import { data, type TableMockData } from './table-mock';
 
 const columnHelper = createAppColumnHelper<TableMockData>();
+
+const COLUMN_LABELS = ['First Name', 'Last Name', 'Age', 'Visits', 'Status', 'Profile Progress'];
+
+const headerRows = (canvasElement: HTMLElement) => Array.from(canvasElement.querySelectorAll('thead tr'));
+const headerLabels = (row: Element) => Array.from(row.querySelectorAll('th')).map(th => th.textContent?.trim());
+const bodyRows = (canvasElement: HTMLElement) => Array.from(canvasElement.querySelectorAll('tbody tr'));
+const scrollContainer = (canvasElement: HTMLElement) => within(canvasElement).getByRole('status').parentElement!;
+
+/** Every column in order, every row, and none of the DataTable actions: no pinning, no sorting. */
+async function expectPlainTable(canvasElement: HTMLElement) {
+  await within(canvasElement).findByText('tanner');
+  await expect(headerLabels(headerRows(canvasElement)[0])).toEqual(COLUMN_LABELS);
+  await expect(bodyRows(canvasElement)).toHaveLength(data.length);
+  await expect(within(canvasElement).queryAllByRole('button')).toHaveLength(0);
+  await expect(canvasElement.querySelector('thead th[data-cy^="pinned"]')).toBeNull();
+  await expect(within(canvasElement).getByRole('status')).toBeEmptyDOMElement();
+}
 
 const config: PortalConfig = {
   variant_entity: {
@@ -51,6 +69,7 @@ const config: PortalConfig = {
   },
   portal: {
     name: '',
+    default_language: 'en',
     navigation: {},
   },
 };
@@ -58,6 +77,7 @@ const config: PortalConfig = {
 const meta = {
   title: 'Components/Display Table',
   component: DisplayTable,
+  tags: ['vitest'],
   args: {
     data,
     columns: [
@@ -94,6 +114,9 @@ const meta = {
       </BrowserRouter>
     ),
   ],
+  parameters: {
+    screenshot: { fullWidth: true },
+  },
 } satisfies Meta<typeof DisplayTable>;
 
 export default meta;
@@ -107,6 +130,11 @@ export const Default: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await expectPlainTable(canvasElement);
+    await expect(scrollContainer(canvasElement).style.maxHeight).not.toBe('');
+    await expect(within(canvasElement).queryByRole('region')).toBeNull();
+  },
 };
 
 export const Borderless: Story = {
@@ -118,6 +146,10 @@ export const Borderless: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await expectPlainTable(canvasElement);
+    await expect(canvasElement.querySelector('table')).not.toHaveClass('border-collapse');
+  },
 };
 
 export const Border: Story = {
@@ -129,6 +161,10 @@ export const Border: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await expectPlainTable(canvasElement);
+    await expect(canvasElement.querySelector('table')).toHaveClass('border-collapse');
+  },
 };
 
 export const FullHeight: Story = {
@@ -143,6 +179,12 @@ export const FullHeight: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await expectPlainTable(canvasElement);
+    await expect(scrollContainer(canvasElement).style.maxHeight).toBe('');
+    await expect(within(canvasElement).queryByRole('region')).toBeNull();
+    await expect(scrollContainer(canvasElement)).not.toHaveAttribute('tabindex');
+  },
 };
 
 export const WithHeaderGroups: Story = {
@@ -155,6 +197,7 @@ export const WithHeaderGroups: Story = {
         columns: columnHelper.columns([
           columnHelper.accessor('firstName', {
             cell: info => info.getValue(),
+            header: () => <span>First Name</span>,
             footer: props => props.column.id,
           }),
           columnHelper.accessor(row => row.lastName, {
@@ -195,6 +238,32 @@ export const WithHeaderGroups: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('tanner');
+    const groupHeader = (label: string) =>
+      Array.from(canvasElement.querySelectorAll('thead th')).find(th => th.textContent?.trim() === label)!;
+    await expect(groupHeader('Group 1')).toHaveAttribute('colspan', '2');
+    await expect(groupHeader('group_2')).toHaveAttribute('colspan', '4');
+    await expect(groupHeader('More Info')).toHaveAttribute('colspan', '3');
+    await expect(canvasElement.querySelectorAll('thead td').length).toBeGreaterThan(0);
+    const container = scrollContainer(canvasElement);
+    await waitFor(() => expect(within(canvasElement).getByRole('region')).toBe(container));
+    await expect(container).toHaveAttribute('tabindex', '0');
+    for (const th of Array.from(canvasElement.querySelectorAll('thead th'))) {
+      await expect(th.textContent?.trim()).not.toBe('');
+    }
+    const rows = headerRows(canvasElement);
+    await expect(headerLabels(rows[rows.length - 1]).filter(Boolean)).toEqual([
+      'First Name',
+      'Last Name',
+      'Age',
+      'Visits',
+      'Status',
+      'Profile Progress',
+    ]);
+    const footers = Array.from(canvasElement.querySelectorAll('tfoot td')).map(cell => cell.textContent?.trim());
+    await expect(footers.filter(Boolean)).toEqual(['firstName', 'lastName', 'age']);
+  },
 };
 
 export const Loading: Story = {
@@ -206,6 +275,12 @@ export const Loading: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('status')).not.toBeEmptyDOMElement();
+    await expect(canvasElement.querySelector('table')).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas.queryByText('tanner')).toBeNull();
+  },
 };
 
 export const Empty: Story = {
@@ -217,6 +292,18 @@ export const Empty: Story = {
       <DisplayTable {...args} />
     </StorySection>
   ),
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText('No results')).toBeInTheDocument();
+    await expect(within(canvasElement).queryByRole('region')).toBeNull();
+  },
+};
+
+export const EmptyFrench: Story = {
+  ...Empty,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText('Aucun résultat')).toBeInTheDocument();
+  },
 };
 
 export const WithRowSelection: Story = {
@@ -264,5 +351,13 @@ export const WithRowSelection: Story = {
         <DisplayTable {...args} rowSelection={rowSelection} onRowSelectionChange={setRowSelection} />
       </StorySection>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    const rowCheckboxes = () => within(canvasElement.querySelector('tbody')!).getAllByRole('checkbox');
+    await expect(rowCheckboxes().every(box => box.getAttribute('data-state') === 'unchecked')).toBe(true);
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows on this page' }));
+    await expect(rowCheckboxes().every(box => box.getAttribute('data-state') === 'checked')).toBe(true);
   },
 };
