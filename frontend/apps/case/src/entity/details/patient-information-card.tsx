@@ -127,8 +127,8 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
     isFamilyCase && members.length > 1 ? members.find(m => getMemberKey(m) === activeTab) : members[0];
 
   const headerAction = activeMember?.patient_key && (
-    <CardAction>
-      <Button asChild>
+    <CardAction className="-my-1.5 sm:row-span-1 sm:self-center">
+      <Button asChild variant="outline" size="sm">
         <Link to={localPath(`/patient/entity/${activeMember.patient_key}?tab=overview`)}>
           <UserIcon /> {t('case_entity.patient_information.view_patient')} <ArrowUpRightIcon />
         </Link>
@@ -139,7 +139,7 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
   if (isFamilyCase && members.length > 1) {
     return (
       <Card data-cy="patient-information-card" {...props}>
-        <CardHeader bordered>
+        <CardHeader bordered className="pb-4">
           <CardTitle size="xl">{t('case_entity.patient_information.title_family')}</CardTitle>
           {headerAction}
         </CardHeader>
@@ -168,7 +168,7 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
 
   return (
     <Card data-cy="patient-information-card" {...props}>
-      <CardHeader bordered>
+      <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.patient_information.title')}</CardTitle>
         {headerAction}
       </CardHeader>
