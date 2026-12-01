@@ -71,4 +71,21 @@ describe('CaseExplorationTableFilters', () => {
     expect(request.pathname).toMatch(new RegExp(`/${TEST_TENANT}/cases/autocomplete$`));
     expect(request.searchParams.get('limit')).toBe('10');
   });
+
+  it('shows the Analysis filter by default, right after Diagnostic lab, with Project still under More', async () => {
+    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
+
+    const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
+      config,
+      routeId: PROTECTED_LAYOUT_ROUTE_ID,
+      loaderData: { sub: 'test-user' },
+    });
+    await expect.element(screen.getByRole('button', { name: 'Analysis' })).toBeVisible();
+
+    const filterKeys = Array.from(screen.container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
+      button.getAttribute('data-cy')?.replace('filter-button-', ''),
+    );
+    expect(filterKeys.indexOf('analysis_catalog_code')).toBe(filterKeys.indexOf('diagnosis_lab_code') + 1);
+    expect(filterKeys).not.toContain('project_code');
+  });
 });

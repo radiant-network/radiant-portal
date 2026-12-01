@@ -1453,8 +1453,8 @@
         "empty": "No genomic case for this patient.",
         "type": {
           "somatic": "Somatic",
-          "germline": "Solo germline",
-          "germline_family": "Family germline"
+          "germline": "Germline solo",
+          "germline_family": "Germline family"
         },
         "headers": {
           "case": "Case",
@@ -1727,6 +1727,7 @@
       "sex": "Sex",
       "site": "Site",
       "cns_integrated_diagnosis": "CNS integrated diagnosis",
+      "cns_diagnosis_category": "Diagnosis category",
       "vital_status": "Vital status",
       "survival": "Survival"
     },
@@ -1734,6 +1735,7 @@
       "vital_status": "Vital status",
       "organization_code": "Site",
       "cns_integrated_diagnosis": "Diagnosis",
+      "cns_diagnosis_category": "Diagnosis category",
       "age_at_initial_dx_group": "Age at diagnosis",
       "age_at_initial_dx_group_values": {
         "congenital": "Congenital (at birth)",
@@ -1782,8 +1784,8 @@
     },
     "analysis_type_code": {
       "somatic": "Somatic",
-      "germline": "Solo germline",
-      "germline_family": "Family germline"
+      "germline": "Germline solo",
+      "germline_family": "Germline family"
     },
     "status": {
       "completed": "Closed",
@@ -2713,8 +2715,8 @@
     "header": {
       "case": "Case",
       "cases": "Cases",
-      "germline": "Germline Solo",
-      "germline_family": "Germline Family",
+      "germline": "Germline solo",
+      "germline_family": "Germline family",
       "somatic": "Somatic",
       "priority_tooltip": "Priority",
       "status_tooltip": "Status",

@@ -196,15 +196,17 @@ export interface BadgeProps
     Omit<VariantProps<typeof badgeVariants>, 'showCount' | 'clickable' | 'closable'> {
   onClose?: () => void;
   count?: number;
+  /** Hover state and pointer cursor; explicit because a Radix trigger also passes an onClick */
+  clickable?: boolean;
 }
 
-function Badge({ className, variant, children, iconOnly, size, count, ...props }: BadgeProps) {
+function Badge({ className, variant, children, iconOnly, size, count, clickable = false, ...props }: BadgeProps) {
   const { t } = useI18n();
   const showCount = count !== undefined;
   const styles = badgeVariants({
     variant,
     closable: !!props.onClose,
-    clickable: !!props.onClick,
+    clickable,
     showCount,
     iconOnly,
     size,

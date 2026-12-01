@@ -1728,6 +1728,7 @@
       "sex": "Sexe",
       "site": "Site",
       "cns_integrated_diagnosis": "Diagnostic SNC intégré",
+      "cns_diagnosis_category": "Catégorie diagnostique",
       "vital_status": "Statut vital",
       "survival": "Survie"
     },
@@ -1735,6 +1736,7 @@
       "vital_status": "Statut vital",
       "organization_code": "Site",
       "cns_integrated_diagnosis": "Diagnostic",
+      "cns_diagnosis_category": "Catégorie diagnostique",
       "age_at_initial_dx_group": "Âge au diagnostic",
       "age_at_initial_dx_group_values": {
         "congenital": "Congénital (à la naissance)",
@@ -2714,7 +2716,7 @@
     "header": {
       "case": "Cas",
       "cases": "Cas",
-      "germline": "Germinal",
+      "germline": "Germinal solo",
       "germline_family": "Germinal familial",
       "somatic": "Somatique",
       "priority_tooltip": "Priorité",
