@@ -261,6 +261,38 @@ function DataTableFilters({
     setSearchCriteria(updateSearchCriteria(filters, criterias));
   }, [filters, setSearchCriteria]);
 
+  const strongestWeight = Math.max(...Object.keys(criterias).map(key => criterias[key].weight ?? -1));
+  const getWeight = (key: string) => {
+    const index = changedFilterButtons.indexOf(key);
+    return criterias[key].weight ?? strongestWeight + 1 + (index === -1 ? changedFilterButtons.length : index);
+  };
+  const visibleFilters = filterButtons
+    .filter(filter => filter.isVisible)
+    .sort((a, b) => getWeight(a.key) - getWeight(b.key));
+
+  const renderFilter = (filter: IFilterButton) =>
+    filter.render ? (
+      <Fragment key={filter.key}>
+        {filter.render({
+          selected: filter.selectedItems,
+          onSelect: values => handleFilterSelect(filter.key, values),
+        })}
+      </Fragment>
+    ) : (
+      <FilterButton
+        key={filter.key}
+        dataCy={filter.key}
+        popoverSize={filter.popoverSize as PopoverSize}
+        label={filter.label}
+        options={filter.options}
+        selected={filter.selectedItems}
+        onSelect={values => handleFilterSelect(filter.key, values)}
+        isOpen={filter.isOpen}
+        showKey={filter.showKey}
+        withTooltip={filter.withTooltip}
+      />
+    );
+
   /**
    * Skeleton Loading
    */
@@ -274,7 +306,7 @@ function DataTableFilters({
   }
 
   return (
-    <div id="table-filters" data-cy="table-filters" className="py-0 flex flex-2 flex-wrap gap-2 items-button">
+    <div id="table-filters" data-cy="table-filters" className="py-0 flex flex-2 flex-wrap gap-2 items-end">
       {filterSearch && (
         <TableFiltersSearch
           onSelect={handleAutocompleteSelect}
@@ -285,72 +317,43 @@ function DataTableFilters({
           api={filterSearch.api}
         />
       )}
-      <div className="flex flex-wrap gap-2 items-end">
+      {/* contents: each filter wraps on its own instead of the whole group */}
+      <div className="contents">
         {extraFilters}
-        {/* Show visible filters */}
-        {filterButtons
-          .filter(filter => filter.isVisible)
-          .sort((a, b) => {
-            const strongestWeight = Math.max(...Object.keys(criterias).map(key => criterias[key].weight ?? -1));
-            const getWeight = (key: string) => {
-              const index = changedFilterButtons.indexOf(key);
-              return (
-                criterias[key].weight ?? strongestWeight + 1 + (index === -1 ? changedFilterButtons.length : index)
-              );
-            };
-            return getWeight(a.key) - getWeight(b.key);
-          })
-          .map(filter =>
-            filter.render ? (
-              <Fragment key={filter.key}>
-                {filter.render({
-                  selected: filter.selectedItems,
-                  onSelect: values => handleFilterSelect(filter.key, values),
-                })}
-              </Fragment>
-            ) : (
-              <FilterButton
-                key={filter.key}
-                dataCy={filter.key}
-                popoverSize={filter.popoverSize as PopoverSize}
-                label={filter.label}
-                options={filter.options}
-                selected={filter.selectedItems}
-                onSelect={values => handleFilterSelect(filter.key, values)}
-                isOpen={filter.isOpen}
-                showKey={filter.showKey}
-                withTooltip={filter.withTooltip}
-              />
-            ),
+        {visibleFilters.slice(0, -1).map(renderFilter)}
+
+        {/* The last filter wraps together with More and Clear, so they never sit alone on a line */}
+        <div className="flex gap-2 items-end">
+          {visibleFilters.length > 0 && renderFilter(visibleFilters[visibleFilters.length - 1])}
+
+          {/* Additional filters control button - only show if there are hidden options */}
+          {hiddenFilterOptions.length > 0 && (
+            <FilterButton
+              dataCy="more"
+              label={t('common.facets.more', 'More')}
+              options={hiddenFilterOptions}
+              selected={changedFilterButtons}
+              onSelect={makeFiltersVisible}
+              actionMode={true}
+              icon={<ListFilter size={16} />}
+              placeholder={t('common.table.filters.more_placeholder', 'Filters')}
+              closeOnSelect={true}
+            />
           )}
 
-        {/* Additional filters control button - only show if there are hidden options */}
-        {hiddenFilterOptions.length > 0 && (
-          <FilterButton
-            dataCy="more"
-            label={t('common.facets.more', 'More')}
-            options={hiddenFilterOptions}
-            selected={changedFilterButtons}
-            onSelect={makeFiltersVisible}
-            actionMode={true}
-            icon={<ListFilter size={16} />}
-            placeholder={t('common.table.filters.more_placeholder', 'Filters')}
-            closeOnSelect={true}
-          />
-        )}
-
-        {/* Clear button */}
-        {hasActiveFilters && (
-          <Button
-            data-cy="table-filters-clear"
-            variant="link"
-            onClick={clearAllFilters}
-            className="text-sm py-2 px-3 h-8"
-          >
-            <X size={14} />
-            {t('common.actions.clear', 'Clear')}
-          </Button>
-        )}
+          {/* Clear button */}
+          {hasActiveFilters && (
+            <Button
+              data-cy="table-filters-clear"
+              variant="link"
+              onClick={clearAllFilters}
+              className="text-sm py-2 px-3 h-8"
+            >
+              <X size={14} />
+              {t('common.actions.clear', 'Clear')}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
