@@ -291,11 +291,14 @@ function DataTableFilters({
         {filterButtons
           .filter(filter => filter.isVisible)
           .sort((a, b) => {
-            const strongestWeigth = Math.max(...Object.keys(criterias).map(key => criterias[key].weight ?? -1));
-            return (
-              (criterias[a.key].weight ?? strongestWeigth + changedFilterButtons.indexOf(a.key)) -
-              (criterias[b.key].weight ?? strongestWeigth + changedFilterButtons.indexOf(b.key))
-            );
+            const strongestWeight = Math.max(...Object.keys(criterias).map(key => criterias[key].weight ?? -1));
+            const getWeight = (key: string) => {
+              const index = changedFilterButtons.indexOf(key);
+              return (
+                criterias[key].weight ?? strongestWeight + 1 + (index === -1 ? changedFilterButtons.length : index)
+              );
+            };
+            return getWeight(a.key) - getWeight(b.key);
           })
           .map(filter =>
             filter.render ? (
