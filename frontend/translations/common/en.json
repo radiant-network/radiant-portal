@@ -2845,6 +2845,7 @@
       "title": "Details",
       "type": "Type",
       "updated_on": "Last Update",
+      "view_files": "View Files",
       "view_variants": "View Variants"
     },
     "variants": {
