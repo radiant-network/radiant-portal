@@ -151,6 +151,6 @@ func buildDeps() (service.TenantDeps, error) {
 		Store:     tenantRepo,
 		Columns:   tenantRepo,
 		Starrocks: starrocks.NewStarrocksTenantRepository(database.StarrocksDB{DB: sr}),
-		Ranger:    client.NewRangerAdminClient(client.RangerConfigFromEnv()),
+		Ranger:    client.NewRangerAdminClient(client.RangerConfigFromEnv()).WithRoleLocker(postgres.NewRangerRoleLocker(database.PostgresDB{DB: pg})),
 	}, nil
 }

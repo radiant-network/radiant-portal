@@ -3,12 +3,15 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,10 +19,49 @@ import (
 
 // fakeRanger is a minimal stateful stand-in for the Ranger REST API.
 type fakeRanger struct {
+	mu           sync.Mutex
 	roles        map[string]*rangerRole // by name
 	ensureStatus int                    // override ensure-user status (0 => 200)
 	ensuredUsers []string
 	lastPutRole  *rangerRole
+	getDelay     time.Duration // between reading a role and answering, to widen a read-modify-write
+	events       []string      // role reads and writes, and the fake lock's acquire/release, in order
+}
+
+func (f *fakeRanger) record(event string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.events = append(f.events, event)
+}
+
+// fakeRoleLocker is a RoleLocker backed by one in-process mutex per role.
+type fakeRoleLocker struct {
+	fake  *fakeRanger
+	mu    sync.Mutex
+	locks map[string]*sync.Mutex
+	err   error
+}
+
+func (l *fakeRoleLocker) LockRole(_ context.Context, role string) (func(), error) {
+	if l.err != nil {
+		return nil, l.err
+	}
+	l.mu.Lock()
+	if l.locks == nil {
+		l.locks = map[string]*sync.Mutex{}
+	}
+	m, ok := l.locks[role]
+	if !ok {
+		m = &sync.Mutex{}
+		l.locks[role] = m
+	}
+	l.mu.Unlock()
+	m.Lock()
+	l.fake.record("lock " + role)
+	return func() {
+		l.fake.record("unlock " + role)
+		m.Unlock()
+	}, nil
 }
 
 func newFakeRanger() *fakeRanger {
@@ -42,24 +84,36 @@ func (f *fakeRanger) server() *httptest.Server {
 
 	mux.HandleFunc("/service/roles/roles/name/", func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(r.URL.Path, "/service/roles/roles/name/")
+		f.mu.Lock()
 		role, ok := f.roles[name]
+		var snapshot []byte
+		if ok {
+			snapshot, _ = json.Marshal(role)
+			f.events = append(f.events, "GET "+name)
+		}
+		f.mu.Unlock()
 		if !ok {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(role)
+		time.Sleep(f.getDelay)
+		_, _ = w.Write(snapshot)
 	})
 
 	mux.HandleFunc("/service/roles/roles/", func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		var role rangerRole
 		_ = json.Unmarshal(body, &role)
+		f.mu.Lock()
+		defer f.mu.Unlock()
 		f.lastPutRole = &role
+		f.events = append(f.events, "PUT "+role.Name)
 		idStr := strings.TrimPrefix(r.URL.Path, "/service/roles/roles/")
 		if id, err := strconv.ParseInt(idStr, 10, 64); err == nil {
 			for _, existing := range f.roles {
 				if existing.ID == id {
 					existing.Users = role.Users
+					existing.Roles = role.Roles
 				}
 			}
 		}
@@ -270,4 +324,57 @@ func Test_RangerAdminClient_AddRoleToRole_MissingParentIsReported(t *testing.T) 
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "get role")
+}
+
+func Test_RangerAdminClient_RoleEdits_HoldTheRoleLockFromReadToWrite(t *testing.T) {
+	edits := map[string]func(c *RangerAdminClient) error{
+		"AddUserToRole":      func(c *RangerAdminClient) error { return c.AddUserToRole(context.Background(), "r", "new-sub") },
+		"RemoveUserFromRole": func(c *RangerAdminClient) error { return c.RemoveUserFromRole(context.Background(), "r", "old-sub") },
+		"AddRoleToRole":      func(c *RangerAdminClient) error { return c.AddRoleToRole(context.Background(), "r", "child") },
+	}
+	for name, edit := range edits {
+		fake := newFakeRanger()
+		fake.roles["r"] = &rangerRole{ID: 1, Name: "r", Users: []rangerRoleMember{{Name: "old-sub"}}}
+		srv := fake.server()
+
+		err := edit(fake.client(srv.URL).WithRoleLocker(&fakeRoleLocker{fake: fake}))
+
+		srv.Close()
+		require.NoError(t, err, name)
+		assert.Equal(t, []string{"lock r", "GET r", "PUT r", "unlock r"}, fake.events, name)
+	}
+}
+
+// Without the lock, both edits read {old-sub} and the last write wins: old-sub comes back, or new-sub is lost.
+func Test_RangerAdminClient_ConcurrentRemoveAndAdd_KeepsBothChanges(t *testing.T) {
+	fake := newFakeRanger()
+	fake.roles["r"] = &rangerRole{ID: 1, Name: "r", Users: []rangerRoleMember{{Name: "old-sub"}}}
+	fake.getDelay = 50 * time.Millisecond
+	srv := fake.server()
+	defer srv.Close()
+	c := fake.client(srv.URL).WithRoleLocker(&fakeRoleLocker{fake: fake})
+
+	var wg sync.WaitGroup
+	errs := make([]error, 2)
+	wg.Add(2)
+	go func() { defer wg.Done(); errs[0] = c.RemoveUserFromRole(context.Background(), "r", "old-sub") }()
+	go func() { defer wg.Done(); errs[1] = c.AddUserToRole(context.Background(), "r", "new-sub") }()
+	wg.Wait()
+
+	require.NoError(t, errs[0])
+	require.NoError(t, errs[1])
+	assert.Equal(t, []rangerRoleMember{{Name: "new-sub"}}, fake.roles["r"].Users)
+}
+
+func Test_RangerAdminClient_RoleLockError_StopsBeforeRanger(t *testing.T) {
+	fake := newFakeRanger()
+	fake.roles["r"] = &rangerRole{ID: 1, Name: "r"}
+	srv := fake.server()
+	defer srv.Close()
+	c := fake.client(srv.URL).WithRoleLocker(&fakeRoleLocker{fake: fake, err: errors.New("postgres down")})
+
+	err := c.AddUserToRole(context.Background(), "r", "new-sub")
+
+	assert.EqualError(t, err, `lock role "r": postgres down`)
+	assert.Empty(t, fake.events)
 }
