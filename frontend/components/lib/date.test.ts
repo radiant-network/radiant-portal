@@ -47,13 +47,11 @@ describe('getDateFnsLocale', () => {
 });
 
 describe('formatLocalizedDate', () => {
-  const date = new Date(2025, 2, 5);
-
   it('formats with English month names', () => {
-    expect(formatLocalizedDate(date, MONTH_DAY_YEAR_EN, 'en')).toBe('Mar 05, 2025');
+    expect(formatLocalizedDate(new Date(2025, 2, 5), MONTH_DAY_YEAR_EN, 'en')).toBe('Mar 05, 2025');
   });
 
   it('formats with French month names', () => {
-    expect(formatLocalizedDate(date, MONTH_DAY_YEAR_FR, 'fr')).toBe('05 mars 2025');
+    expect(formatLocalizedDate(new Date(2025, 2, 5), MONTH_DAY_YEAR_FR, 'fr')).toBe('05 mars 2025');
   });
 });
