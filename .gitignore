@@ -43,10 +43,8 @@ bin/
 .env*
 
 # testing
+/test-results
 /cypress/downloads
-/cypress/screenshots
-/cypress/videos
-/cypress/results
 /cypress/.cached-data.json
 .testquality
 .copilot
