@@ -1,0 +1,75 @@
+name: Test frontend
+
+on:
+  pull_request:
+    branches: [ "**" ]
+
+concurrency:
+  group: frontend-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check Changed Files 👀
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - '.nvmrc'
+              - '.github/workflows/frontend.yml'
+
+  test:
+    name: Frontend tests
+    needs: [changes]
+    # A job skipped by its condition passes a required check, a workflow skipped by `on.paths` would leave it pending
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./frontend
+
+      # As run locally: Chromium comes from the Playwright image of the lockfile version, which the screenshots depend on
+      - name: Run the unit, storybook and browser tests
+        run: npm test
+        working-directory: ./frontend
+        timeout-minutes: 15
+
+      - name: Report test results
+        # Pinned to the v3.0.0 commit SHA (supply-chain hardening); bump deliberately.
+        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 # v3.0.0
+        if: success() || failure()
+        with:
+          name: Vitest results
+          path: test-results/vitest/junit.xml
+          reporter: java-junit
+
+      - name: Upload the failure captures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-results
+          path: test-results/vitest/
+          retention-days: 3
