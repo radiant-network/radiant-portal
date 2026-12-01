@@ -826,3 +826,23 @@ func Test_Persist_Batch_And_Update_Sample_Records_SetsFetusId(t *testing.T) {
 		assert.Equal(t, fetusId, *sample.FetusID)
 	})
 }
+
+func Test_insertSampleRecords_SampleInsertedByAnotherBatch_DuplicateRecordError(t *testing.T) {
+	repo := &MockSamplesRepository{CreateSampleFunc: func(*types.Sample) (*types.Sample, error) {
+		return nil, types.ErrRecordExists
+	}}
+	records := []*SampleValidationRecord{{
+		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: sampleResourceLabel},
+		Sample:               types.SampleBatch{SampleOrganizationCode: "CQGC", SubmitterSampleId: "S1"},
+	}}
+
+	err := insertSampleRecords(t.Context(), records, repo, types.DefaultTenantCode)
+
+	var duplicate *batchval.DuplicateRecordError
+	require.ErrorAs(t, err, &duplicate)
+	assert.Equal(t, types.BatchMessage{
+		Code:    "SAMPLE-001",
+		Message: "Sample (CQGC / S1) was created by another batch while this batch was processed. Nothing from this batch was saved.",
+		Path:    "sample[0]",
+	}, duplicate.Message)
+}

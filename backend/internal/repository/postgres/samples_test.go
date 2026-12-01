@@ -256,3 +256,13 @@ func Test_UpdateSample_OtherTenantRow_NotModified(t *testing.T) {
 		assert.Equal(t, "blood", typeCode, "a radiant batch must not update tenant_b's row")
 	})
 }
+
+func Test_CreateSample_ExistingKey_ErrRecordExists(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		repo := NewSamplesRepository(database.PostgresDB{DB: env.Postgres})
+
+		_, err := repo.CreateSample(t.Context(), &types.Sample{ID: 990001, TypeCode: "dna", HistologyCode: "normal", SubmitterSampleId: "S13224", PatientID: 3, OrganizationCode: "CQGC", TenantCode: types.DefaultTenantCode})
+
+		assert.ErrorIs(t, err, types.ErrRecordExists)
+	})
+}

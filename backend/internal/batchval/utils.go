@@ -2,6 +2,7 @@ package batchval
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"slices"
 	"time"
@@ -48,15 +49,29 @@ type batchUpdater interface {
 	UpdateBatch(ctx context.Context, batch types.Batch) (int64, error)
 }
 
+// DuplicateRecordError is a record that another batch inserted between this batch's validation and
+// its insert. Its message replaces GLOBAL-000 in the report.
+type DuplicateRecordError struct {
+	Message types.BatchMessage
+}
+
+func (e *DuplicateRecordError) Error() string { return e.Message.Message }
+
 func ProcessUnexpectedError(ctx context.Context, batch *types.Batch, unexpectedErr error, repoBatch batchUpdater) {
-	slog.Error("unexpected error processing batch", slog.String("batch_id", batch.ID), slog.Any("error", unexpectedErr))
-	now := time.Now()
-	batch.FinishedOn = &now
-	batch.Status = types.BatchStatusError
 	errorMessage := types.BatchMessage{
 		Code:    "GLOBAL-000",
 		Message: unexpectedErr.Error(),
 	}
+	var duplicate *DuplicateRecordError
+	if errors.As(unexpectedErr, &duplicate) {
+		slog.Warn("batch record inserted by another batch", slog.String("batch_id", batch.ID), slog.String("code", duplicate.Message.Code))
+		errorMessage = duplicate.Message
+	} else {
+		slog.Error("unexpected error processing batch", slog.String("batch_id", batch.ID), slog.Any("error", unexpectedErr))
+	}
+	now := time.Now()
+	batch.FinishedOn = &now
+	batch.Status = types.BatchStatusError
 	report := types.BatchReport{Errors: []types.BatchMessage{errorMessage}}
 	batch.Report = report
 	rowsUpdated, updateErr := repoBatch.UpdateBatch(ctx, *batch)

@@ -194,7 +194,7 @@ func processCreateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sample batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -215,7 +215,7 @@ func persistBatchAndSampleRecords(ctx context.Context, db *gorm.DB, batch *types
 		if !batch.DryRun && batch.Status == types.BatchStatusSuccess {
 			err := insertSampleRecords(ctx, records, txRepoSample, batch.TenantCode)
 			if err != nil {
-				return fmt.Errorf("error during sample insertion %v", err)
+				return fmt.Errorf("error during sample insertion %w", err)
 			}
 		}
 		return nil
@@ -256,8 +256,15 @@ func insertSampleRecords(ctx context.Context, records []*SampleValidationRecord,
 				FetusID:           record.FetusId,
 			}
 			newSample, err := repo.CreateSample(ctx, &sample)
+			if errors.Is(err, types.ErrRecordExists) {
+				return &batchval.DuplicateRecordError{Message: types.BatchMessage{
+					Code:    SampleAlreadyExistCode,
+					Message: fmt.Sprintf("Sample (%s / %s) was created by another batch while this batch was processed. Nothing from this batch was saved.", record.Sample.SampleOrganizationCode, record.Sample.SubmitterSampleId),
+					Path:    record.getFormattedPath(""),
+				}}
+			}
 			if err != nil {
-				return err
+				return fmt.Errorf("create sample: %w", err)
 			}
 
 			sampleKey := SampleKey{
@@ -492,7 +499,7 @@ func processUpdateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sample batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil

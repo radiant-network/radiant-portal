@@ -1254,7 +1254,7 @@ func (cr *CaseValidationRecord) validateDocumentExists(new *types.OutputDocument
 	for _, d := range diffs {
 		msg := fmt.Sprintf("A document with same url %s has been found but with a different %s (%v <> %v).",
 			new.Url, d.name, d.existingVal, d.newVal)
-		cr.AddWarnings(msg, DocumentDuplicateWithDifferentFieldValue, path)
+		cr.AddErrors(msg, DocumentDuplicateWithDifferentFieldValue, path)
 	}
 
 	if len(diffs) == 0 {
@@ -1568,7 +1568,7 @@ func processCreateCaseBatch(ctx context.Context, bv *batchval.BatchValidationCon
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing case batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing case batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -1866,9 +1866,9 @@ func persistTask(ctx context.Context, sc *StorageContext, cr *CaseValidationReco
 			}
 		}
 
-		for _, doc := range t.OutputDocuments {
+		for j, doc := range t.OutputDocuments {
 			d, exists := cr.Documents[doc.Url]
-			if !exists || len(documentFieldDiffs(doc, d)) > 0 {
+			if !exists {
 				d = &types.Document{
 					Name:             doc.Name,
 					DataCategoryCode: doc.DataCategoryCode,
@@ -1879,7 +1879,15 @@ func persistTask(ctx context.Context, sc *StorageContext, cr *CaseValidationReco
 					Hash:             doc.Hash,
 					TenantCode:       sc.TenantCode,
 				}
-				if err := sc.DocRepo.CreateDocument(ctx, d); err != nil {
+				err := sc.DocRepo.CreateDocument(ctx, d)
+				if errors.Is(err, types.ErrRecordExists) {
+					return &batchval.DuplicateRecordError{Message: types.BatchMessage{
+						Code:    DocumentAlreadyOutputOfAnotherTask,
+						Message: fmt.Sprintf("A document with same url %s has been found in the output of a different task. Nothing from this batch was saved.", doc.Url),
+						Path:    fmt.Sprintf("case[%d].tasks[%d].output_documents[%d]", cr.Index, i, j),
+					}}
+				}
+				if err != nil {
 					return fmt.Errorf("failed to persist document %q for case %d: %w", doc.Name, cr.Index, err)
 				}
 				cr.Documents[doc.Url] = d

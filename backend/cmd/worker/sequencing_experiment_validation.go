@@ -251,8 +251,8 @@ func (r *SequencingExperimentValidationRecord) validateExistingAliquotForSequenc
 					IdenticalSequencingExperimentInDBCode,
 					r.getPath(""),
 				)
-				r.Skipped = true
 			}
+			r.Skipped = true
 			return nil
 		}
 	}
@@ -278,6 +278,14 @@ func (r *SequencingExperimentValidationRecord) validateUnknownSampleForOrganizat
 	return nil
 }
 
+func (r *SequencingExperimentValidationRecord) duplicateRecordError(reason string) *batchval.DuplicateRecordError {
+	return &batchval.DuplicateRecordError{Message: types.BatchMessage{
+		Code:    IdenticalSequencingExperimentInDBCode,
+		Message: fmt.Sprintf("Sequencing (%s / %s / %s) %s. Nothing from this batch was saved.", r.SequencingExperiment.SampleOrganizationCode, r.SequencingExperiment.SubmitterSampleId, r.SequencingExperiment.Aliquot, reason),
+		Path:    r.getPath(""),
+	}}
+}
+
 func verifyIsDifferentField[T comparable](left T, right T, r *SequencingExperimentValidationRecord, key string, fieldName string) bool {
 	if left == right {
 		return false
@@ -286,7 +294,6 @@ func verifyIsDifferentField[T comparable](left T, right T, r *SequencingExperime
 	msg := fmt.Sprintf("A sequencing with same ids (%s) has been found but with a different %s (%v <> %v).", key, fieldName, left, right)
 
 	r.AddWarnings(msg, ExistingAliquotForSequencingLabCode, r.getPath(fieldName))
-	r.Skipped = true
 	return true
 }
 
@@ -314,7 +321,7 @@ func processCreateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sequencing experiment batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sequencing experiment batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -380,6 +387,9 @@ func insertSequencingExperimentRecords(ctx context.Context, records []*Sequencin
 			}
 
 			err := repo.CreateSequencingExperiment(ctx, &seqExp)
+			if errors.Is(err, types.ErrRecordExists) {
+				return record.duplicateRecordError("was created by another batch while this batch was processed")
+			}
 			if err != nil {
 				return fmt.Errorf("create sequencing experiment :%w", err)
 			}
@@ -488,7 +498,7 @@ func processUpdateSequencingExperimentBatch(ctx context.Context, bv *batchval.Ba
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sequencing experiment batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sequencing experiment batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -542,6 +552,9 @@ func updateSequencingExperimentRecords(ctx context.Context, records []*Sequencin
 			}
 
 			err := repo.UpdateSequencingExperiment(ctx, &seqExp)
+			if errors.Is(err, types.ErrRecordExists) {
+				return record.duplicateRecordError(fmt.Sprintf("cannot move to sequencing lab %s, which already has a sequencing with this aliquot", seqExp.SequencingLabCode))
+			}
 			if err != nil {
 				return fmt.Errorf("update sequencing experiment :%w", err)
 			}

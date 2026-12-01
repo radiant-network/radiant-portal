@@ -242,7 +242,7 @@ func processPatchCaseBatch(ctx context.Context, bv *batchval.BatchValidationCont
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing patch_case batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing patch_case batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil

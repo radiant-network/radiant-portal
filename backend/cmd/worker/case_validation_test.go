@@ -15,6 +15,7 @@ import (
 	"github.com/radiant-network/radiant-api/internal/utils"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // -----------------------------------------------------------------------------
@@ -4327,9 +4328,9 @@ func Test_validateExistingDocument_PartialMatch(t *testing.T) {
 
 	record.validateDocumentExists(&batchDoc, &existingDoc, "foo[0].bar")
 	assert.Len(t, record.Infos, 0)
-	assert.Len(t, record.Warnings, 1)
-	assert.Len(t, record.Errors, 0)
-	assert.Equal(t, record.Warnings[0], types.BatchMessage{
+	assert.Len(t, record.Warnings, 0)
+	require.Len(t, record.Errors, 1)
+	assert.Equal(t, record.Errors[0], types.BatchMessage{
 		Code:    "DOCUMENT-004",
 		Message: "A document with same url s3://foo/bar has been found but with a different data_category_code (FOO <> NOTFOO).",
 		Path:    "foo[0].bar",
@@ -5194,7 +5195,7 @@ func Test_validateDocuments_ExistingTaskHasMoreOutputs_Document005(t *testing.T)
 	assert.Empty(t, cr.SkippedTasks)
 }
 
-// Same URL, different content: the usual DOCUMENT-004 warning plus DOCUMENT-005, never a skip.
+// Same URL, different content: DOCUMENT-004 plus DOCUMENT-005, never a skip.
 func Test_validateDocuments_SameUrlsOtherHash_Document005(t *testing.T) {
 	task := newAttachedTaskBatch(types.AlignmentGermlineVariantCallingTaskTypeCode, attachedTaskURL)
 	task.OutputDocuments[0].Hash = "other-hash"
@@ -5202,7 +5203,7 @@ func Test_validateDocuments_SameUrlsOtherHash_Document005(t *testing.T) {
 
 	assert.NoError(t, cr.validateDocuments())
 
-	assert.True(t, hasErrorCode(cr.Warnings, DocumentDuplicateWithDifferentFieldValue), "expected %s, got %+v", DocumentDuplicateWithDifferentFieldValue, cr.Warnings)
+	assert.True(t, hasErrorCode(cr.Errors, DocumentDuplicateWithDifferentFieldValue), "expected %s, got %+v", DocumentDuplicateWithDifferentFieldValue, cr.Errors)
 	assert.True(t, hasErrorCode(cr.Errors, DocumentAlreadyOutputOfAnotherTask), "expected %s, got %+v", DocumentAlreadyOutputOfAnotherTask, cr.Errors)
 	assert.Empty(t, cr.SkippedTasks)
 }
