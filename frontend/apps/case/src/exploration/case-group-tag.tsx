@@ -6,6 +6,7 @@ import { CopyButton } from '@/components/base/buttons/copy-button';
 import { badgeVariants } from '@/components/base/shadcn/badge';
 import { HoverCard, HoverCardContent, HoverCardPortal, HoverCardTrigger } from '@/components/base/shadcn/hover-card';
 import { Skeleton } from '@/components/base/shadcn/skeleton';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import { caseApi } from '@/utils/api';
@@ -80,9 +81,7 @@ function CaseGroupTag({ name, createdOn, loading = false, criterion, onRemove }:
               )}
             </p>
             <div className="flex items-center gap-2">
-              <span className="truncate font-mono text-sm text-muted-foreground" title={name}>
-                {name}
-              </span>
+              <TruncatedTextTooltip text={name} className="font-mono text-sm text-muted-foreground" />
               <CopyButton value={name} ariaLabel={t('a11y.case_group_tag.copy_name')} />
             </div>
           </HoverCardContent>
