@@ -22,13 +22,13 @@ type FiltersGroupFormProps = {
 };
 
 const CRITERIAS = {
-  vital_status: { key: 'vital_status', weight: 1, visible: true },
-  organization_code: { key: 'organization_code', weight: 2, visible: true },
+  organization_code: { key: 'organization_code', weight: 1, visible: true },
+  cns_diagnosis_category: { key: 'cns_diagnosis_category', weight: 2, visible: true },
   cns_integrated_diagnosis: { key: 'cns_integrated_diagnosis', weight: 3, visible: true },
-  cns_diagnosis_category: { key: 'cns_diagnosis_category', weight: 4, visible: true },
-  age_at_initial_dx_group: { key: 'age_at_initial_dx_group', weight: 5, visible: true },
-  chemotherapy_agents: { key: 'chemotherapy_agents', weight: 6, visible: true },
-  got_radiation_ever: { key: 'got_radiation_ever', weight: 7, visible: true },
+  age_at_initial_dx_group: { key: 'age_at_initial_dx_group', weight: 4, visible: true },
+  vital_status: { key: 'vital_status', weight: 5, visible: true },
+  chemotherapy_agents: { key: 'chemotherapy_agents', visible: false },
+  got_radiation_ever: { key: 'got_radiation_ever', visible: false },
   diagnosis_type_cohort: { key: 'diagnosis_type_cohort', visible: false },
 };
 
@@ -89,7 +89,11 @@ function FiltersGroupForm({ loading = true, setSearchCriteria }: FiltersGroupFor
       const baseOption: IFilterButton = {
         key,
         label: t(`patient_exploration.filters.${key}`),
-        isVisible: getVisibleFiltersByCriterias(CRITERIAS).includes(key),
+        // Filters under More show once added from it or once they have a value
+        isVisible:
+          getVisibleFiltersByCriterias(CRITERIAS).includes(key) ||
+          (filters[key] && filters[key].length > 0) ||
+          changedFilterButtons.includes(key),
         isOpen: openFilters[key] || false,
         selectedItems: filters[key] || [],
         options: [],
@@ -99,7 +103,6 @@ function FiltersGroupForm({ loading = true, setSearchCriteria }: FiltersGroupFor
         case 'diagnosis_type_cohort':
           return {
             ...baseOption,
-            isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
             options: sortOptions(values),
             popoverSize: 'lg' as PopoverSize,
           };
