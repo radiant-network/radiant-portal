@@ -146,7 +146,7 @@ function MostDeleteriousConsequenceCard({ data, ...props }: { data: VariantOverv
           )}
           {data?.exon_rank && data?.exon_total && (
             <div data-cy="exon" className="font-mono">
-              {t('variant_entity.overview.exon')}: {data?.exon_rank} / {data?.exon_total}
+              {t('variant.exon_value', { rank: data.exon_rank, total: data.exon_total })}
             </div>
           )}
           {data?.dna_change && (

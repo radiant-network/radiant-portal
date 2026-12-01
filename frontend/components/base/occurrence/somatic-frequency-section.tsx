@@ -46,7 +46,7 @@ export default function SomaticFrequencySection({
               )}
               target="_blank"
             >
-              {`${somatic_pc_tn_wgs} / ${somatic_pn_tn_wgs} (${somatic_pf_tn_wgs?.toExponential(2)})`}
+              {`${somatic_pc_tn_wgs}/${somatic_pn_tn_wgs} (${somatic_pf_tn_wgs?.toExponential(2)})`}
             </AnchorLink>
           ) : (
             <EmptyField />

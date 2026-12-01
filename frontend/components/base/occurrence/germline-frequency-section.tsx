@@ -34,7 +34,7 @@ export default function GermlineFrequencySection({
   const { t } = useI18n();
   const affectedValue =
     germline_pc_wgs_affected && germline_pn_wgs_affected && germline_pf_wgs_affected?.toExponential(2) ? (
-      `${germline_pc_wgs_affected} / ${germline_pn_wgs_affected} (${germline_pf_wgs_affected?.toExponential(2)})`
+      `${germline_pc_wgs_affected}/${germline_pn_wgs_affected} (${germline_pf_wgs_affected?.toExponential(2)})`
     ) : (
       <EmptyField />
     );
@@ -52,7 +52,7 @@ export default function GermlineFrequencySection({
 
   const nonAffectedValue =
     germline_pc_wgs_not_affected && germline_pn_wgs_not_affected && germline_pf_wgs_not_affected?.toExponential(2) ? (
-      `${germline_pc_wgs_not_affected} / ${germline_pn_wgs_not_affected} (${germline_pf_wgs_not_affected?.toExponential(2)})`
+      `${germline_pc_wgs_not_affected}/${germline_pn_wgs_not_affected} (${germline_pf_wgs_not_affected?.toExponential(2)})`
     ) : (
       <EmptyField />
     );
