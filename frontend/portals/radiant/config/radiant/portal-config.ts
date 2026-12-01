@@ -9,7 +9,9 @@ import {
 
 // TODO: remove from radiant once each instance has its own QA environment, the panel facet is qlin only
 const panelAggregation = {
-  items: [{ key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE }],
+  items: [
+    { key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE, panelCodes: true },
+  ],
 };
 
 type SequencingType = 'wgs' | 'wxs';

@@ -2,8 +2,10 @@ package starrocks
 
 import (
 	"github.com/radiant-network/radiant-api/internal/database"
+	"github.com/radiant-network/radiant-api/internal/types"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"testing"
 )
 
@@ -97,5 +99,20 @@ func Test_GetVariantGenePanelConditions_InvalidTable(t *testing.T) {
 		result, err := repo.GetVariantGenePanelConditions(t.Context(), "invalid_table", 1000, "")
 		assert.Error(t, err)
 		assert.Nil(t, result)
+	})
+}
+
+func Test_ListTenantGenePanels_ListsEveryPanelUploadedOnesIncludedByCode(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGenePanelsRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		panels, err := repo.ListTenantGenePanels(t.Context())
+
+		require.NoError(t, err)
+		assert.Equal(t, []types.FiltersValue{
+			{Key: "EPILEP", Label: "Epilepsy"},
+			{Key: "HEART", Label: "Heart diseases"},
+			{Key: "ONCO", Label: "Oncology"},
+		}, panels)
 	})
 }

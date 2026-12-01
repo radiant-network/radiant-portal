@@ -110,3 +110,37 @@ func PutGenePanelsHandler(uploader genePanelUploader) gin.HandlerFunc {
 		}
 	}
 }
+
+type tenantGenePanelReader interface {
+	ListTenantGenePanels(ctx context.Context) ([]types.FiltersValue, error)
+}
+
+// GetGenePanelsHandler
+// @Summary List the tenant's gene panels
+// @Id getGenePanels
+// @Description Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its
+// @Description name in the request language (`Accept-Language`; the English name when the panel has no
+// @Description French one). Requires the `can_search_case` action.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Produce json
+// @Success 200 {array} types.FiltersValue
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels [get]
+func GetGenePanelsHandler(repo tenantGenePanelReader) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		panels, err := repo.ListTenantGenePanels(c.Request.Context())
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		if panels == nil {
+			panels = []types.FiltersValue{}
+		}
+		c.JSON(http.StatusOK, panels)
+	}
+}

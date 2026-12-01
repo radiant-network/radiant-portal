@@ -167,3 +167,41 @@ func Test_PutGenePanelsHandler_OtherErrorGives500(t *testing.T) {
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
 	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
 }
+
+type mockTenantGenePanelReader struct {
+	panels []types.FiltersValue
+	err    error
+}
+
+func (m *mockTenantGenePanelReader) ListTenantGenePanels(_ context.Context) ([]types.FiltersValue, error) {
+	return m.panels, m.err
+}
+
+func serveGetGenePanels(repo tenantGenePanelReader) *httptest.ResponseRecorder {
+	router := gin.New()
+	router.GET("/:tenant/gene_panels", GetGenePanelsHandler(repo))
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/radiant/gene_panels", nil))
+	return w
+}
+
+func Test_GetGenePanelsHandler_ReturnsThePanels(t *testing.T) {
+	w := serveGetGenePanels(&mockTenantGenePanelReader{panels: []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}}})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `[{"key":"EPILEP","label":"Épilepsie"}]`, w.Body.String())
+}
+
+func Test_GetGenePanelsHandler_NoPanelGivesAnEmptyList(t *testing.T) {
+	w := serveGetGenePanels(&mockTenantGenePanelReader{})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `[]`, w.Body.String())
+}
+
+func Test_GetGenePanelsHandler_ErrorGives500(t *testing.T) {
+	w := serveGetGenePanels(&mockTenantGenePanelReader{err: errors.New("starrocks down")})
+
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
+}

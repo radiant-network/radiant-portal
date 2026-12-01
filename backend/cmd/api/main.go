@@ -196,6 +196,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")
 	genePanelsGroup.PUT("", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelsHandler(genePanelUploader))
+	genePanelsGroup.GET("", requireAction(types.ActionSearchCase), server.GetGenePanelsHandler(repoGenePanels))
 
 	geneGroup := tenantRoutes.Group("/genes")
 	geneGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.GetGeneAutoCompleteHandler(repoGenes))
