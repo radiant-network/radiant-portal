@@ -115,12 +115,6 @@ func Locale() gin.HandlerFunc {
 // resolved tenant code for downstream handlers.
 const TenantContextKey = "tenant"
 
-// tenantViewsReadEnabledEnv gates whether RequireTenantAccess binds the resolved tenant to
-// the request context. When set, repository reads resolve the tenant's view database
-// (<code>_tenant) via types.TenantSchema instead of the radiant_jdbc federation. Off by
-// default until every repository read path emits tenant-qualified table references.
-const tenantViewsReadEnabledEnv = "TENANT_VIEWS_READ_ENABLED"
-
 // tenantAccessChecker is the slice of the auth repository RequireTenantAccess needs: it
 // resolves whether a tenant exists and whether a caller may access it.
 type tenantAccessChecker interface {
@@ -131,7 +125,8 @@ type tenantAccessChecker interface {
 // RequireTenantAccess gates tenant-scoped routes (`/:tenant/...`). It reads the `tenant`
 // path param, rejects an unknown tenant with 403, verifies the caller holds at least one
 // role in that tenant (rejecting cross-tenant access with 403), and stores the resolved
-// tenant code in the request context.
+// tenant code in the gin context and the request context, so reads resolve the tenant's
+// view database (types.TenantSchema) and Postgres reads are tenant-filtered.
 //
 // An unknown tenant is rejected with the same generic 403 as a cross-tenant denial so the
 // response never discloses whether a tenant exists (an authenticated caller cannot
@@ -173,9 +168,7 @@ func RequireTenantAccess(auth utils.Auth, repo tenantAccessChecker) gin.HandlerF
 		}
 
 		c.Set(TenantContextKey, tenant)
-		if utils.GetBoolEnvOrDefault(tenantViewsReadEnabledEnv, false) {
-			c.Request = c.Request.WithContext(types.ContextWithTenant(c.Request.Context(), tenant))
-		}
+		c.Request = c.Request.WithContext(types.ContextWithTenant(c.Request.Context(), tenant))
 		c.Next()
 	}
 }

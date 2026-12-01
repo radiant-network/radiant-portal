@@ -47,7 +47,7 @@ PHI is decided in StarRocks, per row and per user, by the secured `v_pcx_30_*` v
 - **Dates.** Calendar dates are NULL without PHI access; `age_at_*` columns are always visible. The UI shows "Day N · age X.Xy" for everyone and adds the date when present.
 - **`can_read_phi` = the portal's `can_read_pii`.** A grant at the patient's organization (`auth.pii_grant`) or at the diagnosis lab of one of the patient's cases (`auth.pii_lab_patient`). It must stay identical to `views/patient.sql.tmpl`: otherwise matching `radiant_patient_id` against the portal would line up MRN and research ID.
 - **`radiant_patient_id`.** The portal's `patient.id`, joined on the raw MRN from `radiant_jdbc.public.patient` (the tenant patient view masks it). NULL for patients not in the portal. `UNIQUE (organization_code, submitter_patient_id)` guarantees no duplicate rows.
-- **Queries run as the user.** `STARROCKS_PROXY_READ_ENABLED` is on in every environment, so `current_user()` in the views is the caller. A request that missed the per-user pool falls back to root, which matches no grant: de-identified, fail-safe.
+- **Queries run as the user.** The API reads through mysql-proxy as the caller, so `current_user()` in the views is the caller. A request that missed the per-user pool falls back to root, which matches no grant: de-identified, fail-safe.
 
 Portal patients are a subset of PCX patients: every portal patient has a PCX record, not the reverse.
 
@@ -90,7 +90,7 @@ QA gets fake PCX data on tenant `radiant`, consistent with the portal's seeded p
 | Patient URL key = random UUID from a lookup table (`pcx_30_patient_key` in the source database, exposed by the secured view `v_pcx_30_patient_key`); never a hash, never encrypted | MRN and research ID never side by side; a hash of an MRN can be brute-forced; no secret to hold (2026-10-05) |
 | Links work for every user: the key is the same whether the caller sees the MRN or the research ID | The key carries no identifier; the view resolves it to what the caller may see |
 | `/patients` routes gated by `can_search_case` | Same audience as case search; no migration |
-| Queries run as the user (`STARROCKS_PROXY_READ_ENABLED` on everywhere) | Ranger and `current_user()` see the real caller |
+| Queries run as the user (mysql-proxy) | Ranger and `current_user()` see the real caller |
 | `pcx_30_source` / `radiant_data_dev` never granted to users | Users only reach the secured views |
 | PHI follows `view_data_dictionary_access_policy.csv` and the portal's `can_read_pii` rule (organization or diagnosis lab), not the Notion page's "closed list": all calendar dates and lab free text masked, birth year visible to all, one identifier column (MRN or research ID, never both) | The access policy is the source of truth; same rule as the portal's patient views (confirmed 2026-10-02) |
 | Search box behaves exactly like the case list's: autocomplete from 1 character, a selected suggestion becomes a filter, no free-text search | Consistency across the portal; the existing component is reused (2026-10-02) |

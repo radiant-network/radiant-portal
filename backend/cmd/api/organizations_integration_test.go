@@ -20,6 +20,13 @@ import (
 // tara holds tenant_admin (can_manage_org) tenant-wide in radiant (test/data/auth/06_user_role.sql).
 const taraID = "a1a2a3a4-b5b6-4c70-8d90-e1e2e3e4e5e6"
 
+// unbindTenant follows RequireTenantAccess in tests on a single-database fixture: it binds an
+// empty tenant so reads go to the radiant_jdbc federation, as the fixture has no <code>_tenant views.
+func unbindTenant(c *gin.Context) {
+	c.Request = c.Request.WithContext(types.ContextWithTenant(c.Request.Context(), ""))
+	c.Next()
+}
+
 func listOrganizations(t *testing.T, userID, tenant string) *httptest.ResponseRecorder {
 	t.Helper()
 	var w *httptest.ResponseRecorder
@@ -30,7 +37,7 @@ func listOrganizations(t *testing.T, userID, tenant string) *httptest.ResponseRe
 
 		router := gin.Default()
 		tenantRoutes := router.Group("/:tenant")
-		tenantRoutes.Use(server.RequireTenantAccess(auth, authRepo))
+		tenantRoutes.Use(server.RequireTenantAccess(auth, authRepo), unbindTenant)
 		tenantRoutes.GET("/organizations", server.ListOrganizationsHandler(orgRepo))
 
 		req, _ := http.NewRequest("GET", "/"+tenant+"/organizations", nil)

@@ -120,14 +120,7 @@ services:
       AWS_ACCESS_KEY_ID: access
       AWS_SECRET_ACCESS_KEY: secret
       PUBMED_BASE_URL: https://api.ncbi.nlm.nih.gov
-      # Multi-tenant layout, as in QA: reads go to <code>_tenant and the shared `radiant` database, and the
-      # startup refresh creates the auth.* and <code>_tenant.* views of every tenant seeded by pg-seed.
-      TENANT_VIEWS_READ_ENABLED: "true"
-      VIEW_REFRESH_ON_STARTUP_ENABLED: "true"
       PATIENT_VIEW_ENABLED: "true"
-      # Reads run as the calling user through mysql-proxy, so Ranger and the PCX views' current_user() see who
-      # is asking: PHI masking behaves as in QA. STARROCKS_PROXY_READ_ENABLED=false make docker-run reads as root.
-      STARROCKS_PROXY_READ_ENABLED: ${STARROCKS_PROXY_READ_ENABLED:-true}
       STARROCKS_PROXY_ADDR: mysql-proxy:9031
     depends_on:
       provision:
@@ -285,7 +278,7 @@ services:
         sr() { mysql -hstarrocks -P9030 -uroot --ssl-mode=VERIFY_CA --ssl-ca=/certs/starrocks_cert.pem "$$@"; }
         ready() { sr -e "SELECT 1 FROM cbtn_tenant.family LIMIT 0; SELECT 1 FROM auth.pii_lab_patient LIMIT 0" >/dev/null 2>&1; }
         for i in $$(seq 60); do ready && break; sleep 5; done
-        ready || { echo "cbtn_tenant / auth views missing: is VIEW_REFRESH_ON_STARTUP_ENABLED on for the api?"; exit 1; }
+        ready || { echo "cbtn_tenant / auth views missing: did the api startup view refresh fail?"; exit 1; }
         sr < /out/starrocks_views.sql
 
 # Shared volume holding the StarRocks SSL artifacts (keystore.jks, cert.pem,

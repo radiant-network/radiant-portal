@@ -50,11 +50,10 @@ func NewStarrocksUserRepository(db database.StarrocksDB, cfg StarrocksJWTConfig)
 // UUID before being interpolated — this both matches the Keycloak id format and
 // closes the door to injection when this path is later driven by the API.
 //
-// Pinned to the root pool: when this runs inside an API request with
-// STARROCKS_PROXY_READ_ENABLED on, the shared handle would otherwise route the
-// statement to the caller's own StarRocks connection, which holds no GRANT
-// privilege on SYSTEM. CREATE USER is a deployment privilege, not the acting
-// admin's — see database.ContextWithRootPool.
+// Pinned to the root pool: inside a /:tenant API request, the shared handle would
+// otherwise route the statement to the caller's own StarRocks connection, which
+// holds no GRANT privilege on SYSTEM. CREATE USER is a deployment privilege, not
+// the acting admin's — see database.ContextWithRootPool.
 func (p *StarrocksUserRepository) EnsureJWTUser(ctx context.Context, sub string) error {
 	stmt, err := buildCreateJWTUserStmt(sub, p.cfg)
 	if err != nil {

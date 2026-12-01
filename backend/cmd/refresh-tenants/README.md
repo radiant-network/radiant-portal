@@ -34,9 +34,9 @@ go run ./cmd/refresh-tenants -code demo # one tenant
    (independent of tenant count) and idempotently upserted. The per-tenant reconcile also
    upserts `sr_access_<code>_mvs` (SELECT on the tenant's materialized views).
 
-The view refresh also happens **automatically in the API on startup** when a migration
-changed the schema (gated by `VIEW_REFRESH_ON_STARTUP_ENABLED`, serialized across replicas
-by a Postgres advisory lock, non-fatal — see [`cmd/api/view_refresh.go`](../api/view_refresh.go)).
+The view refresh also happens **automatically in the API on every startup** (serialized
+across replicas by a Postgres advisory lock, fatal on error — see
+[`cmd/api/view_refresh.go`](../api/view_refresh.go)).
 That path deliberately **excludes the Ranger masking** (no Ranger creds at API runtime), so
 this command is the entry point for the masking policies and the break-glass tool for views.
 

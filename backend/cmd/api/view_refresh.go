@@ -14,14 +14,11 @@ import (
 	"github.com/radiant-network/radiant-api/internal/service"
 )
 
-const viewRefreshOnStartupEnabledEnv = "VIEW_REFRESH_ON_STARTUP_ENABLED"
-
 // viewRefreshLockKey serializes the startup refresh across replicas via a Postgres
 // advisory lock; any stable int64 works.
 const viewRefreshLockKey int64 = 0x726164696e7401
 
-// refreshTenantViews recreates every tenant's StarRocks views. The caller decides whether to
-// invoke it (gated by viewRefreshOnStartupEnabledEnv); when called it runs BEFORE the server
+// refreshTenantViews recreates every tenant's StarRocks views. It runs BEFORE the server
 // starts serving on purpose: a new build must not serve against views that don't match the
 // current schema. The refresh is CREATE OR REPLACE (idempotent), so running it on every
 // startup is safe and self-heals drift; advisory-locked so one replica runs it per deploy.

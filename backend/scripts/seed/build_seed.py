@@ -7,7 +7,7 @@ Writes, in load order:
   starrocks_seed.sql  shared database `radiant` (annotations, references), `cbtn_tenant` occurrence tables,
                       `cbtn_pcx_source` PCX source tables (`radiant_data_dev` in PRD)
   starrocks_views.sql the secured PCX views and the patient list view; needs the auth.* and cbtn_tenant.* views
-                      the API creates at startup (VIEW_REFRESH_ON_STARTUP_ENABLED)
+                      the API creates at startup
 Everything is derived from the CSVs and hashes of the research ids: the same input gives the same SQL, except the\npatient URL keys (uuid4), which are only inserted for patients without one.
 """
 import argparse, csv, datetime as dt, gzip, json, os, re, sys, uuid

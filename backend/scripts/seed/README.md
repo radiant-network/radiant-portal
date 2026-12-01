@@ -51,12 +51,10 @@ The services start in this order:
 5. `api` starts.
 6. `sr-views` creates the PCX views.
 
-The API runs with `TENANT_VIEWS_READ_ENABLED`, `PATIENT_VIEW_ENABLED` and `STARROCKS_PROXY_READ_ENABLED` on, as in QA. Reads go through `mysql-proxy` as the logged-in user, so both kinds of masking apply:
+The API runs with `PATIENT_VIEW_ENABLED` on, as in QA. Reads go through `mysql-proxy` as the logged-in user, so both kinds of masking apply:
 
 - the PHI rule of the PCX views, through `current_user()`;
 - the Ranger masks on the portal patient.
-
-`STARROCKS_PROXY_READ_ENABLED=false make docker-run` reads as root instead. Everything then comes out de-identified, and the portal patient is unmasked.
 
 ### Checking the masking
 

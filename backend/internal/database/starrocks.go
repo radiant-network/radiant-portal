@@ -101,6 +101,15 @@ func NewStarrocksDB() (*gorm.DB, error) {
 	return db, nil
 }
 
+// CheckStarrocksProxyAddr fails when STARROCKS_PROXY_ADDR is unset, so the API refuses to start
+// rather than fail every tenant read.
+func CheckStarrocksProxyAddr() error {
+	if dbProxyAddr == "" {
+		return fmt.Errorf("STARROCKS_PROXY_ADDR is not set")
+	}
+	return nil
+}
+
 // NewStarrocksUserPool opens a per-request StarRocks pool that authenticates as the end user
 // through mysql-proxy: the user's Keycloak sub is the MySQL username and the raw JWT is the
 // password. The proxy advertises mysql_clear_password (hence AllowCleartextPasswords) and
@@ -115,8 +124,8 @@ func NewStarrocksDB() (*gorm.DB, error) {
 // does not reach it). The returned pool is bound to the request context
 // (ContextWithUserPool) and closed when the request completes.
 func NewStarrocksUserPool(sub, jwt, defaultDB string) (*sql.DB, error) {
-	if dbProxyAddr == "" {
-		return nil, fmt.Errorf("STARROCKS_PROXY_ADDR is not set")
+	if err := CheckStarrocksProxyAddr(); err != nil {
+		return nil, err
 	}
 	cfg := gomysql.NewConfig()
 	cfg.User = sub

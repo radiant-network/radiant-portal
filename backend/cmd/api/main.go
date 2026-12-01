@@ -153,14 +153,11 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	tenantRoutes := privateRoutes.Group("/:tenant")
 	tenantRoutes.Use(server.RequireTenantAccess(auth, repoAuth))
 
-	// When enabled, run tenant-scoped StarRocks reads through mysql-proxy as the calling user so
-	// Ranger enforces per-user masking / row-filter / access. Off by default; the routing pool
-	// otherwise falls back to the root connection (today's behavior). Applied at the GROUP level
-	// on purpose: it is what guarantees every /:tenant read has a user pool bound, so the routing
-	// pool's root fallback is never reached for tenant data (see routingConnPool's security note).
-	if utils.GetBoolEnvOrDefault(server.StarrocksProxyReadEnabledEnv, false) {
-		tenantRoutes.Use(server.BindStarrocksUserPool(auth, database.NewStarrocksUserPool))
-	}
+	// Tenant-scoped StarRocks reads run through mysql-proxy as the calling user, so Ranger enforces
+	// per-user masking / row-filter / access. Applied at the GROUP level on purpose: it is what
+	// guarantees every /:tenant read has a user pool bound, so the routing pool's root fallback is
+	// never reached for tenant data (see routingConnPool's security note).
+	tenantRoutes.Use(server.BindStarrocksUserPool(auth, database.NewStarrocksUserPool))
 
 	// Tenant-scoped actions ignore the org, so requireAction needs no resource lookup.
 	// Org-scoped actions go through requireActionAt with the resolver that attributes the
@@ -423,6 +420,12 @@ func newEngine() *gin.Engine {
 func main() {
 	observability.Setup()
 
+	// Before any side effect: a pod that cannot serve must not migrate the shared schema.
+	if err := database.CheckStarrocksProxyAddr(); err != nil {
+		slog.Error("invalid starrocks proxy configuration", slog.Any("error", err))
+		os.Exit(1)
+	}
+
 	database.MigrateWithEnvDefault()
 
 	// Initialize database connection
@@ -446,11 +449,9 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	if utils.GetBoolEnvOrDefault(viewRefreshOnStartupEnabledEnv, false) {
-		if err := refreshTenantViews(ctx, dbPostgres, dbStarrocks); err != nil {
-			slog.Error("startup tenant view refresh failed", slog.Any("error", err))
-			os.Exit(1)
-		}
+	if err := refreshTenantViews(ctx, dbPostgres, dbStarrocks); err != nil {
+		slog.Error("startup tenant view refresh failed", slog.Any("error", err))
+		os.Exit(1)
 	}
 
 	igvPublicTracksPrefix, err := utils.IGVPublicTracksPrefixFromEnv()

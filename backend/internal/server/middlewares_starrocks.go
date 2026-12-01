@@ -10,12 +10,6 @@ import (
 	"github.com/radiant-network/radiant-api/internal/utils"
 )
 
-// StarrocksProxyReadEnabledEnv gates whether tenant-scoped reads run through mysql-proxy as the
-// calling user (BindStarrocksUserPool). Off by default; enable together with
-// TENANT_VIEWS_READ_ENABLED — the per-user connection targets the tenant's view database, so
-// reads must already resolve to <code>_tenant.
-const StarrocksProxyReadEnabledEnv = "STARROCKS_PROXY_READ_ENABLED"
-
 // StarrocksUserPoolFactory opens a per-request StarRocks pool authenticated as the user (sub)
 // with their raw JWT, defaulted to the given database. Declared here (consumer side) so server
 // stays decoupled from the connection details; main wires database.NewStarrocksUserPool.

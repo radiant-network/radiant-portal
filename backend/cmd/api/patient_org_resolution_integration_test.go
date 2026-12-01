@@ -30,7 +30,7 @@ func assertPatientDownloadGate(t *testing.T, userID, patientKey string, expected
 
 		router := gin.New()
 		tenantRoutes := router.Group("/:tenant")
-		tenantRoutes.Use(server.RequireTenantAccess(auth, authRepo))
+		tenantRoutes.Use(server.RequireTenantAccess(auth, authRepo), unbindTenant)
 		tenantRoutes.GET("/patients/:patient_key/processing_report/download_url",
 			server.RequireActionAt(auth, authRepo, types.ActionReadPII, server.OrgFromPatientKeyParam(patients)),
 			func(c *gin.Context) { c.Status(http.StatusOK) })

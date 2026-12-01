@@ -46,6 +46,8 @@ Run the application
 make run
 ```
 
+> **Never point a local API at QA or PRD databases.** At startup the API migrates the Postgres schema and recreates every tenant's StarRocks views, so it would change those environments. Run it against the local stack (`make docker-run`) only.
+
 Create DB container
 ```bash
 make docker-run

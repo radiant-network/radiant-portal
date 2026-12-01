@@ -37,7 +37,7 @@ func ContextWithRootPool(ctx context.Context) context.Context {
 
 // routingConnPool is the gorm.ConnPool backing the shared StarRocks handle. Per query it picks
 // the per-request user pool bound to the context, falling back to the root pool when none is
-// bound (the worker, /status, unauthenticated paths, and the proxy-read flag being off).
+// bound (the worker, the CLIs, /status and the other routes outside /:tenant).
 //
 // SECURITY — the root fallback is UNMASKED, so it is fail-open. It is safe only because
 // BindStarrocksUserPool is applied at the /:tenant group level: every tenant read therefore
