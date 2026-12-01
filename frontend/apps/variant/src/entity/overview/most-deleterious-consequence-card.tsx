@@ -9,6 +9,7 @@ import AnchorLink from '@/components/base/navigation/anchor-link';
 import { Card, CardContent, type CardProps } from '@/components/base/shadcn/card';
 import { Separator } from '@/components/base/shadcn/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import AminoAcidChange from '@/components/base/variant/amino-acid-change';
 import TranscriptIdLink from '@/components/base/variant/transcript-id-link';
 import { VariantEntityTabs } from '@/components/cores/types/variant-tabs';
@@ -149,14 +150,12 @@ function MostDeleteriousConsequenceCard({ data, ...props }: { data: VariantOverv
             </div>
           )}
           {data?.dna_change && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div data-cy="dna-change" className="font-mono min-w-0 max-w-48 truncate">
-                  {data?.dna_change}
-                </div>
-              </TooltipTrigger>
-              <TooltipContent className="font-mono break-all">{data.dna_change}</TooltipContent>
-            </Tooltip>
+            <TruncatedTextTooltip
+              data-cy="dna-change"
+              text={data.dna_change}
+              className="font-mono max-w-48"
+              contentClassName="font-mono break-all"
+            />
           )}
           {data?.rsnumber && (
             <AnchorLink

@@ -4,7 +4,7 @@ import type { Transcript } from '@/api/api';
 import ConsequenceIndicator from '@/components/base/indicators/consequence-indicator';
 import EmptyField from '@/components/base/information/empty-field';
 import ExpandableList from '@/components/base/list/expandable-list';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import AminoAcidChange from '@/components/base/variant/amino-acid-change';
 import TranscriptIdLink from '@/components/base/variant/transcript-id-link';
 import { useI18n } from '@/components/hooks/i18n';
@@ -32,12 +32,11 @@ function TranscriptDetails({ data }: TranscriptDetailsProps) {
             Exon: {data.exon_rank && data.exon_total ? `${data.exon_rank} / ${data.exon_total}` : <EmptyField />}
           </span>
           {data.dna_change && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="font-mono min-w-0 max-w-56 truncate">{data.dna_change}</div>
-              </TooltipTrigger>
-              <TooltipContent className="font-mono break-all">{data.dna_change}</TooltipContent>
-            </Tooltip>
+            <TruncatedTextTooltip
+              text={data.dna_change}
+              className="font-mono max-w-56"
+              contentClassName="font-mono break-all"
+            />
           )}
           {data.aa_change && (
             <AminoAcidChange

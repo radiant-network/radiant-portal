@@ -1,10 +1,9 @@
-import { useRef } from 'react';
 import { Biohazard, User, Users } from 'lucide-react';
 
 import { Badge } from '@/components/base/shadcn/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import { useI18n } from '@/components/hooks/i18n';
-import useIsTruncated from '@/components/hooks/use-is-truncated';
 
 export type AnalysisTypeCode = 'somatic' | 'germline' | 'germline_family';
 
@@ -21,11 +20,9 @@ const icons = {
 
 function AnalysisTypeCodeBadge({ code, iconOnly = false }: AnalysisTypeCodeProps) {
   const { t } = useI18n();
-  const labelRef = useRef<HTMLSpanElement>(null);
 
   const Icon = icons[code];
   const label = t(`case_exploration.analysis_type_code.${code}`);
-  const isLabelTruncated = useIsTruncated(labelRef, label);
 
   if (iconOnly) {
     return (
@@ -44,14 +41,7 @@ function AnalysisTypeCodeBadge({ code, iconOnly = false }: AnalysisTypeCodeProps
   return (
     <Badge variant="secondary" className="max-w-full">
       <Icon />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span ref={labelRef} className="truncate">
-            {label}
-          </span>
-        </TooltipTrigger>
-        {isLabelTruncated && <TooltipContent>{label}</TooltipContent>}
-      </Tooltip>
+      <TruncatedTextTooltip text={label} />
     </Badge>
   );
 }

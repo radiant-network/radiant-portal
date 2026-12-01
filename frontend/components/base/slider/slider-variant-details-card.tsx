@@ -16,6 +16,7 @@ import { Button } from '@/components/base/shadcn/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
 import { DescriptionRow, DescriptionSection } from '@/components/base/slider/description';
 import SliderCard from '@/components/base/slider/slider-card';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import AminoAcidChange from '@/components/base/variant/amino-acid-change';
 import TranscriptIdLink from '@/components/base/variant/transcript-id-link';
 import { CaseEntityCasesTabs } from '@/components/cores/types/case-tabs';
@@ -883,12 +884,11 @@ export const GeneCard = ({
           )}
           {dna_change && (
             <DescriptionRow label={t('preview_sheet.variant_details.sections.gene_card.cdna_change')}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="font-mono min-w-0 max-w-48 truncate">{dna_change}</div>
-                </TooltipTrigger>
-                <TooltipContent className="font-mono break-all">{dna_change}</TooltipContent>
-              </Tooltip>
+              <TruncatedTextTooltip
+                text={dna_change}
+                className="font-mono max-w-48"
+                contentClassName="font-mono break-all"
+              />
             </DescriptionRow>
           )}
           {transcript_id && (

@@ -1,5 +1,5 @@
 import { Badge } from '@/components/base/shadcn/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 
 import EmptyCell from './empty-cell';
 
@@ -11,14 +11,9 @@ function TaskTypeCell({ name }: TaskTypeCellProps) {
   if (!name) return <EmptyCell />;
 
   return (
-    <Tooltip>
-      <TooltipTrigger className="flex max-w-full">
-        <Badge variant="secondary" className="max-w-full">
-          <span className="truncate">{name}</span>
-        </Badge>
-      </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
-    </Tooltip>
+    <Badge variant="secondary" className="max-w-full">
+      <TruncatedTextTooltip text={name} />
+    </Badge>
   );
 }
 
