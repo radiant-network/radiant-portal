@@ -1,5 +1,7 @@
 import { type ComponentProps, useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 import type { TFunction } from 'i18next';
+import { ArrowUpRightIcon, FileIcon } from 'lucide-react';
 
 import type { CaseTask } from '@/api/api';
 import BadgeCell from '@/components/base/data-table/cells/badge-cell';
@@ -19,7 +21,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/base/shadcn/alert-dialog';
 import { Button } from '@/components/base/shadcn/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
+import { CaseEntityTabs } from '@/components/cores/types/case-tabs';
 import { useI18n } from '@/components/hooks/i18n';
 
 const columnHelper = createAppColumnHelper<CaseTask>();
@@ -71,12 +74,25 @@ type BioinformaticsCardProps = ComponentProps<'div'> & {
 
 function BioinformaticsCard({ tasks, ...props }: BioinformaticsCardProps) {
   const { t } = useI18n();
+  const [searchParams, setSearchParams] = useSearchParams();
   const columns = useMemo(() => getColumns(t, tasks, false), [t, tasks]);
 
   return (
     <Card data-cy="bioinformatics-card" {...props}>
       <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.details.bioinformatics')}</CardTitle>
+        <CardAction className="-my-1.5 sm:row-span-1 sm:self-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              searchParams.set('tab', CaseEntityTabs.Files);
+              setSearchParams(searchParams, { replace: true });
+            }}
+          >
+            <FileIcon /> {t('case_entity.details.view_files')} <ArrowUpRightIcon />
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent>
         <DisplayTable data={tasks} columns={columns} dataCy="bioinformatics-table" />
