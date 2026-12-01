@@ -24,8 +24,16 @@ INSERT INTO public.family_relationship (code, name_en) VALUES
     ('sonc', 'Son'),
     ('daugther', 'Daughter'),
     ('grandson', 'Grandson'),
-    ('granddaughter', 'Granddaughter')
+    ('granddaughter', 'Granddaughter'),
+    ('other', 'Other')
 ON CONFLICT (code) DO NOTHING;
+
+-- Older family histories may hold an English label ('maternal grandmother') or a miscased code: store the code.
+UPDATE public.family_history fh
+SET family_member_code = fr.code
+FROM public.family_relationship fr
+WHERE fh.family_member_code <> fr.code
+  AND lower(trim(fh.family_member_code)) IN (lower(fr.code), lower(fr.name_en));
 
 ALTER TABLE public.family_history
     ADD CONSTRAINT family_history_family_member_code_fkey
