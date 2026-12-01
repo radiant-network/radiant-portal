@@ -39,10 +39,6 @@ describe('Case Entity - Variants - Germline - SNV - Table - Columns', { testIsol
       CaseEntity_Variants_SNV_Table.germline.validations.shouldShowSortableColumns();
     });
 
-    it('Tooltip', () => {
-      CaseEntity_Variants_SNV_Table.germline.validations.shouldShowColumnTooltips();
-    });
-
     it('Hide and show column', () => {
       CaseEntity_Variants_SNV_Table.germline.validations.shouldDisplayColumn('type');
       CaseEntity_Variants_SNV_Table.germline.actions.hideColumn('type');

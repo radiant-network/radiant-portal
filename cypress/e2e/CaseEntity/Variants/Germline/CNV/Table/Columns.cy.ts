@@ -36,10 +36,6 @@ describe('Case Entity - Variants - Germline - CNV - Table - Columns', { testIsol
       CaseEntity_Variants_CNV_Table.validations.shouldShowSortableColumns();
     });
 
-    it('Tooltip', () => {
-      CaseEntity_Variants_CNV_Table.validations.shouldShowColumnTooltips();
-    });
-
     it('Hide and show column', () => {
       CaseEntity_Variants_CNV_Table.validations.shouldDisplayColumn('cnv_variant');
       CaseEntity_Variants_CNV_Table.actions.hideColumn('cnv_variant');

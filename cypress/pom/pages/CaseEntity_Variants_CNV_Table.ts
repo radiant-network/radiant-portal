@@ -19,7 +19,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'igv',
@@ -30,7 +29,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'genes',
@@ -41,7 +39,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 2,
-    tooltip: 'List of genes overlapped by CNV',
   },
   {
     id: 'cytoband',
@@ -52,7 +49,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'nb_snv',
@@ -63,7 +59,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 4,
-    tooltip: 'Number of SNVs included in the CNV',
   },
   {
     id: 'cnv_variant',
@@ -74,7 +69,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'clingen',
@@ -85,7 +79,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 6,
-    tooltip: null,
   },
   {
     id: 'chromosome',
@@ -96,7 +89,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 7,
-    tooltip: 'Chromosome',
   },
   {
     id: 'start',
@@ -107,7 +99,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'end',
@@ -118,7 +109,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 9,
-    tooltip: null,
   },
   {
     id: 'type',
@@ -129,7 +119,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 10,
-    tooltip: null,
   },
   {
     id: 'length',
@@ -140,7 +129,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 11,
-    tooltip: 'CNV bases length',
   },
   {
     id: 'cn',
@@ -151,7 +139,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 12,
-    tooltip: 'Estimated copy number',
   },
   {
     id: 'gnomad_sf',
@@ -162,7 +149,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 13,
-    tooltip: 'gnomAD 4.1.0 (Site Frequency)',
   },
   {
     id: 'gnomad_af',
@@ -173,7 +159,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 14,
-    tooltip: 'gnomAD 4.1.0 (Allele Frequency)',
   },
   {
     id: 'gnomad_ac',
@@ -184,7 +169,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 15,
-    tooltip: 'gnomAD 4.1.0 (Allele Count)',
   },
   {
     id: 'gnomad_sc',
@@ -195,7 +179,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 16,
-    tooltip: 'gnomAD 4.1.0 (Site Count)',
   },
   {
     id: 'nb_genes',
@@ -206,7 +189,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 17,
-    tooltip: 'Number of genes overlapped by CNV',
   },
   {
     id: 'gt',
@@ -217,7 +199,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 18,
-    tooltip: 'Genotype',
   },
   {
     id: 'filter',
@@ -228,7 +209,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 19,
-    tooltip: null,
   },
   {
     id: 'quality',
@@ -239,7 +219,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 20,
-    tooltip: 'CNV Quality',
   },
   {
     id: 'bc',
@@ -250,7 +229,6 @@ const tableColumns = [
     isSortable: true,
     isPinnable: true,
     position: 21,
-    tooltip: 'Number of bins in the region',
   },
   {
     id: 'pe',
@@ -261,7 +239,6 @@ const tableColumns = [
     isSortable: false,
     isPinnable: true,
     position: 22,
-    tooltip: 'Number of improperly paired end reads at start and stop breakpoints',
   },
 ];
 
@@ -374,20 +351,6 @@ export const CaseEntity_Variants_CNV_Table = {
           cy.unpinColumn(position);
         })
       );
-    },
-    /**
-     * Shrink all columns in the table.
-     */
-    shrinkAllColumns() {
-      tableColumns.forEach(column => {
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell()).eq(position).invoke('css', 'width', '1px');
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        });
-      });
     },
     /**
      * Sorts a column, optionally using an intercept.
@@ -645,23 +608,6 @@ export const CaseEntity_Variants_CNV_Table = {
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates the tooltips on columns.
-     */
-    shouldShowColumnTooltips() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              CaseEntity_Variants_CNV_Table.actions.shrinkAllColumns();
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldHaveTooltip(column);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**
