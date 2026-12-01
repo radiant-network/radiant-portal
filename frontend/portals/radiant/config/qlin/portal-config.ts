@@ -39,10 +39,10 @@ const networkFrequencyFacets = (sequencingType: SequencingType, withSomatic: boo
   frequencyFacet(`germline_pf_${sequencingType}_not_affected`, sequencingType),
 ];
 
-const myOrganizationFrequencyItems = (withSomatic: boolean) => [
+const myNetworkFrequencyItems = (withSomatic: boolean) => [
   {
-    key: 'frequency_divider_my_organization',
-    translation_key: 'frequency_divider_my_organization',
+    key: 'frequency_divider_my_network',
+    translation_key: 'frequency_divider_my_network',
     type: FilterTypes.DIVIDER,
   },
   ...networkFrequencyFacets('wgs', withSomatic),
@@ -198,7 +198,7 @@ const somaticSNVAggregations = {
   },
   frequency: {
     items: [
-      ...myOrganizationFrequencyItems(true),
+      ...myNetworkFrequencyItems(true),
       {
         key: 'frequency_divider_pulic_cohorts',
         translation_key: 'frequency_divider_pulic_cohorts',
@@ -633,7 +633,7 @@ export const qlinConfig = {
       },
       frequency: {
         items: [
-          ...myOrganizationFrequencyItems(false),
+          ...myNetworkFrequencyItems(false),
           {
             key: 'frequency_divider_pulic_cohorts',
             translation_key: 'frequency_divider_pulic_cohorts',
