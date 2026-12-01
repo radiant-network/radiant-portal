@@ -309,9 +309,6 @@ func (m *CodesMockRepo) GetCodes(_ context.Context, setType postgres.ValueSetTyp
 	case postgres.ValueSetCaseCategory:
 		return []string{"prenatal", "postnatal"}, nil
 
-	case postgres.ValueSetAnalysisCatalog:
-		return []string{"WGA", "WES", "Panel"}, nil
-
 	case postgres.ValueSetAffectedStatus:
 		return []string{"affected", "unaffected", "unknown"}, nil
 

@@ -6171,7 +6171,8 @@ paths:
         required: true
         schema:
           type: integer
-      - description: 'Language of the ancestry and exam names: fr, otherwise en'
+      - description: 'Language of the analysis, panel, ancestry and exam names: fr,
+          otherwise en'
         in: header
         name: Accept-Language
         schema:
@@ -6947,6 +6948,11 @@ paths:
         required: true
         schema:
           type: string
+      - description: 'Language of the analysis and panel names: fr, otherwise en'
+        in: header
+        name: Accept-Language
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -6992,6 +6998,11 @@ paths:
         in: path
         name: tenant
         required: true
+        schema:
+          type: string
+      - description: 'Language of the analysis and panel names: fr, otherwise en'
+        in: header
+        name: Accept-Language
         schema:
           type: string
       requestBody:
@@ -11484,6 +11495,11 @@ paths:
         schema:
           format: uuid
           type: string
+      - description: 'Language of the analysis names: fr, otherwise en'
+        in: header
+        name: Accept-Language
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -13408,6 +13424,11 @@ paths:
         required: true
         schema:
           type: string
+      - description: 'Language of the analysis names: fr, otherwise en'
+        in: header
+        name: Accept-Language
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -13472,6 +13493,11 @@ paths:
         in: path
         name: locus_id
         required: true
+        schema:
+          type: string
+      - description: 'Language of the analysis names: fr, otherwise en'
+        in: header
+        name: Accept-Language
         schema:
           type: string
       requestBody:
@@ -13872,6 +13898,12 @@ paths:
           - wgs
           - wxs
           type: string
+      - description: 'Language of the analysis names of the analysis split: fr, otherwise
+          en'
+        in: header
+        name: Accept-Language
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -14062,6 +14094,11 @@ paths:
         in: path
         name: tenant
         required: true
+        schema:
+          type: string
+      - description: 'Language of the analysis names: fr, otherwise en'
+        in: header
+        name: Accept-Language
         schema:
           type: string
       responses:

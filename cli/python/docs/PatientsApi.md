@@ -276,7 +276,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **patient_genomics**
-> PatientGenomics patient_genomics(tenant, patient_key)
+> PatientGenomics patient_genomics(tenant, patient_key, accept_language=accept_language)
 
 Get PatientGenomics of a patient
 
@@ -314,10 +314,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     api_instance = radiant_python.PatientsApi(api_client)
     tenant = 'tenant_example' # str | Tenant code
     patient_key = 'patient_key_example' # str | Patient key
+    accept_language = 'accept_language_example' # str | Language of the analysis names: fr, otherwise en (optional)
 
     try:
         # Get PatientGenomics of a patient
-        api_response = api_instance.patient_genomics(tenant, patient_key)
+        api_response = api_instance.patient_genomics(tenant, patient_key, accept_language=accept_language)
         print("The response of PatientsApi->patient_genomics:\n")
         pprint(api_response)
     except Exception as e:
@@ -333,6 +334,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tenant** | **str**| Tenant code | 
  **patient_key** | **str**| Patient key | 
+ **accept_language** | **str**| Language of the analysis names: fr, otherwise en | [optional] 
 
 ### Return type
 
