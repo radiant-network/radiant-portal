@@ -12,7 +12,7 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
 
   return (
     <Card id="case-overview-card" data-cy="case-overview-card" {...props}>
-      <CardHeader bordered>
+      <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.details.case_overview')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

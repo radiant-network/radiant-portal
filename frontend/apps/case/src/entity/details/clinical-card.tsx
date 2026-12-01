@@ -187,9 +187,11 @@ function ClinicalCard({ data, ...props }: ClinicalCardProps) {
     <Card data-cy="clinical-card" {...props}>
       <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.details.clinical_overview')}</CardTitle>
-        <CardAction>
+        <CardAction className="-my-1.5 sm:row-span-1 sm:self-center">
           {hasVariants ? (
             <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 searchParams.set('tab', CaseEntityTabs.Variants);
                 setSearchParams(searchParams, { replace: true });
@@ -202,7 +204,7 @@ function ClinicalCard({ data, ...props }: ClinicalCardProps) {
               <TooltipTrigger asChild>
                 {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable so keyboard users can open the tooltip */}
                 <span tabIndex={0}>
-                  <Button disabled>
+                  <Button variant="outline" size="sm" disabled>
                     <AudioWaveformIcon /> {t('case_entity.details.view_variants')} <ArrowUpRightIcon />
                   </Button>
                 </span>
