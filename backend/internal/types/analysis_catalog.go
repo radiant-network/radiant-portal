@@ -3,7 +3,8 @@ package types
 type AnalysisCatalog struct {
 	ID      int
 	Code    string
-	Name    string
+	NameEn  string
+	NameFr  string
 	PanelID int
 	Panel   Panel `gorm:"foreignKey:ID;references:PanelID"`
 
@@ -31,7 +32,8 @@ var AnalysisCatalogCodeField = Field{
 }
 
 var AnalysisCatalogNameField = Field{
-	Name:          "name",
+	Name:          "name_en",
+	Localized:     true,
 	Alias:         "analysis_catalog_name",
 	CanBeSelected: true,
 	Table:         AnalysisCatalogTable,

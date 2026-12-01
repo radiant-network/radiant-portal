@@ -526,7 +526,7 @@ func Test_GetCaseAnalysisCatalogIdByCode_OtherTenantRow_NotReturned(t *testing.T
 		db := env.Postgres
 		repo := NewCasesRepository(database.PostgresDB{DB: db})
 		require.NoError(t, db.Exec(`
-			INSERT INTO analysis_catalog (id, code, name, tenant_code)
+			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)
 			VALUES (9020, 'WGA', 'Whole Genome Analysis', 'tenant_b')
 		`).Error)
 		defer db.Exec(`DELETE FROM analysis_catalog WHERE id = 9020`)
@@ -548,7 +548,7 @@ func Test_GetCaseBySubmitterCaseIdAndProjectId_OtherTenantRow_NotReturned(t *tes
 		`).Error)
 		defer db.Exec(`DELETE FROM project WHERE id = 9021`)
 		require.NoError(t, db.Exec(`
-			INSERT INTO analysis_catalog (id, code, name, tenant_code)
+			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)
 			VALUES (9021, 'WGA-ISO', 'Whole Genome Analysis', 'tenant_b')
 		`).Error)
 		defer db.Exec(`DELETE FROM analysis_catalog WHERE id = 9021`)
@@ -583,7 +583,7 @@ func Test_CreateCase_CrossTenantProject_Rejected(t *testing.T) {
 			VALUES (1070, 'TENANT_B_ORG', 'tenant_b', 'male', 'alive', 'P-CROSS-TENANT', 'mrn')
 		`).Error)
 		require.NoError(t, db.Exec(`
-			INSERT INTO analysis_catalog (id, code, name, tenant_code)
+			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)
 			VALUES (9030, 'WGA-CROSS', 'Whole Genome Analysis', 'tenant_b')
 		`).Error)
 		defer db.Exec(`DELETE FROM analysis_catalog WHERE id = 9030`)

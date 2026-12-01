@@ -314,6 +314,19 @@ func caseMemberLabels(t *testing.T, body []byte) string {
 	return string(members)
 }
 
+// caseCatalogNames keeps only the analysis catalog and panel names, so the assertions stay on them.
+func caseCatalogNames(t *testing.T, body []byte) string {
+	t.Helper()
+	var entity struct {
+		AnalysisCatalogName string `json:"analysis_catalog_name"`
+		PanelName           string `json:"panel_name"`
+	}
+	require.NoError(t, json.Unmarshal(body, &entity))
+	names, err := json.Marshal(entity)
+	require.NoError(t, err)
+	return string(names)
+}
+
 func Test_CaseEntityHandler_French_LabelsInFrenchWithEnglishFallback(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
 		w := getCaseEntityIntegration(t, env, false, "74", "fr")
@@ -342,6 +355,14 @@ func Test_CaseEntityHandler_French_LabelsInFrenchWithEnglishFallback(t *testing.
 				]
 			}
 		]`, caseMemberLabels(t, w.Body.Bytes()))
+
+		withFrench := getCaseEntityIntegration(t, env, false, "1", "fr")
+		require.Equal(t, http.StatusOK, withFrench.Code)
+		assert.JSONEq(t, `{"analysis_catalog_name":"Analyse du génome entier", "panel_name":"Épilepsie"}`, caseCatalogNames(t, withFrench.Body.Bytes()))
+		withoutFrench := getCaseEntityIntegration(t, env, false, "3", "fr")
+		require.Equal(t, http.StatusOK, withoutFrench.Code)
+		assert.JSONEq(t, `{"analysis_catalog_name":"Intellectual Deficiency and Global Developmental Delay", "panel_name":"Heart diseases"}`,
+			caseCatalogNames(t, withoutFrench.Body.Bytes()))
 	})
 }
 

@@ -31,6 +31,9 @@ func AddSort(tx *gorm.DB, userQuery types.ListQuery) {
 func AddSortWithCaseSearchSQL(tx *gorm.DB, userQuery types.ListQuery, computedColumns types.CaseComputedColumns) {
 	for _, sort := range userQuery.SortedFields() {
 		column := fmt.Sprintf("%s.%s", sort.Field.Table.Alias, sort.Field.GetName())
+		if sort.Field.Localized {
+			column = localizedSortColumn(CtxOf(tx), userQuery, sort.Field)
+		}
 		if sort.Field.Table == types.CaseMembersCountTable {
 			column = computedColumns[sort.Field.GetAlias()]
 			if column == "" {
@@ -51,6 +54,16 @@ func AddSortWithCaseSearchSQL(tx *gorm.DB, userQuery types.ListQuery, computedCo
 		}
 		tx = tx.Order(fmt.Sprintf("%s %s%s", column, sort.Order, nulls))
 	}
+}
+
+// localizedSortColumn sorts on the select alias when the field is selected: under a DISTINCT, ORDER BY must name a selected column.
+func localizedSortColumn(ctx context.Context, userQuery types.ListQuery, field types.Field) string {
+	for _, selected := range userQuery.SelectedFields() {
+		if selected.GetAlias() == field.GetAlias() {
+			return field.GetAlias()
+		}
+	}
+	return types.LocalizedName(ctx, field.Table.Alias)
 }
 
 func AddWhere(userQuery types.Query, tx *gorm.DB) {
@@ -130,9 +143,18 @@ func GetSequencingPart(seqId int, db *gorm.DB) (int, error) {
 }
 
 func GetFilter(db *gorm.DB, filterTable types.Table, filterLabelColumn string, filterCondition *string) ([]types.FiltersValue, error) {
+	return getFilter(db, filterTable, fmt.Sprintf("%s.%s", filterTable.Alias, filterLabelColumn), filterCondition)
+}
+
+// GetLocalizedFilter labels each value with its name in the request's language (types.LocalizedName).
+func GetLocalizedFilter(db *gorm.DB, filterTable types.Table, filterCondition *string) ([]types.FiltersValue, error) {
+	return getFilter(db, filterTable, types.LocalizedName(CtxOf(db), filterTable.Alias), filterCondition)
+}
+
+func getFilter(db *gorm.DB, filterTable types.Table, label string, filterCondition *string) ([]types.FiltersValue, error) {
 	var filter []types.FiltersValue
 	tx := db.Table(fmt.Sprintf("%s %s", filterTable.TenantQualifiedName(CtxOf(db)), filterTable.Alias))
-	tx = tx.Select(fmt.Sprintf("%s.code as `key`, %s.%s as label", filterTable.Alias, filterTable.Alias, filterLabelColumn))
+	tx = tx.Select(fmt.Sprintf("%s.code as `key`, %s as label", filterTable.Alias, label))
 	tx = tx.Order("`key` asc")
 	if filterCondition != nil {
 		tx = tx.Where(*filterCondition)

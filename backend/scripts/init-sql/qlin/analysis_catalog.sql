@@ -1,4 +1,5 @@
-INSERT INTO analysis_catalog (code, name, tenant_code) VALUES
+INSERT INTO analysis_catalog (code, name_en, name_fr, tenant_code)
+SELECT code, name, name, tenant_code FROM (VALUES
     ('MMG',    'Maladies musculaires globales',                                                              'qlin'),
     ('DYSM',   'Dystrophies musculaires',                                                                    'qlin'),
     ('RHAB',   'Rhabdomyolyse',                                                                              'qlin'),
@@ -36,4 +37,7 @@ INSERT INTO analysis_catalog (code, name, tenant_code) VALUES
     ('GENOR',  'Séquençage du génome entier - non spécifique',                                               'qlin'),
     ('NEUTP',  'Neutropénie congénitale',                                                                    'qlin'),
     ('CONCO',  'Prédisposition aux tumeurs solides de l''adulte',                                            'qlin')
-ON CONFLICT (code, tenant_code) DO UPDATE SET name = EXCLUDED.name;
+) AS v (code, name, tenant_code)
+ON CONFLICT (code, tenant_code) DO UPDATE SET name_en = EXCLUDED.name_en, name_fr = EXCLUDED.name_fr
+-- Only rows still holding the default: an English name entered by hand differs from the French one.
+WHERE analysis_catalog.name_fr IS NULL OR analysis_catalog.name_en = analysis_catalog.name_fr;

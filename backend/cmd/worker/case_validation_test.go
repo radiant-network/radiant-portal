@@ -100,7 +100,7 @@ func (m *CaseValidationMockRepo) GetCaseAnalysisCatalogIdByCode(_ context.Contex
 		return nil, nil
 	}
 	if code == "WGA" {
-		return &types.AnalysisCatalog{ID: 1, Code: code, Name: "Whole Genome Analysis"}, nil
+		return &types.AnalysisCatalog{ID: 1, Code: code, NameEn: "Whole Genome Analysis"}, nil
 	}
 	return nil, nil
 }
