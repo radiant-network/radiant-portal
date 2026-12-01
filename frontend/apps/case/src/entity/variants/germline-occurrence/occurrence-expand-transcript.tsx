@@ -4,6 +4,7 @@ import AnchorLink from '@/components/base/navigation/anchor-link';
 import { Separator } from '@/components/base/shadcn/separator';
 import AminoAcidChange from '@/components/base/variant/amino-acid-change';
 import TranscriptIdLink from '@/components/base/variant/transcript-id-link';
+import { useI18n } from '@/components/hooks/i18n';
 import { getDbSnpUrl, getEnsemblGeneUrl, getOmimOrgUrl } from '@/components/lib/external-links';
 
 type OccurrenceExpandTranscriptProps = {
@@ -15,6 +16,8 @@ export default function OccurrenceExpandTranscript({
   occurrence,
   expandedOccurrence,
 }: OccurrenceExpandTranscriptProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       {expandedOccurrence.symbol && (
@@ -54,7 +57,7 @@ export default function OccurrenceExpandTranscript({
       {expandedOccurrence.exon_rank && expandedOccurrence.exon_total && (
         <>
           <div>
-            Exon: {expandedOccurrence.exon_rank} / {expandedOccurrence.exon_total}
+            {t('variant.exon_value', { rank: expandedOccurrence.exon_rank, total: expandedOccurrence.exon_total })}
           </div>
           <Separator orientation="vertical" className="h-5" />
         </>

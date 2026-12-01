@@ -78,7 +78,7 @@ export function formatQuotientToExponentialOrElse(num: number, denum: number, de
 }
 
 export function formatQuotientOrElse(num: number, denum: number, defaultValue = ''): string {
-  return canQuotientBeComputed(num, denum) ? `${num} / ${denum}` : defaultValue;
+  return canQuotientBeComputed(num, denum) ? `${num}/${denum}` : defaultValue;
 }
 
 /* < 1,000 bp display bp after the number, no decimals

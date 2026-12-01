@@ -43,9 +43,9 @@ const config = {
 
 // Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
 const TONE_CLASSES: Record<CoverageStatus, string> = {
-  pass: 'bg-green/20 text-green-foreground',
-  warning: 'bg-amber/20 text-amber-foreground',
-  fail: 'bg-red/20 text-red-foreground',
+  pass: 'bg-badge-green text-badge-green-foreground',
+  warning: 'bg-badge-amber text-badge-amber-foreground',
+  fail: 'bg-badge-red text-badge-red-foreground',
   unmappable: '',
 };
 

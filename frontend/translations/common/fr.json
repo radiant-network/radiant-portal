@@ -2160,6 +2160,8 @@
   },
   "variant": {
     "no_data_for_variant": "Aucune donnée pour ce variant.",
+    "exon_label": "Exon :",
+    "exon_value": "Exon : {{rank}}/{{total}}",
     "report": {
       "download": "Télécharger rapport",
       "select_at_least_one": "Sélectionner au moins un élément",
@@ -2844,6 +2846,7 @@
       "title": "Détails",
       "type": "Type",
       "updated_on": "Dernière modification",
+      "view_files": "Voir fichiers",
       "view_variants": "Voir variants"
     },
     "variants": {
@@ -3013,7 +3016,6 @@
       "patients_tooltip": "Nombre de génomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
       "gnom_ad": "gnomAD",
       "gnom_ad_info_tooltip": "gnomAD 4.1.0 Joint (fréquence)",
-      "exon": "Exon",
       "most_deleterious_consequence_notice": "Ce transcrit a été sélectionné car il représente la conséquence la plus délétère.",
       "view_all_transcripts": "Voir tous les transcrits",
       "prediction_scores": "Scores de prédiction",

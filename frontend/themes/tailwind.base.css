@@ -104,6 +104,30 @@
   --color-avatar-neutral: var(--color-slate-200);
   --color-avatar-neutral-foreground: var(--color-slate-700);
 
+  /* Badge Colors (light) */
+  --color-badge-amber: color-mix(in oklab, var(--color-amber-500) 20%, transparent);
+  --color-badge-amber-foreground: var(--color-amber-800);
+  --color-badge-red: color-mix(in oklab, var(--color-red-400) 20%, transparent);
+  --color-badge-red-foreground: var(--color-red-700);
+  --color-badge-orange: color-mix(in oklab, var(--color-orange-400) 20%, transparent);
+  --color-badge-orange-foreground: var(--color-orange-800);
+  --color-badge-yellow: color-mix(in oklab, var(--color-yellow-400) 20%, transparent);
+  --color-badge-yellow-foreground: var(--color-yellow-800);
+  --color-badge-lime: color-mix(in oklab, var(--color-lime-400) 20%, transparent);
+  --color-badge-lime-foreground: var(--color-lime-800);
+  --color-badge-green: color-mix(in oklab, var(--color-green-400) 20%, transparent);
+  --color-badge-green-foreground: var(--color-green-800);
+  --color-badge-cyan: color-mix(in oklab, var(--color-cyan-400) 20%, transparent);
+  --color-badge-cyan-foreground: var(--color-cyan-800);
+  --color-badge-blue: color-mix(in oklab, var(--color-blue-400) 20%, transparent);
+  --color-badge-blue-foreground: var(--color-blue-700);
+  --color-badge-violet: color-mix(in oklab, var(--color-violet-400) 20%, transparent);
+  --color-badge-violet-foreground: var(--color-violet-700);
+  --color-badge-fuchsia: color-mix(in oklab, var(--color-fuchsia-400) 20%, transparent);
+  --color-badge-fuchsia-foreground: var(--color-fuchsia-700);
+  --color-badge-neutral: color-mix(in oklab, var(--color-slate-400) 20%, transparent);
+  --color-badge-neutral-foreground: var(--color-slate-800);
+
   /* Query builder */
   --qb-bar: color-mix(in oklab, var(--primary) 10%, transparent);
   --qb-bar-muted: transparent;
@@ -214,6 +238,30 @@
   --color-avatar-rose-foreground: var(--color-rose-200);
   --color-avatar-neutral: var(--color-slate-700);
   --color-avatar-neutral-foreground: var(--color-slate-300);
+
+  /* Badge Colors (dark) */
+  --color-badge-amber: color-mix(in oklab, var(--color-amber-600) 20%, transparent);
+  --color-badge-amber-foreground: var(--color-amber-400);
+  --color-badge-red: color-mix(in oklab, var(--color-red-700) 30%, transparent);
+  --color-badge-red-foreground: var(--color-red-400);
+  --color-badge-orange: color-mix(in oklab, var(--color-orange-400) 20%, transparent);
+  --color-badge-orange-foreground: var(--color-orange-400);
+  --color-badge-yellow: color-mix(in oklab, var(--color-yellow-400) 20%, transparent);
+  --color-badge-yellow-foreground: var(--color-yellow-400);
+  --color-badge-lime: color-mix(in oklab, var(--color-lime-400) 20%, transparent);
+  --color-badge-lime-foreground: var(--color-lime-400);
+  --color-badge-green: color-mix(in oklab, var(--color-green-400) 20%, transparent);
+  --color-badge-green-foreground: var(--color-green-300);
+  --color-badge-cyan: color-mix(in oklab, var(--color-cyan-400) 20%, transparent);
+  --color-badge-cyan-foreground: var(--color-cyan-400);
+  --color-badge-blue: color-mix(in oklab, var(--color-blue-800) 40%, transparent);
+  --color-badge-blue-foreground: var(--color-blue-400);
+  --color-badge-violet: color-mix(in oklab, var(--color-violet-800) 40%, transparent);
+  --color-badge-violet-foreground: var(--color-violet-400);
+  --color-badge-fuchsia: color-mix(in oklab, var(--color-fuchsia-600) 20%, transparent);
+  --color-badge-fuchsia-foreground: var(--color-fuchsia-400);
+  --color-badge-neutral: color-mix(in oklab, var(--color-slate-500) 20%, transparent);
+  --color-badge-neutral-foreground: var(--color-slate-400);
 
   /* Query builder */
   --qb-bar: color-mix(in oklab, var(--primary) 10%, transparent);
@@ -423,6 +471,30 @@
   --color-avatar-rose-foreground: var(--color-avatar-rose-foreground);
   --color-avatar-neutral: var(--color-avatar-neutral);
   --color-avatar-neutral-foreground: var(--color-avatar-neutral-foreground);
+
+  /* Badge Colors */
+  --color-badge-amber: var(--color-badge-amber);
+  --color-badge-amber-foreground: var(--color-badge-amber-foreground);
+  --color-badge-red: var(--color-badge-red);
+  --color-badge-red-foreground: var(--color-badge-red-foreground);
+  --color-badge-orange: var(--color-badge-orange);
+  --color-badge-orange-foreground: var(--color-badge-orange-foreground);
+  --color-badge-yellow: var(--color-badge-yellow);
+  --color-badge-yellow-foreground: var(--color-badge-yellow-foreground);
+  --color-badge-lime: var(--color-badge-lime);
+  --color-badge-lime-foreground: var(--color-badge-lime-foreground);
+  --color-badge-green: var(--color-badge-green);
+  --color-badge-green-foreground: var(--color-badge-green-foreground);
+  --color-badge-cyan: var(--color-badge-cyan);
+  --color-badge-cyan-foreground: var(--color-badge-cyan-foreground);
+  --color-badge-blue: var(--color-badge-blue);
+  --color-badge-blue-foreground: var(--color-badge-blue-foreground);
+  --color-badge-violet: var(--color-badge-violet);
+  --color-badge-violet-foreground: var(--color-badge-violet-foreground);
+  --color-badge-fuchsia: var(--color-badge-fuchsia);
+  --color-badge-fuchsia-foreground: var(--color-badge-fuchsia-foreground);
+  --color-badge-neutral: var(--color-badge-neutral);
+  --color-badge-neutral-foreground: var(--color-badge-neutral-foreground);
 }
 
 @layer base {

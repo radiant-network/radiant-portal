@@ -145,12 +145,12 @@ function TableFiltersSearch({
   const isSearching = !isBelowMinLength && (searchInput !== debouncedSearchInput || isLoading);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col max-w-full">
       <label className="text-sm font-medium text-foreground h-[14px] mb-2">
         {t('case_exploration.filters_group.search_by_id')}
       </label>
       <Command
-        className="relative h-8 w-[340px] overflow-visible"
+        className="relative h-8 w-[340px] max-w-full overflow-visible"
         shouldFilter={false}
         label={t('case_exploration.filters_group.search_by_id')}
       >

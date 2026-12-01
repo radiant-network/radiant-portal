@@ -2159,6 +2159,8 @@
   },
   "variant": {
     "no_data_for_variant": "No data for this variant.",
+    "exon_label": "Exon:",
+    "exon_value": "Exon: {{rank}}/{{total}}",
     "report": {
       "download": "Download report",
       "select_at_least_one": "Select at least one item",
@@ -2843,6 +2845,7 @@
       "title": "Details",
       "type": "Type",
       "updated_on": "Last Update",
+      "view_files": "View Files",
       "view_variants": "View Variants"
     },
     "variants": {
@@ -3012,7 +3015,6 @@
       "patients_tooltip": "Number of germline genomes containing this variant and their frequency across this organization. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.",
       "gnom_ad": "gnomAD",
       "gnom_ad_info_tooltip": "gnomAD 4.1.0 Joint (Frequency)",
-      "exon": "Exon",
       "most_deleterious_consequence_notice": "This transcript was selected because it represents the most deleterious consequence.",
       "view_all_transcripts": "View all transcripts",
       "prediction_scores": "Prediction Scores",
