@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { TFunction } from 'i18next';
 
 import PedigreeFemaleAffectedIcon from '@/components/base/icons/pedigree-female-affected-icon';
+import PedigreeFemaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-female-affected-not-sequenced-icon';
 import PedigreeFemaleCarrierIcon from '@/components/base/icons/pedigree-female-carrier-icon';
 import PedigreeFemaleDeceasedIcon from '@/components/base/icons/pedigree-female-deceased-icon';
 import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-female-not-affected-icon';
@@ -9,6 +10,7 @@ import PedigreeFemaleNotSequencedIcon from '@/components/base/icons/pedigree-fem
 import PedigreeFemaleProbandAffectedIcon from '@/components/base/icons/pedigree-female-proband-affected-icon';
 import PedigreeFemaleProbandIcon from '@/components/base/icons/pedigree-female-proband-icon';
 import PedigreeMaleAffectedIcon from '@/components/base/icons/pedigree-male-affected-icon';
+import PedigreeMaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-male-affected-not-sequenced-icon';
 import PedigreeMaleCarrierIcon from '@/components/base/icons/pedigree-male-carrier-icon';
 import PedigreeMaleDeceasedIcon from '@/components/base/icons/pedigree-male-deceased-icon';
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
@@ -16,6 +18,7 @@ import PedigreeMaleNotSequencedIcon from '@/components/base/icons/pedigree-male-
 import PedigreeMaleProbandAffectedIcon from '@/components/base/icons/pedigree-male-proband-affected-icon';
 import PedigreeMaleProbandIcon from '@/components/base/icons/pedigree-male-proband-icon';
 import PedigreeUnknownAffectedIcon from '@/components/base/icons/pedigree-unknown-affected-icon';
+import PedigreeUnknownAffectedNotSequencedIcon from '@/components/base/icons/pedigree-unknown-affected-not-sequenced-icon';
 import PedigreeUnknownCarrierIcon from '@/components/base/icons/pedigree-unknown-carrier-icon';
 import PedigreeUnknownDeceasedIcon from '@/components/base/icons/pedigree-unknown-deceased-icon';
 import PedigreeUnknownNotAffectedIcon from '@/components/base/icons/pedigree-unknown-not-affected-icon';
@@ -57,6 +60,7 @@ type PedigreeVariant =
   | 'carrier'
   | 'deceased'
   | 'notSequenced'
+  | 'affectedNotSequenced'
   | 'proband'
   | 'probandAffected';
 
@@ -67,6 +71,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeMaleCarrierIcon,
     deceased: PedigreeMaleDeceasedIcon,
     notSequenced: PedigreeMaleNotSequencedIcon,
+    affectedNotSequenced: PedigreeMaleAffectedNotSequencedIcon,
     proband: PedigreeMaleProbandIcon,
     probandAffected: PedigreeMaleProbandAffectedIcon,
   },
@@ -76,6 +81,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeFemaleCarrierIcon,
     deceased: PedigreeFemaleDeceasedIcon,
     notSequenced: PedigreeFemaleNotSequencedIcon,
+    affectedNotSequenced: PedigreeFemaleAffectedNotSequencedIcon,
     proband: PedigreeFemaleProbandIcon,
     probandAffected: PedigreeFemaleProbandAffectedIcon,
   },
@@ -85,6 +91,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeUnknownCarrierIcon,
     deceased: PedigreeUnknownDeceasedIcon,
     notSequenced: PedigreeUnknownNotSequencedIcon,
+    affectedNotSequenced: PedigreeUnknownAffectedNotSequencedIcon,
     proband: PedigreeUnknownProbandIcon,
     probandAffected: PedigreeUnknownProbandAffectedIcon,
   },
@@ -109,11 +116,11 @@ const LABELS_HEIGHT = LABEL_FIRST_LINE + LABEL_LINE_HEIGHT + 8;
 const LINE_CLASS = 'stroke-muted-foreground';
 
 /**
- * One icon per member: the Figma set has no icon combining two states, so the first match wins.
+ * One icon per member: the icon set only draws some combinations of states, so the first match wins.
  */
 function getVariant(member: PedigreeMember): PedigreeVariant {
   if (member.isProband) return member.isAffected ? 'probandAffected' : 'proband';
-  if (member.isSequenced === false) return 'notSequenced';
+  if (member.isSequenced === false) return member.isAffected ? 'affectedNotSequenced' : 'notSequenced';
   if (member.isAffected) return 'affected';
   if (member.isDeceased) return 'deceased';
   if (member.isCarrier) return 'carrier';
