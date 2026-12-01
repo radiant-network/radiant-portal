@@ -114,7 +114,7 @@ export const data = {
     cmc: null,
     patients: '2 (6.67e-1)',
     transcript_id: 'ENST00000405460',
-    exon: '82 / 90',
+    exon: '82/90',
     dna_change: 'c.17667C>G',
     omim: {
       condition: 'Febrile seizures, familial, 4',

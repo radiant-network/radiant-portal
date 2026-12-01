@@ -29,7 +29,13 @@ function TranscriptDetails({ data }: TranscriptDetailsProps) {
         )}
         <div className="flex flex-col gap-2 text-muted-foreground text-xs font-mono">
           <span>
-            Exon: {data.exon_rank && data.exon_total ? `${data.exon_rank} / ${data.exon_total}` : <EmptyField />}
+            {data.exon_rank && data.exon_total ? (
+              t('variant.exon_value', { rank: data.exon_rank, total: data.exon_total })
+            ) : (
+              <>
+                {t('variant.exon_label')} <EmptyField />
+              </>
+            )}
           </span>
           {data.dna_change && (
             <TruncatedTextTooltip

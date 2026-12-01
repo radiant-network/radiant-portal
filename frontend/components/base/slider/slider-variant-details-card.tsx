@@ -432,7 +432,7 @@ export const PredictionCard = ({
   const renderNetworkFrequency = (pc?: number, pn?: number, pf?: number, href?: string) =>
     pc && pn && pf ? (
       <AnchorLink size="sm" href={href} target="_blank" mono>
-        {pc} / {pn} ({pf.toExponential(2)})
+        {pc}/{pn} ({pf.toExponential(2)})
       </AnchorLink>
     ) : (
       <EmptyField />
