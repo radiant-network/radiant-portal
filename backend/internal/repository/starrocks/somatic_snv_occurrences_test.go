@@ -436,6 +436,15 @@ func Test_Somatic_SNV_GetOccurrences_Filter_By_Cmc_Tier(t *testing.T) {
 	})
 }
 
+func Test_Somatic_SNV_GetOccurrences_Filter_Matching_Nothing_Returns_An_Empty_Page(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "aggregation"}, func(t *testing.T, env *testutils.Env) {
+		sqon := &types.Sqon{Op: "in", Content: &types.LeafContent{Field: "cmc_tier", Value: []interface{}{"no-such-tier"}}}
+		occurrences := getSomaticCmcOccurrences(t, env, sqon, nil, nil)
+		assert.NotNil(t, occurrences)
+		assert.Empty(t, occurrences)
+	})
+}
+
 func Test_Somatic_SNV_GetOccurrences_Filter_By_Cmc_Sample_Mutated(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "aggregation"}, func(t *testing.T, env *testutils.Env) {
 		sqon := &types.Sqon{Op: ">", Content: &types.LeafContent{Field: "cmc_sample_mutated", Value: []interface{}{2}}}

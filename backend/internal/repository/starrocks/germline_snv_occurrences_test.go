@@ -1568,6 +1568,25 @@ func Test_Germline_SNV_GetOccurrences_Returns_Interpretation_Classification_Coun
 	})
 }
 
+// Locus 1000 is interpreted but sorts after the one-row page, which holds 2000 only.
+func Test_Germline_SNV_GetOccurrences_Interpretations_Of_A_Locus_Outside_The_Page_Are_Not_Joined(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "multiple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		pagination := &types.Pagination{Limit: 1, Offset: 0}
+		sort := []types.SortBody{{Field: "locus_id", Order: "desc"}}
+		query, err := types.NewOccurrenceListQueryFromSqon(GermlineSNVQueryConfigForTest, allGermlineSNVFields, nil, pagination, sort)
+		assert.NoError(t, err)
+		occurrences, err := repo.GetOccurrences(t.Context(), 1, 1, 5, query)
+		assert.NoError(t, err)
+		if assert.Len(t, occurrences, 1) {
+			assert.Equal(t, "2000", occurrences[0].LocusId)
+			assert.False(t, occurrences[0].HasInterpretation)
+			assert.Nil(t, occurrences[0].InterpretationClassificationCounts)
+		}
+	})
+}
+
 func Test_Germline_SNV_GetOccurrences_Interpretation_Classification_Counts_Include_Other_Cases_And_Skip_Empty_And_Unknown(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "multiple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
