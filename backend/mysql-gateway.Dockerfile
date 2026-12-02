@@ -11,6 +11,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o bin/main ./cmd/mysql-gateway/
 # SKIPS verification of StarRocks' certificate (dev only) — system roots are never consulted, so
 # always set STARROCKS_SSL_CA in QA/prod.
 FROM alpine:latest
+RUN apk upgrade --no-cache
 RUN apk add --no-cache ca-certificates curl
 COPY --from=builder /app/bin/main /main
 # Unprivileged: the gateway binds 9032 (TLS, end-user clients) and 9997 (HTTP health probe),
