@@ -136,15 +136,6 @@ func (r *SampleValidationRecord) addInvalidParentPatientError() {
 	r.AddErrors(message, SampleInvalidPatientForParentSampleCode, r.getFormattedPath(fieldName))
 }
 
-func (r *SampleValidationRecord) validateParentSampleInBatchPatient(patient *types.Patient, parentPatient *types.Patient) {
-	if patient == nil || parentPatient == nil {
-		return
-	}
-	if patient.ID != parentPatient.ID {
-		r.addInvalidParentPatientError()
-	}
-}
-
 func (r *SampleValidationRecord) validateNoParentLoop(samples map[SampleKey]*types.SampleBatch) {
 	self := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId.String())
 	key := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterParentSampleId.String())
@@ -496,7 +487,9 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 						if parentPatientErr != nil {
 							return nil, fmt.Errorf("error getting patient of parent sample: %w", parentPatientErr)
 						}
-						record.validateParentSampleInBatchPatient(patient, parentPatient)
+						if patient != nil && parentPatient != nil && parentPatient.ID != patient.ID {
+							record.addInvalidParentPatientError()
+						}
 					}
 				} else {
 					// Parent sample exists in DB, set the parent sample ID
