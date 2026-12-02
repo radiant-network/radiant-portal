@@ -9,16 +9,21 @@ import { TenantContext } from '@/components/hooks/use-tenant';
 
 import i18n from '../.storybook/i18n';
 
+import { TEST_PORTAL_CONFIG } from './portal-config';
+
 export const TEST_TENANT = 'radiant';
 
 type RenderOptions = {
-  config: PortalConfig;
+  config?: PortalConfig;
   /** Route id whose loader data the component reads with `useRouteLoaderData`. */
   routeId?: string;
   loaderData?: unknown;
 };
 
-export function renderWithProviders(ui: ReactElement, { config, routeId = 'root', loaderData = null }: RenderOptions) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { config = TEST_PORTAL_CONFIG, routeId = 'root', loaderData = null }: RenderOptions = {},
+) {
   const router = createMemoryRouter([{ id: routeId, path: '/', loader: () => loaderData, element: ui }]);
 
   return render(

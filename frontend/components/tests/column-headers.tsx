@@ -9,7 +9,6 @@ import DataTable, {
 } from '@/components/base/data-table/data-table';
 import DisplayTable from '@/components/base/data-table/display-table';
 import { TooltipProvider } from '@/components/base/shadcn/tooltip';
-import type { PortalConfig } from '@/components/cores/applications-config';
 
 import { renderWithProviders } from './render-with-providers';
 import { worker } from './setup-browser';
@@ -31,11 +30,6 @@ export type ExpectedColumnSetting = {
 };
 
 type ColumnHeadersScreen = Awaited<ReturnType<typeof renderWithProviders>>;
-
-const config = {
-  admin: { admin_code: 'admin', app_id: 'admin' },
-  portal: { name: '', default_language: 'en', navigation: {} },
-} as unknown as PortalConfig;
 
 let renderedTables = 0;
 // The SWR cache of the user preference is shared by the tests of a file: each table gets its own id.
@@ -84,7 +78,6 @@ function renderDataTable<T extends RowData>(columns: TableColumnDef<T, any>[], c
         total={1}
       />
     </TooltipProvider>,
-    { config },
   );
 }
 
@@ -135,7 +128,6 @@ export async function renderDisplayTableHeaders<T extends RowData>(columns: Tabl
     <TooltipProvider delayDuration={0}>
       <DisplayTable columns={withTestHeaders(columns)} data={[{} as T]} />
     </TooltipProvider>,
-    { config },
   );
 }
 

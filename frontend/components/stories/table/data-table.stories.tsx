@@ -15,7 +15,6 @@ import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent } from '@/components/base/shadcn/card';
 import { Input } from '@/components/base/shadcn/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StorySection } from '../story-section';
 
@@ -71,28 +70,6 @@ async function expectDefaultTable(
   );
 }
 
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
-
 const meta = {
   title: 'Features/Data Table',
   component: DataTable,
@@ -138,9 +115,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

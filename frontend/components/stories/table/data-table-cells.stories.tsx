@@ -5,7 +5,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SortBodyOrderEnum } from '@/api/api';
 import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import DataTable, { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StorySection } from '../story-section';
 
@@ -23,28 +22,6 @@ import {
 import { data, type TableMockData } from './table-mock';
 
 const columnHelper = createAppColumnHelper<TableMockData>();
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const meta = {
   title: 'Features/Data Table/Cells',
@@ -136,14 +113,7 @@ const meta = {
     Story => (
       <MemoryRouter initialEntries={['/case/entity/1']}>
         <Routes>
-          <Route
-            path="/case/entity/:caseId"
-            element={
-              <ConfigProvider config={config}>
-                <Story />
-              </ConfigProvider>
-            }
-          />
+          <Route path="/case/entity/:caseId" element={<Story />} />
         </Routes>
       </MemoryRouter>
     ),

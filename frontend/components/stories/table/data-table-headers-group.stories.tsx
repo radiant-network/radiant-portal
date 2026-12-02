@@ -14,7 +14,6 @@ import DataTable, {
 } from '@/components/base/data-table/data-table';
 import RowSelectionHeader from '@/components/base/data-table/headers/table-row-selection-header';
 import { Card, CardContent } from '@/components/base/shadcn/card';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StorySection } from '../story-section';
 
@@ -200,28 +199,6 @@ const defaultAdvancedColumnSettings = createColumnSettings([
   },
 ]);
 
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
-
 const meta = {
   title: 'Features/Data Table/Headers Group',
   component: DataTable,
@@ -257,9 +234,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

@@ -57,6 +57,7 @@ export const Variants: Story = {
 export const French: Story = { ...Default, globals: { locale: 'fr' }, play: /* French labels */ };
 ```
 
+- The preview wraps every story in `ConfigProvider` with `TEST_PORTAL_CONFIG`. A story declares a config only for the values it needs, spread over it (`{ ...TEST_PORTAL_CONFIG, … }`, as in `query-builder.stories.tsx`).
 - Every story with the `vitest` tag gets a screenshot after its `play` (`.storybook/vitest.setup.ts`), framed on the component, in the light theme and again in the dark theme (`dark` class on `<html>`, reference `…-dark`). Every capture has its dark twin, including each viewport.
 - Every story with the `vitest` tag must pass axe: the test run sets `a11y.test: 'error'` with the `color-contrast` rule off (theme palette, not fixable per component); names, roles and keyboard rules still apply. Fix a violation in the component (see `frontend/docs/accessibility.md`), never by weakening the test. `parameters: { a11y: { test: 'todo' } }` on a story is a last resort, with a one-line `TODO:` giving the reason.
 - Every story whose assertions read translated text gets a `…French` twin (spread the English story, add `globals: { locale: 'fr' }`) asserting the French text, as in `analysis-type-code-badge.stories.tsx`. Text set by a `useEffect` after the locale switch needs `findBy…` or `waitFor`. Browser tests that only check a request stay in one language.
@@ -91,7 +92,6 @@ it("requests the autocomplete with the typed prefix", async () => {
   const screen = await renderWithProviders(
     <TableFilters loading={false} setSearchCriteria={() => {}} />,
     {
-      config,
       routeId: PROTECTED_LAYOUT_ROUTE_ID, // when the component calls useRouteLoaderData
       loaderData: { sub: "test-user" },
     },
@@ -109,7 +109,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 ```
 
 - MSW paths start with `*/api/:tenant/…`: the test page is not served from `/`, so the relative paths of `stories/api/*` do not match.
-- `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider`, `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
+- `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider` with `TEST_PORTAL_CONFIG` (`components/tests/portal-config.ts`), `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
 - `components/tests/setup-browser.ts` starts MSW once and resets handlers and storage after each test.
 
 ## Commands (from `frontend/`)

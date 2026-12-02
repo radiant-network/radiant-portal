@@ -16,6 +16,7 @@ import QueryBuilder from '@/components/base/query-builder/query-builder';
 import QueryBuilderDataTable from '@/components/base/query-builder/query-builder-data-table';
 import { RangeOperators } from '@/components/base/query-builder/type';
 import { ApplicationId, ConfigProvider, FilterTypes, type PortalConfig } from '@/components/cores/applications-config';
+import { TEST_PORTAL_CONFIG } from '@/components/tests/portal-config';
 import { useCaseIdFromParam, useSeqIdFromSearchParam } from '@/utils/helper';
 
 import {
@@ -55,9 +56,7 @@ function QueryBuilderStory({ args, title, description }: { args: any; title: str
 }
 
 const facetListConfig: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
+  ...TEST_PORTAL_CONFIG,
   germline_snv_occurrence: {
     app_id: ApplicationId.germline_snv_occurrence,
     saved_filter_type: SavedFilterType.GERMLINE_SNV_OCCURRENCE,
@@ -250,30 +249,6 @@ const facetListConfig: PortalConfig = {
         ],
       },
     },
-  },
-  somatic_snv_to_occurrence: {
-    app_id: ApplicationId.somatic_snv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_snv_tn_occurrence: {
-    app_id: ApplicationId.somatic_snv_tn_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_cnv_to_occurrence: {
-    app_id: ApplicationId.somatic_cnv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
-    aggregations: {},
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    default_language: 'en',
-    navigation: {},
   },
 };
 

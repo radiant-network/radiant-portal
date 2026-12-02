@@ -2,16 +2,9 @@ import { useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { ApplicationId, type PortalConfig } from '@/components/cores/applications-config';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 
 import BioinformaticsCard from './bioinformatics-card';
-
-const config = {
-  variant_entity: { app_id: ApplicationId.variant_entity },
-  admin: { admin_code: 'admin', app_id: ApplicationId.admin },
-  portal: { name: '', default_language: 'en', navigation: {} },
-} as unknown as PortalConfig;
 
 function LocationSearch() {
   const { search } = useLocation();
@@ -25,7 +18,6 @@ describe('Bioinformatics card', () => {
         <BioinformaticsCard tasks={[]} />
         <LocationSearch />
       </>,
-      { config },
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'View Files' }));
