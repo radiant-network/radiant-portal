@@ -669,7 +669,7 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
     shouldHaveSelectedQueryPill(dataVariant: any, columnID: string) {
       switch (columnID) {
         case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataVariant[columnID].toLowerCase()]);
+          cy.validatePillSelectedQuery('Gene Symbol', [dataVariant[columnID]]);
           break;
         default:
           cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataVariant[columnID]]);

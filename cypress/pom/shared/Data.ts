@@ -6,6 +6,7 @@ const DIAGLAB_GERMLINE_VALUE = 'LDM-CHUSJ';
 const PATIENT_GERMLINE_VALUE = '1558';
 const CASE_SOMATIC_VALUE = '1226';
 const REL_PROBAND_VALUE = 'proband';
+const REL_PROBAND_LABEL = 'Proband';
 const UPDATED_DATE_VALUE = '2026-';
 
 export const data = {
@@ -38,8 +39,8 @@ export const data = {
       seq_id: '1044',
       sample_id: 'S13224',
       relationship: REL_PROBAND_VALUE,
-      sample_type: 'dna',
-      histology: 'normal',
+      sample_type: 'DNA',
+      histology: 'Normal',
       exp_strat: 'wgs',
       seq_status: 'Closed',
       last_update: '2026-09-21',
@@ -49,7 +50,7 @@ export const data = {
     task: {
       task_id: '1175',
       type: 'Genome Alignment and Germline Variant Calling',
-      patient: REL_PROBAND_VALUE,
+      patient: REL_PROBAND_LABEL,
       created_on: '2026-08-20',
     },
   },
