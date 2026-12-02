@@ -42,8 +42,8 @@ func insertPanel(t *testing.T, pg *gorm.DB, tenantCode, code, name string, genes
 func insertPanelOfType(t *testing.T, pg *gorm.DB, tenantCode, typeCode, code, name string, genes map[string]string) {
 	t.Helper()
 	var id int
-	require.NoError(t, pg.Raw("INSERT INTO panel (code, name, type_code, tenant_code) VALUES (?, ?, ?, ?) RETURNING id",
-		code, name, typeCode, tenantCode).Scan(&id).Error)
+	require.NoError(t, pg.Raw("INSERT INTO panel (code, name, name_en, type_code, tenant_code) VALUES (?, ?, ?, ?, ?) RETURNING id",
+		code, name, name, typeCode, tenantCode).Scan(&id).Error)
 	for ensemblID, symbol := range genes {
 		require.NoError(t, pg.Exec("INSERT INTO panel_has_genes (panel_id, ensembl_id, symbol) VALUES (?, ?, ?)",
 			id, ensemblID, symbol).Error)

@@ -61,6 +61,14 @@ type Field struct {
 	IsArray         bool   // Whether the field is an array
 	SortNullsLast   bool   // Whether NULL values sort last in both directions (StarRocks puts them first on ASC)
 	SortFirstValue  string // Value that sorts first on ASC and last on DESC, written into the SQL: a code constant only
+	Localized       bool   // Whether the field is a name read in the request's language (LocalizedName); Name is its English column
+}
+
+func (f *Field) SelectSQL(ctx context.Context) string {
+	if f.Localized {
+		return fmt.Sprintf("%s as %s", LocalizedName(ctx, f.Table.Alias), f.GetAlias())
+	}
+	return fmt.Sprintf("%s.%s as %s", f.Table.Alias, f.Name, f.GetAlias())
 }
 
 // GetAlias returns the alias of the field if it is set, otherwise returns the name

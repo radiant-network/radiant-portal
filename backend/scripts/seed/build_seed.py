@@ -528,7 +528,7 @@ for table in ("project", "analysis_catalog"):
     P.append(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), (SELECT COALESCE(MAX(id), 1) FROM {table}));")
 P.append(insert("project", ["code", "name", "description", "tenant_code"],
                 [["CBTN", "Children's Brain Tumor Network", "Pediatric CNS tumor cohort, tumor-normal and germline", TENANT]], pg_q))
-P.append(insert("analysis_catalog", ["code", "name", "tenant_code"],
+P.append(insert("analysis_catalog", ["code", "name_en", "tenant_code"],
                 [["CBTN-SOM", "Pediatric CNS tumor, tumor-normal", TENANT], ["CBTN-GERM", "Pediatric cancer predisposition, germline", TENANT]], pg_q))
 # Never deleted: in QA the tenant's exam catalog may hold more than the seed's exams.
 P.append(insert("exam", ["code", "name_en", "name_fr", "tenant_code"], [[*e, TENANT] for e in genomics.EXAMS], pg_q,

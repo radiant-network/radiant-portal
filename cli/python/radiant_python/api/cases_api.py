@@ -364,7 +364,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         case_id: Annotated[StrictInt, Field(description="Case ID")],
-        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the ancestry and exam names: fr, otherwise en")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis, panel, ancestry and exam names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -386,7 +386,7 @@ class CasesApi:
         :type tenant: str
         :param case_id: Case ID (required)
         :type case_id: int
-        :param accept_language: Language of the ancestry and exam names: fr, otherwise en
+        :param accept_language: Language of the analysis, panel, ancestry and exam names: fr, otherwise en
         :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -443,7 +443,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         case_id: Annotated[StrictInt, Field(description="Case ID")],
-        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the ancestry and exam names: fr, otherwise en")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis, panel, ancestry and exam names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -465,7 +465,7 @@ class CasesApi:
         :type tenant: str
         :param case_id: Case ID (required)
         :type case_id: int
-        :param accept_language: Language of the ancestry and exam names: fr, otherwise en
+        :param accept_language: Language of the analysis, panel, ancestry and exam names: fr, otherwise en
         :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -522,7 +522,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         case_id: Annotated[StrictInt, Field(description="Case ID")],
-        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the ancestry and exam names: fr, otherwise en")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis, panel, ancestry and exam names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -544,7 +544,7 @@ class CasesApi:
         :type tenant: str
         :param case_id: Case ID (required)
         :type case_id: int
-        :param accept_language: Language of the ancestry and exam names: fr, otherwise en
+        :param accept_language: Language of the analysis, panel, ancestry and exam names: fr, otherwise en
         :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1590,6 +1590,7 @@ class CasesApi:
     def cases_filters(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1609,6 +1610,8 @@ class CasesApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1633,6 +1636,7 @@ class CasesApi:
 
         _param = self._cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1660,6 +1664,7 @@ class CasesApi:
     def cases_filters_with_http_info(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1679,6 +1684,8 @@ class CasesApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1703,6 +1710,7 @@ class CasesApi:
 
         _param = self._cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1730,6 +1738,7 @@ class CasesApi:
     def cases_filters_without_preload_content(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1749,6 +1758,8 @@ class CasesApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1773,6 +1784,7 @@ class CasesApi:
 
         _param = self._cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1795,6 +1807,7 @@ class CasesApi:
     def _cases_filters_serialize(
         self,
         tenant,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -1820,6 +1833,8 @@ class CasesApi:
             _path_params['tenant'] = tenant
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
 
@@ -4119,6 +4134,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="List Body")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4140,6 +4156,8 @@ class CasesApi:
         :type tenant: str
         :param list_body_with_criteria: List Body (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4165,6 +4183,7 @@ class CasesApi:
         _param = self._search_cases_serialize(
             tenant=tenant,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4194,6 +4213,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="List Body")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4215,6 +4235,8 @@ class CasesApi:
         :type tenant: str
         :param list_body_with_criteria: List Body (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4240,6 +4262,7 @@ class CasesApi:
         _param = self._search_cases_serialize(
             tenant=tenant,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4269,6 +4292,7 @@ class CasesApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="List Body")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis and panel names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4290,6 +4314,8 @@ class CasesApi:
         :type tenant: str
         :param list_body_with_criteria: List Body (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis and panel names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4315,6 +4341,7 @@ class CasesApi:
         _param = self._search_cases_serialize(
             tenant=tenant,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4339,6 +4366,7 @@ class CasesApi:
         self,
         tenant,
         list_body_with_criteria,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -4364,6 +4392,8 @@ class CasesApi:
             _path_params['tenant'] = tenant
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
         if list_body_with_criteria is not None:

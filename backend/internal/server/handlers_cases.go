@@ -64,6 +64,7 @@ type casePatcher interface {
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Param			message	body		types.ListBodyWithCriteria	true	"List Body"
+// @Param Accept-Language header string false "Language of the analysis and panel names: fr, otherwise en"
 // @Accept json
 // @Produce json
 // @Success 200 {object} types.CasesSearchResponse
@@ -160,6 +161,7 @@ func CasesAutocompleteHandler(repo casesReader) gin.HandlerFunc {
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Param tenant path string true "Tenant code"
+// @Param Accept-Language header string false "Language of the analysis and panel names: fr, otherwise en"
 // @Router /{tenant}/cases/filters [get]
 func CasesFiltersHandler(repo casesReader, caseAssignmentsRepo assigneeFilterReader) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -190,7 +192,7 @@ func CasesFiltersHandler(repo casesReader, caseAssignmentsRepo assigneeFilterRea
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Param case_id path int true "Case ID"
-// @Param Accept-Language header string false "Language of the ancestry and exam names: fr, otherwise en"
+// @Param Accept-Language header string false "Language of the analysis, panel, ancestry and exam names: fr, otherwise en"
 // @Produce json
 // @Success 200 {object} types.CaseEntity
 // @Failure 401 {object} types.ApiError

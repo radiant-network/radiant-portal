@@ -644,12 +644,18 @@ func Test_GetCasesFilters(t *testing.T) {
 		assert.Equal(t, 2, len((*filters).CaseCategory))
 		assert.Equal(t, 2, len((*filters).Panel))
 		assert.Equal(t, []types.FiltersValue{{Key: "germline"}, {Key: "germline_family"}, {Key: "somatic"}}, (*filters).CaseType)
+
+		french, err := repo.GetCasesFilters(types.ContextWithLocale(t.Context(), types.LocaleFr))
+		require.NoError(t, err)
+		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "WGA", Label: "Analyse du génome entier"})
+		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "IDGD", Label: "Intellectual Deficiency and Global Developmental Delay"})
+		assert.Equal(t, []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}, {Key: "HEART", Label: "Heart diseases"}}, french.Panel)
 	})
 }
 
 func Test_GetCasesFilters_LeavesOutUploadedPanels(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name, type_code, tenant_code) VALUES ('GPFILTER', 'GPFILTER', 'uploaded', 'radiant')").Error)
+		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('GPFILTER', 'GPFILTER', 'uploaded', 'radiant')").Error)
 		t.Cleanup(func() { env.Postgres.Exec("DELETE FROM panel WHERE code = 'GPFILTER' AND tenant_code = 'radiant'") })
 		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
 
@@ -661,6 +667,29 @@ func Test_GetCasesFilters_LeavesOutUploadedPanels(t *testing.T) {
 			keys[i] = p.Key
 		}
 		assert.ElementsMatch(t, []string{"EPILEP", "HEART"}, keys)
+	})
+}
+
+func Test_SearchCases_French_NamesAnalysesAndPanelsInFrenchWithEnglishFallback(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
+		searchCriteria := []types.SearchCriterion{{FieldName: types.CaseIdField.GetAlias(), Value: []interface{}{1, 3}}}
+		sort := []types.SortBody{{Field: types.PanelNameField.GetAlias(), Order: "asc"}}
+		query, err := types.NewListQueryFromCriteria(CasesQueryConfigForTest, allCasesFields, searchCriteria, nil, sort)
+		require.NoError(t, err)
+
+		cases, _, err := repo.SearchCases(types.ContextWithLocale(t.Context(), types.LocaleFr), query)
+
+		require.NoError(t, err)
+		var names [][3]any
+		for _, c := range *cases {
+			names = append(names, [3]any{c.CaseID, c.AnalysisCatalogName, c.PanelName})
+		}
+		// Sorted on the French name: English would put case 1 (Epilepsy) first.
+		assert.Equal(t, [][3]any{
+			{3, "Intellectual Deficiency and Global Developmental Delay", "Heart diseases"},
+			{1, "Analyse du génome entier", "Épilepsie"},
+		}, names)
 	})
 }
 

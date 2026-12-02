@@ -170,6 +170,7 @@ func GetGermlineVariantConsequences(repo variantsReader) gin.HandlerFunc {
 // @Param tenant path string true "Tenant code"
 // @Param locus_id path string true "Locus ID"
 // @Param			message	body		types.ListBodyWithCriteria	true	"Search Body with criteria"
+// @Param Accept-Language header string false "Language of the analysis names: fr, otherwise en"
 // @Accept json
 // @Produce json
 // @Success 200 {object} types.VariantInterpretedCasesSearchResponse
@@ -225,6 +226,7 @@ func GetGermlineVariantInterpretedCases(repo variantsReader) gin.HandlerFunc {
 // @Param tenant path string true "Tenant code"
 // @Param locus_id path string true "Locus ID"
 // @Param			message	body		types.ListBodyWithCriteria	true	"Search Body with criteria"
+// @Param Accept-Language header string false "Language of the analysis names: fr, otherwise en"
 // @Accept json
 // @Produce json
 // @Success 200 {object} types.VariantUninterpretedCasesSearchResponse
@@ -317,6 +319,7 @@ func GetGermlineVariantCasesCount(repo variantsReader) gin.HandlerFunc {
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Param tenant path string true "Tenant code"
+// @Param Accept-Language header string false "Language of the analysis names: fr, otherwise en"
 // @Router /{tenant}/variants/germline/cases/filters [get]
 func GetGermlineVariantCasesFilters(repo variantsReader) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -456,6 +459,7 @@ func GetGermlineVariantExternalFrequenciesHandler(repo variantsReader) gin.Handl
 // @Param locus_id path string true "Locus ID"
 // @Param split query string true "split type" Enums(project, primary_condition, analysis)
 // @Param sequencing_type query string false "sequencing type" Enums(wgs, wxs) default(wgs)
+// @Param Accept-Language header string false "Language of the analysis names of the analysis split: fr, otherwise en"
 // @Produce json
 // @Success 200 {object} types.VariantInternalFrequencies
 // @Failure 400 {object} types.ApiError
