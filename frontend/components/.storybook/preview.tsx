@@ -17,6 +17,8 @@ import { enUS, frCA } from 'date-fns/locale';
 import { axiosClient } from '../../utils/axios';
 import { TenantContext } from '../hooks/use-tenant';
 import { BetaFeatureProvider } from '../hooks/beta-feature-provider';
+import { ConfigProvider } from '../cores/applications-config';
+import { TEST_PORTAL_CONFIG } from '../tests/portal-config';
 
 // Every API path is tenant-scoped (`/{tenant}/...`). Without a provider the context falls back to an
 // empty tenant, the client emits `/api//...` and no MSW handler matches, leaving stories stuck
@@ -126,9 +128,11 @@ const preview: Preview = {
                   refreshPermissions: async () => {},
                 }}
               >
-                <BetaFeatureProvider>
-                  <Story />
-                </BetaFeatureProvider>
+                <ConfigProvider config={TEST_PORTAL_CONFIG}>
+                  <BetaFeatureProvider>
+                    <Story />
+                  </BetaFeatureProvider>
+                </ConfigProvider>
               </TenantContext.Provider>
             </AlertDialogProvider>
           </TooltipProvider>

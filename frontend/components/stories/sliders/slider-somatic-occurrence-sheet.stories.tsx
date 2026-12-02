@@ -3,54 +3,13 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { http } from 'msw';
 import { mocked } from 'storybook/test';
 
-import { SavedFilterType, type SomaticSNVOccurrence } from '@/api/api';
+import type { SomaticSNVOccurrence } from '@/api/api';
 import { SomaticOccurrenceSheetContent } from '@/apps/case/src/entity/variants/somatic-occurrence/sliders/slider-somatic-occurrence-sheet';
 import SliderSheet from '@/components/base/slider/slider-sheet';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 import { useCaseIdFromParam, useSeqIdFromSearchParam } from '@/utils/helper';
 
 import { caseEntityApi, httpCaseSomaticEntityApi } from '../api/api-case';
 import { httpSomaticOccurrenceExpandResponse, occurrenceSomaticExpandApi } from '../api/api-occurrence';
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    saved_filter_type: SavedFilterType.GERMLINE_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_snv_to_occurrence: {
-    app_id: ApplicationId.somatic_snv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_snv_tn_occurrence: {
-    app_id: ApplicationId.somatic_snv_tn_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_cnv_to_occurrence: {
-    app_id: ApplicationId.somatic_cnv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
-    aggregations: {},
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    default_language: 'en',
-    navigation: {},
-  },
-};
 
 const occurrenceMock = {
   locus_id: '-8932383132192079872',
@@ -128,9 +87,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

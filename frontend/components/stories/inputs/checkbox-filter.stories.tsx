@@ -5,31 +5,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TestTubeDiagonalIcon } from 'lucide-react';
 
 import ChecboxFilter from '@/components/base/checkboxes/checkbox-filter';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StoryLabel, StorySection } from '../story-section';
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const meta = {
   title: 'Components/Inputs/Checkbox Filter',
@@ -38,9 +15,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

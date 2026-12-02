@@ -52,8 +52,8 @@ const settle = async () => {
 
 const DARK_THEME_CLASS = 'dark';
 
-/** Captures the story in the light theme, then in the dark theme; both run even when the first one fails. */
-const captureBothThemes = async (root: ReturnType<typeof page.elementLocator>, name: string) => {
+/** Compares the story with its light, then its dark reference screenshot; both run even when the first one fails. */
+const matchScreenshotInBothThemes = async (root: ReturnType<typeof page.elementLocator>, name: string) => {
   const errors: unknown[] = [];
   const capture = async (reference: string) => {
     await settle();
@@ -84,7 +84,7 @@ afterEach(async context => {
   const viewports = Object.entries(screenshot?.viewports ?? {});
 
   if (!viewports.length) {
-    await captureBothThemes(root, storyId);
+    await matchScreenshotInBothThemes(root, storyId);
     return;
   }
 
@@ -92,7 +92,7 @@ afterEach(async context => {
   try {
     for (const [name, [width, height]] of viewports) {
       await page.viewport(width, height);
-      await captureBothThemes(root, `${storyId}-${name}`);
+      await matchScreenshotInBothThemes(root, `${storyId}-${name}`);
     }
   } finally {
     await page.viewport(...initial);

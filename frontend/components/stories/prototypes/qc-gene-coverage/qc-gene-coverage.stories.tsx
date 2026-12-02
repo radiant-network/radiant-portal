@@ -16,7 +16,6 @@ import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 import { cn } from '@/components/lib/utils';
 
 import { geneCoverageMock } from './qc-gene-coverage-mock';
@@ -35,12 +34,6 @@ import {
 } from './qc-gene-coverage-rules';
 
 // Minimal config: the data table only needs a provider, not real apps.
-const config = {
-  variant_entity: { app_id: ApplicationId.variant_entity },
-  admin: { admin_code: 'admin', app_id: ApplicationId.admin },
-  portal: { name: '', default_language: 'en', navigation: {} },
-} as unknown as PortalConfig;
-
 // Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
 const TONE_CLASSES: Record<CoverageStatus, string> = {
   pass: 'bg-badge-green text-badge-green-foreground',
@@ -250,9 +243,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],
