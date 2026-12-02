@@ -327,7 +327,7 @@ func persistBatchAndSequencingExperimentRecords(ctx context.Context, db *gorm.DB
 		if !batch.DryRun && batch.Status == types.BatchStatusSuccess {
 			err := insertSequencingExperimentRecords(ctx, records, txRepoSeqExp, batch.TenantCode)
 			if err != nil {
-				return fmt.Errorf("error during sequencing experiment insertion %w", err)
+				return fmt.Errorf("error during sequencing experiment insertion: %w", err)
 			}
 		}
 		return nil
@@ -495,7 +495,7 @@ func persistBatchAndUpdateSequencingExperimentRecords(ctx context.Context, db *g
 		if !batch.DryRun && batch.Status == types.BatchStatusSuccess {
 			err := updateSequencingExperimentRecords(ctx, records, txRepoSeqExp, batch.TenantCode)
 			if err != nil {
-				return fmt.Errorf("error during sequencing experiment update %w", err)
+				return fmt.Errorf("error during sequencing experiment update: %w", err)
 			}
 		}
 		return nil

@@ -1584,7 +1584,7 @@ func persistBatchAndCaseRecords(ctx context.Context, db *gorm.DB, batch *types.B
 		}
 
 		if err := persistCaseRecords(ctx, txCtx, records); err != nil {
-			return fmt.Errorf("error during case insertion %w", err)
+			return fmt.Errorf("error during case insertion: %w", err)
 		}
 
 		return nil
