@@ -22,6 +22,9 @@ import (
 	"gorm.io/gorm"
 )
 
+// Bounds the claim and the release, which run on a context that a shutdown does not cancel.
+const shutdownSafeTimeout = 5 * time.Second
+
 var supportedProcessors = map[string]func(context.Context, *batchval.BatchValidationContext, *types.Batch, *gorm.DB) error{
 	types.CreatePatientBatchType:              processCreatePatientBatch,
 	types.CreateSampleBatchType:               processCreateSampleBatch,
@@ -91,7 +94,10 @@ func runPollLoop(ctx context.Context, db *gorm.DB, bv *batchval.BatchValidationC
 }
 
 func processBatch(ctx context.Context, db *gorm.DB, bv *batchval.BatchValidationContext) {
-	nextBatch, err := bv.BatchRepo.ClaimNextBatch(ctx)
+	// A cancelled claim can commit in Postgres yet lose its row, leaving a RUNNING batch that no one releases.
+	claimCtx, cancelClaim := context.WithTimeout(context.WithoutCancel(ctx), shutdownSafeTimeout)
+	nextBatch, err := bv.BatchRepo.ClaimNextBatch(claimCtx)
+	cancelClaim()
 	if err != nil {
 		slog.ErrorContext(ctx, "error claiming next batch", slog.Any("error", err))
 		return
@@ -99,22 +105,33 @@ func processBatch(ctx context.Context, db *gorm.DB, bv *batchval.BatchValidation
 	if nextBatch == nil {
 		return
 	}
-
-	slog.InfoContext(ctx, "processing batch", slog.String("batch_id", nextBatch.ID), slog.String("batch_type", nextBatch.BatchType))
-	processFn, ok := supportedProcessors[nextBatch.BatchType]
-	if !ok {
-		err = fmt.Errorf("batch type %v not supported", nextBatch.BatchType)
-		batchval.ProcessUnexpectedError(ctx, nextBatch, err, bv.BatchRepo)
+	if ctx.Err() != nil {
+		releaseBatch(ctx, bv, nextBatch.ID, "shutdown during claim; releasing back to PENDING", nil)
 		return
 	}
 
-	// On a graceful shutdown the processor aborts before committing and returns context.Canceled;
-	// release the claim back to PENDING so the batch is reprocessed cleanly instead of left RUNNING.
-	if procErr := processFn(ctx, bv, nextBatch, db); errors.Is(procErr, context.Canceled) {
-		slog.InfoContext(ctx, "shutdown during batch; releasing back to PENDING", slog.String("batch_id", nextBatch.ID))
-		if _, relErr := bv.BatchRepo.ReleaseBatch(ctx, nextBatch.ID); relErr != nil {
-			slog.ErrorContext(ctx, "failed to release batch", slog.String("batch_id", nextBatch.ID), slog.Any("error", relErr))
-		}
+	slog.InfoContext(ctx, "processing batch", slog.String("batch_id", nextBatch.ID), slog.String("batch_type", nextBatch.BatchType))
+	var procErr error
+	if processFn, ok := supportedProcessors[nextBatch.BatchType]; ok {
+		procErr = processFn(ctx, bv, nextBatch, db)
+	} else {
+		batchval.ProcessUnexpectedError(ctx, nextBatch, fmt.Errorf("batch type %v not supported", nextBatch.BatchType), bv.BatchRepo)
+	}
+	if ctx.Err() == nil {
+		return
+	}
+	// Checked on ctx, not procErr: a driver error on a cancelled query need not wrap context.Canceled.
+	releaseBatch(ctx, bv, nextBatch.ID, "shutdown during batch; releasing back to PENDING", procErr)
+}
+
+// releaseBatch puts the batch back to PENDING on a context the shutdown does not cancel.
+// Its status = RUNNING guard leaves a batch that already committed SUCCESS or ERROR alone.
+func releaseBatch(ctx context.Context, bv *batchval.BatchValidationContext, batchID, msg string, cause error) {
+	slog.InfoContext(ctx, msg, slog.String("batch_id", batchID), slog.Any("error", cause))
+	relCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownSafeTimeout)
+	defer cancel()
+	if _, err := bv.BatchRepo.ReleaseBatch(relCtx, batchID); err != nil {
+		slog.ErrorContext(ctx, "failed to release batch", slog.String("batch_id", batchID), slog.Any("error", err))
 	}
 }
 

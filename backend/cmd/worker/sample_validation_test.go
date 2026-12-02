@@ -456,6 +456,111 @@ func Test_ValidateSamplesBatch(t *testing.T) {
 	assert.Equal(t, SampleUnknownParentSubmitterSampleIdCode, s5.Errors[0].Code)
 }
 
+func validateSamplesBatchWithTwoPatients(t *testing.T, samples []types.SampleBatch) []*SampleValidationRecord {
+	t.Helper()
+	patients := map[string]*types.Patient{"P1": {ID: 10}, "P2": {ID: 20}}
+	mockContext := &batchval.BatchValidationContext{
+		OrgRepo: &MockOrganizationRepository{
+			GetOrganizationByCodeFunc: func(code string, tenantCode string) (*types.Organization, error) {
+				return &types.Organization{Code: code, TenantCode: tenantCode}, nil
+			},
+		},
+		PatientRepo: &MockPatientsRepository{
+			GetPatientByOrgCodeAndSubmitterPatientIdFunc: func(_, submitterPatientId string, _ string) (*types.Patient, error) {
+				return patients[submitterPatientId], nil
+			},
+		},
+		SampleRepo:    &MockSamplesRepository{},
+		ValueSetsRepo: &MockValueSetRepository{},
+	}
+	records, err := validateSamplesBatch(t.Context(), mockContext, batchval.NewBatchValidationCache(mockContext), samples, types.DefaultTenantCode)
+	require.NoError(t, err)
+	return records
+}
+
+func newSampleBatch(sampleId, patientId, parentId string) types.SampleBatch {
+	return types.SampleBatch{
+		SubmitterSampleId:       types.TrimmedString(sampleId),
+		SampleOrganizationCode:  "CHUSJ",
+		PatientOrganizationCode: "CHUSJ",
+		SubmitterPatientId:      types.TrimmedString(patientId),
+		SubmitterParentSampleId: types.TrimmedString(parentId),
+		TypeCode:                "dna",
+		HistologyCode:           "normal",
+	}
+}
+
+func errorCodesBySample(records []*SampleValidationRecord) map[string][]string {
+	codes := make(map[string][]string)
+	for _, r := range records {
+		for _, e := range r.Errors {
+			codes[r.Sample.SubmitterSampleId.String()] = append(codes[r.Sample.SubmitterSampleId.String()], e.Code)
+		}
+	}
+	return codes
+}
+
+func Test_ValidateSamplesBatch_ParentInBatchForAnotherPatient(t *testing.T) {
+	records := validateSamplesBatchWithTwoPatients(t, []types.SampleBatch{
+		newSampleBatch("S1", "P1", ""),
+		newSampleBatch("S2", "P2", "S1"),
+	})
+
+	assert.Equal(t, map[string][]string{"S2": {SampleInvalidPatientForParentSampleCode}}, errorCodesBySample(records))
+	for _, r := range records {
+		if r.Sample.SubmitterSampleId == "S2" {
+			assert.Equal(t, "sample[1].submitter_parent_sample_id", r.Errors[0].Path)
+		}
+	}
+}
+
+func Test_ValidateSamplesBatch_SelfParent(t *testing.T) {
+	records := validateSamplesBatchWithTwoPatients(t, []types.SampleBatch{
+		newSampleBatch("S1", "P1", "S1"),
+	})
+
+	assert.Equal(t, map[string][]string{"S1": {SampleParentLoopCode}}, errorCodesBySample(records))
+}
+
+func Test_ValidateSamplesBatch_TwoSampleParentLoop(t *testing.T) {
+	records := validateSamplesBatchWithTwoPatients(t, []types.SampleBatch{
+		newSampleBatch("S1", "P1", "S2"),
+		newSampleBatch("S2", "P1", "S1"),
+	})
+
+	assert.Equal(t, map[string][]string{"S1": {SampleParentLoopCode}, "S2": {SampleParentLoopCode}}, errorCodesBySample(records))
+}
+
+func Test_ValidateSamplesBatch_ThreeSampleParentLoop(t *testing.T) {
+	records := validateSamplesBatchWithTwoPatients(t, []types.SampleBatch{
+		newSampleBatch("S1", "P1", "S3"),
+		newSampleBatch("S2", "P1", "S1"),
+		newSampleBatch("S3", "P1", "S2"),
+		newSampleBatch("S4", "P1", "S3"),
+	})
+
+	assert.Equal(t, map[string][]string{"S1": {SampleParentLoopCode}, "S2": {SampleParentLoopCode}, "S3": {SampleParentLoopCode}}, errorCodesBySample(records))
+}
+
+func Test_InsertSampleRecords_UnresolvedParent_ReturnsError(t *testing.T) {
+	var created []string
+	repo := &MockSamplesRepository{
+		CreateSampleFunc: func(newSample *types.Sample) (*types.Sample, error) {
+			created = append(created, newSample.SubmitterSampleId)
+			return &types.Sample{ID: len(created)}, nil
+		},
+	}
+	records := []*SampleValidationRecord{
+		{Sample: newSampleBatch("S1", "P1", "")},
+		{Sample: newSampleBatch("S2", "P1", "S-MISSING")},
+	}
+
+	err := insertSampleRecords(t.Context(), records, repo, types.DefaultTenantCode)
+
+	assert.ErrorContains(t, err, "parent sample S-MISSING of sample (CHUSJ / S2) was not created before it")
+	assert.Equal(t, []string{"S1"}, created)
+}
+
 func Test_reorderSampleRecords_Duplicates(t *testing.T) {
 	r1 := &SampleValidationRecord{BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: sampleResourceLabel}, Sample: types.SampleBatch{SubmitterSampleId: "S1", SampleOrganizationCode: "ORG1"}}
 	r2 := &SampleValidationRecord{BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: sampleResourceLabel}, Sample: types.SampleBatch{SubmitterSampleId: "S2", SampleOrganizationCode: "ORG1", SubmitterParentSampleId: "S1"}}

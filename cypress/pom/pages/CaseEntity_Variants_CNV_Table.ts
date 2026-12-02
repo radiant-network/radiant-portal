@@ -361,7 +361,7 @@ export const CaseEntity_Variants_CNV_Table = {
     shouldHaveSelectedQueryPill(dataCNV: any, columnID: string) {
       switch (columnID) {
         case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataCNV[columnID].toLowerCase()]);
+          cy.validatePillSelectedQuery('Gene Symbol', [dataCNV[columnID]]);
           break;
         default:
           cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataCNV[columnID]]);

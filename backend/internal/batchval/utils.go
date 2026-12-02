@@ -58,6 +58,11 @@ type DuplicateRecordError struct {
 func (e *DuplicateRecordError) Error() string { return e.Message.Message }
 
 func ProcessUnexpectedError(ctx context.Context, batch *types.Batch, unexpectedErr error, repoBatch batchUpdater) {
+	// A shutdown is not a batch failure: the batch stays RUNNING so that the worker can release it to PENDING.
+	if ctx.Err() != nil {
+		slog.InfoContext(ctx, "shutdown during batch; not marking it ERROR", slog.String("batch_id", batch.ID), slog.Any("error", unexpectedErr))
+		return
+	}
 	errorMessage := types.BatchMessage{
 		Code:    "GLOBAL-000",
 		Message: unexpectedErr.Error(),
