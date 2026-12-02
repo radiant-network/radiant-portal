@@ -10,33 +10,9 @@ describe('Cases - Columns', { testIsolation: false }, () => {
     cy.visitCasesPage();
   });
 
-  it('Default display', () => {
-    CasesTable.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       CasesTable.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      CasesTable.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      CasesTable.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      CasesTable.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      CasesTable.validations.shouldShowSortableColumns();
-    });
-
-    it('Tooltip', () => {
-      CasesTable.validations.shouldShowColumnTooltips();
     });
 
     it('Hide and show column', () => {

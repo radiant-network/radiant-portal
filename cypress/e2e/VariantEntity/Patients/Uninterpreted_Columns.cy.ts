@@ -13,33 +13,9 @@ describe('VariantEntity - Patients - Uninterpreted - Columns', { testIsolation: 
     cy.resetColumns();
   });
 
-  it('Default display', () => {
-    VariantEntity_Patients.uninterpreted.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       VariantEntity_Patients.uninterpreted.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      VariantEntity_Patients.uninterpreted.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      VariantEntity_Patients.uninterpreted.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      VariantEntity_Patients.uninterpreted.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      VariantEntity_Patients.uninterpreted.validations.shouldShowSortableColumns();
-    });
-
-    it('Tooltip', () => {
-      VariantEntity_Patients.uninterpreted.validations.shouldShowColumnTooltips();
     });
 
     it('Pin and unpin column', () => {

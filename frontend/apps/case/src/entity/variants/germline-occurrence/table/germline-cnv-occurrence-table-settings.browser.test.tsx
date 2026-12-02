@@ -1,9 +1,43 @@
 import { describe, it } from 'vitest';
 
 import i18n from '@/components/.storybook/i18n';
-import { expectColumnHeaders, type ExpectedColumnHeader, renderColumnHeaders } from '@/components/tests/column-headers';
+import {
+  expectColumnHeaders,
+  expectColumnSettings,
+  expectDefaultDisplay,
+  type ExpectedColumnHeader,
+  type ExpectedColumnSetting,
+  renderColumnHeaders,
+  renderDefaultTable,
+} from '@/components/tests/column-headers';
 
 import { defaultGermlineCNVSettings, getGermlineCNVOccurrenceColumns } from './germline-cnv-occurrence-table-settings';
+
+const SETTINGS: ExpectedColumnSetting[] = [
+  { id: 'row-info', visible: true, pinnable: false, sortable: false, pinned: 'start' },
+  { id: 'igv', visible: true, pinnable: false, sortable: false, pinned: 'start' },
+  { id: 'symbol', visible: true, pinnable: true, sortable: false },
+  { id: 'cytoband', visible: true, pinnable: true, sortable: false },
+  { id: 'nb_snv', visible: true, pinnable: true, sortable: true },
+  { id: 'name', visible: true, pinnable: true, sortable: false },
+  { id: 'clingen', visible: true, pinnable: true, sortable: false },
+  { id: 'chromosome', visible: true, pinnable: true, sortable: false },
+  { id: 'start', visible: true, pinnable: true, sortable: true },
+  { id: 'end', visible: true, pinnable: true, sortable: true },
+  { id: 'type', visible: true, pinnable: true, sortable: true },
+  { id: 'length', visible: true, pinnable: true, sortable: true },
+  { id: 'cn', visible: true, pinnable: true, sortable: true },
+  { id: 'gnomad_sf', visible: true, pinnable: true, sortable: true },
+  { id: 'gnomad_af', visible: false, pinnable: true, sortable: true },
+  { id: 'gnomad_ac', visible: false, pinnable: true, sortable: true },
+  { id: 'gnomad_sc', visible: false, pinnable: true, sortable: true },
+  { id: 'nb_genes', visible: true, pinnable: true, sortable: true },
+  { id: 'calls', visible: false, pinnable: true, sortable: false },
+  { id: 'filter', visible: false, pinnable: true, sortable: false },
+  { id: 'quality', visible: false, pinnable: true, sortable: false },
+  { id: 'bc', visible: false, pinnable: true, sortable: true },
+  { id: 'pe', visible: false, pinnable: true, sortable: false },
+];
 
 const EN: ExpectedColumnHeader[] = [
   { id: 'symbol', label: 'Genes', tooltip: 'List of genes overlapped by CNV' },
@@ -57,12 +91,21 @@ const FR: ExpectedColumnHeader[] = [
   },
 ];
 
-describe('Germline CNV occurrence table headers', () => {
-  it('shows the English label and tooltip of each column', async () => {
+describe('Germline CNV occurrence table columns', () => {
+  it('shows the default columns, in order, pinned by default where expected', async () => {
+    const screen = await renderDefaultTable(
+      getGermlineCNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
+      defaultGermlineCNVSettings,
+    );
+    await expectDefaultDisplay(screen, SETTINGS);
+  }, 30_000);
+
+  it('offers to pin and sort each column and shows its English label and tooltip', async () => {
     const screen = await renderColumnHeaders(
       getGermlineCNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
       defaultGermlineCNVSettings,
     );
+    await expectColumnSettings(screen, SETTINGS);
     await expectColumnHeaders(screen, EN);
   }, 30_000);
 

@@ -938,6 +938,7 @@ class PatientsApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         patient_key: Annotated[StrictStr, Field(description="Patient key")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -959,6 +960,8 @@ class PatientsApi:
         :type tenant: str
         :param patient_key: Patient key (required)
         :type patient_key: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -984,6 +987,7 @@ class PatientsApi:
         _param = self._patient_genomics_serialize(
             tenant=tenant,
             patient_key=patient_key,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1013,6 +1017,7 @@ class PatientsApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         patient_key: Annotated[StrictStr, Field(description="Patient key")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1034,6 +1039,8 @@ class PatientsApi:
         :type tenant: str
         :param patient_key: Patient key (required)
         :type patient_key: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1059,6 +1066,7 @@ class PatientsApi:
         _param = self._patient_genomics_serialize(
             tenant=tenant,
             patient_key=patient_key,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1088,6 +1096,7 @@ class PatientsApi:
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         patient_key: Annotated[StrictStr, Field(description="Patient key")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1109,6 +1118,8 @@ class PatientsApi:
         :type tenant: str
         :param patient_key: Patient key (required)
         :type patient_key: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1134,6 +1145,7 @@ class PatientsApi:
         _param = self._patient_genomics_serialize(
             tenant=tenant,
             patient_key=patient_key,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1158,6 +1170,7 @@ class PatientsApi:
         self,
         tenant,
         patient_key,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -1185,6 +1198,8 @@ class PatientsApi:
             _path_params['patient_key'] = patient_key
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
 

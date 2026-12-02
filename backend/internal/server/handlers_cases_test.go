@@ -930,3 +930,10 @@ func Test_SearchCasesHandler_RunNameEmptyValue_BadRequest(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	assert.JSONEq(t, `{"status":400, "message":"error during build list query from search criteria value must be defined: run_name"}`, w.Body.String())
 }
+
+func Test_SearchCasesHandler_ContainsWithoutValue_BadRequest(t *testing.T) {
+	w := searchCasesWithBody(`{"search_criteria":[{"field":"status_code","operator":"contains","value":[]}]}`)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.JSONEq(t, `{"status":400, "message":"error during build list query from search criteria value must be defined: status_code"}`, w.Body.String())
+}

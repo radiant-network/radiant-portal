@@ -11,6 +11,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o bin/main ./cmd/mysql-proxy/
 # SKIPS certificate verification entirely (dev only) — system roots are never consulted, so
 # always set STARROCKS_SSL_CA in QA/prod.
 FROM alpine:latest
+RUN apk upgrade --no-cache
 RUN apk add --no-cache ca-certificates curl
 COPY --from=builder /app/bin/main /main
 # Unprivileged: the proxy binds 9031 (cleartext client, loopback/sidecar only — never expose

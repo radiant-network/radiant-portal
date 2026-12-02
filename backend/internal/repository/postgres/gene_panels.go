@@ -99,10 +99,10 @@ func ensurePanel(tx *gorm.DB, tenantCode string, panel types.GenePanel) (int, er
 	}
 	var id int
 	if err := tx.Raw(`
-		INSERT INTO panel (code, name, type_code, tenant_code)
-		VALUES (?, ?, ?, ?)
+		INSERT INTO panel (code, name, name_en, type_code, tenant_code)
+		VALUES (?, ?, ?, ?, ?)
 		RETURNING id`,
-		panel.Code, panel.Name, types.PanelTypeUploaded, tenantCode).Scan(&id).Error; err != nil {
+		panel.Code, panel.Name, panel.Name, types.PanelTypeUploaded, tenantCode).Scan(&id).Error; err != nil {
 		return 0, fmt.Errorf("insert panel %q of %q: %w", panel.Code, tenantCode, err)
 	}
 	return id, nil

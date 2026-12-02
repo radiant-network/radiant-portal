@@ -92,7 +92,7 @@ Shared POM utilities in `pom/shared/`:
 | `cy.hideColumn()` / `cy.showColumn()` | Toggle column visibility |
 | `cy.setLang('EN'\|'FR')` | Switch UI language |
 | `cy.validateTableFirstRowContent(colIdx, expected)` | Assert cell text content |
-| `cy.shouldBeSortable()`, `cy.shouldBePinnable()`, etc. | Column capability assertions |
+| `cy.shouldBePinned(position)` | Assert a column's pin state |
 
 ### API Commands (`support/apiCommands.ts`)
 
@@ -262,4 +262,5 @@ Wrapping with an extra `<span>` (or any layout-irrelevant element) pollutes the 
 - **Component test-hook prop naming**: when a custom component needs an *explicit* prop to receive its test hook (i.e. it does not transparently spread `...props` onto a single root DOM node — see Source code instrumentation §2), name that prop `dataCy` (camelCase) and apply it internally on the DOM as `data-cy={dataCy}`. Never declare a literal `'data-cy'` prop on a component. Reference pattern: `components/base/data-table/display-table.tsx`. For a prop bag that is spread onto a DOM-bound component (e.g. `alertDialog` `actionProps`/`cancelProps`), type it with `dataCy` and destructure it out to apply `data-cy` at the boundary — do not spread a `dataCy` key onto the DOM. Apply this convention consistently across all components.
 - **Bilingual tests**: Use `buildBilingualRegExp()` from Utils when validating text that could be EN or FR.
 - **Column testing**: Define column metadata in the POM (`tableColumns[]`), use `getColumnPosition()` to find columns dynamically rather than hardcoding indices.
+- **Column settings**: default visibility, order, pinnable and pinned-by-default columns, sortable columns, labels and tooltips are tested in the `*-table-settings.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/column-headers.tsx`). Cypress only keeps the "Hide and show column" and "Pin and unpin column" interactions.
 - **API retries**: `cy.apiCall()` auto-retries 500 errors (3 attempts). For async batch operations, poll until processed.

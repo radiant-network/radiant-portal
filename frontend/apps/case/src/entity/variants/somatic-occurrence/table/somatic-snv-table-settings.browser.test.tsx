@@ -1,9 +1,45 @@
 import { describe, it } from 'vitest';
 
 import i18n from '@/components/.storybook/i18n';
-import { expectColumnHeaders, type ExpectedColumnHeader, renderColumnHeaders } from '@/components/tests/column-headers';
+import {
+  expectColumnHeaders,
+  expectColumnSettings,
+  expectDefaultDisplay,
+  type ExpectedColumnHeader,
+  type ExpectedColumnSetting,
+  renderColumnHeaders,
+  renderDefaultTable,
+} from '@/components/tests/column-headers';
 
 import { defaultSomaticSNVSettings, getSomaticSNVColumns } from './somatic-snv-table-settings';
+
+const SETTINGS: ExpectedColumnSetting[] = [
+  { id: 'row-info', visible: true, pinnable: false, sortable: false, pinned: 'start' },
+  { id: 'hgvsg', visible: true, pinnable: true, sortable: true, pinned: 'start' },
+  { id: 'symbol', visible: true, pinnable: true, sortable: false },
+  { id: 'aa_change', visible: true, pinnable: true, sortable: false },
+  { id: 'variant_class', visible: true, pinnable: true, sortable: true },
+  { id: 'max_impact_score', visible: true, pinnable: true, sortable: true },
+  { id: 'is_mane_select', visible: true, pinnable: true, sortable: false },
+  { id: 'dbSNP', visible: true, pinnable: true, sortable: false },
+  { id: 'omim_inheritance_code', visible: true, pinnable: true, sortable: false },
+  { id: 'hotspot', visible: true, pinnable: true, sortable: true },
+  { id: 'cmc_tier', visible: true, pinnable: true, sortable: true },
+  { id: 'cmc_sample_mutated', visible: true, pinnable: true, sortable: true },
+  { id: 'clinvar', visible: true, pinnable: true, sortable: false },
+  { id: 'interpretation_classification_counts', visible: true, pinnable: true, sortable: false },
+  { id: 'gnomad_v3_af', visible: true, pinnable: true, sortable: true },
+  { id: 'somatic_pf_to_wgs', visible: false, pinnable: true, sortable: true },
+  { id: 'somatic_pf_to_wxs', visible: true, pinnable: true, sortable: true },
+  { id: 'somatic_pf_tn_wgs', visible: false, pinnable: true, sortable: true },
+  { id: 'somatic_pf_tn_wxs', visible: true, pinnable: true, sortable: true },
+  { id: 'germline_pf_wgs', visible: false, pinnable: true, sortable: true },
+  { id: 'germline_pf_wxs', visible: false, pinnable: true, sortable: true },
+  { id: 'sq', visible: true, pinnable: true, sortable: true },
+  { id: 'aq', visible: true, pinnable: true, sortable: true },
+  { id: 'ad_ratio', visible: false, pinnable: true, sortable: true },
+  { id: 'actions', visible: true, pinnable: true, sortable: false, pinned: 'end' },
+];
 
 const EN: ExpectedColumnHeader[] = [
   { id: 'hgvsg', label: 'Variant' },
@@ -143,12 +179,21 @@ const FR: ExpectedColumnHeader[] = [
   { id: 'ad_ratio', label: 'Ratio PA', tooltip: 'Ratio profondeur allélique ALT/(ALT+REF)' },
 ];
 
-describe('Somatic SNV occurrence table (TO and TN) headers', () => {
-  it('shows the English label and tooltip of each column', async () => {
+describe('Somatic SNV occurrence table (TO and TN) columns', () => {
+  it('shows the default columns, in order, pinned by default where expected', async () => {
+    const screen = await renderDefaultTable(
+      getSomaticSNVColumns({ t: i18n.getFixedT('en') }),
+      defaultSomaticSNVSettings,
+    );
+    await expectDefaultDisplay(screen, SETTINGS);
+  }, 30_000);
+
+  it('offers to pin and sort each column and shows its English label and tooltip', async () => {
     const screen = await renderColumnHeaders(
       getSomaticSNVColumns({ t: i18n.getFixedT('en') }),
       defaultSomaticSNVSettings,
     );
+    await expectColumnSettings(screen, SETTINGS);
     await expectColumnHeaders(screen, EN);
   }, 30_000);
 

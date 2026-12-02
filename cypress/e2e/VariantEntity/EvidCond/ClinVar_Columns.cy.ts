@@ -11,30 +11,6 @@ describe('VariantEntity - EvidCond - ClinVar - Columns', { testIsolation: false 
     cy.visitVariantEvidCondPage(data.variantGermline.locus_id);
   });
 
-  it('Default display', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldMatchDefaultColumnVisibility();
-  });
-
-  it('Order', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldShowAllColumns();
-  });
-
-  it('Pin', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldShowPinnableColumns();
-  });
-
-  it('Default pin state', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldMatchDefaultPinnedColumns();
-  });
-
-  it('Sort', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldShowSortableColumns();
-  });
-
-  it('Tooltip', () => {
-    VariantEntity_EvidCond.clinvarCard.validations.shouldShowColumnTooltips();
-  });
-
   it('Pin and unpin column', () => {
     VariantEntity_EvidCond.clinvarCard.validations.shouldUnpinnedColumn('condition');
     VariantEntity_EvidCond.clinvarCard.actions.pinColumn('condition');

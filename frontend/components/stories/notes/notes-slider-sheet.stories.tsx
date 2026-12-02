@@ -2,52 +2,11 @@ import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { delay, http, HttpResponse } from 'msw';
 
-import { SavedFilterType } from '@/api/api';
 import NotesSliderSheet from '@/components/base/notes/notes-slider-sheet';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 import { LoginContext } from '@/components/hooks/use-login';
 
 import { getHTTPMockNotesList, notesListApi } from '../api/api-notes';
 import { StorySection } from '../story-section';
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.GERMLINE_SNV_OCCURRENCE,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-  },
-  somatic_snv_to_occurrence: {
-    app_id: ApplicationId.somatic_snv_to_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-  },
-  somatic_snv_tn_occurrence: {
-    app_id: ApplicationId.somatic_snv_tn_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-  },
-  somatic_cnv_to_occurrence: {
-    app_id: ApplicationId.somatic_cnv_to_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const meta = {
   title: 'Features/Notes/Notes Slider Sheet',
@@ -61,11 +20,9 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <LoginContext value={{ sub: '1', email: 'johndoe@email.com', name: 'John Doe' }}>
-            <Story />
-          </LoginContext>
-        </ConfigProvider>
+        <LoginContext value={{ sub: '1', email: 'johndoe@email.com', name: 'John Doe' }}>
+          <Story />
+        </LoginContext>
       </BrowserRouter>
     ),
   ],

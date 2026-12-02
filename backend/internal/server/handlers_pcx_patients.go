@@ -230,6 +230,7 @@ type pcxPatientImagingReader interface {
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Param patient_key path string true "Patient key" format(uuid)
+// @Param Accept-Language header string false "Language of the analysis names: fr, otherwise en"
 // @Produce json
 // @Success 200 {object} types.PatientGenomics
 // @Failure 401 {object} types.ApiError

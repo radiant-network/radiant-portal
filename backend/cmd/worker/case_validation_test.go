@@ -101,7 +101,7 @@ func (m *CaseValidationMockRepo) GetCaseAnalysisCatalogIdByCode(_ context.Contex
 		return nil, nil
 	}
 	if code == "WGA" {
-		return &types.AnalysisCatalog{ID: 1, Code: code, Name: "Whole Genome Analysis"}, nil
+		return &types.AnalysisCatalog{ID: 1, Code: code, NameEn: "Whole Genome Analysis"}, nil
 	}
 	return nil, nil
 }
@@ -309,9 +309,6 @@ func (m *CodesMockRepo) GetCodes(_ context.Context, setType postgres.ValueSetTyp
 
 	case postgres.ValueSetCaseCategory:
 		return []string{"prenatal", "postnatal"}, nil
-
-	case postgres.ValueSetAnalysisCatalog:
-		return []string{"WGA", "WES", "Panel"}, nil
 
 	case postgres.ValueSetAffectedStatus:
 		return []string{"affected", "unaffected", "unknown"}, nil

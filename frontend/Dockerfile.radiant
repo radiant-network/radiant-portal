@@ -31,6 +31,8 @@ RUN if [ -n "$BUILD_SHA" ]; then echo "$BUILD_SHA" > build/client/version.txt; f
 
 # Stage 4: Final production image
 FROM node:26.12.1-alpine AS production
+# Pull the Alpine security fixes (busybox, openssl) the base image does not ship yet
+RUN apk upgrade --no-cache
 COPY --from=build-env /workspace /workspace
 WORKDIR /workspace/portals/radiant
 USER node

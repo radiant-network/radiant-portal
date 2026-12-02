@@ -236,7 +236,7 @@ func Test_ProcessBatch_Case_TenantIsolation_DoesNotResolveAnotherTenantsPatient(
 		// otherwise the batch also fails on CASE-005 and the patient check never runs.
 		const analysisCatalogID = 9000
 		if err := env.Postgres.Exec(`
-			INSERT INTO analysis_catalog (id, code, name, tenant_code)
+			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)
 			VALUES (?, 'WGA', 'Whole Genome Analysis', 'tenant_b')
 			ON CONFLICT (id) DO NOTHING;
 		`, analysisCatalogID).Error; err != nil {

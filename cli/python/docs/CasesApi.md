@@ -146,7 +146,7 @@ with radiant_python.ApiClient(configuration) as api_client:
     api_instance = radiant_python.CasesApi(api_client)
     tenant = 'tenant_example' # str | Tenant code
     case_id = 56 # int | Case ID
-    accept_language = 'accept_language_example' # str | Language of the ancestry and exam names: fr, otherwise en (optional)
+    accept_language = 'accept_language_example' # str | Language of the analysis, panel, ancestry and exam names: fr, otherwise en (optional)
 
     try:
         # Get CaseEntity case entity
@@ -166,7 +166,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tenant** | **str**| Tenant code | 
  **case_id** | **int**| Case ID | 
- **accept_language** | **str**| Language of the ancestry and exam names: fr, otherwise en | [optional] 
+ **accept_language** | **str**| Language of the analysis, panel, ancestry and exam names: fr, otherwise en | [optional] 
 
 ### Return type
 
@@ -453,7 +453,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **cases_filters**
-> CaseFilters cases_filters(tenant)
+> CaseFilters cases_filters(tenant, accept_language=accept_language)
 
 Get CaseFilters cases filters
 
@@ -490,10 +490,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = radiant_python.CasesApi(api_client)
     tenant = 'tenant_example' # str | Tenant code
+    accept_language = 'accept_language_example' # str | Language of the analysis and panel names: fr, otherwise en (optional)
 
     try:
         # Get CaseFilters cases filters
-        api_response = api_instance.cases_filters(tenant)
+        api_response = api_instance.cases_filters(tenant, accept_language=accept_language)
         print("The response of CasesApi->cases_filters:\n")
         pprint(api_response)
     except Exception as e:
@@ -508,6 +509,7 @@ with radiant_python.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tenant** | **str**| Tenant code | 
+ **accept_language** | **str**| Language of the analysis and panel names: fr, otherwise en | [optional] 
 
 ### Return type
 
@@ -1159,7 +1161,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **search_cases**
-> CasesSearchResponse search_cases(tenant, list_body_with_criteria)
+> CasesSearchResponse search_cases(tenant, list_body_with_criteria, accept_language=accept_language)
 
 Search cases
 
@@ -1198,10 +1200,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     api_instance = radiant_python.CasesApi(api_client)
     tenant = 'tenant_example' # str | Tenant code
     list_body_with_criteria = radiant_python.ListBodyWithCriteria() # ListBodyWithCriteria | List Body
+    accept_language = 'accept_language_example' # str | Language of the analysis and panel names: fr, otherwise en (optional)
 
     try:
         # Search cases
-        api_response = api_instance.search_cases(tenant, list_body_with_criteria)
+        api_response = api_instance.search_cases(tenant, list_body_with_criteria, accept_language=accept_language)
         print("The response of CasesApi->search_cases:\n")
         pprint(api_response)
     except Exception as e:
@@ -1217,6 +1220,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tenant** | **str**| Tenant code | 
  **list_body_with_criteria** | [**ListBodyWithCriteria**](ListBodyWithCriteria.md)| List Body | 
+ **accept_language** | **str**| Language of the analysis and panel names: fr, otherwise en | [optional] 
 
 ### Return type
 

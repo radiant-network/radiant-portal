@@ -343,6 +343,7 @@ class VariantApi:
     def get_germline_variant_cases_filters(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -362,6 +363,8 @@ class VariantApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -386,6 +389,7 @@ class VariantApi:
 
         _param = self._get_germline_variant_cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -414,6 +418,7 @@ class VariantApi:
     def get_germline_variant_cases_filters_with_http_info(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -433,6 +438,8 @@ class VariantApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -457,6 +464,7 @@ class VariantApi:
 
         _param = self._get_germline_variant_cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -485,6 +493,7 @@ class VariantApi:
     def get_germline_variant_cases_filters_without_preload_content(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -504,6 +513,8 @@ class VariantApi:
 
         :param tenant: Tenant code (required)
         :type tenant: str
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -528,6 +539,7 @@ class VariantApi:
 
         _param = self._get_germline_variant_cases_filters_serialize(
             tenant=tenant,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -551,6 +563,7 @@ class VariantApi:
     def _get_germline_variant_cases_filters_serialize(
         self,
         tenant,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -576,6 +589,8 @@ class VariantApi:
             _path_params['tenant'] = tenant
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
 
@@ -2399,6 +2414,7 @@ class VariantApi:
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         split: Annotated[StrictStr, Field(description="split type")],
         sequencing_type: Annotated[Optional[StrictStr], Field(description="sequencing type")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names of the analysis split: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2424,6 +2440,8 @@ class VariantApi:
         :type split: str
         :param sequencing_type: sequencing type
         :type sequencing_type: str
+        :param accept_language: Language of the analysis names of the analysis split: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2451,6 +2469,7 @@ class VariantApi:
             locus_id=locus_id,
             split=split,
             sequencing_type=sequencing_type,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2483,6 +2502,7 @@ class VariantApi:
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         split: Annotated[StrictStr, Field(description="split type")],
         sequencing_type: Annotated[Optional[StrictStr], Field(description="sequencing type")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names of the analysis split: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2508,6 +2528,8 @@ class VariantApi:
         :type split: str
         :param sequencing_type: sequencing type
         :type sequencing_type: str
+        :param accept_language: Language of the analysis names of the analysis split: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2535,6 +2557,7 @@ class VariantApi:
             locus_id=locus_id,
             split=split,
             sequencing_type=sequencing_type,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2567,6 +2590,7 @@ class VariantApi:
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         split: Annotated[StrictStr, Field(description="split type")],
         sequencing_type: Annotated[Optional[StrictStr], Field(description="sequencing type")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names of the analysis split: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2592,6 +2616,8 @@ class VariantApi:
         :type split: str
         :param sequencing_type: sequencing type
         :type sequencing_type: str
+        :param accept_language: Language of the analysis names of the analysis split: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2619,6 +2645,7 @@ class VariantApi:
             locus_id=locus_id,
             split=split,
             sequencing_type=sequencing_type,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2646,6 +2673,7 @@ class VariantApi:
         locus_id,
         split,
         sequencing_type,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -2681,6 +2709,8 @@ class VariantApi:
             _query_params.append(('sequencing_type', sequencing_type))
             
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
 
@@ -2723,6 +2753,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2746,6 +2777,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2772,6 +2805,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2802,6 +2836,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2825,6 +2860,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2851,6 +2888,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2881,6 +2919,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2904,6 +2943,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2930,6 +2971,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2955,6 +2997,7 @@ class VariantApi:
         tenant,
         locus_id,
         list_body_with_criteria,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -2982,6 +3025,8 @@ class VariantApi:
             _path_params['locus_id'] = locus_id
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
         if list_body_with_criteria is not None:
@@ -3327,6 +3372,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3350,6 +3396,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3376,6 +3424,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3406,6 +3455,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3429,6 +3479,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3455,6 +3507,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3485,6 +3538,7 @@ class VariantApi:
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
         locus_id: Annotated[StrictStr, Field(description="Locus ID")],
         list_body_with_criteria: Annotated[ListBodyWithCriteria, Field(description="Search Body with criteria")],
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the analysis names: fr, otherwise en")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3508,6 +3562,8 @@ class VariantApi:
         :type locus_id: str
         :param list_body_with_criteria: Search Body with criteria (required)
         :type list_body_with_criteria: ListBodyWithCriteria
+        :param accept_language: Language of the analysis names: fr, otherwise en
+        :type accept_language: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3534,6 +3590,7 @@ class VariantApi:
             tenant=tenant,
             locus_id=locus_id,
             list_body_with_criteria=list_body_with_criteria,
+            accept_language=accept_language,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3559,6 +3616,7 @@ class VariantApi:
         tenant,
         locus_id,
         list_body_with_criteria,
+        accept_language,
         _request_auth,
         _content_type,
         _headers,
@@ -3586,6 +3644,8 @@ class VariantApi:
             _path_params['locus_id'] = locus_id
         # process the query parameters
         # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
         # process the form parameters
         # process the body parameter
         if list_body_with_criteria is not None:

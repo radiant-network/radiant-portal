@@ -233,7 +233,7 @@ export function NumericalFacet({ field }: NumericalFacetProps) {
         icon: EqualOperatorIcon,
       },
     }),
-    [],
+    [t],
   );
 
   const { data: statistics, isLoading } = statisticFetcher({ field: field.key });

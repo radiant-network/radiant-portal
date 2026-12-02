@@ -8,9 +8,6 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
   },
   {
@@ -18,9 +15,6 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: 'has_interpretation',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -28,9 +22,6 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: 'has_note',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -38,9 +29,6 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -48,9 +36,6 @@ const tableGermlineSNVColumns = [
     name: 'Variant',
     apiField: 'hgvsg',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: true,
-    isPinnable: true,
     position: 2,
   },
   {
@@ -58,9 +43,6 @@ const tableGermlineSNVColumns = [
     name: 'Gene',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
   },
   {
@@ -68,9 +50,6 @@ const tableGermlineSNVColumns = [
     name: 'AA',
     apiField: 'aa_change',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 4,
   },
   {
@@ -78,9 +57,6 @@ const tableGermlineSNVColumns = [
     name: 'Type',
     apiField: 'variant_class',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 5,
   },
   {
@@ -88,9 +64,6 @@ const tableGermlineSNVColumns = [
     name: 'Consequence',
     apiField: 'picked_consequences',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 6,
   },
   {
@@ -98,9 +71,6 @@ const tableGermlineSNVColumns = [
     name: 'MANE',
     apiField: 'is_canonical',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 7,
   },
   {
@@ -108,9 +78,6 @@ const tableGermlineSNVColumns = [
     name: 'dbSNP',
     apiField: 'rsnumber',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 8,
   },
   {
@@ -118,9 +85,6 @@ const tableGermlineSNVColumns = [
     name: 'OMIM',
     apiField: 'omim_inheritance_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 9,
   },
   {
@@ -128,9 +92,6 @@ const tableGermlineSNVColumns = [
     name: 'Tier',
     apiField: 'cmc_tier',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 10,
   },
   {
@@ -138,9 +99,6 @@ const tableGermlineSNVColumns = [
     name: 'CMC',
     apiField: 'cmc_sample_mutated',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 11,
   },
   {
@@ -148,9 +106,6 @@ const tableGermlineSNVColumns = [
     name: 'ClinVar',
     apiField: 'clinvar',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 12,
   },
   {
@@ -158,9 +113,6 @@ const tableGermlineSNVColumns = [
     name: 'My Network',
     apiField: 'interpretation_classification_counts',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 13,
   },
   {
@@ -168,9 +120,6 @@ const tableGermlineSNVColumns = [
     name: 'Exo.',
     apiField: 'exomiser_gene_combined_score',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 14,
   },
   {
@@ -178,9 +127,6 @@ const tableGermlineSNVColumns = [
     name: 'ACMG Exo.',
     apiField: 'exomiser_acmg_classification',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
   },
   {
@@ -188,9 +134,6 @@ const tableGermlineSNVColumns = [
     name: 'gnomAD',
     apiField: 'gnomad_v3_af',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
   },
   {
@@ -198,9 +141,6 @@ const tableGermlineSNVColumns = [
     name: 'Freq. G (WGS)',
     apiField: 'germline_pf_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 17,
   },
   {
@@ -208,9 +148,6 @@ const tableGermlineSNVColumns = [
     name: 'Freq. G (WXS)',
     apiField: 'germline_pf_wxs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 18,
   },
   {
@@ -218,9 +155,6 @@ const tableGermlineSNVColumns = [
     name: 'GQ',
     apiField: 'genotype_quality',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 19,
   },
   {
@@ -228,9 +162,6 @@ const tableGermlineSNVColumns = [
     name: 'Zyg.',
     apiField: 'zygosity',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 20,
   },
   {
@@ -238,9 +169,6 @@ const tableGermlineSNVColumns = [
     name: 'CH',
     apiField: 'comphet_genes',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 21,
   },
   {
@@ -248,9 +176,6 @@ const tableGermlineSNVColumns = [
     name: 'AD Ratio',
     apiField: 'ad_ratio',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 22,
   },
   {
@@ -258,9 +183,6 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'right',
-    isSortable: false,
-    isPinnable: true,
     position: 23,
   },
 ];
@@ -271,9 +193,6 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
   },
   {
@@ -281,9 +200,6 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: 'has_interpretation',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -291,9 +207,6 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: 'has_note',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -301,9 +214,6 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -311,9 +221,6 @@ const tableSomaticSNVColumns = [
     name: 'Variant',
     apiField: 'hgvsg',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: true,
-    isPinnable: true,
     position: 2,
   },
   {
@@ -321,9 +228,6 @@ const tableSomaticSNVColumns = [
     name: 'Gene',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
   },
   {
@@ -331,9 +235,6 @@ const tableSomaticSNVColumns = [
     name: 'AA',
     apiField: 'aa_change',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 4,
   },
   {
@@ -341,9 +242,6 @@ const tableSomaticSNVColumns = [
     name: 'Type',
     apiField: 'variant_class',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 5,
   },
   {
@@ -351,9 +249,6 @@ const tableSomaticSNVColumns = [
     name: 'Consequence',
     apiField: 'max_impact_score',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 6,
   },
   {
@@ -361,9 +256,6 @@ const tableSomaticSNVColumns = [
     name: 'MANE',
     apiField: 'is_mane_select',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 7,
   },
   {
@@ -371,9 +263,6 @@ const tableSomaticSNVColumns = [
     name: 'dbSNP',
     apiField: 'rsnumber',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 8,
   },
   {
@@ -381,9 +270,6 @@ const tableSomaticSNVColumns = [
     name: 'OMIM',
     apiField: 'omim_inheritance_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 9,
   },
   {
@@ -391,9 +277,6 @@ const tableSomaticSNVColumns = [
     name: 'Hotspot',
     apiField: 'hotspot',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 10,
   },
   {
@@ -401,9 +284,6 @@ const tableSomaticSNVColumns = [
     name: 'Tier',
     apiField: 'cmc_tier',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 11,
   },
   {
@@ -411,9 +291,6 @@ const tableSomaticSNVColumns = [
     name: 'CMC',
     apiField: 'cmc_sample_mutated',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 12,
   },
   {
@@ -421,9 +298,6 @@ const tableSomaticSNVColumns = [
     name: 'ClinVar',
     apiField: 'clinvar',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 13,
   },
   {
@@ -431,9 +305,6 @@ const tableSomaticSNVColumns = [
     name: 'My Network',
     apiField: 'interpretation_classification_counts',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 14,
   },
   {
@@ -441,9 +312,6 @@ const tableSomaticSNVColumns = [
     name: 'gnomAD',
     apiField: 'gnomad_v3_af',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
   },
   {
@@ -451,9 +319,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. TO (WGS)',
     apiField: 'somatic_pf_to_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
   },
   {
@@ -461,9 +326,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. TO (WXS)',
     apiField: 'somatic_pf_to_wxs',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 17,
   },
   {
@@ -471,9 +333,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. TN (WGS)',
     apiField: 'somatic_pf_tn_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 18,
   },
   {
@@ -481,9 +340,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. TN (WXS)',
     apiField: 'somatic_pf_tn_wxs',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 19,
   },
   {
@@ -491,9 +347,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. G (WGS)',
     apiField: 'germline_pf_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 20,
   },
   {
@@ -501,9 +354,6 @@ const tableSomaticSNVColumns = [
     name: 'Freq. G (WXS)',
     apiField: 'germline_pf_wxs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 21,
   },
   {
@@ -511,9 +361,6 @@ const tableSomaticSNVColumns = [
     name: 'SQ',
     apiField: 'sq',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 22,
   },
   {
@@ -521,9 +368,6 @@ const tableSomaticSNVColumns = [
     name: 'AQ',
     apiField: 'aq',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 23,
   },
   {
@@ -531,9 +375,6 @@ const tableSomaticSNVColumns = [
     name: 'AD Ratio',
     apiField: 'ad_ratio',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 24,
   },
   {
@@ -541,9 +382,6 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'right',
-    isSortable: false,
-    isPinnable: true,
     position: 25,
   },
 ];
@@ -862,37 +700,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       cy.get(CommonSelectors.title).contains(`Case ${dataCase.case}`).should('exist');
     },
     /**
-     * Validates the default visibility of each column.
-     */
-    shouldMatchDefaultColumnVisibility() {
-      tableColumns.forEach(column => {
-        const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHead()).find(column.name).should(expectedExist);
-        } else {
-          cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-        }
-      });
-    },
-    /**
-     * Validates the default pin state of each column.
-     */
-    shouldMatchDefaultPinnedColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell())
-                .eq(position)
-                .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
      * Checks that a specific column is not displayed.
      * @param columnID The ID of the column to check.
      */
@@ -986,20 +793,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       shouldHaveTableResultsCount(count, beEqual);
     },
     /**
-     * Validates that all columns are displayed in the correct order in the table.
-     */
-    shouldShowAllColumns() {
-      tableColumns.forEach(column => {
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHeadCell()).eq(column.position).find(column.name).should('exist');
-        } else {
-          cy.get(CommonSelectors.tableHeadCell())
-            .eq(column.position)
-            .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-        }
-      });
-    },
-    /**
      * Validates the content of a specific column in the table for a given variant.
      * @param columnID The ID of the column to validate.
      * @param dataVariant The variant object containing the expected values.
@@ -1012,38 +805,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates that pinnable columns are correctly marked as pinnable.
-     */
-    shouldShowPinnableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinnable(column.isPinnable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that sortable columns are correctly marked as sortable.
-     */
-    shouldShowSortableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBeSortable(column.isSortable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

@@ -3,17 +3,18 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SearchIcon } from 'lucide-react';
+import { http, HttpResponse } from 'msw';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
-import TableFilters from '@/apps/case/src/exploration/table/case-exploration-table-filters';
-import { createAppColumnHelper } from '@/components/base/data-table/data-table';
+import { createAppColumnHelper, createColumnSettings } from '@/components/base/data-table/data-table';
 import DataTable, { type TableColumnDef } from '@/components/base/data-table/data-table';
 import TableSelectionSummary from '@/components/base/data-table/data-table-selection-summary';
 import EmptyState from '@/components/base/empties/empty';
 import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent } from '@/components/base/shadcn/card';
+import { Input } from '@/components/base/shadcn/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StorySection } from '../story-section';
 
@@ -21,31 +22,58 @@ import { data, mockColumns, mockDefaultColumnSettings, type TableMockData } from
 
 const columnHelper = createAppColumnHelper<TableMockData>();
 
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
+const COLUMN_LABELS = ['First Name', 'Last Name', 'Age', 'Visits', 'Status', 'Profile Progress'];
+
+const headerCells = (canvasElement: HTMLElement) =>
+  Array.from(canvasElement.querySelectorAll<HTMLTableCellElement>('thead th'));
+const headerLabels = (canvasElement: HTMLElement) => headerCells(canvasElement).map(th => th.textContent?.trim());
+const headerCell = (canvasElement: HTMLElement, label: string) =>
+  headerCells(canvasElement).find(th => th.textContent?.trim() === label)!;
+const bodyRows = (canvasElement: HTMLElement) => Array.from(canvasElement.querySelectorAll('tbody tr'));
+const hasButton = (element: HTMLElement, name: string) => within(element).queryByRole('button', { name }) !== null;
+
+/** Opens the column settings menu and returns each listed column with its checkbox state, then closes it. */
+async function readColumnSettingsMenu(canvasElement: HTMLElement, name: string) {
+  await userEvent.click(within(canvasElement).getByRole('button', { name }));
+  const menu = await waitFor(() => {
+    const element = document.querySelector('#data-table-column-settings-dropdown');
+    expect(element).not.toBeNull();
+    return element!;
+  });
+  const columns = Array.from(menu.querySelectorAll('label')).map(label => ({
+    label: label.textContent?.trim(),
+    checked: document.getElementById(label.htmlFor)?.getAttribute('data-state') === 'checked',
+  }));
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(document.querySelector('#data-table-column-settings-dropdown')).toBeNull());
+  (document.activeElement as HTMLElement | null)?.blur();
+  await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+  return columns;
+}
+
+async function expectDefaultTable(
+  canvasElement: HTMLElement,
+  { pin, sort, results, columnSettings }: { pin: string; sort: string; results: string; columnSettings: string },
+) {
+  const canvas = within(canvasElement);
+  await canvas.findByText('tanner');
+  await expect(headerLabels(canvasElement)).toEqual(COLUMN_LABELS);
+  for (const label of COLUMN_LABELS) {
+    await expect(hasButton(headerCell(canvasElement, label), pin)).toBe(true);
+    await expect(hasButton(headerCell(canvasElement, label), sort)).toBe(true);
+  }
+  await expect(bodyRows(canvasElement)).toHaveLength(10);
+  await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  await expect(canvas.getByText(results)).toBeInTheDocument();
+  await expect(await readColumnSettingsMenu(canvasElement, columnSettings)).toEqual(
+    COLUMN_LABELS.map(label => ({ label, checked: true })),
+  );
+}
 
 const meta = {
   title: 'Features/Data Table',
   component: DataTable,
+  tags: ['vitest'],
   args: {
     id: 'storybook',
     columns: mockColumns,
@@ -75,12 +103,19 @@ const meta = {
     },
     total: 10,
   },
+  parameters: {
+    screenshot: { fullWidth: true },
+    msw: {
+      handlers: [
+        http.get('*/api/users/preferences/:key', () => new HttpResponse(null, { status: 404 })),
+        http.post('*/api/users/preferences/:key', () => HttpResponse.json({})),
+      ],
+    },
+  },
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],
@@ -95,7 +130,7 @@ type Story = StoryObj<typeof meta>;
 function DataTableStory({ args, title, description }: { args: any; title: string; description?: string }) {
   return (
     <StorySection title={title} description={description}>
-      <div className="bg-muted w-full size-auto h-screen overflow-auto p-3">
+      <div className="bg-muted w-full size-auto overflow-auto p-3">
         <Card className="h-auto size-max w-full">
           <CardContent>
             <DataTable {...args} />
@@ -114,6 +149,10 @@ export const Loading: Story = {
     },
   },
   render: args => <DataTableStory args={args} title="Loading" />,
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole('status')).not.toBeEmptyDOMElement();
+    await expect(within(canvasElement).queryByText('tanner')).toBeNull();
+  },
 };
 
 export const DefaultSorting: Story = {
@@ -131,6 +170,13 @@ export const DefaultSorting: Story = {
       description="The sort icon shows on the default-sorted column on load, and comes back when another column's sort is cleared."
     />
   ),
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('Age');
+    await expect(hasButton(headerCell(canvasElement, 'Age'), 'Sorted descending')).toBe(true);
+    for (const label of COLUMN_LABELS.filter(label => label !== 'Age')) {
+      await expect(hasButton(headerCell(canvasElement, label), 'Sort')).toBe(true);
+    }
+  },
 };
 
 export const Empty: Story = {
@@ -142,6 +188,17 @@ export const Empty: Story = {
     data: [],
   },
   render: args => <DataTableStory args={args} title="Empty" />,
+  play: async ({ canvasElement }) => {
+    await expect((await within(canvasElement).findAllByText('No results')).length).toBeGreaterThan(0);
+  },
+};
+
+export const EmptyFrench: Story = {
+  ...Empty,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expect((await within(canvasElement).findAllByText('Aucun résultat')).length).toBeGreaterThan(0);
+  },
 };
 
 export const CustomEmptyState: Story = {
@@ -166,6 +223,11 @@ export const CustomEmptyState: Story = {
     ),
   },
   render: args => <DataTableStory args={args} title="Custom empty state" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Replaces the default empty state')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Action' })).toBeInTheDocument();
+  },
 };
 
 export const Error: Story = {
@@ -178,6 +240,23 @@ export const Error: Story = {
     hasError: true,
   },
   render: args => <DataTableStory args={args} title="Error" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Error loading this content')).toBeInTheDocument();
+    await expect(canvas.getByText('Try refreshing the page or try again in a few minutes.')).toBeInTheDocument();
+  },
+};
+
+export const ErrorFrench: Story = {
+  ...Error,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Erreur lors du chargement du contenu')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Essayer de rafraichir la page ou essayer à nouveau dans quelques minutes.'),
+    ).toBeInTheDocument();
+  },
 };
 
 export const Default: Story = {
@@ -187,6 +266,79 @@ export const Default: Story = {
     enableColumnOrdering: true,
   },
   render: args => <DataTableStory args={args} title="Default" />,
+  play: async ({ canvasElement }) => {
+    await expectDefaultTable(canvasElement, {
+      pin: 'Pin column',
+      sort: 'Sort',
+      results: 'Results 1 - 10 of 10',
+      columnSettings: 'Column settings',
+    });
+  },
+};
+
+export const DefaultFrench: Story = {
+  ...Default,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectDefaultTable(canvasElement, {
+      pin: 'Épingler la colonne',
+      sort: 'Trier',
+      results: 'Résultats 1 - 10 de 10',
+      columnSettings: 'Paramètres des colonnes',
+    });
+  },
+};
+
+export const DefaultColumnSettings: Story = {
+  args: {
+    id: 'storybook-default-column-settings',
+    data: data.slice(0, 10),
+    enableColumnOrdering: true,
+    columns: [
+      columnHelper.accessor('firstName', { id: 'firstName', header: 'First Name' }),
+      columnHelper.accessor('lastName', { id: 'lastName', header: 'Last Name' }),
+      columnHelper.accessor('age', { id: 'age', header: 'Age', enableSorting: false }),
+      columnHelper.accessor('visits', { id: 'visits', header: 'Visits', enablePinning: false }),
+      columnHelper.accessor('status', { id: 'status', header: 'Status' }),
+      columnHelper.accessor('progress', { id: 'progress', header: 'Profile Progress' }),
+    ] as TableColumnDef<TableMockData, any>[],
+    defaultColumnSettings: createColumnSettings([
+      { id: 'firstName', visible: true, label: 'First Name', pinningPosition: 'start' },
+      { id: 'lastName', visible: true, label: 'Last Name' },
+      { id: 'age', visible: true, label: 'Age' },
+      { id: 'visits', visible: true, label: 'Visits' },
+      { id: 'status', visible: false, label: 'Status' },
+      { id: 'progress', visible: true, label: 'Profile Progress', pinningPosition: 'end' },
+    ]),
+  },
+  render: args => (
+    <DataTableStory
+      args={args}
+      title="Default column settings"
+      description="A column hidden by default, columns pinned at the start and at the end by default, a column that cannot be sorted and one that cannot be pinned."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('tanner');
+    await expect(headerLabels(canvasElement)).toEqual(['First Name', 'Last Name', 'Age', 'Visits', 'Profile Progress']);
+    await expect(headerCell(canvasElement, 'First Name')).toHaveAttribute('data-cy', 'pinned-start');
+    await expect(headerCell(canvasElement, 'Profile Progress')).toHaveAttribute('data-cy', 'pinned-end');
+    for (const label of ['Last Name', 'Age', 'Visits']) {
+      await expect(headerCell(canvasElement, label)).not.toHaveAttribute('data-cy');
+    }
+    await expect(hasButton(headerCell(canvasElement, 'Age'), 'Sort')).toBe(false);
+    await expect(hasButton(headerCell(canvasElement, 'Age'), 'Pin column')).toBe(true);
+    await expect(hasButton(headerCell(canvasElement, 'Visits'), 'Pin column')).toBe(false);
+    await expect(hasButton(headerCell(canvasElement, 'Visits'), 'Sort')).toBe(true);
+    await expect(await readColumnSettingsMenu(canvasElement, 'Column settings')).toEqual([
+      { label: 'First Name', checked: true },
+      { label: 'Last Name', checked: true },
+      { label: 'Age', checked: true },
+      { label: 'Visits', checked: true },
+      { label: 'Status', checked: false },
+      { label: 'Profile Progress', checked: true },
+    ]);
+  },
 };
 
 export const Fullscreen: Story = {
@@ -200,6 +352,14 @@ export const Fullscreen: Story = {
       description="Use the “Open in new canvas” button at the top right of the screen for a better preview."
     />
   ),
+  parameters: { screenshot: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fullscreen' }));
+    await expect(await canvas.findByRole('button', { name: 'Exit fullscreen' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await expect(await canvas.findByRole('button', { name: 'Fullscreen' })).toBeInTheDocument();
+  },
 };
 
 export const LessThan10Results: Story = {
@@ -210,18 +370,32 @@ export const LessThan10Results: Story = {
     enableColumnOrdering: true,
   },
   render: args => <DataTableStory args={args} title="Less than 10 results" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    await expect(bodyRows(canvasElement)).toHaveLength(1);
+    await expect(canvas.getByText('Results 1 - 1 of 1')).toBeInTheDocument();
+  },
 };
 
 export const DataTableFiltersAndLessThan10Results: Story = {
   args: {
     data: data.slice(0, 1),
     total: 1,
-    TableFilters: () => <TableFilters loading={false} setSearchCriteria={() => {}} />,
+    TableFilters: <Input aria-label="Search" placeholder="Search" className="max-w-xs" />,
     enableFullscreen: true,
     enableColumnOrdering: true,
     tableIndexResultPosition: 'bottom',
   },
   render: args => <DataTableStory args={args} title="Filters + less than 10 results" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    await expect(canvas.getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+    const table = canvasElement.querySelector('table')!;
+    const results = canvas.getByText('Results 1 - 1 of 1');
+    await expect(table.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
 };
 
 export const PaginationHidden: Story = {
@@ -229,6 +403,12 @@ export const PaginationHidden: Story = {
     pagination: { type: 'hidden' },
   },
   render: args => <DataTableStory args={args} title="Pagination hidden" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    await expect(canvas.queryByRole('button', { name: 'Go to next page' })).toBeNull();
+    await expect(canvas.queryByRole('combobox', { name: 'Rows per page' })).toBeNull();
+  },
 };
 
 export const PaginationLocale: Story = {
@@ -236,6 +416,16 @@ export const PaginationLocale: Story = {
     pagination: { type: 'locale', state: { pageIndex: 0, pageSize: 5 } },
   },
   render: args => <DataTableStory args={args} title="Pagination locale" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    await expect(bodyRows(canvasElement)).toHaveLength(5);
+    await userEvent.click(canvas.getByRole('button', { name: 'Go to next page' }));
+    await expect(await canvas.findByText(data[5].firstName)).toBeInTheDocument();
+    await expect(canvas.queryByText('tanner')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Go to previous page' }));
+    await expect(await canvas.findByText('tanner')).toBeInTheDocument();
+  },
 };
 
 export const GroupBy: Story = {
@@ -283,6 +473,15 @@ export const GroupBy: Story = {
     ] as TableColumnDef<TableMockData, any>[],
   },
   render: args => <DataTableStory args={args} title="Group by" description="You can group by status." />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    await userEvent.click(canvas.getByRole('button', { name: 'Group by' }));
+    await userEvent.click(await within(document.body).findByRole('menuitemcheckbox', { name: /Status/ }));
+    await expect(await canvas.findByRole('button', { name: 'Grouped by status' })).toBeInTheDocument();
+    const statuses = new Set(data.slice(0, 10).map(row => row.status));
+    await expect(await canvas.findAllByRole('button', { name: 'Expand row' })).toHaveLength(statuses.size);
+  },
 };
 
 export const Footer: Story = {
@@ -306,7 +505,7 @@ export const Footer: Story = {
       }),
       columnHelper.accessor('visits', {
         header: () => <span>Visits</span>,
-        footer: () => <span>First Name</span>,
+        footer: () => <span>Visits</span>,
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -319,6 +518,13 @@ export const Footer: Story = {
     ],
   },
   render: args => <DataTableStory args={args} title="Footer" />,
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('tanner');
+    const footers = Array.from(canvasElement.querySelectorAll('tfoot td, tfoot th')).map(cell =>
+      cell.textContent?.trim(),
+    );
+    await expect(footers).toEqual(COLUMN_LABELS);
+  },
 };
 
 function SelectableDataTableStory({ args }: { args: any }) {
@@ -364,4 +570,17 @@ export const RowSelection: Story = {
     getRowId: (row: TableMockData) => `${row.firstName}-${row.lastName}`,
   },
   render: args => <SelectableDataTableStory args={args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('tanner');
+    const selectionHeader = headerCells(canvasElement)[0];
+    await expect(selectionHeader).toHaveAttribute('data-cy', 'pinned-start');
+    await expect(
+      within(selectionHeader).getByRole('checkbox', { name: 'Select all rows on this page' }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Download report' })).toBeDisabled();
+    await userEvent.click(canvas.getAllByRole('checkbox', { name: 'Select row' })[0]);
+    await expect(canvas.getByRole('button', { name: 'Download report' })).toBeEnabled();
+    await expect(await canvas.findByText('1 item selected')).toBeInTheDocument();
+  },
 };
