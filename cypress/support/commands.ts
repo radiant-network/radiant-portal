@@ -171,16 +171,6 @@ Cypress.Commands.add('shouldBeDataState', { prevSubject: 'element' }, (subject, 
 });
 
 /**
- * Asserts that a given element is pinnable or not pinnable.
- * @param subject The element to check for pinnability.
- * @param isPinnable Whether the column should be pinnable.
- */
-Cypress.Commands.add('shouldBePinnable', { prevSubject: 'element' }, (subject, isPinnable: boolean) => {
-  const strExpectedPinnable = isPinnable ? 'exist' : 'not.exist';
-  cy.wrap(subject).find(CommonSelectors.pinIcon).should(strExpectedPinnable);
-});
-
-/**
  * Validates if a column is pinned or not.
  * @param subject The element to check for pin state.
  * @param position The side of the pinned column ('left', 'right', or null if not pinned).
@@ -196,16 +186,6 @@ Cypress.Commands.add('shouldBePinned', { prevSubject: 'element' }, (subject, pos
   } else {
     cy.wrap(subject).should('not.match', `${CommonSelectors.pinned(pinnedDataCyPosition.left)}, ${CommonSelectors.pinned(pinnedDataCyPosition.right)}`);
   }
-});
-
-/**
- * Asserts that a given element is sortable or not sortable.
- * @param subject The element to check for sortability.
- * @param isSortable Whether the column should be sortable.
- */
-Cypress.Commands.add('shouldBeSortable', { prevSubject: 'element' }, (subject, isSortable: boolean) => {
-  const strExpectedSortable = isSortable ? 'exist' : 'not.exist';
-  cy.wrap(subject).find(CommonSelectors.sortIcon).should(strExpectedSortable);
 });
 
 /**

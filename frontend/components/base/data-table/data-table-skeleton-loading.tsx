@@ -22,7 +22,7 @@ function DataTableSkeletonLoading({ headerGroups, pagination, columnSettings }: 
   const rows = new Array(pagination.pageSize).fill(0);
 
   return (
-    <Table>
+    <Table aria-hidden>
       <TableHeader>
         {headerGroups.map(headerGroup => (
           <TableRow key={headerGroup.id}>

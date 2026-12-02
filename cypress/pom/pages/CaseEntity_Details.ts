@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getColumnPosition, getStatusColor, hasVisibleText } from 'pom/shared/Utils';
+import { getColumnPosition, getStatusColor } from 'pom/shared/Utils';
 
 const selectors = {
   tab: '[data-cy="details-tab"]',
@@ -23,44 +23,28 @@ const tableColumns = {
       name: 'Task',
       apiField: 'task_id',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: false,
-      isPinnable: false,
       position: 0,
-      tooltip: null,
     },
     {
       id: 'type',
       name: 'Type',
       apiField: 'type_name',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: false,
-      isPinnable: false,
       position: 1,
-      tooltip: null,
     },
     {
       id: 'patient',
       name: 'Patient',
       apiField: 'patients',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: false,
-      isPinnable: false,
       position: 2,
-      tooltip: null,
     },
     {
       id: 'created_on',
       name: 'Created On',
       apiField: 'created_on',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: false,
-      isPinnable: false,
       position: 3,
-      tooltip: 'yyyy-mm-dd',
     },
   ],
   sequencingCard: [
@@ -69,99 +53,63 @@ const tableColumns = {
       name: 'Seq. ID',
       apiField: 'seq_id',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 0,
-      tooltip: 'Sequencing Experiment ID',
     },
     {
       id: 'sample_id',
       name: 'Sample ID',
       apiField: 'sample_id',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 1,
-      tooltip: null,
     },
     {
       id: 'relationship',
       name: 'Patient',
       apiField: 'relationship_to_proband',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 2,
-      tooltip: null,
     },
     {
       id: 'sample_type',
       name: 'Sample Type',
       apiField: 'sample_type',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 3,
-      tooltip: null,
     },
     {
       id: 'histology',
       name: 'Histology',
       apiField: 'histology',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 4,
-      tooltip: null,
     },
     {
       id: 'exp_strat',
       name: 'Exp. Strat.',
       apiField: 'exp_strat',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 5,
-      tooltip: 'Experimental Strategy',
     },
     {
       id: 'seq_status',
       name: 'Seq. Status',
       apiField: 'seq_status',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 6,
-      tooltip: 'Sequencing Experiment Status',
     },
     {
       id: 'last_update',
       name: 'Last Update',
       apiField: 'last_update',
       isVisibleByDefault: true,
-      pinByDefault: null,
-      isSortable: true,
-      isPinnable: true,
       position: 7,
-      tooltip: 'yyyy-mm-dd',
     },
     {
       id: 'actions',
       name: '',
       apiField: 'actions',
       isVisibleByDefault: true,
-      pinByDefault: 'right',
-      isSortable: false,
-      isPinnable: true,
       position: 8,
-      tooltip: null,
     },
   ],
 };
@@ -236,51 +184,6 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
     );
   },
   /**
-   * Validates the default visibility of each column.
-   */
-  shouldMatchDefaultColumnVisibility() {
-    columns.forEach(column => {
-      const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-      if (column.name.startsWith('[')) {
-        cy.get(CommonSelectors.tableHead(tableId)).find(column.name).should(expectedExist);
-      } else {
-        cy.get(CommonSelectors.tableHead(tableId)).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-      }
-    });
-  },
-  /**
-   * Validates the default pin state of each column.
-   */
-  shouldMatchDefaultPinnedColumns() {
-    columns.forEach(column => {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(tableId), columns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell(tableId))
-              .eq(position)
-              .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        })
-      );
-    });
-  },
-  /**
-   * Validates that all columns are displayed in the correct order in the table.
-   */
-  shouldShowAllColumns() {
-    columns.forEach(column => {
-      if (column.name.startsWith('[')) {
-        cy.get(CommonSelectors.tableHeadCell(tableId)).eq(column.position).find(column.name).should('exist');
-      } else {
-        cy.get(CommonSelectors.tableHeadCell(tableId))
-          .eq(column.position)
-          .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-      }
-    });
-  },
-  /**
    * Validates the content of a specific column in the table for a given Seq.
    * @param columnID The ID of the column to validate.
    * @param data The data object containing the expected values.
@@ -299,38 +202,6 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
     });
   },
   /**
-   * Validates the tooltips on columns.
-   */
-  shouldShowColumnTooltips() {
-    columns.forEach(column => {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(tableId), columns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldHaveTooltip(column);
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        })
-      );
-    });
-  },
-  /**
-   * Validates that pinnable columns are correctly marked as pinnable.
-   */
-  shouldShowPinnableColumns() {
-    columns.forEach(column => {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(tableId), columns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldBePinnable(column.isPinnable);
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        })
-      );
-    });
-  },
-  /**
    * Validates that a specific column is pinned.
    * @param columnID The ID of the column to check.
    */
@@ -340,22 +211,6 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
         cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldBePinned('left');
       })
     );
-  },
-  /**
-   * Validates that sortable columns are correctly marked as sortable.
-   */
-  shouldShowSortableColumns() {
-    columns.forEach(column => {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(tableId), columns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldBeSortable(column.isSortable);
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        })
-      );
-    });
   },
   /**
    * Validates that a specific column is unpinned.

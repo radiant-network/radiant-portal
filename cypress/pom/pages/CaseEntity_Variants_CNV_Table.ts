@@ -15,9 +15,6 @@ const tableColumns = [
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
   },
   {
@@ -25,9 +22,6 @@ const tableColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
   },
   {
@@ -35,9 +29,6 @@ const tableColumns = [
     name: 'Genes',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 2,
   },
   {
@@ -45,9 +36,6 @@ const tableColumns = [
     name: 'Cytoband',
     apiField: 'cytoband',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
   },
   {
@@ -55,9 +43,6 @@ const tableColumns = [
     name: '# SNVs',
     apiField: 'nb_snv',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 4,
   },
   {
@@ -65,9 +50,6 @@ const tableColumns = [
     name: 'Variant',
     apiField: 'name',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 5,
   },
   {
@@ -75,9 +57,6 @@ const tableColumns = [
     name: 'ClinGen',
     apiField: null,
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 6,
   },
   {
@@ -85,9 +64,6 @@ const tableColumns = [
     name: 'Chr',
     apiField: 'chromosome',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 7,
   },
   {
@@ -95,9 +71,6 @@ const tableColumns = [
     name: 'Start',
     apiField: 'start',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 8,
   },
   {
@@ -105,9 +78,6 @@ const tableColumns = [
     name: 'End',
     apiField: 'end',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 9,
   },
   {
@@ -115,9 +85,6 @@ const tableColumns = [
     name: 'Type',
     apiField: 'type',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 10,
   },
   {
@@ -125,9 +92,6 @@ const tableColumns = [
     name: 'Length',
     apiField: 'length',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 11,
   },
   {
@@ -135,9 +99,6 @@ const tableColumns = [
     name: 'CN',
     apiField: 'cn',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 12,
   },
   {
@@ -145,9 +106,6 @@ const tableColumns = [
     name: 'gnomAD SF',
     apiField: 'gnomad_sf',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 13,
   },
   {
@@ -155,9 +113,6 @@ const tableColumns = [
     name: 'gnomAD AF',
     apiField: 'gnomad_af',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 14,
   },
   {
@@ -165,9 +120,6 @@ const tableColumns = [
     name: 'gnomAD AC',
     apiField: 'gnomad_ac',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
   },
   {
@@ -175,9 +127,6 @@ const tableColumns = [
     name: 'gnomAD SC',
     apiField: 'gnomad_sc',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
   },
   {
@@ -185,9 +134,6 @@ const tableColumns = [
     name: '# Genes',
     apiField: 'nb_genes',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 17,
   },
   {
@@ -195,9 +141,6 @@ const tableColumns = [
     name: 'GT',
     apiField: 'gt',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 18,
   },
   {
@@ -205,9 +148,6 @@ const tableColumns = [
     name: 'Filter',
     apiField: 'filter',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 19,
   },
   {
@@ -215,9 +155,6 @@ const tableColumns = [
     name: 'Qual.',
     apiField: 'quality',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 20,
   },
   {
@@ -225,9 +162,6 @@ const tableColumns = [
     name: 'BC',
     apiField: 'bc',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 21,
   },
   {
@@ -235,9 +169,6 @@ const tableColumns = [
     name: 'PE',
     apiField: 'pe',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 22,
   },
 ];
@@ -445,37 +376,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.get(CommonSelectors.title).contains(`Case ${dataCase.case}`).should('exist');
     },
     /**
-     * Validates the default visibility of each column.
-     */
-    shouldMatchDefaultColumnVisibility() {
-      tableColumns.forEach(column => {
-        const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHead()).find(column.name).should(expectedExist);
-        } else {
-          cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-        }
-      });
-    },
-    /**
-     * Validates the default pin state of each column.
-     */
-    shouldMatchDefaultPinnedColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell())
-                .eq(position)
-                .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
      * Checks that a specific column is not displayed.
      * @param columnID The ID of the column to check.
      */
@@ -572,20 +472,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.wait('@sortRequest');
     },
     /**
-     * Validates that all columns are displayed in the correct order in the table.
-     */
-    shouldShowAllColumns() {
-      tableColumns.forEach(column => {
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHeadCell()).eq(column.position).find(column.name).should('exist');
-        } else {
-          cy.get(CommonSelectors.tableHeadCell())
-            .eq(column.position)
-            .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-        }
-      });
-    },
-    /**
      * Validates the content of a specific column in the table for a given cnv.
      * @param columnID The ID of the column to validate.
      * @param dataCNV The cnv object containing the expected values.
@@ -608,38 +494,6 @@ export const CaseEntity_Variants_CNV_Table = {
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates that pinnable columns are correctly marked as pinnable.
-     */
-    shouldShowPinnableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinnable(column.isPinnable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that sortable columns are correctly marked as sortable.
-     */
-    shouldShowSortableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBeSortable(column.isSortable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

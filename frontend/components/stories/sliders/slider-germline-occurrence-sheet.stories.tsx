@@ -3,54 +3,14 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { http } from 'msw';
 import { mocked } from 'storybook/test';
 
-import { type GermlineSNVOccurrence, SavedFilterType } from '@/api/api';
+import type { GermlineSNVOccurrence } from '@/api/api';
 import { GermlineOccurrenceSheetContent } from '@/apps/case/src/entity/variants/germline-occurrence/sliders/slider-germline-occurrence-sheet';
 import SliderSheet from '@/components/base/slider/slider-sheet';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 import { useCaseIdFromParam, useSeqIdFromSearchParam } from '@/utils/helper';
 
 import { caseEntityApi, httpCaseGermlineEntityApi } from '../api/api-case';
 import { httpInterpretationGermlineOccurrenceResponse, interpretationsGermlineApi } from '../api/api-interpretations';
 import { httpGermlineOccurrenceExpandResponse, occurrenceGermlineExpandApi } from '../api/api-occurrence';
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    saved_filter_type: SavedFilterType.GERMLINE_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_snv_to_occurrence: {
-    app_id: ApplicationId.somatic_snv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_snv_tn_occurrence: {
-    app_id: ApplicationId.somatic_snv_tn_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-    aggregations: {},
-  },
-  somatic_cnv_to_occurrence: {
-    app_id: ApplicationId.somatic_cnv_to_occurrence,
-    saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
-    aggregations: {},
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const occurrenceMock = {
   seq_id: 1,
@@ -122,9 +82,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

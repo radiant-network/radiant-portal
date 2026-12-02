@@ -60,6 +60,7 @@
       "expand_row": "Expand row",
       "group_by": "Group by",
       "grouped_by": "Grouped by {{value}}",
+      "loading": "Loading",
       "pin_column": "Pin column",
       "pin_row": "Pin row",
       "select_page_rows": "Select all rows on this page",
@@ -71,6 +72,9 @@
     },
     "distribution_filter": {
       "label": "Filter by category"
+    },
+    "display_table": {
+      "scroll_region": "Scrollable table"
     },
     "date_picker": {
       "open_calendar": "Open calendar"
@@ -124,6 +128,9 @@
     },
     "omim_link": {
       "open": "Open {{symbol}} in OMIM (new tab)"
+    },
+    "pagination": {
+      "page_size": "Rows per page"
     },
     "pedigree": {
       "affected": "affected",

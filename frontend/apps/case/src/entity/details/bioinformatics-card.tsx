@@ -4,13 +4,9 @@ import type { TFunction } from 'i18next';
 import { ArrowUpRightIcon, FileIcon } from 'lucide-react';
 
 import type { CaseTask } from '@/api/api';
-import BadgeCell from '@/components/base/data-table/cells/badge-cell';
-import BadgeListCell from '@/components/base/data-table/cells/badge-list-cell';
-import DateCell from '@/components/base/data-table/cells/date-cell';
 import type { TableColumnDef } from '@/components/base/data-table/data-table';
 import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import DisplayTable from '@/components/base/data-table/display-table';
-import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -25,35 +21,12 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { CaseEntityTabs } from '@/components/cores/types/case-tabs';
 import { useI18n } from '@/components/hooks/i18n';
 
+import { getBioinformaticsColumns } from './tables/bioinformatics-table-settings';
+
 const columnHelper = createAppColumnHelper<CaseTask>();
 
 function getColumns(t: TFunction<string, undefined>, tasks: CaseTask[], hasViewAll: boolean) {
-  const columns = [
-    columnHelper.accessor('id', {
-      cell: info => info.getValue(),
-      header: t('case_entity.details.task_id'),
-      maxSize: 80,
-    }),
-    columnHelper.accessor('type_name', {
-      cell: info => <BadgeCell variant="secondary">{info.getValue()}</BadgeCell>,
-      header: t('case_entity.details.type'),
-      maxSize: 200,
-    }),
-    columnHelper.accessor('patients', {
-      cell: info => <BadgeListCell variant="outline" badges={info.getValue()} />,
-      header: t('case_entity.details.patient'),
-      minSize: 164,
-    }),
-    columnHelper.accessor('created_on', {
-      cell: info => <DateCell date={info.getValue()} />,
-      header: () => (
-        <TooltipHeader tooltip={t('case_entity.details.date_format_tooltip')}>
-          {t('case_entity.details.created_on_female')}
-        </TooltipHeader>
-      ),
-      size: 80,
-    }),
-  ] as TableColumnDef<CaseTask, any>[];
+  const columns = getBioinformaticsColumns(t);
 
   if (hasViewAll) {
     columns.push(

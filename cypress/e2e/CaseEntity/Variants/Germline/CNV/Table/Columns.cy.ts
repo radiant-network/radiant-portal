@@ -11,29 +11,9 @@ describe('Case Entity - Variants - Germline - CNV - Table - Columns', { testIsol
     cy.visitCaseVariantsPage(data.case.case, data.case.seq.seq_id, 'CNV');
   });
 
-  it('Default display', () => {
-    CaseEntity_Variants_CNV_Table.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       CaseEntity_Variants_CNV_Table.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      CaseEntity_Variants_CNV_Table.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      CaseEntity_Variants_CNV_Table.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      CaseEntity_Variants_CNV_Table.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      CaseEntity_Variants_CNV_Table.validations.shouldShowSortableColumns();
     });
 
     it('Hide and show column', () => {

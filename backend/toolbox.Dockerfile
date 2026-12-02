@@ -12,6 +12,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o bin/create-tenant/ ./cmd/create-tenant/
 # alpine (not scratch): these are run interactively (docker exec / kubectl exec) against
 # the same env/config as the API, so a shell is expected.
 FROM alpine:latest
+RUN apk upgrade --no-cache
 RUN apk add --no-cache ca-certificates
 COPY --from=builder /app/bin/create-tenant/create-tenant /usr/local/bin/create-tenant
 COPY --from=builder /app/bin/create-user/create-user /usr/local/bin/create-user
