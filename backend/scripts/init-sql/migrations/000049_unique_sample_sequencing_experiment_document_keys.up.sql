@@ -28,7 +28,7 @@ BEGIN
 
     IF samples + experiments + documents > 0 THEN
         RAISE EXCEPTION
-            'cannot enforce unique keys: duplicated keys already exist (sample: %, sequencing_experiment: %, document: %). Merge each set of duplicates, then run migrate force 47 to clear the dirty version before restarting.',
+            'cannot enforce unique keys: duplicated keys already exist (sample: %, sequencing_experiment: %, document: %). Merge each set of duplicates, then run migrate force 48 to clear the dirty version before restarting.',
             samples, experiments, documents;
     END IF;
 END $$;
