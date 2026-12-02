@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { FlexRender, type OnChangeFn, type RowData, type RowSelectionState } from '@tanstack/react-table';
 import { SearchIcon } from 'lucide-react';
 
@@ -9,9 +10,11 @@ import {
   TableFooter,
   TableHead,
   TableHeader,
+  tableHeadVariants,
   TableRow,
 } from '@/components/base/shadcn/table';
 import { useI18n } from '@/components/hooks/i18n';
+import useIsScrollable from '@/components/hooks/use-is-scrollable';
 import { cn } from '@/components/lib/utils';
 
 import Empty from '../empties/empty';
@@ -48,6 +51,7 @@ function DisplayTable({
   dataCy,
 }: SimpleTableProps<any>) {
   const { t } = useI18n();
+  const containerRef = useRef<HTMLDivElement>(null);
   const table = useAppTable({
     state: {
       rowSelection,
@@ -61,27 +65,48 @@ function DisplayTable({
   const hasFooter = table
     .getFooterGroups()
     .some(group => group.headers.some(header => header.column.columnDef.footer != null));
+  const isScrollable = useIsScrollable(containerRef, `${loading}-${data.length}-${columns.length}-${fullHeight}`);
 
   return (
     <div
+      ref={containerRef}
       className="rounded-md w-full overflow-auto"
       style={fullHeight ? undefined : { maxHeight: `${TABLE_MAX_HEIGHT}px` }}
+      role={isScrollable ? 'region' : undefined}
+      aria-label={isScrollable ? t('a11y.display_table.scroll_region') : undefined}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
+      tabIndex={isScrollable ? 0 : undefined}
     >
-      <Table data-cy={dataCy} className={cn({ 'border-collapse': variant == 'border' })}>
+      <span role="status" className="sr-only">
+        {loading ? t('a11y.data_table.loading') : ''}
+      </span>
+      <Table
+        data-cy={dataCy}
+        className={cn({ 'border-collapse': variant == 'border' })}
+        aria-hidden={loading || undefined}
+      >
         <TableHeader>
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id} variant={variant}>
-              {headerGroup.headers.map(header => (
-                <TableHead
-                  key={header.id}
-                  className="h-[43px]"
-                  style={{ width: `${header.getSize()}px` }}
-                  colSpan={header.colSpan}
-                >
-                  {loading && <Skeleton className="w-full h-[24px]" />}
-                  {!loading && !header.isPlaceholder && <FlexRender header={header} />}
-                </TableHead>
-              ))}
+              {headerGroup.headers.map(header =>
+                header.isPlaceholder ? (
+                  <td
+                    key={header.id}
+                    className={tableHeadVariants().base({ className: 'h-[43px]' })}
+                    style={{ width: `${header.getSize()}px` }}
+                    colSpan={header.colSpan}
+                  />
+                ) : (
+                  <TableHead
+                    key={header.id}
+                    className="h-[43px]"
+                    style={{ width: `${header.getSize()}px` }}
+                    colSpan={header.colSpan}
+                  >
+                    {loading ? <Skeleton className="w-full h-[24px]" /> : <FlexRender header={header} />}
+                  </TableHead>
+                ),
+              )}
             </TableRow>
           ))}
         </TableHeader>

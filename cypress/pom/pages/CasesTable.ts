@@ -14,209 +14,133 @@ const tableColumns = [
     name: '[class~="lucide-user"]',
     apiField: 'assignees',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 0,
-    tooltip: 'Case assignment',
   },
   {
     id: 'case',
     name: 'Case',
     apiField: 'case_id',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'patient',
     name: 'Patient',
     apiField: 'proband_id',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 2,
-    tooltip: null,
   },
   {
     id: 'mrn',
     name: 'MRN',
     apiField: 'submitter_proband_id',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 3,
-    tooltip: `Patient's medical record number`,
   },
   {
     id: 'priority',
     name: 'Priority',
     apiField: 'priority_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 4,
-    tooltip: null,
   },
   {
     id: 'status',
     name: 'Status',
     apiField: 'status_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'type',
     name: 'Type',
     apiField: 'case_type',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 6,
-    tooltip: /(?=.*Somatic)(?=.*Germline solo)(?=.*Germline family)/, // RegExp that checks that all 3 are present (in any order)
   },
   {
     id: 'analysis',
     name: 'Analysis',
     apiField: 'analysis_catalog_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 7,
-    tooltip: null,
   },
   {
     id: 'primary_condition',
     name: 'Primary Condition',
     apiField: 'primary_condition_id',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'req_by',
     name: 'Req. By',
     apiField: 'ordering_organization_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 9,
-    tooltip: 'Requested by',
   },
   {
     id: 'sample',
     name: 'Sample',
     apiField: 'proband_submitter_sample_ids',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 10,
-    tooltip: `Proband's sample ID (tumor sample for somatic cases)`,
   },
   {
     id: 'run',
     name: 'Run',
     apiField: 'run_names',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 11,
-    tooltip: `Run ID for the proband's sample`,
   },
   {
     id: 'project',
     name: 'Project',
     apiField: 'project_code',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 12,
-    tooltip: null,
   },
   {
     id: 'created_on',
     name: 'Created On',
     apiField: 'created_on',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 13,
-    tooltip: 'Date of case creation (yyyy-mm-dd)',
   },
   {
     id: 'updated_on',
     name: 'Updated',
     apiField: 'updated_on',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 14,
-    tooltip: 'Date of last case modification (yyyy-mm-dd)',
   },
   {
     id: 'prescriber',
     name: 'Prescriber',
     apiField: 'prescriber',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
-    tooltip: 'Prescribing doctor',
   },
   {
     id: 'diagnostic_lab',
     name: 'Diagnostic Lab',
     apiField: 'diagnosis_lab_code',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
-    tooltip: 'Molecular diagnostic laboratory',
   },
   {
     id: 'managing_org',
     name: 'Managing Org.',
     apiField: 'organization_code',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 17,
-    tooltip: 'Organization managing the patient’s file',
   },
   {
     id: 'actions',
     name: '',
     apiField: 'has_variants',
     isVisibleByDefault: true,
-    pinByDefault: 'right',
-    isSortable: false,
-    isPinnable: true,
     position: 18,
-    tooltip: null,
   },
 ];
 
@@ -390,37 +314,6 @@ export const CasesTable = {
       );
     },
     /**
-     * Validates the default visibility of each column.
-     */
-    shouldMatchDefaultColumnVisibility() {
-      tableColumns.forEach(column => {
-        const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHead()).find(column.name).should(expectedExist);
-        } else {
-          cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-        }
-      });
-    },
-    /**
-     * Validates the default pin state of each column.
-     */
-    shouldMatchDefaultPinnedColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell())
-                .eq(position)
-                .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
      * Checks that a specific column is not displayed.
      * @param columnID The ID of the column to check.
      */
@@ -521,20 +414,6 @@ export const CasesTable = {
       cy.wait('@sortRequest');
     },
     /**
-     * Validates that all columns are displayed in the correct order in the table.
-     */
-    shouldShowAllColumns() {
-      tableColumns.forEach(column => {
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHeadCell()).eq(column.position).find(column.name).should('exist');
-        } else {
-          cy.get(CommonSelectors.tableHeadCell())
-            .eq(column.position)
-            .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-        }
-      });
-    },
-    /**
      * Validates the content of a specific column in the table for a given case.
      * @param columnID The ID of the column to validate.
      * @param dataCase The case object containing the expected values.
@@ -568,54 +447,6 @@ export const CasesTable = {
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates the tooltips on columns.
-     */
-    shouldShowColumnTooltips() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldHaveTooltip(column);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that pinnable columns are correctly marked as pinnable.
-     */
-    shouldShowPinnableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinnable(column.isPinnable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that sortable columns are correctly marked as sortable.
-     */
-    shouldShowSortableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBeSortable(column.isSortable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

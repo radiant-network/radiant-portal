@@ -1,9 +1,43 @@
 import { describe, it } from 'vitest';
 
 import i18n from '@/components/.storybook/i18n';
-import { expectColumnHeaders, type ExpectedColumnHeader, renderColumnHeaders } from '@/components/tests/column-headers';
+import {
+  expectColumnHeaders,
+  expectColumnSettings,
+  expectDefaultDisplay,
+  type ExpectedColumnHeader,
+  type ExpectedColumnSetting,
+  renderColumnHeaders,
+  renderDefaultTable,
+} from '@/components/tests/column-headers';
 
 import { defaultGermlineSNVSettings, getGermlineSNVOccurrenceColumns } from './germline-snv-occurrence-table-settings';
+
+const SETTINGS: ExpectedColumnSetting[] = [
+  { id: 'row-info', visible: true, pinnable: false, sortable: false, pinned: 'start' },
+  { id: 'hgvsg', visible: true, pinnable: true, sortable: true, pinned: 'start' },
+  { id: 'symbol', visible: true, pinnable: true, sortable: false },
+  { id: 'aa_change', visible: true, pinnable: true, sortable: false },
+  { id: 'variant_class', visible: true, pinnable: true, sortable: true },
+  { id: 'max_impact_score', visible: true, pinnable: true, sortable: true },
+  { id: 'is_mane_select', visible: true, pinnable: true, sortable: false },
+  { id: 'dbSNP', visible: true, pinnable: true, sortable: false },
+  { id: 'omim_inheritance_code', visible: true, pinnable: true, sortable: false },
+  { id: 'cmc_tier', visible: false, pinnable: true, sortable: true },
+  { id: 'cmc_sample_mutated', visible: false, pinnable: true, sortable: true },
+  { id: 'clinvar', visible: true, pinnable: true, sortable: false },
+  { id: 'interpretation_classification_counts', visible: true, pinnable: true, sortable: false },
+  { id: 'exomiser_gene_combined_score', visible: true, pinnable: true, sortable: true },
+  { id: 'exomiser_acmg_classification', visible: true, pinnable: true, sortable: true },
+  { id: 'gnomad_v3_af', visible: true, pinnable: true, sortable: true },
+  { id: 'germline_pf_wgs', visible: false, pinnable: true, sortable: true },
+  { id: 'germline_pf_wxs', visible: false, pinnable: true, sortable: true },
+  { id: 'genotype_quality', visible: true, pinnable: true, sortable: true },
+  { id: 'zygosity', visible: true, pinnable: true, sortable: false },
+  { id: 'comphet_genes', visible: false, pinnable: true, sortable: false },
+  { id: 'ad_ratio', visible: true, pinnable: true, sortable: true },
+  { id: 'actions', visible: true, pinnable: true, sortable: false, pinned: 'end' },
+];
 
 const EN: ExpectedColumnHeader[] = [
   { id: 'hgvsg', label: 'Variant' },
@@ -126,12 +160,21 @@ const FR: ExpectedColumnHeader[] = [
   { id: 'ad_ratio', label: 'Ratio PA', tooltip: 'Ratio profondeur allélique ALT/(ALT+REF)' },
 ];
 
-describe('Germline SNV occurrence table headers', () => {
-  it('shows the English label and tooltip of each column', async () => {
+describe('Germline SNV occurrence table columns', () => {
+  it('shows the default columns, in order, pinned by default where expected', async () => {
+    const screen = await renderDefaultTable(
+      getGermlineSNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
+      defaultGermlineSNVSettings,
+    );
+    await expectDefaultDisplay(screen, SETTINGS);
+  }, 30_000);
+
+  it('offers to pin and sort each column and shows its English label and tooltip', async () => {
     const screen = await renderColumnHeaders(
       getGermlineSNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
       defaultGermlineSNVSettings,
     );
+    await expectColumnSettings(screen, SETTINGS);
     await expectColumnHeaders(screen, EN);
   }, 30_000);
 

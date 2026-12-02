@@ -159,4 +159,4 @@ function TableCaption({ className, ...props }: React.HTMLAttributes<HTMLTableCap
 }
 TableCaption.displayName = 'TableCaption';
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, tableHeadVariants };

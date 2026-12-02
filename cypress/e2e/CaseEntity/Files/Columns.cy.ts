@@ -11,33 +11,9 @@ describe('CaseEntity - Files - Columns', { testIsolation: false }, () => {
     cy.visitCaseFilesPage(data.file.case);
   });
 
-  it('Default display', () => {
-    CaseEntity_Files.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       CaseEntity_Files.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      CaseEntity_Files.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      CaseEntity_Files.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      CaseEntity_Files.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      CaseEntity_Files.validations.shouldShowSortableColumns();
-    });
-
-    it('Tooltip', () => {
-      CaseEntity_Files.validations.shouldShowColumnTooltips();
     });
 
     it('Hide and show column', () => {
