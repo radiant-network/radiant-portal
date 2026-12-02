@@ -388,7 +388,7 @@ func insertSequencingExperimentRecords(ctx context.Context, records []*Sequencin
 
 			err := repo.CreateSequencingExperiment(ctx, &seqExp)
 			if errors.Is(err, types.ErrRecordExists) {
-				return record.duplicateRecordError("was created by another batch while this batch was processed")
+				return record.duplicateRecordError(fmt.Sprintf("cannot be created: sequencing lab %s already has a sequencing with this aliquot", seqExp.SequencingLabCode))
 			}
 			if err != nil {
 				return fmt.Errorf("create sequencing experiment :%w", err)

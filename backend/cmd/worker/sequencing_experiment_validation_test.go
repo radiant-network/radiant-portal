@@ -928,14 +928,14 @@ func seqExpRecordForDuplicate() []*SequencingExperimentValidationRecord {
 	}}
 }
 
-func Test_insertSequencingExperimentRecords_InsertedByAnotherBatch_DuplicateRecordError(t *testing.T) {
+func Test_insertSequencingExperimentRecords_LabAlreadyHasAliquot_DuplicateRecordError(t *testing.T) {
 	err := insertSequencingExperimentRecords(t.Context(), seqExpRecordForDuplicate(), existingSeqExpCreator{}, types.DefaultTenantCode)
 
 	var duplicate *batchval.DuplicateRecordError
 	require.ErrorAs(t, err, &duplicate)
 	assert.Equal(t, types.BatchMessage{
 		Code:    "SEQ-001",
-		Message: "Sequencing (CQGC / S1 / A1) was created by another batch while this batch was processed. Nothing from this batch was saved.",
+		Message: "Sequencing (CQGC / S1 / A1) cannot be created: sequencing lab LAB2 already has a sequencing with this aliquot. Nothing from this batch was saved.",
 		Path:    "sequencing_experiment[0]",
 	}, duplicate.Message)
 }
