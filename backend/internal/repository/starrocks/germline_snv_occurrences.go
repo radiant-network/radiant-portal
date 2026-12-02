@@ -51,15 +51,16 @@ func (r *GermlineSNVOccurrencesRepository) GetOccurrences(ctx context.Context, c
 	// SELECT g_snv_o.locus_id, g_snv_o.quality, g_snv_o.ad_ratio, ...., v.variant_class, v.hgvsg..., COALESCE(i.own = 1, false) AS has_interpretation, i.classification_counts
 	// FROM (germline__snv__occurrence o, snv__variant v)
 	// 		LEFT JOIN (SELECT locus_id, MAX(own) AS own, to_json(map_agg(NULLIF(classification, ''), classification_count)) AS classification_counts FROM (<count and own flag (case_id = ? AND sequencing_id = ?) per locus_id, classification in <schema>.interpretation_germline>) GROUP BY locus_id) i ON i.locus_id = g_snv_o.locus_id
-	// 		LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM <schema>.occurrence_note WHERE deleted = false) note ON note.occurrence_id = g_snv_o.locus_id AND note.task_id = g_snv_o.task_id AND note.seq_id = ? AND note.case_id = ?
+	// 		LEFT JOIN (<distinct non-deleted notes (case_id = ? AND seq_id = ?) of <schema>.occurrence_note>) note ON note.occurrence_id = g_snv_o.locus_id AND note.task_id = g_snv_o.task_id
 	// 		LEFT JOIN <schema>.occurrence_flag flag ON flag.occurrence_id = g_snv_o.locus_id AND flag.task_id = g_snv_o.task_id AND flag.seq_id = ? AND flag.case_id = ?
 	// WHERE g_snv_o.locus_id in (
 	//	SELECT g_snv_o.locus_id FROM germline__snv__occurrence JOIN ... WHERE quality > 100 ORDER BY ad_ratio DESC LIMIT 10
 	// ) AND g_snv_o.seq_id=? AND g_snv_o.task_id=? AND g_snv_o.part=? AND v.locus_id=g_snv_o.locus_id ORDER BY ad_ratio DESC
 	tx = tx.Select("g_snv_o.locus_id")
+	noteJoin, noteArgs := occurrenceNoteJoin(ctx, "note", "g_snv_o", "locus_id", caseId, seqId)
 	tx = db.Table(fmt.Sprintf("(%s g_snv_o, %s v)", types.GermlineSNVOccurrenceTable.TenantQualifiedName(ctx), types.VariantTable.TenantQualifiedName(ctx))).
 		Joins(fmt.Sprintf("LEFT JOIN (SELECT locus_id, MAX(own) AS own, to_json(map_agg(NULLIF(classification, ''), classification_count)) AS classification_counts FROM (SELECT locus_id, classification, COUNT(1) AS classification_count, MAX(IF(case_id = ? AND sequencing_id = ?, 1, 0)) AS own FROM %s GROUP BY locus_id, classification) i_rows GROUP BY locus_id) i ON i.locus_id = g_snv_o.locus_id", types.InterpretationGermlineTable.TenantQualifiedName(ctx)), fmt.Sprintf("%d", caseId), fmt.Sprintf("%d", seqId)).
-		Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note ON note.occurrence_id = g_snv_o.locus_id AND note.task_id = g_snv_o.task_id AND note.seq_id = ? AND note.case_id = ?", types.OccurrenceNoteTable.TenantQualifiedName(ctx)), seqId, caseId).
+		Joins(noteJoin, noteArgs...).
 		Joins(fmt.Sprintf("LEFT JOIN %s flag ON flag.occurrence_id = g_snv_o.locus_id AND flag.task_id = g_snv_o.task_id AND flag.seq_id = ? AND flag.case_id = ?", types.OccurrenceFlagTable.TenantQualifiedName(ctx)), seqId, caseId).
 		Select(columns).
 		Where("g_snv_o.seq_id = ? and g_snv_o.task_id = ? and part=? and v.locus_id = g_snv_o.locus_id and g_snv_o.locus_id in (?)", seqId, taskId, part, tx)

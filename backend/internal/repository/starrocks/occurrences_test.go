@@ -25,6 +25,13 @@ func Test_interpretationTableFor_Reports_CNV_As_Unsupported(t *testing.T) {
 	assert.False(t, ok)
 }
 
+func Test_occurrenceNoteJoin_Filters_Case_And_Sequencing_Inside_The_Subquery(t *testing.T) {
+	join, args := occurrenceNoteJoin(t.Context(), "note", "g_snv_o", "locus_id", 1, 2)
+
+	assert.Equal(t, "LEFT JOIN (SELECT DISTINCT occurrence_id, task_id FROM radiant_jdbc.public.occurrence_note WHERE deleted = false AND case_id = ? AND seq_id = ?) note ON note.occurrence_id = g_snv_o.locus_id AND note.task_id = g_snv_o.task_id", join)
+	assert.Equal(t, []any{1, 2}, args)
+}
+
 func annotatedCountQueryForTest(t *testing.T) types.OccurrenceCountQuery {
 	t.Helper()
 	query, err := types.NewOccurrenceCountQueryFromSqon(nil, types.GermlineSNVOccurrencesFields,

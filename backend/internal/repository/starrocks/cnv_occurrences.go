@@ -45,7 +45,8 @@ func prepareCNVQuery(ctx context.Context, db *gorm.DB, cnvTable types.Table, fre
 // joinCNVNoteAndFlag joins, as note and flag, the notes and the flag of the CNVs of a case and
 // sequencing: at most one row each per CNV.
 func joinCNVNoteAndFlag(ctx context.Context, tx *gorm.DB, alias string, caseId int, seqId int) *gorm.DB {
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note ON note.occurrence_id = %s.cnv_id AND note.task_id = %s.task_id AND note.seq_id = ? AND note.case_id = ?", types.OccurrenceNoteTable.TenantQualifiedName(ctx), alias, alias), seqId, caseId)
+	join, joinArgs := occurrenceNoteJoin(ctx, "note", alias, "cnv_id", caseId, seqId)
+	tx = tx.Joins(join, joinArgs...)
 	return tx.Joins(fmt.Sprintf("LEFT JOIN %s flag ON flag.occurrence_id = %s.cnv_id AND flag.task_id = %s.task_id AND flag.seq_id = ? AND flag.case_id = ?", types.OccurrenceFlagTable.TenantQualifiedName(ctx), alias, alias), seqId, caseId)
 }
 
