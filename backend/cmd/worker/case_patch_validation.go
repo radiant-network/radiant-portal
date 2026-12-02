@@ -211,6 +211,22 @@ func validateCaseTaskAttachments(ctx context.Context, bv *batchval.BatchValidati
 	return taskRecord, nil
 }
 
+func validatePatchCaseBatch(ctx context.Context, bv *batchval.BatchValidationContext, patches []types.CaseBatchPatch, tenantCode string) ([]*PatchCaseValidationRecord, error) {
+	cache := batchval.NewBatchValidationCache(bv)
+	var records []*PatchCaseValidationRecord
+	for i, p := range patches {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		rec, err := validatePatchCaseRecord(ctx, bv, cache, p, i, tenantCode)
+		if err != nil {
+			return nil, err
+		}
+		records = append(records, rec)
+	}
+	return records, nil
+}
+
 // processPatchCaseBatch handles PATCH /cases/batch: it links existing
 // sequencing experiments to an existing case (case_has_sequencing_experiment). It never
 // creates the case — a missing case is CASE-012, a missing experiment is SEQ-007.
@@ -221,18 +237,10 @@ func processPatchCaseBatch(ctx context.Context, bv *batchval.BatchValidationCont
 		return nil
 	}
 
-	cache := batchval.NewBatchValidationCache(bv)
-	var records []*PatchCaseValidationRecord
-	for i, p := range patches {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		rec, err := validatePatchCaseRecord(ctx, bv, cache, p, i, batch.TenantCode)
-		if err != nil {
-			batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error validating patch_case batch: %w", err), bv.BatchRepo)
-			return nil
-		}
-		records = append(records, rec)
+	records, err := validatePatchCaseBatch(ctx, bv, patches, batch.TenantCode)
+	if err != nil {
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error validating patch_case batch: %w", err), bv.BatchRepo)
+		return nil
 	}
 
 	slog.InfoContext(ctx, "patch_case batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))

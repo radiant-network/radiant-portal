@@ -111,14 +111,12 @@ func processBatch(ctx context.Context, db *gorm.DB, bv *batchval.BatchValidation
 	}
 
 	slog.InfoContext(ctx, "processing batch", slog.String("batch_id", nextBatch.ID), slog.String("batch_type", nextBatch.BatchType))
-	processFn, ok := supportedProcessors[nextBatch.BatchType]
-	if !ok {
-		err = fmt.Errorf("batch type %v not supported", nextBatch.BatchType)
-		batchval.ProcessUnexpectedError(ctx, nextBatch, err, bv.BatchRepo)
-		return
+	var procErr error
+	if processFn, ok := supportedProcessors[nextBatch.BatchType]; ok {
+		procErr = processFn(ctx, bv, nextBatch, db)
+	} else {
+		batchval.ProcessUnexpectedError(ctx, nextBatch, fmt.Errorf("batch type %v not supported", nextBatch.BatchType), bv.BatchRepo)
 	}
-
-	procErr := processFn(ctx, bv, nextBatch, db)
 	if ctx.Err() == nil {
 		return
 	}
