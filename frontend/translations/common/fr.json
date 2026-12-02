@@ -2642,7 +2642,7 @@
         },
         "interpretations": {
           "title": "Interprétations",
-          "my_network": "Mon Réseau",
+          "my_network": "Mon réseau",
           "no_data": "Aucune donnée d'interprétation rapportée"
         },
         "classification": {
@@ -3084,7 +3084,7 @@
     "overview": {
       "title": "Résumé",
       "interpretation": "Interprétation",
-      "my_network": "Mon Réseau",
+      "my_network": "Mon réseau",
       "classification": "Classifications",
       "exomiser": "Exomiser",
       "details": "Détails",
