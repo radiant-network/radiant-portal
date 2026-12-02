@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next';
 
 import type { CaseTask } from '@/api/api';
-import BadgeCell from '@/components/base/data-table/cells/badge-cell';
 import BadgeListCell from '@/components/base/data-table/cells/badge-list-cell';
 import DateCell from '@/components/base/data-table/cells/date-cell';
+import TaskTypeCell from '@/components/base/data-table/cells/task-type-cell';
 import { createAppColumnHelper, type TableColumnDef } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 
@@ -19,9 +19,7 @@ function getBioinformaticsColumns(t: TFunction<string, undefined>) {
     columnHelper.accessor('type_code', {
       id: 'type_name',
       cell: info => (
-        <BadgeCell variant="secondary">
-          {info.getValue() && t(`common.task_type.${info.getValue()}`, info.getValue())}
-        </BadgeCell>
+        <TaskTypeCell name={info.getValue() && t(`common.task_type.${info.getValue()}`, info.getValue())} />
       ),
       header: t('case_entity.details.type'),
       maxSize: 200,
