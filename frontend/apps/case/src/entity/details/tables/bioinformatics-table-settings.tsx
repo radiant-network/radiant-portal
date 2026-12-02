@@ -16,13 +16,23 @@ function getBioinformaticsColumns(t: TFunction<string, undefined>) {
       header: t('case_entity.details.task_id'),
       maxSize: 80,
     }),
-    columnHelper.accessor('type_name', {
-      cell: info => <BadgeCell variant="secondary">{info.getValue()}</BadgeCell>,
+    columnHelper.accessor('type_code', {
+      id: 'type_name',
+      cell: info => (
+        <BadgeCell variant="secondary">
+          {info.getValue() && t(`common.task_type.${info.getValue()}`, info.getValue())}
+        </BadgeCell>
+      ),
       header: t('case_entity.details.type'),
       maxSize: 200,
     }),
     columnHelper.accessor('patients', {
-      cell: info => <BadgeListCell variant="outline" badges={info.getValue()} />,
+      cell: info => (
+        <BadgeListCell
+          variant="outline"
+          badges={info.getValue()?.map((code: string) => t(`common.relationships.${code}`, code))}
+        />
+      ),
       header: t('case_entity.details.patient'),
       minSize: 164,
     }),

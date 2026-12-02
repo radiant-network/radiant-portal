@@ -1,6 +1,9 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import type { CaseResult } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import DisplayTable from '@/components/base/data-table/display-table';
+import type { PortalConfig } from '@/components/cores/applications-config';
 import {
   expectColumnHeaders,
   expectColumnSettings,
@@ -10,6 +13,7 @@ import {
   renderColumnHeaders,
   renderDefaultTable,
 } from '@/components/tests/column-headers';
+import { renderWithProviders } from '@/components/tests/render-with-providers';
 
 import { defaultSettings, getCaseExplorationColumns } from './cases-exploration-table-settings';
 
@@ -121,4 +125,38 @@ describe('Cases table columns', () => {
     const screen = await renderColumnHeaders(getCaseExplorationColumns(i18n.getFixedT('fr')), defaultSettings);
     await expectColumnHeaders(screen, FR);
   }, 30_000);
+});
+
+const config = { portal: { name: '', default_language: 'en', navigation: {} } } as unknown as PortalConfig;
+const VALUE_SET_COLUMNS = ['proband_life_status_code', 'case_category_code'];
+
+function renderValueSetCells(language: string, lifeStatus: string, category: string) {
+  const columns = getCaseExplorationColumns(i18n.getFixedT(language)).filter(column =>
+    VALUE_SET_COLUMNS.includes(column.id ?? ''),
+  );
+  const row = {
+    case_id: 1,
+    proband_life_status_code: lifeStatus,
+    case_category_code: category,
+  } as unknown as CaseResult;
+  return renderWithProviders(<DisplayTable data={[row]} columns={columns} />, { config });
+}
+
+describe('Cases table value sets', () => {
+  it.each([
+    ['en', 'Deceased', 'Prenatal'],
+    ['fr', 'Décédé', 'Prénatal'],
+  ])('shows the %s life status and pre/postnatal value', async (language, lifeStatus, category) => {
+    const screen = await renderValueSetCells(language, 'deceased', 'prenatal');
+
+    await expect.element(screen.getByText(lifeStatus, { exact: true })).toBeVisible();
+    await expect.element(screen.getByText(category, { exact: true })).toBeVisible();
+  });
+
+  it('shows the code of a value without a key', async () => {
+    const screen = await renderValueSetCells('fr', 'status_x', 'category_x');
+
+    await expect.element(screen.getByText('status_x', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('category_x', { exact: true })).toBeVisible();
+  });
 });
