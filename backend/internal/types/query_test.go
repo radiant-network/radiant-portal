@@ -45,6 +45,47 @@ func Test_NewAggregationQueryFromSqon_Or_On_Aggregate_Field_Drops_The_Whole_Or(t
 	}
 }
 
+func Test_NewAggregationQueryFromSqon_Or_With_A_Group_On_Aggregate_Field_Drops_The_Whole_Or(t *testing.T) {
+	t.Parallel()
+
+	sqon := Sqon{
+		Op: "or",
+		Content: SqonArray{
+			{Op: "not", Content: SqonArray{
+				{Op: "in", Content: LeafContent{Field: "age", Value: []interface{}{30}}},
+			}},
+			{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+		},
+	}
+
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		assert.Empty(t, query.Filters(), "filters should be empty")
+	}
+}
+
+func Test_NewAggregationQueryFromSqon_Or_With_An_Empty_Group_Is_Kept(t *testing.T) {
+	t.Parallel()
+
+	sqon := Sqon{
+		Op: "or",
+		Content: SqonArray{
+			{Op: "and", Content: SqonArray{}},
+			{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+		},
+	}
+
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		orNode, ok := query.Filters().(*OrNode)
+		if assert.True(t, ok) && assert.Len(t, orNode.Children, 1) {
+			assert.Equal(t, &ComparisonNode{Operator: ">", Value: 50000, Field: salaryField}, orNode.Children[0])
+		}
+	}
+}
+
 func Test_NewAggregationQueryFromSqon_And_Keeps_Its_Other_Children_When_A_Nested_Or_Is_Dropped(t *testing.T) {
 	t.Parallel()
 

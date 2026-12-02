@@ -379,16 +379,13 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 	}
 }
 
-func readsAnyField(sqon *Sqon, fields []Field, wanted []Field) bool {
-	if len(wanted) == 0 {
-		return false
-	}
+func readsAnyField(sqon *Sqon, fields []Field, excluded []Field) bool {
 	if leaf := sqon.Content.Leaf(); leaf != nil {
 		meta := findFilterByAlias(fields, leaf.Field)
-		return meta != nil && slices.Contains(wanted, *meta)
+		return meta != nil && slices.Contains(excluded, *meta)
 	}
 	for _, child := range sqon.Content.Children() {
-		if readsAnyField(&child, fields, wanted) {
+		if readsAnyField(&child, fields, excluded) {
 			return true
 		}
 	}
