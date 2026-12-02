@@ -193,6 +193,9 @@
     "spinner": {
       "loading": "Loading"
     },
+    "threshold_bar": {
+      "no_value": "{{label}}: no value"
+    },
     "timeline": {
       "filters_group": "Filter timeline by type",
       "results_count_one": "Showing {{count}} result",

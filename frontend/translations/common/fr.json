@@ -193,6 +193,9 @@
     "spinner": {
       "loading": "Chargement en cours"
     },
+    "threshold_bar": {
+      "no_value": "{{label}} : aucune valeur"
+    },
     "timeline": {
       "filters_group": "Filtrer la chronologie par type",
       "results_count_one": "{{count}} résultat affiché",
