@@ -140,7 +140,11 @@ function MemberDetails({ member }: { member?: CasePatientClinicalInformation }) 
       {member.consanguinity && (
         <div>
           <CardTitle>{t('case_entity.details.consanguinity')}</CardTitle>
-          <p className="text-sm">{member.consanguinity.name || member.consanguinity.code}</p>
+          <p className="text-sm">
+            {member.consanguinity.code
+              ? t(`common.consanguinity.${member.consanguinity.code}`, member.consanguinity.code)
+              : member.consanguinity.name}
+          </p>
         </div>
       )}
 

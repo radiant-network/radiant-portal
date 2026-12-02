@@ -595,7 +595,79 @@
     "sex": {
       "male": "Masculin",
       "female": "Féminin",
-      "other": "Autre"
+      "other": "Autre",
+      "unknown": "Inconnu"
+    },
+    "onset": {
+      "unknown": "Inconnu",
+      "antenatal": "Anténatal",
+      "congenital": "Congénital",
+      "neonatal": "Néonatal (< 28 jours)",
+      "infantile": "Nourrisson (≥ 28 jours et < 1 an)",
+      "childhood": "Enfance (≥ 1 an et < 5 ans)",
+      "juvenile": "Juvénile (≥ 5 ans et < 16 ans)",
+      "young_adult": "Jeune adulte (≥ 16 ans et < 40 ans)",
+      "middle_age": "Âge moyen (≥ 40 ans et < 60 ans)",
+      "senior": "Aîné (≥ 60 ans)"
+    },
+    "life_status": {
+      "alive": "Vivant",
+      "deceased": "Décédé",
+      "unknown": "Inconnu"
+    },
+    "consanguinity": {
+      "unknown": "Inconnu",
+      "consanguinity": "Consanguinité dans la famille",
+      "no_consanguinity": "Pas de consanguinité dans la famille"
+    },
+    "sample_type": {
+      "blood": "Sang",
+      "solid_tissue": "Tissu solide",
+      "dna": "ADN",
+      "rna": "ARN",
+      "saliva": "Salive",
+      "not_reported": "Non rapporté",
+      "buffy_coat": "Couche leucocytaire",
+      "buccal_swab": "Écouvillon buccal",
+      "brain": "Cerveau",
+      "spinal_cord": "Moelle épinière"
+    },
+    "histology_type": {
+      "tumoral": "Tumoral",
+      "normal": "Normal"
+    },
+    "experimental_strategy": {
+      "wgs": "Séquençage du génome entier",
+      "wxs": "Séquençage de l'exome entier",
+      "rnaseq": "Séquençage de l'ARN (RNA-Seq)",
+      "targeted_dna": "Séquençage ciblé de l'ADN"
+    },
+    "sequencing_read_technology": {
+      "short_read": "Lecture courte",
+      "long_read": "Lecture longue"
+    },
+    "platform": {
+      "illumina": "Illumina",
+      "pacbio": "PacBio",
+      "nanopore": "Nanopore"
+    },
+    "case_category": {
+      "prenatal": "Prénatal",
+      "postnatal": "Postnatal"
+    },
+    "task_type": {
+      "alignment": "Alignement du génome",
+      "alignment_germline_variant_calling": "Alignement du génome et détection des variants germinaux",
+      "alignment_somatic_variant_calling": "Alignement du génome et détection des variants somatiques",
+      "family_variant_calling": "Génotypage conjoint familial",
+      "somatic_variant_calling": "Détection des variants somatiques sur paire tumeur-normal",
+      "tumor_only_variant_calling": "Détection des variants somatiques sur tumeur seule",
+      "radiant_germline_annotation": "Annotation germinale RADIANT",
+      "radiant_somatic_annotation": "Annotation somatique RADIANT",
+      "radiant_germline_cnv_annotation": "Annotation des CNV germinaux RADIANT",
+      "rnaseq_analysis": "Analyse RNA-Seq : profil du transcriptome et détection des fusions de gènes",
+      "clinical_report": "Rapport clinique",
+      "quality_control_metrics": "Métriques de contrôle qualité"
     },
     "classification": {
       "other": "Autre",

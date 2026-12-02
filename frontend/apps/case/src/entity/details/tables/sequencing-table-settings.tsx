@@ -59,8 +59,8 @@ function getColumns(t: TFunction<string, undefined>, sequencingExperiments: Case
     columnHelper.accessor(row => row.sample_type_code, {
       id: 'sample_type_code',
       cell: info => (
-        <BadgeCell className="uppercase" variant="secondary">
-          {info.getValue()}
+        <BadgeCell variant="secondary">
+          {info.getValue() && t(`common.sample_type.${info.getValue()}`, info.getValue())}
         </BadgeCell>
       ),
       header: t('case_entity.details.sample_type_code'),
@@ -71,8 +71,8 @@ function getColumns(t: TFunction<string, undefined>, sequencingExperiments: Case
     columnHelper.accessor(row => row.histology_code, {
       id: 'histology_code',
       cell: info => (
-        <BadgeCell className="capitalize" variant="outline">
-          {info.getValue()}
+        <BadgeCell variant="outline">
+          {info.getValue() && t(`common.histology_type.${info.getValue()}`, info.getValue())}
         </BadgeCell>
       ),
       header: t('case_entity.details.histology_code'),

@@ -1,6 +1,10 @@
-import { describe, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
+import type { CaseSequencingExperiment } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import DisplayTable from '@/components/base/data-table/display-table';
+import type { PortalConfig } from '@/components/cores/applications-config';
 import {
   expectColumnHeaders,
   expectColumnSettings,
@@ -10,6 +14,7 @@ import {
   renderColumnHeaders,
   renderDefaultTable,
 } from '@/components/tests/column-headers';
+import { renderWithProviders } from '@/components/tests/render-with-providers';
 
 import { defaultSettings, getColumns } from './sequencing-table-settings';
 
@@ -65,4 +70,62 @@ describe('Sequencing table columns', () => {
     const screen = await renderColumnHeaders(getColumns(i18n.getFixedT('fr'), []), defaultSettings);
     await expectColumnHeaders(screen, FR);
   }, 30_000);
+});
+
+const config = { portal: { name: '', default_language: 'en', navigation: {} } } as unknown as PortalConfig;
+
+function sequencing(codes: { sampleType: string; histology: string; strategy: string }) {
+  return {
+    seq_id: 1,
+    patient_id: 3,
+    relationship_to_proband: 'proband',
+    affected_status_code: 'affected',
+    sample_id: 1,
+    submitter_sample_id: 'S1',
+    sample_type_code: codes.sampleType,
+    histology_code: codes.histology,
+    experimental_strategy_code: codes.strategy,
+    status_code: 'completed',
+    updated_on: '2021-09-12T13:08:00Z',
+  } as unknown as CaseSequencingExperiment;
+}
+
+async function renderRow(language: string, row: CaseSequencingExperiment) {
+  await i18n.changeLanguage(language);
+  return renderWithProviders(<DisplayTable data={[row]} columns={getColumns(i18n.getFixedT(language), [row])} />, {
+    config,
+  });
+}
+
+describe('Sequencing table cells', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it.each([
+    ['en', 'Solid Tissue', 'Tumoral', 'Whole Exome Sequencing'],
+    ['fr', 'Tissu solide', 'Tumoral', "Séquençage de l'exome entier"],
+  ])('shows the %s sample type, histology and strategy name', async (language, sampleType, histology, strategy) => {
+    const screen = await renderRow(
+      language,
+      sequencing({ sampleType: 'solid_tissue', histology: 'tumoral', strategy: 'wxs' }),
+    );
+
+    await expect.element(screen.getByText(sampleType, { exact: true })).toBeVisible();
+    await expect.element(screen.getByText(histology, { exact: true })).toBeVisible();
+    await userEvent.hover(screen.getByText('wxs', { exact: true }));
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent(strategy);
+  });
+
+  it('shows the code of a value without a key', async () => {
+    const screen = await renderRow(
+      'fr',
+      sequencing({ sampleType: 'type_x', histology: 'histology_x', strategy: 'strategy_x' }),
+    );
+
+    await expect.element(screen.getByText('type_x', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('histology_x', { exact: true })).toBeVisible();
+    await userEvent.hover(screen.getByText('strategy_x', { exact: true }));
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('strategy_x');
+  });
 });
