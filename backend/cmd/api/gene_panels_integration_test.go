@@ -145,14 +145,16 @@ func Test_PutGenePanels_FileWithoutVersionColumnIsAccepted(t *testing.T) {
 func Test_PutGenePanels_FillsTheGenesOfAnAnalysisCatalogPanel(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
-		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name, name_en, type_code, tenant_code) VALUES ('EPILEP', 'Epilepsy', 'Epilepsy', 'physical', ?)", tenant).Error)
+		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('EPILEP', 'Epilepsy', 'physical', ?)", tenant).Error)
 		router := genePanelUploadRouter(env)
 
 		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\tversion\nTNMD\tepilep\tepilep_v2\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
-		assert.Equal(t, []genePanelMVRow{{"Epilepsy", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant),
-			"the catalog panel keeps its name and gets the genes")
+		assert.Equal(t, []genePanelMVRow{{"EPILEP", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		var name string
+		require.NoError(t, env.Postgres.Raw("SELECT name_en FROM panel WHERE code = 'EPILEP' AND tenant_code = ?", tenant).Scan(&name).Error)
+		assert.Equal(t, "Epilepsy", name, "the catalog panel keeps its name")
 	})
 }
 

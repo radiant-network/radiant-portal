@@ -680,8 +680,8 @@ func Test_SomaticCNV_GetGenesOverlap_Return_Tenant_Gene_Panels_Of_Each_Gene(t *t
 			// One row per gene: a gene in two panels is not duplicated.
 			assert.Len(t, overlaps, 3)
 			assert.Equal(t, map[string]types.JsonArray[string]{
-				"TSPAN6": {"EPILEP", "ONCO"},
-				"DPM1":   {"ONCO"},
+				"TSPAN6": {"Epilepsy", "Oncology"},
+				"DPM1":   {"Oncology"},
 				"TNMD":   {},
 			}, panelsBySymbol)
 		})

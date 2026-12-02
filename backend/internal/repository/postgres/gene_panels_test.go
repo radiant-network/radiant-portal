@@ -199,3 +199,27 @@ func Test_ReplaceGenePanels_KeepingTheCatalogPanelInTheFileIsAccepted(t *testing
 			"the panel keeps its id, so the catalog link holds")
 	})
 }
+
+func Test_GenePanelsRepository_ListUserPanels_ListsThePanelsOfTheUsersTenantsOnce(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		userID := fmt.Sprintf("userpanels_%d", time.Now().UnixNano())
+		seedTenantUser(t, env.Postgres, userID, radiantGrant("", "member"), radiantGrant("CHOP", "geneticist"))
+		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
+
+		panels, err := repo.ListUserPanels(t.Context())
+
+		require.NoError(t, err)
+		var mine []types.UserPanel
+		for _, p := range panels {
+			if p.UserID == userID {
+				mine = append(mine, p)
+			}
+		}
+		epilepsy, epilepsyFr, heart, oncology := "Epilepsy", "Épilepsie", "Heart diseases", "Oncology"
+		assert.Equal(t, []types.UserPanel{
+			{UserID: userID, Code: "EPILEP", Name: &epilepsy, NameEn: "Epilepsy", NameFr: &epilepsyFr},
+			{UserID: userID, Code: "HEART", Name: &heart, NameEn: "Heart diseases"},
+			{UserID: userID, Code: "ONCO", Name: &oncology, NameEn: "Oncology"},
+		}, mine)
+	})
+}

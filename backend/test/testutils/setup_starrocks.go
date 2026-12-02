@@ -283,6 +283,14 @@ func loadMultiTenantFixture(folderName string, tenants, keyColumns []string) err
 			return fmt.Errorf("failed to ingest %s into %s: %w", file.Name(), types.SharedDatabase, err)
 		}
 	}
+	// Each tenant gets the panels of the radiant Postgres fixture tenant, the only one with panels.
+	for _, code := range tenants {
+		view := fmt.Sprintf("CREATE VIEW `%s`.`%s` AS SELECT * FROM %s WHERE tenant_code = 'radiant'",
+			types.TenantDatabase(code), types.PanelTable.Name, types.PanelTable.FederationName)
+		if _, err := db.Exec(view); err != nil {
+			return fmt.Errorf("failed to create the panel view of %s: %w", code, err)
+		}
+	}
 	return nil
 }
 

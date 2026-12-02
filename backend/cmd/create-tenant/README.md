@@ -38,7 +38,7 @@ Three ordered phases (order matters — each builds on the previous):
 - Creates one view per federated clinical table over the `radiant_jdbc` federation,
   filtered to the tenant: `… FROM radiant_jdbc.public.<table> WHERE tenant_code = '<code>'`.
 - Creates the gene panel materialized view **`<code>_tenant.gene_panel_mv(panel, symbol)`**
-  (`panel` = the panel name) over `radiant_jdbc.public.panel` / `panel_has_genes`, filtered to
+  (`panel` = the panel code) over `radiant_jdbc.public.panel` / `panel_has_genes`, filtered to
   the tenant, then refreshes it synchronously. `REFRESH DEFERRED MANUAL`: StarRocks does not
   detect changes in a PostgreSQL JDBC table, so the API refreshes it (`FORCE WITH SYNC MODE`)
   after each panel write. `IF NOT EXISTS`: a change to its definition needs a drop and a re-create.

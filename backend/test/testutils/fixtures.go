@@ -73,7 +73,22 @@ func RunTest(t *testing.T, need Need, fn func(t *testing.T, env *Env)) {
 
 	env := &Env{Ctx: context.Background()}
 
-	// StarRocks (always pulls Postgres up alongside it for the federation catalog).
+	// Postgres (always required when StarRocks is requested, even if not exposed). Set up first: the
+	// multi-tenant StarRocks loader creates views over the federated Postgres tables.
+	if need.Postgres != NoPostgres || need.Starrocks != "" {
+		pg, err := initPostgresDb()
+		if err != nil {
+			log.Fatal("Failed to init Postgres: ", err)
+		}
+		if need.Postgres != NoPostgres {
+			env.Postgres = pg
+		}
+		if need.Postgres == WritePostgres || need.Postgres == ExclusivePostgres {
+			defer cleanUp(pg)
+		}
+	}
+
+	// StarRocks (its federation catalog reads the Postgres set up above).
 	if need.Starrocks != "" {
 		if len(need.Tenants) > 0 {
 			sr, err := initStarrocksMultiTenant(need.Starrocks, need.Tenants, need.TenantKeyColumns)
@@ -87,20 +102,6 @@ func RunTest(t *testing.T, need Need, fn func(t *testing.T, env *Env)) {
 				log.Fatal("Failed to init StarRocks: ", err)
 			}
 			env.Starrocks = sr
-		}
-	}
-
-	// Postgres (always required when StarRocks is requested, even if not exposed).
-	if need.Postgres != NoPostgres || need.Starrocks != "" {
-		pg, err := initPostgresDb()
-		if err != nil {
-			log.Fatal("Failed to init Postgres: ", err)
-		}
-		if need.Postgres != NoPostgres {
-			env.Postgres = pg
-		}
-		if need.Postgres == WritePostgres || need.Postgres == ExclusivePostgres {
-			defer cleanUp(pg)
 		}
 	}
 

@@ -55,9 +55,9 @@ func (r *StarrocksTenantRepository) EnsureClinicalViews(ctx context.Context, ten
 	return nil
 }
 
-// EnsureGenePanelMV creates the tenant's gene panel MV, then refreshes it. Run it after
-// EnsureClinicalViews, which creates the tenant database. The refresh makes the MV current
-// when this returns: the refresh that StarRocks starts at creation is asynchronous.
+// EnsureGenePanelMV creates the tenant's gene panel MV, refreshes it, then checks that it holds panel
+// codes. Run it after EnsureClinicalViews, which creates the tenant database. The refresh makes the MV
+// current when this returns: the refresh that StarRocks starts at creation is asynchronous.
 func (r *StarrocksTenantRepository) EnsureGenePanelMV(ctx context.Context, tenantCode string) error {
 	stmt, err := BuildGenePanelMVStatement(tenantCode)
 	if err != nil {
@@ -66,7 +66,27 @@ func (r *StarrocksTenantRepository) EnsureGenePanelMV(ctx context.Context, tenan
 	if err := r.db.WithContext(ctx).Exec(stmt).Error; err != nil {
 		return fmt.Errorf("ensure gene panel mv for %q: %w", tenantCode, err)
 	}
-	return r.RefreshGenePanelMV(ctx, tenantCode)
+	if err := r.RefreshGenePanelMV(ctx, tenantCode); err != nil {
+		return err
+	}
+	return r.checkGenePanelMVHoldsCodes(ctx, tenantCode)
+}
+
+// checkGenePanelMVHoldsCodes fails when the MV holds a value that is not a panel code of the tenant: an
+// MV created before its definition changed, which IF NOT EXISTS keeps.
+func (r *StarrocksTenantRepository) checkGenePanelMVHoldsCodes(ctx context.Context, tenantCode string) error {
+	var notCodes int
+	query := fmt.Sprintf("SELECT COUNT(DISTINCT m.panel) FROM `%s`.`%s` m "+
+		"LEFT JOIN radiant_jdbc.public.panel p ON p.code = m.panel AND p.tenant_code = ? "+
+		"WHERE p.id IS NULL", types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
+	if err := r.db.WithContext(ctx).Raw(query, tenantCode).Scan(&notCodes).Error; err != nil {
+		return fmt.Errorf("check gene panel mv of %q: %w", tenantCode, err)
+	}
+	if notCodes > 0 {
+		return fmt.Errorf("gene panel mv of %q holds panels that are not panel codes (%d), it predates its definition: "+
+			"run DROP MATERIALIZED VIEW `%s`.`%s`, then this again", tenantCode, notCodes, types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
+	}
+	return nil
 }
 
 // RefreshGenePanelMV reloads the tenant's gene panel MV from Postgres and returns when the
@@ -96,7 +116,7 @@ func BuildGenePanelMVStatement(tenantCode string) (string, error) {
 	return fmt.Sprintf("CREATE MATERIALIZED VIEW IF NOT EXISTS `%s`.`%s` "+
 		"DISTRIBUTED BY HASH(`symbol`) "+
 		"REFRESH DEFERRED MANUAL "+
-		"AS SELECT DISTINCT p.name AS panel, g.symbol AS symbol "+
+		"AS SELECT DISTINCT p.code AS panel, g.symbol AS symbol "+
 		"FROM radiant_jdbc.public.panel p "+
 		"JOIN radiant_jdbc.public.panel_has_genes g ON g.panel_id = p.id "+
 		"WHERE p.tenant_code = '%s'",
