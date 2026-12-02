@@ -49,9 +49,9 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
                 </InformationField>
               )}
 
-              {data.case_category_name && (
+              {data.case_category_code && (
                 <InformationField label={t('case_entity.details.pre_postnatal')}>
-                  {data.case_category_name}
+                  {t(`common.case_category.${data.case_category_code}`, data.case_category_code)}
                 </InformationField>
               )}
 

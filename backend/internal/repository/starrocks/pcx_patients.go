@@ -1113,7 +1113,7 @@ func (r *PcxPatientsRepository) patientCases(ctx context.Context, radiantPatient
 			types.OrganizationTable.TenantQualifiedName(ctx)))
 	tx = withCaseMembersCount(ctx, db, tx).
 		Select("pc.case_id, pc.relationship, c.status_code, c.priority_code, c.case_type_code, " + caseTypeColumn + ", " +
-			"ca.code AS analysis_catalog_code, ca.name AS analysis_catalog_name, c.primary_condition AS primary_condition_id, " +
+			"ca.code AS analysis_catalog_code, " + types.LocalizedName(ctx, "ca") + " AS analysis_catalog_name, c.primary_condition AS primary_condition_id, " +
 			"mondo.name AS primary_condition_name, c.ordering_organization_code, org.name AS ordering_organization_name, " +
 			"c.diagnosis_lab_code, c.updated_on").
 		Order("c.updated_on desc, pc.case_id desc")
@@ -1141,7 +1141,7 @@ func (r *PcxPatientsRepository) patientInterpretations(ctx context.Context, case
 				types.ConsequenceTable.TenantQualifiedName(ctx))).
 			Select(fmt.Sprintf("'%s' AS origin, CAST(i.case_id AS INT) AS case_id, CAST(i.sequencing_id AS INT) AS sequencing_id, "+
 				"i.locus_id, v.hgvsg, csq.symbol, csq.aa_change, %s AS classification, ca.code AS analysis_catalog_code, "+
-				"ca.name AS analysis_catalog_name, i.updated_at", origin, classification)).
+				"%s AS analysis_catalog_name, i.updated_at", origin, classification, types.LocalizedName(ctx, "ca"))).
 			Where("CAST(i.case_id AS INT) IN ?", caseIDs)
 	}
 	tx := db.Table("(? UNION ALL ?) interpretations",

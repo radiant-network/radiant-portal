@@ -11993,7 +11993,7 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
          * @summary Get CaseEntity case entity
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
-         * @param {string} [acceptLanguage] Language of the ancestry and exam names: fr, otherwise en
+         * @param {string} [acceptLanguage] Language of the analysis, panel, ancestry and exam names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -12181,10 +12181,11 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
          * Retrieve CaseFilters cases filters
          * @summary Get CaseFilters cases filters
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        casesFilters: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        casesFilters: async (tenant: string, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('casesFilters', 'tenant', tenant)
             const localVarPath = `/{tenant}/cases/filters`
@@ -12206,6 +12207,9 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
 
 
     
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -12569,10 +12573,11 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
          * @summary Search cases
          * @param {string} tenant Tenant code
          * @param {ListBodyWithCriteria} listBodyWithCriteria List Body
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchCases: async (tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchCases: async (tenant: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('searchCases', 'tenant', tenant)
             // verify required parameter 'listBodyWithCriteria' is not null or undefined
@@ -12598,6 +12603,9 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -12638,7 +12646,7 @@ export const CasesApiFp = function(configuration?: Configuration) {
          * @summary Get CaseEntity case entity
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
-         * @param {string} [acceptLanguage] Language of the ancestry and exam names: fr, otherwise en
+         * @param {string} [acceptLanguage] Language of the analysis, panel, ancestry and exam names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -12697,11 +12705,12 @@ export const CasesApiFp = function(configuration?: Configuration) {
          * Retrieve CaseFilters cases filters
          * @summary Get CaseFilters cases filters
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async casesFilters(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CaseFilters>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.casesFilters(tenant, options);
+        async casesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CaseFilters>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.casesFilters(tenant, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['CasesApi.casesFilters']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -12818,11 +12827,12 @@ export const CasesApiFp = function(configuration?: Configuration) {
          * @summary Search cases
          * @param {string} tenant Tenant code
          * @param {ListBodyWithCriteria} listBodyWithCriteria List Body
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CasesSearchResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.searchCases(tenant, listBodyWithCriteria, options);
+        async searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CasesSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.searchCases(tenant, listBodyWithCriteria, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['CasesApi.searchCases']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -12854,7 +12864,7 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
          * @summary Get CaseEntity case entity
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
-         * @param {string} [acceptLanguage] Language of the ancestry and exam names: fr, otherwise en
+         * @param {string} [acceptLanguage] Language of the analysis, panel, ancestry and exam names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -12901,11 +12911,12 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
          * Retrieve CaseFilters cases filters
          * @summary Get CaseFilters cases filters
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        casesFilters(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<CaseFilters> {
-            return localVarFp.casesFilters(tenant, options).then((request) => request(axios, basePath));
+        casesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<CaseFilters> {
+            return localVarFp.casesFilters(tenant, acceptLanguage, options).then((request) => request(axios, basePath));
         },
         /**
          * Retrieve the users eligible to be assigned the case: those holding the permission to interpret variants at the case\'s diagnosis lab. Requires permission to edit the case, since the picker is only of use to a caller who can then act on the assignment. The caller comes first in the list when they are themselves eligible, so assigning a case to oneself is the top row.
@@ -12998,11 +13009,12 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
          * @summary Search cases
          * @param {string} tenant Tenant code
          * @param {ListBodyWithCriteria} listBodyWithCriteria List Body
+         * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): AxiosPromise<CasesSearchResponse> {
-            return localVarFp.searchCases(tenant, listBodyWithCriteria, options).then((request) => request(axios, basePath));
+        searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<CasesSearchResponse> {
+            return localVarFp.searchCases(tenant, listBodyWithCriteria, acceptLanguage, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -13033,7 +13045,7 @@ export class CasesApi extends BaseAPI {
      * @summary Get CaseEntity case entity
      * @param {string} tenant Tenant code
      * @param {number} caseId Case ID
-     * @param {string} [acceptLanguage] Language of the ancestry and exam names: fr, otherwise en
+     * @param {string} [acceptLanguage] Language of the analysis, panel, ancestry and exam names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CasesApi
@@ -13088,12 +13100,13 @@ export class CasesApi extends BaseAPI {
      * Retrieve CaseFilters cases filters
      * @summary Get CaseFilters cases filters
      * @param {string} tenant Tenant code
+     * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CasesApi
      */
-    public casesFilters(tenant: string, options?: RawAxiosRequestConfig) {
-        return CasesApiFp(this.configuration).casesFilters(tenant, options).then((request) => request(this.axios, this.basePath));
+    public casesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return CasesApiFp(this.configuration).casesFilters(tenant, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -13201,12 +13214,13 @@ export class CasesApi extends BaseAPI {
      * @summary Search cases
      * @param {string} tenant Tenant code
      * @param {ListBodyWithCriteria} listBodyWithCriteria List Body
+     * @param {string} [acceptLanguage] Language of the analysis and panel names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CasesApi
      */
-    public searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig) {
-        return CasesApiFp(this.configuration).searchCases(tenant, listBodyWithCriteria, options).then((request) => request(this.axios, this.basePath));
+    public searchCases(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return CasesApiFp(this.configuration).searchCases(tenant, listBodyWithCriteria, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -19214,10 +19228,11 @@ export const PatientsApiAxiosParamCreator = function (configuration?: Configurat
          * @summary Get PatientGenomics of a patient
          * @param {string} tenant Tenant code
          * @param {string} patientKey Patient key
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        patientGenomics: async (tenant: string, patientKey: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        patientGenomics: async (tenant: string, patientKey: string, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('patientGenomics', 'tenant', tenant)
             // verify required parameter 'patientKey' is not null or undefined
@@ -19242,6 +19257,9 @@ export const PatientsApiAxiosParamCreator = function (configuration?: Configurat
 
 
     
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -19829,11 +19847,12 @@ export const PatientsApiFp = function(configuration?: Configuration) {
          * @summary Get PatientGenomics of a patient
          * @param {string} tenant Tenant code
          * @param {string} patientKey Patient key
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async patientGenomics(tenant: string, patientKey: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PatientGenomics>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.patientGenomics(tenant, patientKey, options);
+        async patientGenomics(tenant: string, patientKey: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PatientGenomics>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.patientGenomics(tenant, patientKey, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PatientsApi.patientGenomics']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -20057,11 +20076,12 @@ export const PatientsApiFactory = function (configuration?: Configuration, baseP
          * @summary Get PatientGenomics of a patient
          * @param {string} tenant Tenant code
          * @param {string} patientKey Patient key
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        patientGenomics(tenant: string, patientKey: string, options?: RawAxiosRequestConfig): AxiosPromise<PatientGenomics> {
-            return localVarFp.patientGenomics(tenant, patientKey, options).then((request) => request(axios, basePath));
+        patientGenomics(tenant: string, patientKey: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<PatientGenomics> {
+            return localVarFp.patientGenomics(tenant, patientKey, acceptLanguage, options).then((request) => request(axios, basePath));
         },
         /**
          * Retrieve PatientImaging, the imaging tab of the patient page, by its patient_key. 404 for an unknown or malformed key, with no hint that the patient exists.
@@ -20252,12 +20272,13 @@ export class PatientsApi extends BaseAPI {
      * @summary Get PatientGenomics of a patient
      * @param {string} tenant Tenant code
      * @param {string} patientKey Patient key
+     * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof PatientsApi
      */
-    public patientGenomics(tenant: string, patientKey: string, options?: RawAxiosRequestConfig) {
-        return PatientsApiFp(this.configuration).patientGenomics(tenant, patientKey, options).then((request) => request(this.axios, this.basePath));
+    public patientGenomics(tenant: string, patientKey: string, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return PatientsApiFp(this.configuration).patientGenomics(tenant, patientKey, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -22587,10 +22608,11 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
          * Retrieve cases filters for germline variant entity
          * @summary Get cases filters for germline variant entity
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantCasesFilters: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getGermlineVariantCasesFilters: async (tenant: string, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('getGermlineVariantCasesFilters', 'tenant', tenant)
             const localVarPath = `/{tenant}/variants/germline/cases/filters`
@@ -22612,6 +22634,9 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
 
 
     
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -22894,10 +22919,11 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} locusId Locus ID
          * @param {GetGermlineVariantInternalFrequenciesSplitEnum} split split type
          * @param {GetGermlineVariantInternalFrequenciesSequencingTypeEnum} [sequencingType] sequencing type
+         * @param {string} [acceptLanguage] Language of the analysis names of the analysis split: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantInternalFrequencies: async (tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getGermlineVariantInternalFrequencies: async (tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('getGermlineVariantInternalFrequencies', 'tenant', tenant)
             // verify required parameter 'locusId' is not null or undefined
@@ -22932,6 +22958,9 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
 
 
     
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -22947,10 +22976,11 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantInterpretedCases: async (tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getGermlineVariantInterpretedCases: async (tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('getGermlineVariantInterpretedCases', 'tenant', tenant)
             // verify required parameter 'locusId' is not null or undefined
@@ -22979,6 +23009,9 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -23037,10 +23070,11 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantUninterpretedCases: async (tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getGermlineVariantUninterpretedCases: async (tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'tenant' is not null or undefined
             assertParamExists('getGermlineVariantUninterpretedCases', 'tenant', tenant)
             // verify required parameter 'locusId' is not null or undefined
@@ -23069,6 +23103,9 @@ export const VariantApiAxiosParamCreator = function (configuration?: Configurati
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -23107,11 +23144,12 @@ export const VariantApiFp = function(configuration?: Configuration) {
          * Retrieve cases filters for germline variant entity
          * @summary Get cases filters for germline variant entity
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getGermlineVariantCasesFilters(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantCasesFilters>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantCasesFilters(tenant, options);
+        async getGermlineVariantCasesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantCasesFilters>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantCasesFilters(tenant, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VariantApi.getGermlineVariantCasesFilters']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -23210,11 +23248,12 @@ export const VariantApiFp = function(configuration?: Configuration) {
          * @param {string} locusId Locus ID
          * @param {GetGermlineVariantInternalFrequenciesSplitEnum} split split type
          * @param {GetGermlineVariantInternalFrequenciesSequencingTypeEnum} [sequencingType] sequencing type
+         * @param {string} [acceptLanguage] Language of the analysis names of the analysis split: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantInternalFrequencies>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, options);
+        async getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantInternalFrequencies>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VariantApi.getGermlineVariantInternalFrequencies']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -23225,11 +23264,12 @@ export const VariantApiFp = function(configuration?: Configuration) {
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantInterpretedCasesSearchResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, options);
+        async getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantInterpretedCasesSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VariantApi.getGermlineVariantInterpretedCases']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -23254,11 +23294,12 @@ export const VariantApiFp = function(configuration?: Configuration) {
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantUninterpretedCasesSearchResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, options);
+        async getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VariantUninterpretedCasesSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VariantApi.getGermlineVariantUninterpretedCases']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -23288,11 +23329,12 @@ export const VariantApiFactory = function (configuration?: Configuration, basePa
          * Retrieve cases filters for germline variant entity
          * @summary Get cases filters for germline variant entity
          * @param {string} tenant Tenant code
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantCasesFilters(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<VariantCasesFilters> {
-            return localVarFp.getGermlineVariantCasesFilters(tenant, options).then((request) => request(axios, basePath));
+        getGermlineVariantCasesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<VariantCasesFilters> {
+            return localVarFp.getGermlineVariantCasesFilters(tenant, acceptLanguage, options).then((request) => request(axios, basePath));
         },
         /**
          * Retrieve conditions for germline variant entity for a specific gene panel
@@ -23370,11 +23412,12 @@ export const VariantApiFactory = function (configuration?: Configuration, basePa
          * @param {string} locusId Locus ID
          * @param {GetGermlineVariantInternalFrequenciesSplitEnum} split split type
          * @param {GetGermlineVariantInternalFrequenciesSequencingTypeEnum} [sequencingType] sequencing type
+         * @param {string} [acceptLanguage] Language of the analysis names of the analysis split: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, options?: RawAxiosRequestConfig): AxiosPromise<VariantInternalFrequencies> {
-            return localVarFp.getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, options).then((request) => request(axios, basePath));
+        getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<VariantInternalFrequencies> {
+            return localVarFp.getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, acceptLanguage, options).then((request) => request(axios, basePath));
         },
         /**
          * Retrieve Germline Variant interpreted cases for a given locus
@@ -23382,11 +23425,12 @@ export const VariantApiFactory = function (configuration?: Configuration, basePa
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): AxiosPromise<VariantInterpretedCasesSearchResponse> {
-            return localVarFp.getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, options).then((request) => request(axios, basePath));
+        getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<VariantInterpretedCasesSearchResponse> {
+            return localVarFp.getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options).then((request) => request(axios, basePath));
         },
         /**
          * Retrieve germline Variant Overview data for a given locus
@@ -23405,11 +23449,12 @@ export const VariantApiFactory = function (configuration?: Configuration, basePa
          * @param {string} tenant Tenant code
          * @param {string} locusId Locus ID
          * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+         * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig): AxiosPromise<VariantUninterpretedCasesSearchResponse> {
-            return localVarFp.getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, options).then((request) => request(axios, basePath));
+        getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<VariantUninterpretedCasesSearchResponse> {
+            return localVarFp.getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -23438,12 +23483,13 @@ export class VariantApi extends BaseAPI {
      * Retrieve cases filters for germline variant entity
      * @summary Get cases filters for germline variant entity
      * @param {string} tenant Tenant code
+     * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VariantApi
      */
-    public getGermlineVariantCasesFilters(tenant: string, options?: RawAxiosRequestConfig) {
-        return VariantApiFp(this.configuration).getGermlineVariantCasesFilters(tenant, options).then((request) => request(this.axios, this.basePath));
+    public getGermlineVariantCasesFilters(tenant: string, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return VariantApiFp(this.configuration).getGermlineVariantCasesFilters(tenant, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -23534,12 +23580,13 @@ export class VariantApi extends BaseAPI {
      * @param {string} locusId Locus ID
      * @param {GetGermlineVariantInternalFrequenciesSplitEnum} split split type
      * @param {GetGermlineVariantInternalFrequenciesSequencingTypeEnum} [sequencingType] sequencing type
+     * @param {string} [acceptLanguage] Language of the analysis names of the analysis split: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VariantApi
      */
-    public getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, options?: RawAxiosRequestConfig) {
-        return VariantApiFp(this.configuration).getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, options).then((request) => request(this.axios, this.basePath));
+    public getGermlineVariantInternalFrequencies(tenant: string, locusId: string, split: GetGermlineVariantInternalFrequenciesSplitEnum, sequencingType?: GetGermlineVariantInternalFrequenciesSequencingTypeEnum, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return VariantApiFp(this.configuration).getGermlineVariantInternalFrequencies(tenant, locusId, split, sequencingType, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -23548,12 +23595,13 @@ export class VariantApi extends BaseAPI {
      * @param {string} tenant Tenant code
      * @param {string} locusId Locus ID
      * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+     * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VariantApi
      */
-    public getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig) {
-        return VariantApiFp(this.configuration).getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, options).then((request) => request(this.axios, this.basePath));
+    public getGermlineVariantInterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return VariantApiFp(this.configuration).getGermlineVariantInterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -23575,12 +23623,13 @@ export class VariantApi extends BaseAPI {
      * @param {string} tenant Tenant code
      * @param {string} locusId Locus ID
      * @param {ListBodyWithCriteria} listBodyWithCriteria Search Body with criteria
+     * @param {string} [acceptLanguage] Language of the analysis names: fr, otherwise en
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VariantApi
      */
-    public getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig) {
-        return VariantApiFp(this.configuration).getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, options).then((request) => request(this.axios, this.basePath));
+    public getGermlineVariantUninterpretedCases(tenant: string, locusId: string, listBodyWithCriteria: ListBodyWithCriteria, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return VariantApiFp(this.configuration).getGermlineVariantUninterpretedCases(tenant, locusId, listBodyWithCriteria, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

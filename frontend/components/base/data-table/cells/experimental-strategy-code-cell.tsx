@@ -1,13 +1,21 @@
-import { Badge } from '@/components/base/shadcn/badge';
+import { useI18n } from '@/components/hooks/i18n';
+
+import BadgeCell from './badge-cell';
 
 type ExperimentalStrategyCellProps = {
   code: string;
 };
 function ExperimentalStrategyCell({ code }: ExperimentalStrategyCellProps) {
+  const { t } = useI18n();
+
   return (
-    <Badge className="uppercase" variant="secondary">
+    <BadgeCell
+      className="uppercase"
+      variant="secondary"
+      tooltip={code && t(`common.experimental_strategy.${code}`, code)}
+    >
       {code}
-    </Badge>
+    </BadgeCell>
   );
 }
 

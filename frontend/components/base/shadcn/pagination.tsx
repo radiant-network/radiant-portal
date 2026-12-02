@@ -140,7 +140,11 @@ const PaginationPageSize = ({
         onPageSizeChange(Number(value));
       }}
     >
-      <SelectTrigger className={cn(defaultPaginationStyle, className)} data-cy="pagination-button-select">
+      <SelectTrigger
+        className={cn(defaultPaginationStyle, className)}
+        data-cy="pagination-button-select"
+        aria-label={t('a11y.pagination.page_size')}
+      >
         <SelectValue>{t('common.pagination.size', { size: pageSize })}</SelectValue>
       </SelectTrigger>
       <SelectContent className="min-w-0 ">

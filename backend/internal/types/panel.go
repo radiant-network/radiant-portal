@@ -3,7 +3,8 @@ package types
 type Panel struct {
 	ID       int
 	Code     string
-	Name     string
+	NameEn   string
+	NameFr   string
 	TypeCode string
 	Type     PanelType `gorm:"foreignKey:Code;references:TypeCode"`
 }
@@ -28,7 +29,8 @@ var PanelCodeField = Field{
 }
 
 var PanelNameField = Field{
-	Name:          "name",
+	Name:          "name_en",
+	Localized:     true,
 	Alias:         "panel_name",
 	CanBeSelected: true,
 	CanBeSorted:   true,

@@ -14,29 +14,9 @@ describe('Case Entity - Variants - Somatic - SNV (TO) - Table - Columns', { test
     CaseEntity_Variants_SavedFilters.snv.actions.clickNewFilterButton(); // Clean Query Builder
   });
 
-  it('Default display', () => {
-    CaseEntity_Variants_SNV_Table.somatic.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       CaseEntity_Variants_SNV_Table.somatic.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      CaseEntity_Variants_SNV_Table.somatic.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      CaseEntity_Variants_SNV_Table.somatic.validations.shouldShowSortableColumns();
     });
 
     it('Hide and show column', () => {

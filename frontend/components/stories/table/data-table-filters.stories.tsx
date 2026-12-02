@@ -11,7 +11,6 @@ import type { IFilterButton } from '@/components/base/buttons/filter-button';
 import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import DataTable, { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
 import DataTableFilters from '@/components/base/data-table/filters/data-table-filters';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import {
   caseAutocompleteApi,
@@ -26,28 +25,6 @@ import { StorySection } from '../story-section';
 import { data, type TableMockData } from './table-mock';
 
 const columnHelper = createAppColumnHelper<TableMockData>();
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const meta = {
   title: 'Features/Data Table/Filters',
@@ -138,9 +115,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],

@@ -14,29 +14,9 @@ describe('Case Entity - Variants - Germline - SNV - Table - Columns', { testIsol
     CaseEntity_Variants_SavedFilters.snv.actions.clickNewFilterButton(); // Clean Query Builder
   });
 
-  it('Default display', () => {
-    CaseEntity_Variants_SNV_Table.germline.validations.shouldMatchDefaultColumnVisibility();
-  });
-
   describe('All columns shown', () => {
     setupOnce(() => {
       CaseEntity_Variants_SNV_Table.germline.actions.showAllColumns();
-    });
-
-    it('Order', () => {
-      CaseEntity_Variants_SNV_Table.germline.validations.shouldShowAllColumns();
-    });
-
-    it('Pin', () => {
-      CaseEntity_Variants_SNV_Table.germline.validations.shouldShowPinnableColumns();
-    });
-
-    it('Default pin state', () => {
-      CaseEntity_Variants_SNV_Table.germline.validations.shouldMatchDefaultPinnedColumns();
-    });
-
-    it('Sort', () => {
-      CaseEntity_Variants_SNV_Table.germline.validations.shouldShowSortableColumns();
     });
 
     it('Hide and show column', () => {

@@ -105,6 +105,29 @@ func Test_AddSortWithCaseSearchSQL_WithoutComputedColumn_QueryFails(t *testing.T
 	assert.Contains(t, tx.Error.Error(), "computed field case_type is sorted but the query gives none of its SQL")
 }
 
+func panelNameSortedQuery(t *testing.T, selected []string) string {
+	t.Helper()
+	db, err := gorm.Open(tests.DummyDialector{}, &gorm.Config{DryRun: true})
+	require.NoError(t, err)
+	query, err := types.NewListQueryFromCriteria(types.CasesQueryConfig, selected, nil, nil, []types.SortBody{{Field: types.PanelNameField.GetAlias(), Order: "asc"}})
+	require.NoError(t, err)
+
+	var rows []map[string]any
+	tx := db.Session(&gorm.Session{DryRun: true}).WithContext(types.ContextWithLocale(context.Background(), types.LocaleFr)).Table("cases c")
+	AddSort(tx, query)
+	return tx.Find(&rows).Statement.SQL.String()
+}
+
+func Test_AddSort_LocalizedFieldSelected_SortsOnItsAlias(t *testing.T) {
+	t.Parallel()
+	assert.Contains(t, panelNameSortedQuery(t, []string{types.PanelNameField.GetAlias()}), "ORDER BY panel_name asc,c.id asc")
+}
+
+func Test_AddSort_LocalizedFieldNotSelected_SortsOnTheLocalizedName(t *testing.T) {
+	t.Parallel()
+	assert.Contains(t, panelNameSortedQuery(t, nil), "ORDER BY COALESCE(NULLIF(panel.name_fr, ''), panel.name_en) asc,c.id asc")
+}
+
 func whereQuery(t *testing.T, field types.Field, semiJoinRows types.CaseSemiJoinRows, computedColumns types.CaseComputedColumns) *gorm.DB {
 	t.Helper()
 	db, err := gorm.Open(tests.DummyDialector{}, &gorm.Config{DryRun: true})

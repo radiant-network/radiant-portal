@@ -13,7 +13,6 @@ import { useI18n } from '@/components/hooks/i18n';
 import { useLocalPath } from '@/components/hooks/use-local-path';
 import { byProbandFirst, getFetusRank, getMemberKey, isPrenatalMother } from '@/components/lib/case-entity';
 import { formatDate } from '@/components/lib/date';
-import { titleCase } from '@/components/lib/string-format';
 
 enum CaseType {
   germline_solo = 'germline_solo',
@@ -46,7 +45,7 @@ function PatientInfoDisplay({ member }: PatientInfoDisplayProps) {
 
         {member.life_status_code && (
           <InformationField label={t('case_entity.patient_information.life_status')}>
-            {member.life_status_code}
+            {t(`common.life_status.${member.life_status_code}`, member.life_status_code)}
           </InformationField>
         )}
 
@@ -79,7 +78,7 @@ function PatientInfoDisplay({ member }: PatientInfoDisplayProps) {
         )}
 
         <InformationField label={t('case_entity.patient_information.sex')}>
-          {titleCase(member.sex_code)}
+          {t(`common.sex.${member.sex_code}`, member.sex_code)}
         </InformationField>
 
         {member.submitter_patient_id && (

@@ -150,7 +150,7 @@ func (r *VariantsRepository) GetVariantInterpretedCases(ctx context.Context, loc
 	tx = tx.Select("s.id as seq_id, c.id as case_id, spl.patient_id as patient_id, ig.transcript_id as transcript_id, " +
 		"ig.updated_at as interpretation_updated_on, mondo.id as condition_id, mondo.name as condition_name, " +
 		"ig.classification as classification_code, g_snv_o.zygosity, lab.code as diagnosis_lab_code, lab.name as diagnosis_lab_name, " +
-		"ca.code as analysis_catalog_code, ca.name as analysis_catalog_name, c.status_code, " +
+		"ca.code as analysis_catalog_code, " + types.LocalizedName(ctx, types.AnalysisCatalogTable.Alias) + " as analysis_catalog_name, c.status_code, " +
 		"agg_phenotypes.phenotypes_term as phenotypes_unparsed, " +
 		"spl.submitter_sample_id as submitter_sample_id, " +
 		"f.relationship_to_proband_code as relationship_to_proband, f.affected_status_code as affected_status")
@@ -219,7 +219,7 @@ func (r *VariantsRepository) GetVariantUninterpretedCases(ctx context.Context, l
 	}
 
 	var columns = sliceutils.Map(userQuery.SelectedFields(), func(field types.Field, index int, slice []types.Field) string {
-		return fmt.Sprintf("%s.%s as %s", field.Table.Alias, field.Name, field.GetAlias())
+		return field.SelectSQL(ctx)
 	})
 
 	if err := tx.Count(&count).Error; err != nil {
@@ -309,7 +309,7 @@ func (r *VariantsRepository) GetVariantCasesCount(ctx context.Context, locusId i
 
 func (r *VariantsRepository) GetVariantCasesFilters(ctx context.Context) (*VariantCasesFilters, error) {
 	db := r.db.WithContext(ctx)
-	analysisCatalog, err := utils.GetFilter(db, types.AnalysisCatalogTable, "name", nil)
+	analysisCatalog, err := utils.GetLocalizedFilter(db, types.AnalysisCatalogTable, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -478,7 +478,7 @@ func (r *VariantsRepository) GetGermlineVariantInternalFrequenciesSplitBy(ctx co
 		joinToRetrieveSplitName = fmt.Sprintf("JOIN %s m on m.id = split_code", types.MondoTable.TenantQualifiedName(ctx))
 	case types.SPLIT_BY_ANALYSIS:
 		splitCodeColumn = "ac.code"
-		splitNameColumn = "ac.name"
+		splitNameColumn = types.LocalizedName(ctx, "ac")
 		joinToRetrieveSplitCode = fmt.Sprintf("JOIN %s ac ON ac.id = c.analysis_catalog_id", analysisCatalog)
 		joinToRetrieveSplitName = fmt.Sprintf("JOIN %s ac ON ac.code = split_code", analysisCatalog)
 	default:

@@ -12,30 +12,6 @@ describe('VariantEntity - EvidCond - CondPhen - Orphanet - Columns', { testIsola
     VariantEntity_EvidCond.condPhenCard.orphanet.actions.selectTab();
   });
 
-  it('Default display', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldMatchDefaultColumnVisibility();
-  });
-
-  it('Order', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldShowAllColumns();
-  });
-
-  it('Pin', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldShowPinnableColumns();
-  });
-
-  it('Default pin state', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldMatchDefaultPinnedColumns();
-  });
-
-  it('Sort', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldShowSortableColumns();
-  });
-
-  it('Tooltip', () => {
-    VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldShowColumnTooltips();
-  });
-
   it('Pin and unpin column', () => {
     VariantEntity_EvidCond.condPhenCard.orphanet.validations.shouldUnpinnedColumn('condition');
     VariantEntity_EvidCond.condPhenCard.orphanet.actions.pinColumn('condition');

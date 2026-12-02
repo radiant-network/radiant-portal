@@ -3,17 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import type { PatientFilters, SearchCriterion } from '@/api/api';
-import { ApplicationId, type PortalConfig } from '@/components/cores/applications-config';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
 
 import FiltersGroupForm from './patient-exploration-table-filters';
-
-const config = {
-  variant_entity: { app_id: ApplicationId.variant_entity },
-  admin: { admin_code: 'admin', app_id: ApplicationId.admin },
-  portal: { name: '', default_language: 'en', navigation: {} },
-} as unknown as PortalConfig;
 
 const PATIENT_FILTERS: PatientFilters = {
   vital_status: [],
@@ -39,9 +32,7 @@ function getFilterKeys(container: HTMLElement) {
 async function renderFilters() {
   worker.use(http.get('*/api/:tenant/patients/filters', () => HttpResponse.json(PATIENT_FILTERS)));
   const setSearchCriteria = vi.fn<(searchCriteria: SearchCriterion[]) => void>();
-  const screen = await renderWithProviders(<FiltersGroupForm loading={false} setSearchCriteria={setSearchCriteria} />, {
-    config,
-  });
+  const screen = await renderWithProviders(<FiltersGroupForm loading={false} setSearchCriteria={setSearchCriteria} />);
   return { screen, setSearchCriteria };
 }
 

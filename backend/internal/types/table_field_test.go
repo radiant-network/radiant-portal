@@ -110,3 +110,15 @@ func Test_FindSortedFields_Filter_out_Field_With_Bad_Order(t *testing.T) {
 	result := findSortedFields(fields, sorted, defaultSorted, GermlineSNVLocusIdField)
 	assert.Equal(t, result, expected)
 }
+
+func Test_FieldSelectSQL_Selects_The_Column_As_The_Alias(t *testing.T) {
+	t.Parallel()
+	f := Field{Name: "code", Alias: "panel_code", Table: PanelTable}
+	assert.Equal(t, f.SelectSQL(ContextWithLocale(context.Background(), LocaleFr)), "panel.code as panel_code")
+}
+
+func Test_FieldSelectSQL_Localized_Selects_The_Name_In_The_Request_Language(t *testing.T) {
+	t.Parallel()
+	f := Field{Name: "name_en", Alias: "panel_name", Table: PanelTable, Localized: true}
+	assert.Equal(t, f.SelectSQL(ContextWithLocale(context.Background(), LocaleFr)), "COALESCE(NULLIF(panel.name_fr, ''), panel.name_en) as panel_name")
+}

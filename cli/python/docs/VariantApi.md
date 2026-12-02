@@ -103,7 +103,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_germline_variant_cases_filters**
-> VariantCasesFilters get_germline_variant_cases_filters(tenant)
+> VariantCasesFilters get_germline_variant_cases_filters(tenant, accept_language=accept_language)
 
 Get cases filters for germline variant entity
 
@@ -140,10 +140,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = radiant_python.VariantApi(api_client)
     tenant = 'tenant_example' # str | Tenant code
+    accept_language = 'accept_language_example' # str | Language of the analysis names: fr, otherwise en (optional)
 
     try:
         # Get cases filters for germline variant entity
-        api_response = api_instance.get_germline_variant_cases_filters(tenant)
+        api_response = api_instance.get_germline_variant_cases_filters(tenant, accept_language=accept_language)
         print("The response of VariantApi->get_germline_variant_cases_filters:\n")
         pprint(api_response)
     except Exception as e:
@@ -158,6 +159,7 @@ with radiant_python.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tenant** | **str**| Tenant code | 
+ **accept_language** | **str**| Language of the analysis names: fr, otherwise en | [optional] 
 
 ### Return type
 
@@ -696,7 +698,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_germline_variant_internal_frequencies**
-> VariantInternalFrequencies get_germline_variant_internal_frequencies(tenant, locus_id, split, sequencing_type=sequencing_type)
+> VariantInternalFrequencies get_germline_variant_internal_frequencies(tenant, locus_id, split, sequencing_type=sequencing_type, accept_language=accept_language)
 
 Get internal frequencies
 
@@ -736,10 +738,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     locus_id = 'locus_id_example' # str | Locus ID
     split = 'split_example' # str | split type
     sequencing_type = wgs # str | sequencing type (optional) (default to wgs)
+    accept_language = 'accept_language_example' # str | Language of the analysis names of the analysis split: fr, otherwise en (optional)
 
     try:
         # Get internal frequencies
-        api_response = api_instance.get_germline_variant_internal_frequencies(tenant, locus_id, split, sequencing_type=sequencing_type)
+        api_response = api_instance.get_germline_variant_internal_frequencies(tenant, locus_id, split, sequencing_type=sequencing_type, accept_language=accept_language)
         print("The response of VariantApi->get_germline_variant_internal_frequencies:\n")
         pprint(api_response)
     except Exception as e:
@@ -757,6 +760,7 @@ Name | Type | Description  | Notes
  **locus_id** | **str**| Locus ID | 
  **split** | **str**| split type | 
  **sequencing_type** | **str**| sequencing type | [optional] [default to wgs]
+ **accept_language** | **str**| Language of the analysis names of the analysis split: fr, otherwise en | [optional] 
 
 ### Return type
 
@@ -785,7 +789,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_germline_variant_interpreted_cases**
-> VariantInterpretedCasesSearchResponse get_germline_variant_interpreted_cases(tenant, locus_id, list_body_with_criteria)
+> VariantInterpretedCasesSearchResponse get_germline_variant_interpreted_cases(tenant, locus_id, list_body_with_criteria, accept_language=accept_language)
 
 Get list of interpreted Cases for a germline variant
 
@@ -825,10 +829,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     tenant = 'tenant_example' # str | Tenant code
     locus_id = 'locus_id_example' # str | Locus ID
     list_body_with_criteria = radiant_python.ListBodyWithCriteria() # ListBodyWithCriteria | Search Body with criteria
+    accept_language = 'accept_language_example' # str | Language of the analysis names: fr, otherwise en (optional)
 
     try:
         # Get list of interpreted Cases for a germline variant
-        api_response = api_instance.get_germline_variant_interpreted_cases(tenant, locus_id, list_body_with_criteria)
+        api_response = api_instance.get_germline_variant_interpreted_cases(tenant, locus_id, list_body_with_criteria, accept_language=accept_language)
         print("The response of VariantApi->get_germline_variant_interpreted_cases:\n")
         pprint(api_response)
     except Exception as e:
@@ -845,6 +850,7 @@ Name | Type | Description  | Notes
  **tenant** | **str**| Tenant code | 
  **locus_id** | **str**| Locus ID | 
  **list_body_with_criteria** | [**ListBodyWithCriteria**](ListBodyWithCriteria.md)| Search Body with criteria | 
+ **accept_language** | **str**| Language of the analysis names: fr, otherwise en | [optional] 
 
 ### Return type
 
@@ -956,7 +962,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_germline_variant_uninterpreted_cases**
-> VariantUninterpretedCasesSearchResponse get_germline_variant_uninterpreted_cases(tenant, locus_id, list_body_with_criteria)
+> VariantUninterpretedCasesSearchResponse get_germline_variant_uninterpreted_cases(tenant, locus_id, list_body_with_criteria, accept_language=accept_language)
 
 Get list of uninterpreted Cases for a germline variant
 
@@ -996,10 +1002,11 @@ with radiant_python.ApiClient(configuration) as api_client:
     tenant = 'tenant_example' # str | Tenant code
     locus_id = 'locus_id_example' # str | Locus ID
     list_body_with_criteria = radiant_python.ListBodyWithCriteria() # ListBodyWithCriteria | Search Body with criteria
+    accept_language = 'accept_language_example' # str | Language of the analysis names: fr, otherwise en (optional)
 
     try:
         # Get list of uninterpreted Cases for a germline variant
-        api_response = api_instance.get_germline_variant_uninterpreted_cases(tenant, locus_id, list_body_with_criteria)
+        api_response = api_instance.get_germline_variant_uninterpreted_cases(tenant, locus_id, list_body_with_criteria, accept_language=accept_language)
         print("The response of VariantApi->get_germline_variant_uninterpreted_cases:\n")
         pprint(api_response)
     except Exception as e:
@@ -1016,6 +1023,7 @@ Name | Type | Description  | Notes
  **tenant** | **str**| Tenant code | 
  **locus_id** | **str**| Locus ID | 
  **list_body_with_criteria** | [**ListBodyWithCriteria**](ListBodyWithCriteria.md)| Search Body with criteria | 
+ **accept_language** | **str**| Language of the analysis names: fr, otherwise en | [optional] 
 
 ### Return type
 
