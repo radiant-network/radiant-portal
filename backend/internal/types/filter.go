@@ -301,6 +301,7 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 		}
 		var children []FilterNode
 		var newVisitedFields []Field
+		orHasExcludedChild := false
 		for _, item := range sqon.Content.Children() {
 			child, meta, err := sqonToFilter(&item, fields, excludedFields)
 			if err != nil {
@@ -309,7 +310,13 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 			if meta != nil && child != nil {
 				children = append(children, child)
 				newVisitedFields = sliceutils.Unique(append(newVisitedFields, meta...))
+			} else if sqon.Op == "or" && readsAnyField(&item, fields, excludedFields) {
+				orHasExcludedChild = true
 			}
+		}
+		// An excluded field stands for "any value": the OR child on it is true, so the whole OR is.
+		if orHasExcludedChild {
+			return nil, nil, nil
 		}
 		if children != nil && newVisitedFields != nil {
 			if sqon.Op == "and" {
@@ -370,6 +377,22 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 	default:
 		return nil, nil, fmt.Errorf("invalid operation: %s", sqon.Op)
 	}
+}
+
+func readsAnyField(sqon *Sqon, fields []Field, wanted []Field) bool {
+	if len(wanted) == 0 {
+		return false
+	}
+	if leaf := sqon.Content.Leaf(); leaf != nil {
+		meta := findFilterByAlias(fields, leaf.Field)
+		return meta != nil && slices.Contains(wanted, *meta)
+	}
+	for _, child := range sqon.Content.Children() {
+		if readsAnyField(&child, fields, wanted) {
+			return true
+		}
+	}
+	return false
 }
 
 func criteriaToFilter(searchCriteria []SearchCriterion, fields []Field) (FilterNode, []Field, error) {

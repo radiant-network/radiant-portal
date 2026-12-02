@@ -25,7 +25,9 @@ func Test_NewAggregationQueryFromSqon_Return_Error_When_Aggregate_Field_Is_Unkno
 	assert.ErrorContains(t, err, "unknown_field can not be aggregated")
 }
 
-func Test_NewAggregationQueryFromSqon_Remove_Aggregate_Field_From_Filters_Or(t *testing.T) {
+// Dropping only the age child would count the rows with salary > 50000 alone, while the list
+// also shows those that match on age.
+func Test_NewAggregationQueryFromSqon_Or_On_Aggregate_Field_Drops_The_Whole_Or(t *testing.T) {
 	t.Parallel()
 
 	sqon := Sqon{
@@ -36,22 +38,61 @@ func Test_NewAggregationQueryFromSqon_Remove_Aggregate_Field_From_Filters_Or(t *
 		},
 	}
 
-	aggregate := "age"
-
-	query, err := NewAggregationQueryFromSqon(aggregate, &sqon, allEmpoyeeFields)
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
 
 	if assert.NoError(t, err) {
+		assert.Empty(t, query.Filters(), "filters should be empty")
+	}
+}
 
-		orNode, ok := query.Filters().(*OrNode)
-		assert.True(t, ok)
-		assert.Len(t, orNode.Children, 1)
+func Test_NewAggregationQueryFromSqon_And_Keeps_Its_Other_Children_When_A_Nested_Or_Is_Dropped(t *testing.T) {
+	t.Parallel()
 
-		compNode1, ok := orNode.Children[0].(*ComparisonNode)
-		assert.True(t, ok)
-		assert.Equal(t, compNode1.Field, salaryField)
-		assert.Equal(t, ">", compNode1.Operator)
-		assert.Equal(t, 50000, compNode1.Value)
+	sqon := Sqon{
+		Op: "and",
+		Content: SqonArray{
+			{Op: "in", Content: LeafContent{Field: "city", Value: []interface{}{"Montreal"}}},
+			{Op: "or", Content: SqonArray{
+				{Op: "in", Content: LeafContent{Field: "age", Value: []interface{}{30, 40}}},
+				{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+			}},
+		},
+	}
 
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		andNode, ok := query.Filters().(*AndNode)
+		if assert.True(t, ok) && assert.Len(t, andNode.Children, 1) {
+			assert.Equal(t, &ComparisonNode{Operator: "in", Value: []interface{}{"Montreal"}, Field: cityField}, andNode.Children[0])
+		}
+	}
+}
+
+func Test_NewAggregationQueryFromSqon_Or_Without_Aggregate_Field_Is_Kept(t *testing.T) {
+	t.Parallel()
+
+	sqon := Sqon{
+		Op: "and",
+		Content: SqonArray{
+			{Op: "in", Content: LeafContent{Field: "age", Value: []interface{}{30, 40}}},
+			{Op: "or", Content: SqonArray{
+				{Op: "in", Content: LeafContent{Field: "city", Value: []interface{}{"Montreal"}}},
+				{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+			}},
+		},
+	}
+
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		andNode, ok := query.Filters().(*AndNode)
+		if assert.True(t, ok) && assert.Len(t, andNode.Children, 1) {
+			orNode, ok := andNode.Children[0].(*OrNode)
+			if assert.True(t, ok) {
+				assert.Len(t, orNode.Children, 2)
+			}
+		}
 	}
 }
 
