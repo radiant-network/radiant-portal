@@ -14,7 +14,7 @@ import (
 
 func Test_UniqueKeysMigration_ExistingDuplicates_Refused(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		migration, err := os.ReadFile(filepath.Join(testutils.ModuleRoot(), "scripts", "init-sql", "migrations", "000048_unique_sample_sequencing_experiment_document_keys.up.sql"))
+		migration, err := os.ReadFile(filepath.Join(testutils.ModuleRoot(), "scripts", "init-sql", "migrations", "000049_unique_sample_sequencing_experiment_document_keys.up.sql"))
 		require.NoError(t, err)
 
 		var migrationErr error
