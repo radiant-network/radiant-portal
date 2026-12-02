@@ -1368,13 +1368,10 @@ const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSect
   },
   /**
    * Validates that the applied filter produced a `symbol` (Gene Symbol) query pill.
-   * @param genes The gene symbols expected in the pill (compared lowercase, as rendered by the query builder).
+   * @param genes The gene symbols expected in the pill, with their exact case.
    */
   shouldHaveGeneSymbolPill(genes: string[]) {
-    cy.validatePillSelectedQuery(
-      'Gene Symbol',
-      genes.map(gene => gene.toLowerCase())
-    );
+    cy.validatePillSelectedQuery('Gene Symbol', genes);
   },
   /**
    * Validates that the active query holds one `hgvsg` (Variant ID) pill with each variant exactly once.
