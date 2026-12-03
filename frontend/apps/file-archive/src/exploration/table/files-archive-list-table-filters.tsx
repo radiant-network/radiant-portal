@@ -7,9 +7,7 @@ import DataTableFilters, {
   getVisibleFiltersByCriterias,
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
-import getDataTypeOptions from '@/components/base/data-table/filters/options/option-data-type';
-import getFileFormatOptions from '@/components/base/data-table/filters/options/option-file-format';
-import getRelationshipOptions from '@/components/base/data-table/filters/options/option-relationship';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
@@ -81,18 +79,18 @@ function FilesTableFilters({ setSearchCriteria }: FilesTableFilters) {
           return {
             ...baseOption,
             popoverSize: 'md' as PopoverSize,
-            options: sortOptions(getDataTypeOptions(apiFilters[key], t) || []),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'common.data_type_code')),
           };
         case 'relationship_to_proband_code':
           return {
             ...baseOption,
             popoverSize: 'xs' as PopoverSize,
-            options: sortOptions(getRelationshipOptions(apiFilters[key]) || []),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'common.relationships')),
           };
         case 'format_code':
           return {
             ...baseOption,
-            options: sortOptions(getFileFormatOptions(apiFilters[key], t) || []),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'common.file_format')),
           };
         default:
           return {
