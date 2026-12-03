@@ -13,6 +13,7 @@ type Facet = types.Facet
 type FacetsRepository struct {
 	facetsDictionary            map[string]Facet
 	germlineCNVFacetsDictionary map[string]Facet
+	somaticCNVFacetsDictionary  map[string]Facet
 }
 
 func NewFacetsRepository() *FacetsRepository {
@@ -128,10 +129,15 @@ func NewFacetsRepository() *FacetsRepository {
 			"recessive", "recessive_lowconf", "inheritance_unresolved", "mendelian_inconsistent", "unknown_cn",
 		},
 	}
+	germlineCNVDictionary["cn"] = Facet{Name: "cn", Values: types.GermlineCNVCNField.BucketLabels()}
+
+	somaticCNVDictionary := maps.Clone(dictionary)
+	somaticCNVDictionary["cn"] = Facet{Name: "cn", Values: types.SomaticCNVCNField.BucketLabels()}
 
 	return &FacetsRepository{
 		facetsDictionary:            dictionary,
 		germlineCNVFacetsDictionary: germlineCNVDictionary,
+		somaticCNVFacetsDictionary:  somaticCNVDictionary,
 	}
 }
 
@@ -141,6 +147,10 @@ func (r *FacetsRepository) GetFacets(ctx context.Context, facetNames []string) (
 
 func (r *FacetsRepository) GetGermlineCNVFacets(ctx context.Context, facetNames []string) ([]Facet, error) {
 	return lookupFacets(facetNames, r.germlineCNVFacetsDictionary)
+}
+
+func (r *FacetsRepository) GetSomaticCNVFacets(ctx context.Context, facetNames []string) ([]Facet, error) {
+	return lookupFacets(facetNames, r.somaticCNVFacetsDictionary)
 }
 
 func lookupFacets(facetNames []string, dictionary map[string]Facet) ([]Facet, error) {

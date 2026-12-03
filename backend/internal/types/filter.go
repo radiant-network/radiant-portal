@@ -103,6 +103,10 @@ func (n *ComparisonNode) ToSQL(overrideTableAliases map[string]string, semiJoinR
 	}
 	valueLength := len(params)
 
+	if (n.Operator == "in" || n.Operator == "not-in") && slices.ContainsFunc(params, n.isBucketLabel) {
+		return n.bucketsToSQL(field, params)
+	}
+
 	switch n.Operator {
 	case "in":
 		placeholder := placeholders(valueLength)
@@ -159,6 +163,39 @@ func (n *ComparisonNode) ToSQL(overrideTableAliases map[string]string, semiJoinR
 		return "", nil //should not happen
 	}
 
+}
+
+func (n *ComparisonNode) isBucketLabel(value interface{}) bool {
+	label, _ := value.(string)
+	_, found := n.Field.bucket(label)
+	return found
+}
+
+// bucketsToSQL writes each bucket label as its range, ORed with the other values. not-in negates the whole
+// condition, so a NULL is excluded as by a plain not-in.
+func (n *ComparisonNode) bucketsToSQL(field string, params []interface{}) (string, []interface{}) {
+	var conditions []string
+	var values, args []interface{}
+	for _, p := range params {
+		label, _ := p.(string)
+		b, found := n.Field.bucket(label)
+		if !found {
+			values = append(values, p)
+			continue
+		}
+		condition, bucketArgs := b.condition(field)
+		conditions = append(conditions, condition)
+		args = append(args, bucketArgs...)
+	}
+	if len(values) > 0 {
+		conditions = append([]string{fmt.Sprintf("%s IN (%s)", field, placeholders(len(values)))}, conditions...)
+		args = append(values, args...)
+	}
+	condition := strings.Join(conditions, " OR ")
+	if n.Operator == "not-in" {
+		return fmt.Sprintf("NOT (%s)", condition), args
+	}
+	return fmt.Sprintf("(%s)", condition), args
 }
 
 // semiJoinToSQL wraps the rows in a derived table named after the field's table alias, so the inner condition

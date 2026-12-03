@@ -201,12 +201,20 @@ var GermlineCNVBCField = Field{
 }
 
 var GermlineCNVCNField = Field{
-	Name:          "cn",
-	CanBeSelected: true,
-	CanBeFiltered: true,
-	CanBeSorted:   true,
-	Type:          IntegerType,
-	Table:         GermlineCNVOccurrenceTable,
+	Name:            "cn",
+	CanBeSelected:   true,
+	CanBeFiltered:   true,
+	CanBeSorted:     true,
+	CanBeAggregated: true,
+	Buckets: &ValueBuckets{
+		{Label: "0", Min: 0, Max: new(0)},
+		{Label: "1", Min: 1, Max: new(1)},
+		{Label: "2", Min: 2, Max: new(2)},
+		{Label: "3", Min: 3, Max: new(3)},
+		{Label: "4+", Min: 4},
+	},
+	Type:  IntegerType,
+	Table: GermlineCNVOccurrenceTable,
 }
 
 var GermlineCNVPEField = Field{

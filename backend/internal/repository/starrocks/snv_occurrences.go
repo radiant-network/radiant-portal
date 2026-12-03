@@ -219,6 +219,7 @@ func AggregateSNV(snvTable types.Table, seqId int, taskId int, userQuery types.A
 	}
 	aggCol := userQuery.GetAggregateField()
 	var sel string
+	var selArgs []interface{}
 	if aggCol.IsArray {
 		//Example :  select unnest  as bucket, count(distinct o.locus_id) as c from occurrences o
 		//join variants v on v.locus_id=o.locus_id
@@ -228,10 +229,12 @@ func AggregateSNV(snvTable types.Table, seqId int, taskId int, userQuery types.A
 		tx = tx.Joins(unnestJoin)
 		sel = fmt.Sprintf("unnest as bucket, count(distinct %s.locus_id) as count", snvTable.Alias)
 	} else {
-		sel = fmt.Sprintf("%s.%s as bucket, count(distinct %s.locus_id) as count", aggCol.Table.Alias, aggCol.Name, snvTable.Alias)
+		var bucket string
+		bucket, selArgs = aggCol.BucketSQL()
+		sel = fmt.Sprintf("%s as bucket, count(distinct %s.locus_id) as count", bucket, snvTable.Alias)
 	}
 
-	tx = tx.Select(sel).
+	tx = tx.Select(sel, selArgs...).
 		Where(fmt.Sprintf("%s.%s is not null", aggCol.Table.Alias, aggCol.Name)). //We don't want to count null values
 		Group("bucket").Order("count asc, bucket asc")
 	if err = tx.Find(&aggregation).Error; err != nil {

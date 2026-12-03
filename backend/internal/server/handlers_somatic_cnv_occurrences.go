@@ -17,6 +17,10 @@ type somaticCNVOccurrencesReader interface {
 	GetGenesOverlap(ctx context.Context, caseId int, seqId int, taskId int, cnvId int) ([]types.CNVGeneOverlap, error)
 }
 
+type somaticCNVFacetsReader interface {
+	GetSomaticCNVFacets(ctx context.Context, facetNames []string) ([]types.Facet, error)
+}
+
 // OccurrencesSomaticCNVListHandler handles list of somatic CNV occurrences
 // @Summary List somatic CNV occurrences
 // @Id listSomaticCNVOccurrences
@@ -175,7 +179,7 @@ func OccurrencesSomaticCNVCountHandler(repo somaticCNVOccurrencesReader) gin.Han
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Router /{tenant}/occurrences/somatic/cnv/{case_id}/{seq_id}/{task_id}/aggregate [post]
-func OccurrencesSomaticCNVAggregateHandler(repo somaticCNVOccurrencesReader, facetsRepo facetsReader) gin.HandlerFunc {
+func OccurrencesSomaticCNVAggregateHandler(repo somaticCNVOccurrencesReader, facetsRepo somaticCNVFacetsReader) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var (
 			body       types.AggregationBodyWithSqon
@@ -222,7 +226,7 @@ func OccurrencesSomaticCNVAggregateHandler(repo somaticCNVOccurrencesReader, fac
 		}
 
 		if queryParam.WithDictionary {
-			facets, err := facetsRepo.GetFacets(c.Request.Context(), []string{body.Field})
+			facets, err := facetsRepo.GetSomaticCNVFacets(c.Request.Context(), []string{body.Field})
 			if err != nil {
 				HandleError(c, err)
 				return

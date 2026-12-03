@@ -376,3 +376,7 @@ func Test_SomaticCNVOccurrencesListHandler_Rejects_Unknown_Flag_Type(t *testing.
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	assert.Contains(t, w.Body.String(), "invalid flag type")
 }
+
+func (m *MockFacetsRepository) GetSomaticCNVFacets(ctx context.Context, facetNames []string) ([]types.Facet, error) {
+	return m.GetFacets(ctx, facetNames)
+}
