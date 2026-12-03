@@ -15,6 +15,7 @@ import DistributionBar, {
   type DistributionBarItem,
 } from '@/components/base/distribution-bar/distribution-bar';
 import DistributionFilter from '@/components/base/distribution-bar/distribution-filter';
+import InformationField from '@/components/base/information/information-field';
 import AnchorLink from '@/components/base/navigation/anchor-link';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
@@ -39,6 +40,7 @@ import {
   pctAt,
   sortWorstFirst,
 } from './qc-gene-coverage-rules';
+import { METRIC_GROUPS, type MetricGroup } from './qc-metric-details-mock';
 
 // Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
 const TONE_CLASSES: Record<CoverageStatus, string> = {
@@ -181,6 +183,25 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function SampleSelect({ value, onValueChange }: { value: string; onValueChange: (value: string) => void }) {
+  return (
+    <Field label="Sample">
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger className="w-56" aria-label="Sample">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SAMPLES.map(option => (
+            <SelectItem key={option.id} value={option.id}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
 function GeneCoveragePrototype() {
   const [sampleId, setSampleId] = useState(SAMPLES[0].id);
   const [geneSearch, setGeneSearch] = useState('');
@@ -220,20 +241,7 @@ function GeneCoveragePrototype() {
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end gap-4">
-            <Field label="Sample">
-              <Select value={sampleId} onValueChange={handleSampleChange}>
-                <SelectTrigger className="w-56" aria-label="Sample">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SAMPLES.map(option => (
-                    <SelectItem key={option.id} value={option.id}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            <SampleSelect value={sampleId} onValueChange={handleSampleChange} />
             <Field label="Gene">
               <Input
                 className="w-56"
@@ -367,6 +375,47 @@ function GeneCoveragePrototype() {
   );
 }
 
+function MetricGroupCard({ group }: { group: MetricGroup }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardTitle>{group.title}</CardTitle>
+        <Badge variant="outline">{group.source}</Badge>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2">
+        {group.metrics.map(metric => (
+          <InformationField key={metric.label} label={metric.label} valueAlign="right" divider>
+            {metric.value}
+          </InformationField>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function MetricDetailsPrototype() {
+  const [sampleId, setSampleId] = useState(SAMPLES[0].id);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <SampleSelect value={sampleId} onValueChange={setSampleId} />
+          <div className="flex items-center gap-3 border-t pt-4">
+            <Badge variant="green">Pass</Badge>
+            <span className="text-sm">All threshold metrics are within the lab limits.</span>
+          </div>
+        </CardContent>
+      </Card>
+      <div className="grid grid-cols-3 gap-4">
+        {METRIC_GROUPS.map(group => (
+          <MetricGroupCard key={group.id} group={group} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const QC_SECTIONS = [
   { value: 'overview', label: 'Overview' },
   { value: 'gene-coverage', label: 'Gene coverage' },
@@ -377,7 +426,6 @@ const DEFAULT_QC_SECTION = 'gene-coverage';
 
 function QcPrototype() {
   const [section, setSection] = useState(DEFAULT_QC_SECTION);
-  const sectionLabel = QC_SECTIONS.find(({ value }) => value === section)?.label;
 
   return (
     <div className="flex flex-col gap-4">
@@ -395,13 +443,13 @@ function QcPrototype() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      {section === DEFAULT_QC_SECTION ? (
-        <GeneCoveragePrototype />
-      ) : (
+      {section === 'overview' && (
         <Card>
-          <CardContent className="text-sm text-muted-foreground">{`${sectionLabel}: not prototyped yet.`}</CardContent>
+          <CardContent className="text-sm text-muted-foreground">Overview: not prototyped yet.</CardContent>
         </Card>
       )}
+      {section === 'gene-coverage' && <GeneCoveragePrototype />}
+      {section === 'metric-details' && <MetricDetailsPrototype />}
     </div>
   );
 }

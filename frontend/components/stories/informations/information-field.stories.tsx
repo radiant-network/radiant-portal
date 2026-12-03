@@ -51,6 +51,31 @@ export const AllVariants: Story = {
       <StorySection title="Empty">
         <InformationField label="Label">{undefined}</InformationField>
       </StorySection>
+
+      <StorySection title="Value aligned right">
+        <div className="flex w-80 flex-col gap-2">
+          <InformationField label="A label long enough to need the space" valueAlign="right">
+            247.5M
+          </InformationField>
+          <InformationField label="Short label" valueAlign="right">
+            0.4%
+          </InformationField>
+        </div>
+      </StorySection>
+
+      <StorySection title="With divider" description="A line under each field, except the last one.">
+        <div className="flex w-80 flex-col gap-2">
+          <InformationField label="First label" valueAlign="right" divider>
+            162x
+          </InformationField>
+          <InformationField label="Second label" valueAlign="right" divider>
+            0.99
+          </InformationField>
+          <InformationField label="Last label" valueAlign="right" divider>
+            98.9%
+          </InformationField>
+        </div>
+      </StorySection>
     </StoryShowcase>
   ),
 };
