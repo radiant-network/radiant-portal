@@ -271,7 +271,7 @@ function getSomaticCNVOccurrenceColumns({ t, caseEntity }: SomaticCNVOccurrenceT
       ),
       size: 124,
       minSize: 40,
-      enableSorting: false,
+      enableSorting: true,
     }),
     // gnomAD
     columnHelper.accessor(row => row.gnomad_sf, {
