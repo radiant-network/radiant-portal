@@ -21,6 +21,7 @@ import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
 import { Input } from '@/components/base/shadcn/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/base/shadcn/toggle-group';
 import { cn } from '@/components/lib/utils';
 
 import { type MockPanel, PANELS, SAMPLES } from './qc-gene-coverage-mock';
@@ -366,9 +367,48 @@ function GeneCoveragePrototype() {
   );
 }
 
+const QC_SECTIONS = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'gene-coverage', label: 'Gene coverage' },
+  { value: 'metric-details', label: 'Metric details' },
+];
+
+const DEFAULT_QC_SECTION = 'gene-coverage';
+
+function QcPrototype() {
+  const [section, setSection] = useState(DEFAULT_QC_SECTION);
+  const sectionLabel = QC_SECTIONS.find(({ value }) => value === section)?.label;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={section}
+        aria-label="QC sections"
+        className="self-start"
+        onValueChange={value => value && setSection(value)}
+      >
+        {QC_SECTIONS.map(({ value, label }) => (
+          <ToggleGroupItem key={value} value={value}>
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {section === DEFAULT_QC_SECTION ? (
+        <GeneCoveragePrototype />
+      ) : (
+        <Card>
+          <CardContent className="text-sm text-muted-foreground">{`${sectionLabel}: not prototyped yet.`}</CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
 const meta = {
   title: 'Prototypes/QC Gene Coverage',
-  component: GeneCoveragePrototype,
+  component: QcPrototype,
   decorators: [
     Story => (
       <BrowserRouter>
@@ -376,7 +416,7 @@ const meta = {
       </BrowserRouter>
     ),
   ],
-} satisfies Meta<typeof GeneCoveragePrototype>;
+} satisfies Meta<typeof QcPrototype>;
 
 export default meta;
 
