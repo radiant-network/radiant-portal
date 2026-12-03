@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
-import ThresholdBar, { type ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
+import ThresholdBar, {
+  type ThresholdBarProps,
+  type ThresholdBarZone,
+} from '@/components/base/threshold-bar/threshold-bar';
 
 import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
-type Example = { id: string; label: string; value?: number; zones: ThresholdBarZone[] };
+type Example = Pick<ThresholdBarProps, 'label' | 'value' | 'showScale' | 'ticks' | 'formatValue'> & {
+  id: string;
+  zones: ThresholdBarZone[];
+};
 
 const EXAMPLES: Example[] = [
   {
@@ -85,13 +91,48 @@ const EXAMPLES: Example[] = [
 // The examples from this index on are the edge cases, shown in their own column
 const EDGE_CASES_START = 4;
 
+const SCALE_EXAMPLES: Example[] = [
+  {
+    id: 'scale-min-max',
+    label: 'Min and max',
+    value: 80,
+    showScale: true,
+    zones: [
+      { to: 50, variant: 'red' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+  {
+    id: 'scale-ticks',
+    label: 'Ticks at the thresholds, in %',
+    value: 75,
+    ticks: [30, 50],
+    formatValue: value => `${value} %`,
+    zones: [
+      { to: 30, variant: 'red' },
+      { to: 50, variant: 'grey' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+  {
+    id: 'scale-every-25',
+    label: 'Ticks every 25',
+    value: 60,
+    ticks: [25, 50, 75],
+    zones: [
+      { to: 50, variant: 'amber' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+];
+
 function renderExamples(examples: Example[]) {
   return (
     <div className="flex w-56 flex-col gap-4">
-      {examples.map(({ id, label, value, zones }) => (
+      {examples.map(({ id, ...example }) => (
         <div key={id} className="flex flex-col gap-1">
-          <StoryLabel>{label}</StoryLabel>
-          <ThresholdBar label={label} value={value} zones={zones} />
+          <StoryLabel>{example.label}</StoryLabel>
+          <ThresholdBar {...example} />
         </div>
       ))}
     </div>
@@ -126,6 +167,9 @@ export const Default: Story = {
       </StorySection>
       <StorySection title="Edge cases" description="Out of scale, no value, imperfect zones.">
         {renderExamples(EXAMPLES.slice(EDGE_CASES_START))}
+      </StorySection>
+      <StorySection title="With scale" description="Min and max under the bar, and optional ticks.">
+        {renderExamples(SCALE_EXAMPLES)}
       </StorySection>
     </StoryShowcase>
   ),
@@ -181,6 +225,29 @@ export const Default: Story = {
       ['red', '20%'],
       ['emerald', '50%'],
       ['grey', '30%'],
+    ]);
+
+    // The scale is off by default, and hidden from screen readers when shown
+    await expect(redEmerald.querySelector('[data-slot="threshold-bar-scale"]')).toBeNull();
+
+    const minMax = meter('Min and max').querySelector<HTMLElement>('[data-slot="threshold-bar-scale"]')!;
+    await expect(minMax).toHaveAttribute('aria-hidden', 'true');
+    await expect(minMax).toHaveTextContent(/^0100$/);
+
+    const withTicks = meter('Ticks at the thresholds, in %');
+    const ticks = Array.from(withTicks.querySelectorAll<HTMLElement>('[data-slot="threshold-bar-tick"]'));
+    await expect(ticks.map(tick => [tick.textContent, tick.style.left])).toEqual([
+      ['30 %', '30%'],
+      ['50 %', '50%'],
+    ]);
+    await expect(withTicks.querySelector('[data-slot="threshold-bar-scale"]')).toHaveTextContent(/^0 %.*100 %$/);
+
+    const everyTwentyFive = meter('Ticks every 25');
+    const everyTwentyFiveTicks = everyTwentyFive.querySelectorAll<HTMLElement>('[data-slot="threshold-bar-tick"]');
+    await expect(Array.from(everyTwentyFiveTicks).map(tick => [tick.textContent, tick.style.left])).toEqual([
+      ['25', '25%'],
+      ['50', '50%'],
+      ['75', '75%'],
     ]);
   },
 };

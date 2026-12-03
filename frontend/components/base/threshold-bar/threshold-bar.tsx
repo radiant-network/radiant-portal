@@ -15,6 +15,9 @@ export type ThresholdBarProps = {
   value?: number | null;
   min?: number;
   max?: number;
+  showScale?: boolean;
+  ticks?: number[];
+  formatValue?: (value: number) => string;
   className?: string;
 };
 
@@ -47,7 +50,49 @@ export function getThresholdBarSegments(zones: ThresholdBarZone[], min: number, 
   return segments;
 }
 
-function ThresholdBar({ zones, label, value, min = 0, max = 100, className }: ThresholdBarProps) {
+/** Ticks strictly inside the scale, sorted and without duplicates: min and max have their own labels. */
+export function getThresholdBarTicks(ticks: number[], min: number, max: number): number[] {
+  return [...new Set(ticks)].filter(tick => tick > min && tick < max).sort((a, b) => a - b);
+}
+
+type AriaPropsParams = Pick<ThresholdBarProps, 'label' | 'value'> & {
+  t: ReturnType<typeof useI18n>['t'];
+  min: number;
+  max: number;
+  clampedValue?: number;
+};
+
+function getAriaProps({ t, label, value, min, max, clampedValue }: AriaPropsParams) {
+  // A meter requires a value: without one, the bar is a labelled image
+  if (clampedValue === undefined || value === undefined || value === null) {
+    return { role: 'img', 'aria-label': t('a11y.threshold_bar.no_value', { label }) };
+  }
+
+  let valueText: string | undefined;
+  if (value > max) valueText = t('a11y.threshold_bar.above_scale', { value });
+  if (value < min) valueText = t('a11y.threshold_bar.below_scale', { value });
+
+  return {
+    role: 'meter',
+    'aria-label': label,
+    'aria-valuemin': min,
+    'aria-valuemax': max,
+    'aria-valuenow': clampedValue,
+    'aria-valuetext': valueText,
+  };
+}
+
+function ThresholdBar({
+  zones,
+  label,
+  value,
+  min = 0,
+  max = 100,
+  showScale = false,
+  ticks = [],
+  formatValue = String,
+  className,
+}: ThresholdBarProps) {
   const { t } = useI18n();
   const range = max > min ? max - min : 1;
   const hasValue = value !== undefined && value !== null && Number.isFinite(value);
@@ -55,57 +100,71 @@ function ThresholdBar({ zones, label, value, min = 0, max = 100, className }: Th
   const percentOf = (position: number) => ((position - min) / range) * 100;
   const isAboveScale = hasValue && value > max;
   const isBelowScale = hasValue && value < min;
-
-  let valueText: string | undefined;
-  if (isAboveScale) valueText = t('a11y.threshold_bar.above_scale', { value });
-  if (isBelowScale) valueText = t('a11y.threshold_bar.below_scale', { value });
-
-  // A meter requires a value: without one, the bar is a labelled image
-  const ariaProps =
-    clampedValue === undefined
-      ? { role: 'img', 'aria-label': t('a11y.threshold_bar.no_value', { label }) }
-      : {
-          role: 'meter',
-          'aria-label': label,
-          'aria-valuemin': min,
-          'aria-valuemax': max,
-          'aria-valuenow': clampedValue,
-          'aria-valuetext': valueText,
-        };
+  const hasScale = showScale || ticks.length > 0;
+  const ariaProps = getAriaProps({ t, label, value, min, max, clampedValue });
 
   return (
-    <div {...ariaProps} className={cn('relative h-5.5 w-full', !hasValue && 'opacity-50', className)}>
-      {clampedValue !== undefined && (isAboveScale || isBelowScale) && (
-        <svg
-          data-slot="threshold-bar-out-of-scale"
-          aria-hidden
-          viewBox="0 0 12 6"
-          className="absolute top-0 h-1.5 w-3 -translate-x-1/2 fill-threshold-red"
-          style={{ left: `${percentOf(clampedValue)}%` }}
-        >
-          <path d="M0 0H12L6 6Z" />
-        </svg>
-      )}
-      <div className="absolute inset-x-0 bottom-0 h-4">
-        <div className="absolute inset-x-0 top-1/2 flex h-2 -translate-y-1/2 overflow-hidden rounded-full">
-          {getThresholdBarSegments(zones, min, max).map(segment => (
-            <div
-              key={`${segment.from}-${segment.to}`}
-              data-slot="threshold-bar-zone"
-              data-variant={segment.variant}
-              className={ZONE_CLASSES[segment.variant]}
-              style={{ width: `${((segment.to - segment.from) / range) * 100}%` }}
-            />
-          ))}
-        </div>
-        {clampedValue !== undefined && (
-          <div
-            data-slot="threshold-bar-marker"
-            className="absolute top-0 h-4 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+    <div {...ariaProps} className={cn('w-full', !hasValue && 'opacity-50', className)}>
+      <div className="relative h-5.5">
+        {clampedValue !== undefined && (isAboveScale || isBelowScale) && (
+          <svg
+            data-slot="threshold-bar-out-of-scale"
+            aria-hidden
+            viewBox="0 0 12 6"
+            className="absolute top-0 h-1.5 w-3 -translate-x-1/2 fill-threshold-red"
             style={{ left: `${percentOf(clampedValue)}%` }}
-          />
+          >
+            <path d="M0 0H12L6 6Z" />
+          </svg>
         )}
+        <div className="absolute inset-x-0 bottom-0 h-4">
+          <div className="absolute inset-x-0 top-1/2 flex h-2 -translate-y-1/2 overflow-hidden rounded-full">
+            {getThresholdBarSegments(zones, min, max).map(segment => (
+              <div
+                key={`${segment.from}-${segment.to}`}
+                data-slot="threshold-bar-zone"
+                data-variant={segment.variant}
+                className={ZONE_CLASSES[segment.variant]}
+                style={{ width: `${((segment.to - segment.from) / range) * 100}%` }}
+              />
+            ))}
+          </div>
+          {clampedValue !== undefined && (
+            <div
+              data-slot="threshold-bar-marker"
+              className="absolute top-0 h-4 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+              style={{ left: `${percentOf(clampedValue)}%` }}
+            />
+          )}
+        </div>
       </div>
+      {hasScale && (
+        <ThresholdBarScale min={min} max={max} ticks={ticks} formatValue={formatValue} percentOf={percentOf} />
+      )}
+    </div>
+  );
+}
+
+type ThresholdBarScaleProps = Required<Pick<ThresholdBarProps, 'min' | 'max' | 'ticks' | 'formatValue'>> & {
+  percentOf: (position: number) => number;
+};
+
+function ThresholdBarScale({ min, max, ticks, formatValue, percentOf }: ThresholdBarScaleProps) {
+  return (
+    <div data-slot="threshold-bar-scale" aria-hidden className="relative h-5 text-xs text-muted-foreground">
+      <span className="absolute left-0 top-1">{formatValue(min)}</span>
+      {getThresholdBarTicks(ticks, min, max).map(tick => (
+        <div
+          key={tick}
+          data-slot="threshold-bar-tick"
+          className="absolute top-0 -translate-x-1/2 flex flex-col items-center"
+          style={{ left: `${percentOf(tick)}%` }}
+        >
+          <span className="h-1 w-px bg-muted-foreground" />
+          <span>{formatValue(tick)}</span>
+        </div>
+      ))}
+      <span className="absolute right-0 top-1">{formatValue(max)}</span>
     </div>
   );
 }
