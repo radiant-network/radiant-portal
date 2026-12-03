@@ -21,7 +21,11 @@ func NewSequencingExperimentRepository(db database.PostgresDB) *SequencingExperi
 }
 
 func (r *SequencingExperimentRepository) CreateSequencingExperiment(ctx context.Context, seqExp *SequencingExperiment) error {
-	return r.db.WithContext(ctx).Create(&seqExp).Error
+	err := r.db.WithContext(ctx).Create(&seqExp).Error
+	if uniqueViolationOn(err, sequencingExperimentLabAliquotKey) {
+		return types.ErrRecordExists
+	}
+	return err
 }
 
 // UpdateSequencingExperiment matches on (sample_id, aliquot) — the natural key, since sample_id is
@@ -45,6 +49,9 @@ func (r *SequencingExperimentRepository) UpdateSequencingExperiment(ctx context.
 			"sequencing_read_technology_code": seqExp.SequencingReadTechnologyCode,
 			"platform_code":                   seqExp.PlatformCode,
 		})
+	if uniqueViolationOn(tx.Error, sequencingExperimentLabAliquotKey) {
+		return types.ErrRecordExists
+	}
 	if tx.Error != nil {
 		return fmt.Errorf("error updating sequencing experiment: %w", tx.Error)
 	}

@@ -307,7 +307,7 @@ func Test_ValidateSequencerIDAndProtocolFields_TooLong_AddErrors(t *testing.T) {
 	assert.Equal(t, "sequencing_experiment[0].protocol", r.Errors[1].Path)
 }
 
-func Test_ValidateIdenticalSequencingExperiment_Found_AddsInfo(t *testing.T) {
+func recordWithExistingSeqExp(existing types.SequencingExperiment) *SequencingExperimentValidationRecord {
 	r := newBaseRecord()
 	seqLab := "LAB"
 	sampleId := 10
@@ -317,35 +317,45 @@ func Test_ValidateIdenticalSequencingExperiment_Found_AddsInfo(t *testing.T) {
 	r.SequencingExperiment.Aliquot = "A1"
 	r.SequencingExperiment.SampleOrganizationCode = "ORG"
 
+	existing.ID, existing.Aliquot, existing.SampleID, existing.SequencingLabCode = 70, "A1", 10, "LAB"
 	seqDAO := &mockSeqExpDAO{}
 	seqDAO.On("GetSequencingExperimentByAliquot", "A1", types.DefaultTenantCode).
-		Return([]types.SequencingExperiment{
-			{
-				ID:                70,
-				Aliquot:           "A1",
-				SampleID:          10,
-				SequencingLabCode: "LAB",
-			},
-		}, nil)
-
-	orgDAO := &mockOrgDAO{}
+		Return([]types.SequencingExperiment{existing}, nil)
 
 	sampleDAO := &mockSampleDAO{}
 	sampleDAO.On("GetSampleById", 10).Return(&types.Sample{SubmitterSampleId: "S1", OrganizationCode: "ORG", TenantCode: types.DefaultTenantCode}, nil)
 
 	r.Context = &batchval.BatchValidationContext{
 		SeqExpRepo: seqDAO,
-		OrgRepo:    orgDAO,
+		OrgRepo:    &mockOrgDAO{},
 		SampleRepo: sampleDAO,
 	}
 	r.Cache = batchval.NewBatchValidationCache(r.Context)
+	return r
+}
+
+func Test_ValidateIdenticalSequencingExperiment_Found_AddsInfo(t *testing.T) {
+	r := recordWithExistingSeqExp(types.SequencingExperiment{})
 
 	err := r.validateExistingAliquotForSequencingLabCode(t.Context())
 	assert.NoError(t, err)
+	assert.True(t, r.Skipped)
 	assert.Len(t, r.Infos, 1)
 	assert.Equal(t, "SEQ-001", r.Infos[0].Code)
 	assert.Equal(t, "Sequencing (ORG / S1 / A1) already exists, skipped.", r.Infos[0].Message)
 	assert.Equal(t, "sequencing_experiment[0]", r.Infos[0].Path)
+}
+
+func Test_ValidateExistingAliquotForSequencingLabCode_OnlyRunDateDiffers_Skipped(t *testing.T) {
+	r := recordWithExistingSeqExp(types.SequencingExperiment{RunDate: time.Date(2021, 8, 17, 0, 0, 0, 0, time.UTC)})
+
+	err := r.validateExistingAliquotForSequencingLabCode(t.Context())
+	assert.NoError(t, err)
+	assert.True(t, r.Skipped)
+	assert.Empty(t, r.Infos)
+	require.Len(t, r.Warnings, 1)
+	assert.Equal(t, "SEQ-004", r.Warnings[0].Code)
+	assert.Equal(t, "sequencing_experiment[0].run_date", r.Warnings[0].Path)
 }
 
 func Test_ValidateSequencingLabCode_UnknownOrg_AddsError(t *testing.T) {
@@ -901,4 +911,46 @@ func Test_Persist_Batch_And_Update_SequencingExperiment_Records(t *testing.T) {
 		assert.Equal(t, "NEW-SEQ", seqExp.SequencerID)
 		assert.Equal(t, "NEW-PROTO", seqExp.Protocol)
 	})
+}
+
+type existingSeqExpCreator struct{}
+
+func (existingSeqExpCreator) CreateSequencingExperiment(context.Context, *types.SequencingExperiment) error {
+	return types.ErrRecordExists
+}
+
+func seqExpRecordForDuplicate() []*SequencingExperimentValidationRecord {
+	sampleID := 10
+	return []*SequencingExperimentValidationRecord{{
+		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: sequencingExperimentResourceLabel},
+		SequencingExperiment: types.SequencingExperimentBatch{SampleOrganizationCode: "CQGC", SubmitterSampleId: "S1", Aliquot: "A1", SequencingLabCode: "LAB2"},
+		SampleID:             &sampleID,
+	}}
+}
+
+func Test_insertSequencingExperimentRecords_LabAlreadyHasAliquot_DuplicateRecordError(t *testing.T) {
+	err := insertSequencingExperimentRecords(t.Context(), seqExpRecordForDuplicate(), existingSeqExpCreator{}, types.DefaultTenantCode)
+
+	var duplicate *batchval.DuplicateRecordError
+	require.ErrorAs(t, err, &duplicate)
+	assert.Equal(t, types.BatchMessage{
+		Code:    "SEQ-001",
+		Message: "Sequencing (CQGC / S1 / A1) cannot be created: sequencing lab LAB2 already has a sequencing with this aliquot. Nothing from this batch was saved.",
+		Path:    "sequencing_experiment[0]",
+	}, duplicate.Message)
+}
+
+func Test_updateSequencingExperimentRecords_LabAlreadyHasAliquot_DuplicateRecordError(t *testing.T) {
+	seqDAO := &mockSeqExpDAO{}
+	seqDAO.On("UpdateSequencingExperiment", mock.Anything).Return(types.ErrRecordExists).Once()
+
+	err := updateSequencingExperimentRecords(t.Context(), seqExpRecordForDuplicate(), seqDAO, types.DefaultTenantCode)
+
+	var duplicate *batchval.DuplicateRecordError
+	require.ErrorAs(t, err, &duplicate)
+	assert.Equal(t, types.BatchMessage{
+		Code:    "SEQ-001",
+		Message: "Sequencing (CQGC / S1 / A1) cannot move to sequencing lab LAB2, which already has a sequencing with this aliquot. Nothing from this batch was saved.",
+		Path:    "sequencing_experiment[0]",
+	}, duplicate.Message)
 }

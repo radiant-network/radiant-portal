@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -276,8 +277,15 @@ func insertSampleRecords(ctx context.Context, records []*SampleValidationRecord,
 				FetusID:           record.FetusId,
 			}
 			newSample, err := repo.CreateSample(ctx, &sample)
+			if errors.Is(err, types.ErrRecordExists) {
+				return &batchval.DuplicateRecordError{Message: types.BatchMessage{
+					Code:    SampleAlreadyExistCode,
+					Message: fmt.Sprintf("Sample (%s / %s) was created by another batch while this batch was processed. Nothing from this batch was saved.", record.Sample.SampleOrganizationCode, record.Sample.SubmitterSampleId),
+					Path:    record.getFormattedPath(""),
+				}}
+			}
 			if err != nil {
-				return err
+				return fmt.Errorf("create sample: %w", err)
 			}
 
 			sampleKey := SampleKey{
