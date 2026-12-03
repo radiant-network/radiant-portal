@@ -14333,6 +14333,44 @@ export const IgvApiAxiosParamCreator = function (configuration?: Configuration) 
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id. Empty when no public tracks prefix is configured.
+         * @summary Get IGV public tracks
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getIGVPublicTracks: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('getIGVPublicTracks', 'tenant', tenant)
+            const localVarPath = `/{tenant}/igv/public_tracks`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -14357,6 +14395,19 @@ export const IgvApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['IgvApi.getIGV']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id. Empty when no public tracks prefix is configured.
+         * @summary Get IGV public tracks
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getIGVPublicTracks(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: IGVPublicTrack; }>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getIGVPublicTracks(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['IgvApi.getIGVPublicTracks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -14377,6 +14428,16 @@ export const IgvApiFactory = function (configuration?: Configuration, basePath?:
          */
         getIGV(tenant: string, caseId: string, options?: RawAxiosRequestConfig): AxiosPromise<IGVTracks> {
             return localVarFp.getIGV(tenant, caseId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id. Empty when no public tracks prefix is configured.
+         * @summary Get IGV public tracks
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getIGVPublicTracks(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: IGVPublicTrack; }> {
+            return localVarFp.getIGVPublicTracks(tenant, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -14399,6 +14460,18 @@ export class IgvApi extends BaseAPI {
      */
     public getIGV(tenant: string, caseId: string, options?: RawAxiosRequestConfig) {
         return IgvApiFp(this.configuration).getIGV(tenant, caseId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id. Empty when no public tracks prefix is configured.
+     * @summary Get IGV public tracks
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IgvApi
+     */
+    public getIGVPublicTracks(tenant: string, options?: RawAxiosRequestConfig) {
+        return IgvApiFp(this.configuration).getIGVPublicTracks(tenant, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

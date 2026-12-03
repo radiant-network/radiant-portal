@@ -152,5 +152,21 @@ func Test_GetIGVByCaseIdHandler(t *testing.T) {
 			assert.NotZero(t, clinvar.URLExpireAt)
 			assert.NotZero(t, clinvar.IndexURLExpireAt)
 		})
+
+		t.Run("public tracks route", func(t *testing.T) {
+			publicRouter := tenantRouter()
+			publicRouter.GET("/:tenant/igv/public_tracks", server.GetIGVPublicTracksHandler(nil, "s3://tracks/igv/"))
+
+			req, _ := http.NewRequest("GET", "/radiant/igv/public_tracks", nil)
+			w := httptest.NewRecorder()
+			publicRouter.ServeHTTP(w, req)
+			require.Equal(t, http.StatusOK, w.Code)
+			var actual map[string]types.IGVPublicTrack
+			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &actual))
+
+			assert.Len(t, actual, 11)
+			clinvar := actual["clinvar"]
+			assert.True(t, strings.HasPrefix(clinvar.URL, fmt.Sprintf("http://%s/tracks/igv/clinvar.vcf.gz?", env.ObjectStore.Endpoint)), "got %s", clinvar.URL)
+		})
 	})
 }

@@ -3078,6 +3078,35 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Public Tracks",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/igv/public_tracks",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "igv",
+                "public_tracks"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
