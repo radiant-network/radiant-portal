@@ -17,6 +17,7 @@ export type ThresholdBarProps = {
   max?: number;
   showScale?: boolean;
   ticks?: number[];
+  showValue?: boolean;
   formatValue?: (value: number) => string;
   className?: string;
 };
@@ -90,6 +91,7 @@ function ThresholdBar({
   max = 100,
   showScale = false,
   ticks = [],
+  showValue = false,
   formatValue = String,
   className,
 }: ThresholdBarProps) {
@@ -105,6 +107,9 @@ function ThresholdBar({
 
   return (
     <div {...ariaProps} className={cn('w-full', !hasValue && 'opacity-50', className)}>
+      {showValue && (
+        <ThresholdBarValue value={value} clampedValue={clampedValue} formatValue={formatValue} percentOf={percentOf} />
+      )}
       <div className="relative h-5.5">
         {clampedValue !== undefined && (isAboveScale || isBelowScale) && (
           <svg
@@ -140,6 +145,30 @@ function ThresholdBar({
       </div>
       {hasScale && (
         <ThresholdBarScale min={min} max={max} ticks={ticks} formatValue={formatValue} percentOf={percentOf} />
+      )}
+    </div>
+  );
+}
+
+type ThresholdBarValueProps = Pick<ThresholdBarProps, 'value'> &
+  Required<Pick<ThresholdBarProps, 'formatValue'>> & {
+    clampedValue?: number;
+    percentOf: (position: number) => number;
+  };
+
+/** The real value above the marker (or above the triangle when out of scale); the height is kept without a value. */
+function ThresholdBarValue({ value, clampedValue, formatValue, percentOf }: ThresholdBarValueProps) {
+  const position = clampedValue === undefined ? undefined : percentOf(clampedValue);
+  return (
+    <div aria-hidden className="relative h-4 text-xs font-medium text-foreground">
+      {position !== undefined && value !== undefined && value !== null && (
+        <span
+          data-slot="threshold-bar-value"
+          className="absolute bottom-0 -translate-x-1/2 whitespace-nowrap"
+          style={{ left: `${position}%` }}
+        >
+          {formatValue(value)}
+        </span>
       )}
     </div>
   );

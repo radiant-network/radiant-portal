@@ -8,7 +8,7 @@ import ThresholdBar, {
 
 import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
-type Example = Pick<ThresholdBarProps, 'label' | 'value' | 'showScale' | 'ticks' | 'formatValue'> & {
+type Example = Pick<ThresholdBarProps, 'label' | 'value' | 'showScale' | 'ticks' | 'showValue' | 'formatValue'> & {
   id: string;
   zones: ThresholdBarZone[];
 };
@@ -126,6 +126,42 @@ const SCALE_EXAMPLES: Example[] = [
   },
 ];
 
+const VALUE_EXAMPLES: Example[] = [
+  {
+    id: 'value-normal',
+    label: 'Normal value',
+    value: 72,
+    showValue: true,
+    zones: [
+      { to: 50, variant: 'red' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+  {
+    id: 'value-above-scale',
+    label: 'Value above the scale',
+    value: 150,
+    showValue: true,
+    zones: [
+      { to: 50, variant: 'red' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+  {
+    id: 'value-with-scale',
+    label: 'Value with scale',
+    value: 75,
+    showValue: true,
+    ticks: [30, 50],
+    formatValue: value => `${value} %`,
+    zones: [
+      { to: 30, variant: 'red' },
+      { to: 50, variant: 'grey' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+];
+
 function renderExamples(examples: Example[]) {
   return (
     <div className="flex w-56 flex-col gap-4">
@@ -158,6 +194,7 @@ const zonesOf = (meter: HTMLElement) =>
 const markerOf = (meter: HTMLElement) => meter.querySelector<HTMLElement>('[data-slot="threshold-bar-marker"]');
 const outOfScaleOf = (meter: HTMLElement) =>
   meter.querySelector<SVGElement>('[data-slot="threshold-bar-out-of-scale"]');
+const valueOf = (meter: HTMLElement) => meter.querySelector<HTMLElement>('[data-slot="threshold-bar-value"]');
 
 export const Default: Story = {
   render: () => (
@@ -170,6 +207,9 @@ export const Default: Story = {
       </StorySection>
       <StorySection title="With scale" description="Min and max under the bar, and optional ticks.">
         {renderExamples(SCALE_EXAMPLES)}
+      </StorySection>
+      <StorySection title="With value" description="The measured value above the marker.">
+        {renderExamples(VALUE_EXAMPLES)}
       </StorySection>
     </StoryShowcase>
   ),
@@ -249,5 +289,26 @@ export const Default: Story = {
       ['50', '50%'],
       ['75', '75%'],
     ]);
+
+    // The value is off by default; shown, it is centered on the marker, even at the edges
+    await expect(valueOf(redEmerald)).toBeNull();
+
+    const normalValue = valueOf(meter('Normal value'))!;
+    await expect(normalValue).toHaveTextContent('72');
+    await expect(normalValue.style.left).toBe('72%');
+    await expect(normalValue).toHaveClass('-translate-x-1/2');
+    await expect(normalValue.parentElement).toHaveAttribute('aria-hidden', 'true');
+
+    const aboveScale = meter('Value above the scale');
+    const aboveScaleValue = valueOf(aboveScale)!;
+    await expect(aboveScaleValue).toHaveTextContent('150');
+    await expect(aboveScaleValue.style.left).toBe('100%');
+    await expect(aboveScaleValue).toHaveClass('-translate-x-1/2');
+    await expect(outOfScaleOf(aboveScale)?.style.left).toBe('100%');
+
+    const valueWithScale = meter('Value with scale');
+    await expect(valueOf(valueWithScale)).toHaveTextContent('75 %');
+    await expect(valueOf(valueWithScale)?.style.left).toBe('75%');
+    await expect(valueWithScale.querySelector('[data-slot="threshold-bar-scale"]')).toHaveTextContent(/^0 %.*100 %$/);
   },
 };
