@@ -9,40 +9,40 @@ type Example = { id: string; label: string; value?: number; zones: ThresholdBarZ
 
 const EXAMPLES: Example[] = [
   {
-    id: 'red-green',
-    label: 'Red / green',
+    id: 'red-emerald',
+    label: 'Red / emerald',
     value: 80,
     zones: [
       { to: 50, variant: 'red' },
-      { to: 100, variant: 'green' },
+      { to: 100, variant: 'emerald' },
     ],
   },
   {
-    id: 'yellow-green',
-    label: 'Yellow / green',
+    id: 'amber-emerald',
+    label: 'Amber / emerald',
     value: 60,
     zones: [
-      { to: 50, variant: 'yellow' },
-      { to: 100, variant: 'green' },
+      { to: 50, variant: 'amber' },
+      { to: 100, variant: 'emerald' },
     ],
   },
   {
-    id: 'green-yellow',
-    label: 'Green / yellow (lower is better)',
+    id: 'emerald-amber',
+    label: 'Emerald / amber (lower is better)',
     value: 25,
     zones: [
-      { to: 63, variant: 'green' },
-      { to: 100, variant: 'yellow' },
+      { to: 63, variant: 'emerald' },
+      { to: 100, variant: 'amber' },
     ],
   },
   {
-    id: 'red-neutral-green',
-    label: 'Red / neutral / green',
+    id: 'red-grey-emerald',
+    label: 'Red / grey / emerald',
     value: 75,
     zones: [
       { to: 30, variant: 'red' },
-      { to: 50, variant: 'neutral' },
-      { to: 100, variant: 'green' },
+      { to: 50, variant: 'grey' },
+      { to: 100, variant: 'emerald' },
     ],
   },
   {
@@ -51,7 +51,7 @@ const EXAMPLES: Example[] = [
     value: 150,
     zones: [
       { to: 50, variant: 'red' },
-      { to: 100, variant: 'green' },
+      { to: 100, variant: 'emerald' },
     ],
   },
   {
@@ -59,7 +59,7 @@ const EXAMPLES: Example[] = [
     label: 'No value',
     zones: [
       { to: 50, variant: 'red' },
-      { to: 100, variant: 'green' },
+      { to: 100, variant: 'emerald' },
     ],
   },
   {
@@ -67,7 +67,7 @@ const EXAMPLES: Example[] = [
     label: 'Unsorted and incomplete zones',
     value: 40,
     zones: [
-      { to: 70, variant: 'green' },
+      { to: 70, variant: 'emerald' },
       { to: 20, variant: 'red' },
     ],
   },
@@ -108,26 +108,26 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const meter = (name: string) => canvas.getByRole('meter', { name });
 
-    const redGreen = meter('Red / green');
-    await expect(zonesOf(redGreen)).toEqual([
+    const redEmerald = meter('Red / emerald');
+    await expect(zonesOf(redEmerald)).toEqual([
       ['red', '50%'],
-      ['green', '50%'],
+      ['emerald', '50%'],
     ]);
-    await expect(redGreen).toHaveAttribute('aria-valuemin', '0');
-    await expect(redGreen).toHaveAttribute('aria-valuemax', '100');
-    await expect(redGreen).toHaveAttribute('aria-valuenow', '80');
-    await expect(markerOf(redGreen)?.style.left).toBe('80%');
+    await expect(redEmerald).toHaveAttribute('aria-valuemin', '0');
+    await expect(redEmerald).toHaveAttribute('aria-valuemax', '100');
+    await expect(redEmerald).toHaveAttribute('aria-valuenow', '80');
+    await expect(markerOf(redEmerald)?.style.left).toBe('80%');
 
-    await expect(zonesOf(meter('Green / yellow (lower is better)'))).toEqual([
-      ['green', '63%'],
-      ['yellow', '37%'],
+    await expect(zonesOf(meter('Emerald / amber (lower is better)'))).toEqual([
+      ['emerald', '63%'],
+      ['amber', '37%'],
     ]);
 
-    const threeZones = meter('Red / neutral / green');
+    const threeZones = meter('Red / grey / emerald');
     await expect(zonesOf(threeZones)).toEqual([
       ['red', '30%'],
-      ['neutral', '20%'],
-      ['green', '50%'],
+      ['grey', '20%'],
+      ['emerald', '50%'],
     ]);
     await expect(markerOf(threeZones)?.style.left).toBe('75%');
 
@@ -144,8 +144,8 @@ export const Default: Story = {
 
     await expect(zonesOf(meter('Unsorted and incomplete zones'))).toEqual([
       ['red', '20%'],
-      ['green', '50%'],
-      ['neutral', '30%'],
+      ['emerald', '50%'],
+      ['grey', '30%'],
     ]);
   },
 };

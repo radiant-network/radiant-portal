@@ -1,18 +1,9 @@
 import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/components/lib/utils';
 
-export type ThresholdBarVariant =
-  | 'amber'
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'lime'
-  | 'green'
-  | 'cyan'
-  | 'blue'
-  | 'violet'
-  | 'fuchsia'
-  | 'neutral';
+export const THRESHOLD_BAR_VARIANTS = ['red', 'amber', 'emerald', 'blue', 'fuchsia', 'grey'] as const;
+
+export type ThresholdBarVariant = (typeof THRESHOLD_BAR_VARIANTS)[number];
 
 export type ThresholdBarZone = { to: number; variant: ThresholdBarVariant };
 
@@ -28,24 +19,19 @@ export type ThresholdBarProps = {
 };
 
 const ZONE_CLASSES: Record<ThresholdBarVariant, string> = {
-  amber: 'bg-amber/50',
-  red: 'bg-red/50',
-  orange: 'bg-orange/50',
-  yellow: 'bg-yellow/50',
-  lime: 'bg-lime/50',
-  green: 'bg-green/50',
-  cyan: 'bg-cyan/50',
-  blue: 'bg-blue/50',
-  violet: 'bg-violet/50',
-  fuchsia: 'bg-fuchsia/50',
-  neutral: 'bg-neutral/50',
+  red: 'bg-threshold-red/80',
+  amber: 'bg-threshold-amber/80',
+  emerald: 'bg-threshold-emerald/80',
+  blue: 'bg-threshold-blue/80',
+  fuchsia: 'bg-threshold-fuchsia/80',
+  grey: 'bg-threshold-grey/80',
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
  * Turns the zones into consecutive segments from min to max: sorted by `to`, clamped to the scale,
- * empty ones skipped, and the space left after the last one filled in neutral.
+ * empty ones skipped, and the space left after the last one filled in grey.
  */
 export function getThresholdBarSegments(zones: ThresholdBarZone[], min: number, max: number): ThresholdBarSegment[] {
   const segments: ThresholdBarSegment[] = [];
@@ -57,7 +43,7 @@ export function getThresholdBarSegments(zones: ThresholdBarZone[], min: number, 
       from = end;
     }
   }
-  if (from < max) segments.push({ from, to: max, variant: 'neutral' });
+  if (from < max) segments.push({ from, to: max, variant: 'grey' });
   return segments;
 }
 
