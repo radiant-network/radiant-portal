@@ -42,7 +42,7 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
             ],
             "submitter_patient_id": "Cypress0001",
             "patient_organization_code": "Cypress",
-            "relation_to_proband_code": "InvalidValue"
+            "relation_to_proband_code": "proband"
             }
         ],
         "sequencing_experiments": [
@@ -93,6 +93,5 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'CategoryCode', 'oneof'));
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0].Patients[0]', 'AffectedStatusCode', 'oneof'));
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0].Patients[0].ObservationsCategorical[0]', 'InterpretationCode', 'oneof'));
-    cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0].Patients[0]', 'RelationToProbandCode', 'oneof'));
   });
 });

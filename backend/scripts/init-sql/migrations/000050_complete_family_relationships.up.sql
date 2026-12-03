@@ -1,4 +1,4 @@
--- Codes are stored as the QLIN bridge sends them, typo 'daugther' included.
+-- HL7 v3 RoleCode (FamilyMember) codes in lower case; matmem, patmem and other have no HL7 equivalent.
 INSERT INTO public.family_relationship (code, name_en) VALUES
     ('mgrmth', 'Maternal Grandmother'),
     ('mgrfth', 'Maternal Grandfather'),
@@ -22,11 +22,19 @@ INSERT INTO public.family_relationship (code, name_en) VALUES
     ('niece', 'Niece'),
     ('child', 'Child'),
     ('sonc', 'Son'),
-    ('daugther', 'Daughter'),
-    ('grandson', 'Grandson'),
-    ('granddaughter', 'Granddaughter'),
+    ('dauc', 'Daughter'),
+    ('grndson', 'Grandson'),
+    ('grnddau', 'Granddaughter'),
     ('other', 'Other')
 ON CONFLICT (code) DO NOTHING;
+
+ALTER TABLE public.family_relationship
+    ADD COLUMN allowed_as_relation_to_proband BOOLEAN NOT NULL DEFAULT false;
+
+-- The ETL builds the pedigree and the QC samplesheet from these roles only: teach it a role before allowing it.
+UPDATE public.family_relationship
+SET allowed_as_relation_to_proband = true
+WHERE code IN ('proband', 'mother', 'father', 'brother', 'sister', 'sibling');
 
 -- Older family histories may hold an English label ('maternal grandmother') or a miscased code: store the code.
 UPDATE public.family_history fh
