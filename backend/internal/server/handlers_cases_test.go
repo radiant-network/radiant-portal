@@ -126,6 +126,9 @@ func (m *MockRepository) GetCasesFilters(ctx context.Context) (*types.CaseFilter
 }
 
 func (m *MockRepository) GetCaseEntity(ctx context.Context, caseId int) (*types.CaseEntity, error) {
+	if caseId == 999999999 {
+		return nil, nil
+	}
 	return &types.CaseEntity{
 		CaseID:              1,
 		AnalysisCatalogCode: "WGA",
@@ -528,6 +531,20 @@ func Test_CaseEntityHandler_IGVRepositoryError(t *testing.T) {
 	router.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func Test_CaseEntityHandler_UnknownCase_NotFound(t *testing.T) {
+	repo := &MockRepository{}
+
+	router := gin.Default()
+	router.GET("/:tenant/cases/:case_id", CaseEntityHandler(repo, &MockIGVRepository{}, repo))
+
+	req, _ := http.NewRequest("GET", "/radiant/cases/999999999", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusNotFound, w.Code)
+	assert.JSONEq(t, `{"status":404,"message":"case not found"}`, w.Body.String())
 }
 
 func Test_CaseEntityDocumentsSearchHandler(t *testing.T) {

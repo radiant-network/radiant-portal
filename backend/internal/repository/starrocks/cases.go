@@ -2,6 +2,7 @@ package starrocks
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
@@ -216,6 +217,9 @@ func (r *CasesRepository) GetCaseEntity(ctx context.Context, caseId int) (*CaseE
 	if err != nil {
 		return nil, fmt.Errorf("error fetching case level data: %w", err)
 	}
+	if caseEntity == nil {
+		return nil, nil
+	}
 
 	sequencingExperiments, err := r.retrieveCaseSequencingExperiments(ctx, caseId)
 	if err != nil {
@@ -298,7 +302,10 @@ func (r *CasesRepository) retrieveCaseLevelData(ctx context.Context, caseId int)
 	txCase = r.joiner.CaseWithProject(txCase)
 	txCase = txCase.Select("c.id as case_id, c.proband_id, c.case_type_code as case_type_code, ca.code as analysis_catalog_code, " + types.LocalizedName(ctx, types.AnalysisCatalogTable.Alias) + " as analysis_catalog_name, c.created_on, c.updated_on, c.note, c.diagnosis_hypothesis, c.case_category_code, case_cat.name_en as case_category_name, mondo.id as primary_condition_id, mondo.name as primary_condition_name, lab.code as diagnosis_lab_code, lab.name as diagnosis_lab_name, c.status_code, order_org.code as ordering_organization_code, order_org.name as ordering_organization_name, c.priority_code, c.ordering_physician as prescriber, prj.code as project_code, prj.name as project_name, panel.code as panel_code, " + types.LocalizedName(ctx, types.PanelTable.Alias) + " as panel_name")
 	txCase = txCase.Where("c.id = ?", caseId)
-	if err := txCase.Find(&caseEntity).Error; err != nil {
+	if err := txCase.Take(&caseEntity).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("error fetching case entity: %w", err)
 	}
 
