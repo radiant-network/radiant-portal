@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import ThresholdBar, { type ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
 
-import { StoryLabel, StorySection } from '../story-section';
+import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
 type Example = { id: string; label: string; value?: number; zones: ThresholdBarZone[] };
 
@@ -55,6 +55,15 @@ const EXAMPLES: Example[] = [
     ],
   },
   {
+    id: 'below-scale',
+    label: 'Value below scale (-20 on 0–100)',
+    value: -20,
+    zones: [
+      { to: 50, variant: 'red' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
+  {
     id: 'no-value',
     label: 'No value',
     zones: [
@@ -73,6 +82,22 @@ const EXAMPLES: Example[] = [
   },
 ];
 
+// The examples from this index on are the edge cases, shown in their own column
+const EDGE_CASES_START = 4;
+
+function renderExamples(examples: Example[]) {
+  return (
+    <div className="flex w-56 flex-col gap-4">
+      {examples.map(({ id, label, value, zones }) => (
+        <div key={id} className="flex flex-col gap-1">
+          <StoryLabel>{label}</StoryLabel>
+          <ThresholdBar label={label} value={value} zones={zones} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const meta = {
   title: 'Components/Threshold Bar',
   component: ThresholdBar,
@@ -90,19 +115,19 @@ const zonesOf = (meter: HTMLElement) =>
     zone.style.width,
   ]);
 const markerOf = (meter: HTMLElement) => meter.querySelector<HTMLElement>('[data-slot="threshold-bar-marker"]');
+const outOfScaleOf = (meter: HTMLElement) =>
+  meter.querySelector<SVGElement>('[data-slot="threshold-bar-out-of-scale"]');
 
 export const Default: Story = {
   render: () => (
-    <StorySection title="Threshold bar" description="Zones split by thresholds, and a marker at the measured value.">
-      <div className="flex w-56 flex-col gap-4">
-        {EXAMPLES.map(({ id, label, value, zones }) => (
-          <div key={id} className="flex flex-col gap-1">
-            <StoryLabel>{label}</StoryLabel>
-            <ThresholdBar label={label} value={value} zones={zones} />
-          </div>
-        ))}
-      </div>
-    </StorySection>
+    <StoryShowcase direction="row">
+      <StorySection title="Threshold bar" description="Zones split by thresholds, and a marker at the measured value.">
+        {renderExamples(EXAMPLES.slice(0, EDGE_CASES_START))}
+      </StorySection>
+      <StorySection title="Edge cases" description="Out of scale, no value, imperfect zones.">
+        {renderExamples(EXAMPLES.slice(EDGE_CASES_START))}
+      </StorySection>
+    </StoryShowcase>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -116,7 +141,9 @@ export const Default: Story = {
     await expect(redEmerald).toHaveAttribute('aria-valuemin', '0');
     await expect(redEmerald).toHaveAttribute('aria-valuemax', '100');
     await expect(redEmerald).toHaveAttribute('aria-valuenow', '80');
+    await expect(redEmerald).not.toHaveAttribute('aria-valuetext');
     await expect(markerOf(redEmerald)?.style.left).toBe('80%');
+    await expect(outOfScaleOf(redEmerald)).toBeNull();
 
     await expect(zonesOf(meter('Emerald / amber (lower is better)'))).toEqual([
       ['emerald', '63%'],
@@ -131,10 +158,18 @@ export const Default: Story = {
     ]);
     await expect(markerOf(threeZones)?.style.left).toBe('75%');
 
-    // A value out of scale sits at the edge
+    // A value out of scale sits at the edge, flagged by a triangle and its real value
     const outOfScale = meter('Value out of scale (150 on 0–100)');
     await expect(outOfScale).toHaveAttribute('aria-valuenow', '100');
+    await expect(outOfScale).toHaveAttribute('aria-valuetext', '150, above the scale');
     await expect(markerOf(outOfScale)?.style.left).toBe('100%');
+    await expect(outOfScaleOf(outOfScale)?.style.left).toBe('100%');
+
+    const belowScale = meter('Value below scale (-20 on 0–100)');
+    await expect(belowScale).toHaveAttribute('aria-valuenow', '0');
+    await expect(belowScale).toHaveAttribute('aria-valuetext', '-20, below the scale');
+    await expect(markerOf(belowScale)?.style.left).toBe('0%');
+    await expect(outOfScaleOf(belowScale)?.style.left).toBe('0%');
 
     // Without a value, the bar is a labelled image: a meter requires a value
     const noValue = canvas.getByRole('img', { name: 'No value: no value' });

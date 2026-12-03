@@ -194,6 +194,8 @@
       "loading": "Loading"
     },
     "threshold_bar": {
+      "above_scale": "{{value}}, above the scale",
+      "below_scale": "{{value}}, below the scale",
       "no_value": "{{label}}: no value"
     },
     "timeline": {

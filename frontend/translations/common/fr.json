@@ -194,6 +194,8 @@
       "loading": "Chargement en cours"
     },
     "threshold_bar": {
+      "above_scale": "{{value}}, au-dessus de l'échelle",
+      "below_scale": "{{value}}, en dessous de l'échelle",
       "no_value": "{{label}} : aucune valeur"
     },
     "timeline": {
