@@ -62,8 +62,6 @@ function createRandom(seed: number) {
   };
 }
 
-const random = createRandom(42);
-
 function round1(value: number) {
   return Math.round(value * 10) / 10;
 }
@@ -81,15 +79,38 @@ const PROFILES: Profile[] = [
   { meanMin: 0, meanRange: 4, startMin: 0, startRange: 8, decay: 0.012 },
 ];
 
-function buildGene(gene: string, index: number): GeneCoverage {
-  const profile = PROFILES[index % PROFILES.length];
-  const size = Math.round(250 + random() * 9000);
-  const mean = round1(profile.meanMin + random() * profile.meanRange);
-  const start = profile.startMin + random() * profile.startRange;
-  const pct = DEPTHS.map(depth =>
-    round1(Math.max(0, Math.min(100, start * Math.exp(-profile.decay * depth * (150 / Math.max(mean, 1)))))),
-  );
-  return { gene, size, mean, pct };
+function buildGenes(seed: number, profileOffset: number): GeneCoverage[] {
+  const random = createRandom(seed);
+  return GENE_NAMES.map((gene, index) => {
+    const profile = PROFILES[(index + profileOffset) % PROFILES.length];
+    const size = Math.round(250 + random() * 9000);
+    const mean = round1(profile.meanMin + random() * profile.meanRange);
+    const start = profile.startMin + random() * profile.startRange;
+    const pct = DEPTHS.map(depth =>
+      round1(Math.max(0, Math.min(100, start * Math.exp(-profile.decay * depth * (150 / Math.max(mean, 1)))))),
+    );
+    return { gene, size, mean, pct };
+  });
 }
 
-export const geneCoverageMock: GeneCoverage[] = GENE_NAMES.map(buildGene);
+export type MockSample = { id: string; label: string; genes: GeneCoverage[] };
+
+export const SAMPLES: MockSample[] = [
+  { id: 'DM189234', label: 'Proband (DM189234)', genes: buildGenes(42, 0) },
+  { id: 'DM189235', label: 'Mother (DM189235)', genes: buildGenes(7, 2) },
+  { id: 'DM189236', label: 'Father (DM189236)', genes: buildGenes(13, 4) },
+];
+
+export type MockPanel = { id: string; name: string; genes: string[] };
+
+// Some panel genes are not in the samples, to show N (in the sample) / M (in the panel).
+export const PANELS: MockPanel[] = [
+  {
+    id: 'hereditary-cancer',
+    name: 'Hereditary cancer',
+    genes: ['BRCA1', 'BRCA2', 'TP53', 'NF1', 'TSC1', 'TSC2', 'PALB2', 'CHEK2'],
+  },
+  { id: 'cardiomyopathy', name: 'Cardiomyopathy', genes: ['MYH7', 'MYBPC3', 'LMNA', 'TTN', 'KCNQ1', 'KCNH2', 'SCN5A'] },
+  { id: 'epilepsy', name: 'Epilepsy', genes: ['SCN1A', 'STXBP1', 'SYNGAP1', 'ARID1B', 'KCNQ2', 'CDKL5'] },
+  { id: 'hearing-loss', name: 'Hearing loss', genes: ['GJB2', 'OTOF', 'MYO7A'] },
+];

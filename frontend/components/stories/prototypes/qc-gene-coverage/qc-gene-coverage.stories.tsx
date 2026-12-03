@@ -1,24 +1,29 @@
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { RowSelectionState } from '@tanstack/react-table';
+import { DownloadIcon, UploadIcon } from 'lucide-react';
 
 import DataTable, {
   createAppColumnHelper,
   createColumnSettings,
   type TableColumnDef,
 } from '@/components/base/data-table/data-table';
+import TableSelectionSummary from '@/components/base/data-table/data-table-selection-summary';
 import DistributionBar, {
   type DistributionBarColor,
   type DistributionBarItem,
 } from '@/components/base/distribution-bar/distribution-bar';
 import DistributionFilter from '@/components/base/distribution-bar/distribution-filter';
+import AnchorLink from '@/components/base/navigation/anchor-link';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
+import { Input } from '@/components/base/shadcn/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
 import { cn } from '@/components/lib/utils';
 
-import { geneCoverageMock } from './qc-gene-coverage-mock';
+import { type MockPanel, PANELS, SAMPLES } from './qc-gene-coverage-mock';
 import {
   type CoverageCriteria,
   type CoverageStatus,
@@ -29,11 +34,11 @@ import {
   type GeneCoverage,
   getCellTone,
   getStatus,
+  getWeightedMeanCoverage,
   pctAt,
   sortWorstFirst,
 } from './qc-gene-coverage-rules';
 
-// Minimal config: the data table only needs a provider, not real apps.
 // Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
 const TONE_CLASSES: Record<CoverageStatus, string> = {
   pass: 'bg-badge-green text-badge-green-foreground',
@@ -53,6 +58,11 @@ const STATUS_BADGES: Record<CoverageStatus, { label: string; variant: 'green' | 
   fail: { label: 'Fail', variant: 'red' },
   unmappable: { label: 'Unmappable', variant: 'neutral' },
 };
+
+const ALL_GENES = 'all';
+
+// Prototype links: the real targets come with the integration.
+const OPEN_IN_LINKS = ['SNV', 'CNV', 'IGV'];
 
 const columnHelper = createAppColumnHelper<GeneCoverage>();
 
@@ -104,6 +114,23 @@ function getColumns(criteria: CoverageCriteria, showAllDepths: boolean) {
         },
       });
     }),
+    columnHelper.accessor(row => row.gene, {
+      id: 'open_in',
+      header: 'Open in',
+      cell: info => (
+        <span className="flex items-center gap-1">
+          {OPEN_IN_LINKS.map((link, index) => (
+            <span key={link} className="flex items-center gap-1">
+              {index > 0 && <span aria-hidden>·</span>}
+              <AnchorLink href={`#${link.toLowerCase()}-${info.getValue()}`} variant="secondary" size="sm">
+                {link}
+              </AnchorLink>
+            </span>
+          ))}
+        </span>
+      ),
+      enableSorting: false,
+    }),
   ] as TableColumnDef<GeneCoverage, any>[];
 }
 
@@ -113,6 +140,7 @@ const defaultColumnSettings = createColumnSettings([
   { id: 'size', visible: true, label: 'Size (bp)' },
   { id: 'mean', visible: true, label: 'Mean cov.' },
   ...DEPTHS.map(depth => ({ id: `pct_${depth}`, visible: true, label: `% ≥ ${depth}x` })),
+  { id: 'open_in', visible: true, label: 'Open in' },
 ]);
 
 // Bar and legend order: best to worst, unmappable last.
@@ -132,74 +160,162 @@ function getDistributionItems(genes: GeneCoverage[], criteria: CoverageCriteria)
   }));
 }
 
+/** Panel and gene search narrow the genes; the uploaded list will combine with them the same way. */
+function filterGenes(genes: GeneCoverage[], panel: MockPanel | undefined, search: string) {
+  const query = search.trim().toLowerCase();
+  return genes.filter(gene => (!panel || panel.genes.includes(gene.gene)) && gene.gene.toLowerCase().includes(query));
+}
+
+function getPanelLabel(panel: MockPanel, sampleGenes: GeneCoverage[]) {
+  const inSample = panel.genes.filter(symbol => sampleGenes.some(gene => gene.gene === symbol)).length;
+  return `${panel.name} (${inSample}/${panel.genes.length})`;
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 function GeneCoveragePrototype() {
+  const [sampleId, setSampleId] = useState(SAMPLES[0].id);
+  const [geneSearch, setGeneSearch] = useState('');
+  const [panelId, setPanelId] = useState(ALL_GENES);
   const [depth, setDepth] = useState<number>(DEFAULT_DEPTH);
   const [cutoff, setCutoff] = useState<number>(DEFAULT_CUTOFF);
   const [showAllDepths, setShowAllDepths] = useState(false);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
+  const sample = SAMPLES.find(({ id }) => id === sampleId) ?? SAMPLES[0];
+  const panel = PANELS.find(({ id }) => id === panelId);
   const criteria = useMemo(() => ({ depth, cutoff }), [depth, cutoff]);
   const columns = useMemo(() => getColumns(criteria, showAllDepths), [criteria, showAllDepths]);
+  // The distribution follows every filter except the status pills, which only filter the table
+  const scopedGenes = useMemo(() => filterGenes(sample.genes, panel, geneSearch), [sample, panel, geneSearch]);
   const data = useMemo(
     () =>
-      sortWorstFirst(geneCoverageMock, criteria).filter(
+      sortWorstFirst(scopedGenes, criteria).filter(
         gene => selectedStatuses.length === 0 || selectedStatuses.includes(getStatus(gene, criteria)),
       ),
-    [criteria, selectedStatuses],
+    [scopedGenes, criteria, selectedStatuses],
   );
-  const distributionItems = useMemo(() => getDistributionItems(geneCoverageMock, criteria), [criteria]);
+  const distributionItems = useMemo(() => getDistributionItems(scopedGenes, criteria), [scopedGenes, criteria]);
+  const selectedGenes = sample.genes.filter(gene => rowSelection[gene.gene]);
   const cutoffLabel = cutoff === 100 ? '100%' : `≥ ${cutoff}%`;
+  const isLabDefault = depth === DEFAULT_DEPTH && cutoff === DEFAULT_CUTOFF;
+
+  const handleSampleChange = (value: string) => {
+    setSampleId(value);
+    setRowSelection({});
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <style>{SELECTED_DEPTH_FRAME_CSS}</style>
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-4">
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Minimum depth</span>
-            <Select value={String(depth)} onValueChange={value => setDepth(Number(value))}>
-              <SelectTrigger className="w-40" aria-label="Minimum depth">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DEPTHS.map(option => (
-                  <SelectItem key={option} value={String(option)}>
-                    {option}x
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <Field label="Sample">
+              <Select value={sampleId} onValueChange={handleSampleChange}>
+                <SelectTrigger className="w-56" aria-label="Sample">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SAMPLES.map(option => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Gene">
+              <Input
+                className="w-56"
+                aria-label="Gene"
+                placeholder="Search by gene"
+                value={geneSearch}
+                onChange={event => setGeneSearch(event.target.value)}
+              />
+            </Field>
+            <Field label="Panel">
+              <Select value={panelId} onValueChange={setPanelId}>
+                <SelectTrigger className="w-64" aria-label="Panel">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_GENES}>All genes of the analysis</SelectItem>
+                  {PANELS.map(option => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {getPanelLabel(option, sample.genes)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Button variant="outline" disabled>
+              <UploadIcon />
+              Upload a gene list
+            </Button>
           </div>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Bases at this depth</span>
-            <Select value={String(cutoff)} onValueChange={value => setCutoff(Number(value))}>
-              <SelectTrigger className="w-40" aria-label="Bases at this depth">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CUTOFFS.map(option => (
-                  <SelectItem key={option} value={String(option)}>
-                    {option === 100 ? '100%' : `≥ ${option}%`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col gap-3 border-t pt-4">
+            <span className="text-xs font-semibold uppercase text-muted-foreground">Coverage criteria</span>
+            <div className="flex flex-wrap items-end gap-4">
+              <Field label="Minimum depth">
+                <Select value={String(depth)} onValueChange={value => setDepth(Number(value))}>
+                  <SelectTrigger className="w-40" aria-label="Minimum depth">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DEPTHS.map(option => (
+                      <SelectItem key={option} value={String(option)}>
+                        {option}x
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field label="Bases at this depth">
+                <Select value={String(cutoff)} onValueChange={value => setCutoff(Number(value))}>
+                  <SelectTrigger className="w-40" aria-label="Bases at this depth">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CUTOFFS.map(option => (
+                      <SelectItem key={option} value={String(option)}>
+                        {option === 100 ? '100%' : `≥ ${option}%`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              {!isLabDefault && (
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    setDepth(DEFAULT_DEPTH);
+                    setCutoff(DEFAULT_CUTOFF);
+                  }}
+                >
+                  Reset to default (15x on 100%)
+                </Button>
+              )}
+            </div>
           </div>
-          <Button
-            variant="link"
-            onClick={() => {
-              setDepth(DEFAULT_DEPTH);
-              setCutoff(DEFAULT_CUTOFF);
-            }}
-          >
-            Reset to lab default (15x on 100%)
-          </Button>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>{`${geneCoverageMock.length} genes · ${depth}x on ${cutoffLabel} of bases`}</CardTitle>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <CardTitle>{`${scopedGenes.length} genes · ${depth}x on ${cutoffLabel} of bases`}</CardTitle>
+          <span className="text-sm text-muted-foreground">
+            {`${sample.label} · weighted mean coverage `}
+            <span className="font-semibold text-foreground">{`${getWeightedMeanCoverage(scopedGenes).toFixed(0)}x`}</span>
+          </span>
         </CardHeader>
         <CardContent className="flex flex-col gap-2.5">
           <DistributionBar items={distributionItems} />
@@ -215,13 +331,19 @@ function GeneCoveragePrototype() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>{`${data.length} Genes`}</CardTitle>
-          <Button variant="outline" onClick={() => setShowAllDepths(!showAllDepths)}>
-            {showAllDepths ? 'Hide other depths' : 'Show all depths'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setShowAllDepths(!showAllDepths)}>
+              {showAllDepths ? 'Hide other depths' : 'Show all depths'}
+            </Button>
+            <Button variant="outline" disabled>
+              <DownloadIcon />
+              Export (CSV)
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <DataTable
-            key={`${depth}-${cutoff}-${showAllDepths}-${selectedStatuses.join()}`}
+            key={`${sampleId}-${panelId}-${geneSearch}-${depth}-${cutoff}-${showAllDepths}-${selectedStatuses.join()}`}
             id="qc-gene-coverage-prototype"
             columns={columns}
             defaultColumnSettings={defaultColumnSettings}
@@ -230,6 +352,13 @@ function GeneCoveragePrototype() {
             loadingStates={{ total: false, list: false }}
             pagination={{ type: 'locale', state: { pageIndex: 0, pageSize: 10 } }}
             enableColumnOrdering={false}
+            enableRowSelectionColumn
+            rowSelection={rowSelection}
+            onRowSelectionChange={setRowSelection}
+            getRowId={row => row.gene}
+            selectionSummary={
+              selectedGenes.length > 0 ? <TableSelectionSummary count={selectedGenes.length} /> : undefined
+            }
           />
         </CardContent>
       </Card>
