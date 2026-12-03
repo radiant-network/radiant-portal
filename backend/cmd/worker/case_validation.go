@@ -347,14 +347,15 @@ func (r *CaseValidationRecord) fetchPatientCodes(ctx context.Context) error {
 		return fmt.Errorf("error retrieving family relationship codes: %w", err)
 	}
 	// A family history entry is about a relative, never the proband or a fetus.
-	// DeleteFunc works in place, hence the clone.
-	r.FamilyMemberCodes = slices.DeleteFunc(slices.Clone(familyRelationshipCodes), func(code string) bool {
+	r.FamilyMemberCodes = slices.DeleteFunc(familyRelationshipCodes, func(code string) bool {
 		return code == RelationshipProbandCode || code == RelationshipFetusCode
 	})
-	// "fetus" is set by persistFetuses, never submitted: a patient's relation_to_proband can't take it.
-	r.PatientRelationshipToProbandCodes = slices.DeleteFunc(familyRelationshipCodes, func(code string) bool {
-		return code == RelationshipFetusCode
-	})
+
+	relationToProbandCodes, err := r.Cache.GetRelationToProbandCodes(ctx)
+	if err != nil {
+		return fmt.Errorf("error retrieving relation to proband codes: %w", err)
+	}
+	r.PatientRelationshipToProbandCodes = relationToProbandCodes
 	return nil
 }
 

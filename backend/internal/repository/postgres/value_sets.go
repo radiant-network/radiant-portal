@@ -132,3 +132,17 @@ func (r *ValueSetsRepository) GetExamCodes(ctx context.Context, tenantCode strin
 	}
 	return codes, nil
 }
+
+func (r *ValueSetsRepository) GetRelationToProbandCodes(ctx context.Context) ([]string, error) {
+	var codes []string
+	err := r.db.WithContext(ctx).
+		Table(types.FamilyRelationshipTable.Name).
+		Select("code").
+		Where("allowed_as_relation_to_proband = ?", true).
+		Order("lower(code) asc").
+		Find(&codes).Error
+	if err != nil {
+		return nil, fmt.Errorf("error retrieving relation to proband codes: %w", err)
+	}
+	return codes, nil
+}

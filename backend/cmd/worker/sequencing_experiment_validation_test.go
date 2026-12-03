@@ -106,6 +106,10 @@ func (m *mockValueSetsDAO) GetExamCodes(_ context.Context, _ string) ([]string, 
 	return []string{"eeg", "emg", "other"}, nil
 }
 
+func (m *mockValueSetsDAO) GetRelationToProbandCodes(_ context.Context) ([]string, error) {
+	return nil, nil
+}
+
 func (m *mockValueSetsDAO) GetCodes(_ context.Context, vsType postgres.ValueSetType) ([]string, error) {
 	switch vsType {
 	case postgres.ValueSetExperimentalStrategy:

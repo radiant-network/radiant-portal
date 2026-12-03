@@ -1441,7 +1441,7 @@ export interface CasePatientBatch {
      * @type {string}
      * @memberof CasePatientBatch
      */
-    'relation_to_proband_code': CasePatientBatchRelationToProbandCodeEnum;
+    'relation_to_proband_code': string;
     /**
      * 
      * @type {string}
@@ -1457,16 +1457,6 @@ export const CasePatientBatchAffectedStatusCodeEnum = {
 } as const;
 
 export type CasePatientBatchAffectedStatusCodeEnum = typeof CasePatientBatchAffectedStatusCodeEnum[keyof typeof CasePatientBatchAffectedStatusCodeEnum];
-export const CasePatientBatchRelationToProbandCodeEnum = {
-    Mother: 'mother',
-    Father: 'father',
-    Brother: 'brother',
-    Sister: 'sister',
-    Sibling: 'sibling',
-    Proband: 'proband'
-} as const;
-
-export type CasePatientBatchRelationToProbandCodeEnum = typeof CasePatientBatchRelationToProbandCodeEnum[keyof typeof CasePatientBatchRelationToProbandCodeEnum];
 
 /**
  * Patient clinical information to display in Case Entity

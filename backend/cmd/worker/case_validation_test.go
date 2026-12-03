@@ -278,8 +278,9 @@ func (m *CaseValidationMockRepo) GetCodes(_ context.Context, setType postgres.Va
 // -----------------------------------------------------------------------------
 
 type CodesMockRepo struct {
-	GetCodesFunc     func(setType postgres.ValueSetType) ([]string, error)
-	GetExamCodesFunc func(tenantCode string) ([]string, error)
+	GetCodesFunc                  func(setType postgres.ValueSetType) ([]string, error)
+	GetExamCodesFunc              func(tenantCode string) ([]string, error)
+	GetRelationToProbandCodesFunc func() ([]string, error)
 }
 
 func (m *CodesMockRepo) GetExamCodes(_ context.Context, tenantCode string) ([]string, error) {
@@ -287,6 +288,13 @@ func (m *CodesMockRepo) GetExamCodes(_ context.Context, tenantCode string) ([]st
 		return m.GetExamCodesFunc(tenantCode)
 	}
 	return []string{"eeg", "emg", "other"}, nil
+}
+
+func (m *CodesMockRepo) GetRelationToProbandCodes(_ context.Context) ([]string, error) {
+	if m.GetRelationToProbandCodesFunc != nil {
+		return m.GetRelationToProbandCodesFunc()
+	}
+	return []string{"proband", "mother", "father", "sibling"}, nil
 }
 
 func (m *CodesMockRepo) GetCodes(_ context.Context, setType postgres.ValueSetType) ([]string, error) {

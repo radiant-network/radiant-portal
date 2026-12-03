@@ -64,7 +64,8 @@ type BatchValidationCache struct {
 	// Value Sets (Static Lookups)
 	ValueSets map[postgres.ValueSetType][]string
 	// ExamCodes is keyed by tenant: exam is the only value set scoped by (code, tenant_code).
-	ExamCodes map[string][]string
+	ExamCodes              map[string][]string
+	RelationToProbandCodes []string
 
 	// Referenced Entities (Indexed by their natural keys). Every natural key includes the
 	// tenant: none of these keys is unique across tenants, and the tenant is what the lookups
@@ -410,5 +411,19 @@ func (c *BatchValidationCache) GetExamCodes(ctx context.Context, tenantCode stri
 	}
 
 	c.ExamCodes[tenantCode] = codes
+	return getCopy(codes), nil
+}
+
+func (c *BatchValidationCache) GetRelationToProbandCodes(ctx context.Context) ([]string, error) {
+	if c.RelationToProbandCodes != nil {
+		return getCopy(c.RelationToProbandCodes), nil
+	}
+
+	codes, err := c.Context.ValueSetsRepo.GetRelationToProbandCodes(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("batch validation cache GetRelationToProbandCodes: %w", err)
+	}
+
+	c.RelationToProbandCodes = codes
 	return getCopy(codes), nil
 }

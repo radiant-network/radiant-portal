@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -58,13 +59,16 @@ func Test_fetchFetusCodes_LifeStatusCodesError(t *testing.T) {
 	assert.ErrorContains(t, err, "error retrieving life status codes")
 }
 
-func Test_fetchPatientCodes_ExcludesFetusRelationship(t *testing.T) {
+func Test_fetchPatientCodes_SplitsFamilyMemberAndRelationToProbandCodes(t *testing.T) {
 	mockRepo := &CodesMockRepo{
 		GetCodesFunc: func(setType postgres.ValueSetType) ([]string, error) {
 			if setType == postgres.ValueSetFamilyRelationship {
-				return []string{"proband", "mother", "father", "sibling", "fetus"}, nil
+				return []string{"proband", "mother", "father", "sibling", "fetus", "mgrmth"}, nil
 			}
 			return []string{"affected", "non_affected", "unknown"}, nil
+		},
+		GetRelationToProbandCodesFunc: func() ([]string, error) {
+			return []string{"proband", "mother", "father", "sibling"}, nil
 		},
 	}
 	mockContext := &batchval.BatchValidationContext{ValueSetsRepo: mockRepo}
@@ -74,7 +78,21 @@ func Test_fetchPatientCodes_ExcludesFetusRelationship(t *testing.T) {
 	err := record.fetchPatientCodes(t.Context())
 	assert.NoError(t, err)
 	assert.ElementsMatch(t, []string{"proband", "mother", "father", "sibling"}, record.PatientRelationshipToProbandCodes)
-	assert.ElementsMatch(t, []string{"mother", "father", "sibling"}, record.FamilyMemberCodes)
+	assert.ElementsMatch(t, []string{"mother", "father", "sibling", "mgrmth"}, record.FamilyMemberCodes)
+}
+
+func Test_fetchPatientCodes_RelationToProbandCodesError(t *testing.T) {
+	mockRepo := &CodesMockRepo{
+		GetRelationToProbandCodesFunc: func() ([]string, error) {
+			return nil, errors.New("db down")
+		},
+	}
+	mockContext := &batchval.BatchValidationContext{ValueSetsRepo: mockRepo}
+	record := CaseValidationRecord{BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Context: mockContext}}
+	record.Cache = batchval.NewBatchValidationCache(mockContext)
+
+	err := record.fetchPatientCodes(t.Context())
+	assert.ErrorContains(t, err, "error retrieving relation to proband codes")
 }
 
 func newFetusValidationRecord(fetuses []*types.CaseFetusBatch) *CaseValidationRecord {
