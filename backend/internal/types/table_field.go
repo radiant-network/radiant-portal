@@ -3,6 +3,8 @@ package types
 import (
 	"context"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 
 	"github.com/Goldziher/go-utils/sliceutils"
@@ -68,8 +70,7 @@ type Field struct {
 
 type ValueBuckets []ValueBucket
 
-// ValueBucket is the range Min..Max of an integer field, Max nil for no upper bound. Its Label is written into the SQL:
-// a code constant only.
+// ValueBucket is the range Min..Max of an integer field, Max nil for no upper bound.
 type ValueBucket struct {
 	Label string
 	Min   int
@@ -109,6 +110,37 @@ func (f *Field) bucket(label string) (ValueBucket, bool) {
 		}
 	}
 	return ValueBucket{}, false
+}
+
+// validateBucketValues refuses an in / not-in value of a bucketed field that is neither a label nor an integer: it
+// would match nothing, as a label with a typo does.
+func (f *Field) validateBucketValues(values []interface{}) error {
+	if len(f.buckets()) == 0 {
+		return nil
+	}
+	for _, v := range values {
+		if !f.isBucketLabelOrInteger(v) {
+			return fmt.Errorf("value %v must be one of %s or an integer: %s", v, strings.Join(f.BucketLabels(), ", "), f.GetAlias())
+		}
+	}
+	return nil
+}
+
+func (f *Field) isBucketLabelOrInteger(value interface{}) bool {
+	switch v := value.(type) {
+	case string:
+		if _, found := f.bucket(v); found {
+			return true
+		}
+		_, err := strconv.Atoi(v)
+		return err == nil
+	case float64:
+		return v == math.Trunc(v)
+	case int, int32, int64:
+		return true
+	default:
+		return false
+	}
 }
 
 func (f *Field) BucketSQL() (string, []interface{}) {

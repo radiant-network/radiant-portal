@@ -254,7 +254,7 @@ func validateLeaf(field Field, operator string, values []interface{}) error {
 	}
 	switch operator {
 	case "in", "not-in":
-		return nil
+		return field.validateBucketValues(values)
 	case "all":
 		if !field.IsArray {
 			return fmt.Errorf("operation all is only supported on an array field: %s", alias)

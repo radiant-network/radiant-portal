@@ -382,6 +382,24 @@ func Test_ToSQL_BucketField_InWithoutLabel_PlainIn(t *testing.T) {
 	assert.Equal(t, []interface{}{"1", "2"}, params)
 }
 
+func Test_SqonToFilter_BucketField_UnknownLabel_Error(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "in", Content: LeafContent{Field: "cn", Value: []interface{}{"0", "3–4"}}}
+
+	_, _, err := sqonToFilter(&sqon, []Field{copiesField}, nil)
+
+	assert.EqualError(t, err, "value 3–4 must be one of 0, 3-4, 9+ or an integer: cn")
+}
+
+func Test_SqonToFilter_BucketField_LabelsAndIntegers_NoError(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "not-in", Content: LeafContent{Field: "cn", Value: []interface{}{"3-4", "9+", "2", float64(5)}}}
+
+	_, _, err := sqonToFilter(&sqon, []Field{copiesField}, nil)
+
+	assert.NoError(t, err)
+}
+
 func Test_ToSQL_Return_Expected_Sql_Filter_With_Alias(t *testing.T) {
 	t.Parallel()
 	node := ComparisonNode{Operator: "in", Value: []interface{}{10, 20}, Field: Field{Name: "age", CanBeFiltered: true, Table: Table{Alias: "e"}}}
