@@ -11,7 +11,7 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import getItemPriority, { PRIORITY_ORDER } from '@/components/base/data-table/filters/options/option-priority';
-import getItemStatus from '@/components/base/data-table/filters/options/option-status';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
@@ -139,7 +139,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
         case 'status_code':
           return {
             ...baseOption,
-            options: sortOptions(getItemStatus(apiFilters[key] || [], t)),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'case_exploration.status')),
           };
         case 'case_type':
           return {
@@ -176,12 +176,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(
-              (apiFilters[key] || []).map(option => ({
-                ...option,
-                label: t(`${OPTION_TRANSLATION_PREFIXES[key]}.${option.key}`, option.label ?? option.key),
-              })),
-            ),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, OPTION_TRANSLATION_PREFIXES[key])),
           };
         default:
           return baseOption;
