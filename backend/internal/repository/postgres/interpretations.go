@@ -36,7 +36,7 @@ func addWhere(tx *gorm.DB, caseId string, sequencingId string, locusId string, t
 // mappers, could be moved to a separate file
 // strictCitations fails on a PubMed id the client cannot resolve; the report path reads with
 // strictCitations false and gets the id with an empty citation instead.
-func (r *InterpretationsRepository) mapToInterpretationCommonWith(_ context.Context, dao *types.InterpretationCommonDAO, strictCitations bool) (*types.InterpretationCommon, error) {
+func (r *InterpretationsRepository) mapToInterpretationCommonWith(ctx context.Context, dao *types.InterpretationCommonDAO, strictCitations bool) (*types.InterpretationCommon, error) {
 	pubmeds := utils.SplitRemoveEmptyString(dao.Pubmed, ",")
 	interpretation := &types.InterpretationCommon{
 		ID:             dao.ID,
@@ -61,7 +61,7 @@ func (r *InterpretationsRepository) mapToInterpretationCommonWith(_ context.Cont
 		}
 	}
 	for i, v := range pubmeds {
-		citation, _ := r.pubmedClient.GetCitationById(v)
+		citation, _ := r.pubmedClient.GetCitationById(ctx, v)
 		if citation == nil {
 			if strictCitations {
 				return nil, fmt.Errorf("pubmed citation not found: %s", v)
@@ -100,7 +100,7 @@ func (r *InterpretationsRepository) mapToInterpretationCommonDAO(ctx context.Con
 		TenantCode:    interpretation.TenantCode,
 	}
 	for _, v := range interpretation.Pubmed {
-		citation, _ := r.pubmedClient.GetCitationById(v.CitationID)
+		citation, _ := r.pubmedClient.GetCitationById(ctx, v.CitationID)
 		if citation == nil {
 			return nil, fmt.Errorf("pubmed citation not found: %s", v.CitationID)
 		}

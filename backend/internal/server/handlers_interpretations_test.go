@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func (m *MockRepository) GetCitationById(id string) (*types.PubmedCitation, error) {
+func (m *MockRepository) GetCitationById(_ context.Context, id string) (*types.PubmedCitation, error) {
 	if id == "1" {
 		return &types.PubmedCitation{
 			ID: "1",

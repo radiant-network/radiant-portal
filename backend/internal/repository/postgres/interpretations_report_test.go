@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"database/sql"
 	"strconv"
 	"testing"
@@ -15,7 +16,7 @@ import (
 // partialPubmedClient resolves id 1 only: id 2 is unknown to PubMed, like a retracted or mistyped id.
 type partialPubmedClient struct{}
 
-func (m *partialPubmedClient) GetCitationById(id string) (*types.PubmedCitation, error) {
+func (m *partialPubmedClient) GetCitationById(_ context.Context, id string) (*types.PubmedCitation, error) {
 	if id == "1" {
 		return &types.PubmedCitation{ID: id, Nlm: types.PubmedCitationDetails{Format: "citation_1"}}, nil
 	}
