@@ -18,6 +18,14 @@ type annotationQuery interface {
 	WithInterpretation() bool
 }
 
+// occurrenceNoteJoin left joins, as noteAlias, the non-deleted notes of one case and sequencing, at most
+// one row per occurrence. Filtering case and sequencing inside the subquery keeps the JDBC scan of
+// occurrence_note to those notes, whatever the optimizer does with the ON clause.
+func occurrenceNoteJoin(ctx context.Context, noteAlias string, occurrenceAlias string, occurrenceIdColumn string, caseId int, seqId int) (string, []any) {
+	return fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, task_id FROM %s WHERE deleted = false AND case_id = ? AND seq_id = ?) %s ON %s.occurrence_id = %s.%s AND %s.task_id = %s.task_id",
+		types.OccurrenceNoteTable.TenantQualifiedName(ctx), noteAlias, noteAlias, occurrenceAlias, occurrenceIdColumn, noteAlias, occurrenceAlias), []any{caseId, seqId}
+}
+
 // keepOccurrencesWithAnyAnnotation restricts tx to the occurrences of one case/sequencing carrying at
 // least one of the annotations userQuery asks for.
 //
@@ -37,8 +45,8 @@ func keepOccurrencesWithAnyAnnotation(occurrenceTable types.Table, occurrenceIdC
 	var args []any
 
 	if userQuery.WithNote() {
-		tx = tx.Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note_filter ON note_filter.occurrence_id = %s.%s AND note_filter.task_id = %s.task_id AND note_filter.seq_id = ? AND note_filter.case_id = ?",
-			types.OccurrenceNoteTable.TenantQualifiedName(ctx), alias, occurrenceIdColumn, alias), seqId, caseId)
+		join, joinArgs := occurrenceNoteJoin(ctx, "note_filter", alias, occurrenceIdColumn, caseId, seqId)
+		tx = tx.Joins(join, joinArgs...)
 		conditions = append(conditions, "note_filter.occurrence_id IS NOT NULL")
 	}
 
