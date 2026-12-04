@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/components/lib/utils';
 
@@ -19,6 +21,8 @@ export type ThresholdBarProps = {
   ticks?: number[];
   showValue?: boolean;
   formatValue?: (value: number) => string;
+  /** Replaces the formatted text above the marker, e.g. with a badge */
+  renderValue?: (value: number) => ReactNode;
   className?: string;
 };
 
@@ -93,6 +97,7 @@ function ThresholdBar({
   ticks = [],
   showValue = false,
   formatValue = String,
+  renderValue,
   className,
 }: ThresholdBarProps) {
   const { t } = useI18n();
@@ -108,7 +113,13 @@ function ThresholdBar({
   return (
     <div {...ariaProps} className={cn('w-full', !hasValue && 'opacity-50', className)}>
       {showValue && (
-        <ThresholdBarValue value={value} clampedValue={clampedValue} formatValue={formatValue} percentOf={percentOf} />
+        <ThresholdBarValue
+          value={value}
+          clampedValue={clampedValue}
+          formatValue={formatValue}
+          renderValue={renderValue}
+          percentOf={percentOf}
+        />
       )}
       <div className="relative h-5.5">
         {clampedValue !== undefined && (isAboveScale || isBelowScale) && (
@@ -150,24 +161,24 @@ function ThresholdBar({
   );
 }
 
-type ThresholdBarValueProps = Pick<ThresholdBarProps, 'value'> &
+type ThresholdBarValueProps = Pick<ThresholdBarProps, 'value' | 'renderValue'> &
   Required<Pick<ThresholdBarProps, 'formatValue'>> & {
     clampedValue?: number;
     percentOf: (position: number) => number;
   };
 
 /** The real value above the marker (or above the triangle when out of scale); the height is kept without a value. */
-function ThresholdBarValue({ value, clampedValue, formatValue, percentOf }: ThresholdBarValueProps) {
+function ThresholdBarValue({ value, clampedValue, formatValue, renderValue, percentOf }: ThresholdBarValueProps) {
   const position = clampedValue === undefined ? undefined : percentOf(clampedValue);
   return (
-    <div aria-hidden className="relative h-4 text-xs font-medium text-foreground">
+    <div aria-hidden className={cn('relative text-xs font-medium text-foreground', renderValue ? 'h-5' : 'h-4')}>
       {position !== undefined && value !== undefined && value !== null && (
         <span
           data-slot="threshold-bar-value"
           className="absolute bottom-0 -translate-x-1/2 whitespace-nowrap"
           style={{ left: `${position}%` }}
         >
-          {formatValue(value)}
+          {renderValue ? renderValue(value) : formatValue(value)}
         </span>
       )}
     </div>

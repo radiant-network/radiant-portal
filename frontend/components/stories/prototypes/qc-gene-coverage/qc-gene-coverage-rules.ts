@@ -55,6 +55,12 @@ export function getCellTone(
   return toneOf(pctAt(gene, columnDepth), cutoff);
 }
 
+export function getWeightedMeanCoverage(genes: GeneCoverage[]) {
+  const totalSize = genes.reduce((sum, gene) => sum + gene.size, 0);
+  if (totalSize === 0) return 0;
+  return genes.reduce((sum, gene) => sum + gene.mean * gene.size, 0) / totalSize;
+}
+
 /**
  * Worst first: by status, then by % at the selected depth, then by gene name.
  */

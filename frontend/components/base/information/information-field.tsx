@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import { cn } from '@/components/lib/utils';
 
 import EmptyField from './empty-field';
 
@@ -8,6 +9,8 @@ type InformationFieldProps = {
   label: string;
   labelTooltipText?: string;
   tooltipText?: string;
+  valueAlign?: 'left' | 'right';
+  divider?: boolean;
 };
 
 function InformationField({
@@ -15,6 +18,8 @@ function InformationField({
   labelTooltipText,
   children,
   tooltipText,
+  valueAlign = 'left',
+  divider = false,
 }: PropsWithChildren<InformationFieldProps>) {
   const labelOrPlaceholder = label !== undefined ? label : <EmptyField />;
   const labelContent = !labelTooltipText ? (
@@ -48,9 +53,9 @@ function InformationField({
   );
 
   return (
-    <div className="inline-flex gap-2 justify-between text-sm">
+    <div className={cn('inline-flex gap-2 justify-between text-sm', divider && 'pb-2 not-last:border-b')}>
       <span className="text-muted-foreground flex-1">{labelContent}</span>
-      <span className="flex-1">{content}</span>
+      <span className={valueAlign === 'right' ? 'shrink-0 text-right' : 'flex-1'}>{content}</span>
     </div>
   );
 }
