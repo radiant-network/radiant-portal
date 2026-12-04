@@ -171,7 +171,6 @@ type ThresholdBarValueProps = Pick<ThresholdBarProps, 'value' | 'renderValue'> &
 function ThresholdBarValue({ value, clampedValue, formatValue, renderValue, percentOf }: ThresholdBarValueProps) {
   const position = clampedValue === undefined ? undefined : percentOf(clampedValue);
   return (
-    // A rendered value, such as a badge, is taller than the text
     <div aria-hidden className={cn('relative text-xs font-medium text-foreground', renderValue ? 'h-5' : 'h-4')}>
       {position !== undefined && value !== undefined && value !== null && (
         <span

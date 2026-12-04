@@ -53,7 +53,6 @@ function InformationField({
   );
 
   return (
-    // The divider skips the last field of its container
     <div className={cn('inline-flex gap-2 justify-between text-sm', divider && 'pb-2 not-last:border-b')}>
       <span className="text-muted-foreground flex-1">{labelContent}</span>
       <span className={valueAlign === 'right' ? 'shrink-0 text-right' : 'flex-1'}>{content}</span>
