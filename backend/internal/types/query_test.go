@@ -137,6 +137,50 @@ func Test_NewAggregationQueryFromSqon_Or_Without_Aggregate_Field_Is_Kept(t *test
 	}
 }
 
+// Under a not, the or acts as an and: dropping it whole would also drop the salary filter.
+func Test_NewAggregationQueryFromSqon_Negated_Or_On_Aggregate_Field_Keeps_Its_Other_Children(t *testing.T) {
+	t.Parallel()
+
+	sqon := Sqon{
+		Op: "not",
+		Content: SqonArray{
+			{Op: "or", Content: SqonArray{
+				{Op: "in", Content: LeafContent{Field: "age", Value: []interface{}{30}}},
+				{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+			}},
+		},
+	}
+
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		assert.Equal(t, &NotNode{Child: &OrNode{Children: []FilterNode{
+			&ComparisonNode{Operator: ">", Value: 50000, Field: salaryField},
+		}}}, query.Filters())
+	}
+}
+
+// Under a not, the and acts as an or: keeping not(salary) would count too low.
+func Test_NewAggregationQueryFromSqon_Negated_And_On_Aggregate_Field_Drops_The_Whole_And(t *testing.T) {
+	t.Parallel()
+
+	sqon := Sqon{
+		Op: "not",
+		Content: SqonArray{
+			{Op: "and", Content: SqonArray{
+				{Op: "in", Content: LeafContent{Field: "age", Value: []interface{}{30}}},
+				{Op: ">", Content: LeafContent{Field: "salary", Value: []interface{}{50000}}},
+			}},
+		},
+	}
+
+	query, err := NewAggregationQueryFromSqon("age", &sqon, allEmpoyeeFields)
+
+	if assert.NoError(t, err) {
+		assert.Empty(t, query.Filters(), "filters should be empty")
+	}
+}
+
 func Test_NewAggregationQueryFromSqon_Remove_Aggregate_Field_From_Filters_Not(t *testing.T) {
 	t.Parallel()
 

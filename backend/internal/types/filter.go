@@ -290,6 +290,11 @@ func placeholders(count int) string {
 }
 
 func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNode, []Field, error) {
+	return toFilter(sqon, fields, excludedFields, false)
+}
+
+// negated is true under an odd number of NOTs, where an AND acts as an OR (De Morgan).
+func toFilter(sqon *Sqon, fields []Field, excludedFields []Field, negated bool) (FilterNode, []Field, error) {
 	if sqon.Content.Leaf() != nil && sqon.Content.Children() != nil {
 		return nil, nil, fmt.Errorf("a sqon cannot have both content and field defined: %s", sqon.Content.Leaf().Field)
 	}
@@ -297,25 +302,26 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 
 	case "and", "or":
 		if len(sqon.Content.Children()) == 1 { // Flatten single child AND/OR nodes
-			return sqonToFilter(&sqon.Content.Children()[0], fields, excludedFields)
+			return toFilter(&sqon.Content.Children()[0], fields, excludedFields, negated)
 		}
 		var children []FilterNode
 		var newVisitedFields []Field
-		orHasExcludedChild := false
+		actsAsOr := (sqon.Op == "or") != negated
+		readsExcluded := false
 		for _, item := range sqon.Content.Children() {
-			child, meta, err := sqonToFilter(&item, fields, excludedFields)
+			child, meta, err := toFilter(&item, fields, excludedFields, negated)
 			if err != nil {
 				return nil, nil, err
 			}
 			if meta != nil && child != nil {
 				children = append(children, child)
 				newVisitedFields = sliceutils.Unique(append(newVisitedFields, meta...))
-			} else if sqon.Op == "or" && readsAnyField(&item, fields, excludedFields) {
-				orHasExcludedChild = true
+			} else if actsAsOr && readsExcludedField(&item, fields, excludedFields) {
+				readsExcluded = true
 			}
 		}
-		// An excluded field stands for "any value": the OR child on it is true, so the whole OR is.
-		if orHasExcludedChild {
+		// A group acting as an OR that reads an excluded field is dropped whole: its counts become an upper bound.
+		if readsExcluded {
 			return nil, nil, nil
 		}
 		if children != nil && newVisitedFields != nil {
@@ -332,7 +338,7 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 		if len(sqon.Content.Children()) != 1 {
 			return nil, nil, errors.New("'not' operation must have exactly one child")
 		}
-		ast, meta, err := sqonToFilter(&sqon.Content.Children()[0], fields, excludedFields)
+		ast, meta, err := toFilter(&sqon.Content.Children()[0], fields, excludedFields, !negated)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -379,13 +385,13 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 	}
 }
 
-func readsAnyField(sqon *Sqon, fields []Field, excluded []Field) bool {
+func readsExcludedField(sqon *Sqon, fields []Field, excluded []Field) bool {
 	if leaf := sqon.Content.Leaf(); leaf != nil {
 		meta := findFilterByAlias(fields, leaf.Field)
 		return meta != nil && slices.Contains(excluded, *meta)
 	}
 	for _, child := range sqon.Content.Children() {
-		if readsAnyField(&child, fields, excluded) {
+		if readsExcludedField(&child, fields, excluded) {
 			return true
 		}
 	}
