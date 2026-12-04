@@ -3,6 +3,9 @@ package types
 import (
 	"context"
 	"fmt"
+	"math"
+	"strconv"
+	"strings"
 
 	"github.com/Goldziher/go-utils/sliceutils"
 )
@@ -48,20 +51,113 @@ const (
 )
 
 type Field struct {
-	Name            string // Name of the field, correspond to column name
-	Alias           string // Alias of the field to use in query
-	CanBeSelected   bool   // Whether the field is authorized for selection
-	CanBeFiltered   bool   // Whether the field is authorized for filtering
-	CanBeSorted     bool   // Whether the field is authorized for sorting
-	CanBeAggregated bool   // Whether the field is authorized for aggregation
-	CustomOp        string // Custom operation, e.g., "array_contains"
-	DefaultOp       string // Default operation to use if no custom one exists
-	Table           Table  // Table to which the field belongs
-	Type            string // Type of the field
-	IsArray         bool   // Whether the field is an array
-	SortNullsLast   bool   // Whether NULL values sort last in both directions (StarRocks puts them first on ASC)
-	SortFirstValue  string // Value that sorts first on ASC and last on DESC, written into the SQL: a code constant only
-	Localized       bool   // Whether the field is a name read in the request's language (LocalizedName); Name is its English column
+	Name            string        // Name of the field, correspond to column name
+	Alias           string        // Alias of the field to use in query
+	CanBeSelected   bool          // Whether the field is authorized for selection
+	CanBeFiltered   bool          // Whether the field is authorized for filtering
+	CanBeSorted     bool          // Whether the field is authorized for sorting
+	CanBeAggregated bool          // Whether the field is authorized for aggregation
+	CustomOp        string        // Custom operation, e.g., "array_contains"
+	DefaultOp       string        // Default operation to use if no custom one exists
+	Table           Table         // Table to which the field belongs
+	Type            string        // Type of the field
+	IsArray         bool          // Whether the field is an array
+	SortNullsLast   bool          // Whether NULL values sort last in both directions (StarRocks puts them first on ASC)
+	SortFirstValue  string        // Value that sorts first on ASC and last on DESC, written into the SQL: a code constant only
+	Localized       bool          // Whether the field is a name read in the request's language (LocalizedName); Name is its English column
+	Buckets         *ValueBuckets // Ranges of an integer field that aggregate and filter (in, not-in) as one value each, their Label; a pointer keeps Field comparable
+}
+
+type ValueBuckets []ValueBucket
+
+// ValueBucket is the range Min..Max of an integer field, Max nil for no upper bound.
+type ValueBucket struct {
+	Label string
+	Min   int
+	Max   *int
+}
+
+func (b ValueBucket) condition(column string) (string, []interface{}) {
+	switch {
+	case b.Max == nil:
+		return fmt.Sprintf("%s >= ?", column), []interface{}{b.Min}
+	case *b.Max == b.Min:
+		return fmt.Sprintf("%s = ?", column), []interface{}{b.Min}
+	default:
+		return fmt.Sprintf("%s BETWEEN ? AND ?", column), []interface{}{b.Min, *b.Max}
+	}
+}
+
+func (f *Field) buckets() ValueBuckets {
+	if f.Buckets == nil {
+		return nil
+	}
+	return *f.Buckets
+}
+
+func (f *Field) BucketLabels() []string {
+	labels := make([]string, len(f.buckets()))
+	for i, b := range f.buckets() {
+		labels[i] = b.Label
+	}
+	return labels
+}
+
+func (f *Field) bucket(label string) (ValueBucket, bool) {
+	for _, b := range f.buckets() {
+		if b.Label == label {
+			return b, true
+		}
+	}
+	return ValueBucket{}, false
+}
+
+// validateBucketValues refuses an in / not-in value of a bucketed field that is neither a label nor an integer: it
+// would match nothing, as a label with a typo does.
+func (f *Field) validateBucketValues(values []interface{}) error {
+	if len(f.buckets()) == 0 {
+		return nil
+	}
+	for _, v := range values {
+		if !f.isBucketLabelOrInteger(v) {
+			return fmt.Errorf("value %v must be one of %s or an integer: %s", v, strings.Join(f.BucketLabels(), ", "), f.GetAlias())
+		}
+	}
+	return nil
+}
+
+func (f *Field) isBucketLabelOrInteger(value interface{}) bool {
+	switch v := value.(type) {
+	case string:
+		if _, found := f.bucket(v); found {
+			return true
+		}
+		_, err := strconv.Atoi(v)
+		return err == nil
+	case float64:
+		return v == math.Trunc(v)
+	case int, int32, int64:
+		return true
+	default:
+		return false
+	}
+}
+
+func (f *Field) BucketSQL() (string, []interface{}) {
+	column := fmt.Sprintf("%s.%s", f.Table.Alias, f.Name)
+	if len(f.buckets()) == 0 {
+		return column, nil
+	}
+	var sql strings.Builder
+	var args []interface{}
+	sql.WriteString("CASE")
+	for _, b := range f.buckets() {
+		condition, conditionArgs := b.condition(column)
+		fmt.Fprintf(&sql, " WHEN %s THEN ?", condition)
+		args = append(append(args, conditionArgs...), b.Label)
+	}
+	fmt.Fprintf(&sql, " ELSE CAST(%s AS VARCHAR) END", column)
+	return sql.String(), args
 }
 
 func (f *Field) SelectSQL(ctx context.Context) string {

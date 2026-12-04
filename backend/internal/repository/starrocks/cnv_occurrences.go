@@ -153,6 +153,7 @@ func aggregateCNVOccurrences(ctx context.Context, db *gorm.DB, cnvTable types.Ta
 	var aggregation []Aggregation
 	var aggCol = userQuery.GetAggregateField()
 	var sel string
+	var selArgs []interface{}
 	if aggCol.IsArray {
 		//Example :
 		// SELECT unnest as bucket, count(distinct cnvo.name) as count
@@ -162,10 +163,12 @@ func aggregateCNVOccurrences(ctx context.Context, db *gorm.DB, cnvTable types.Ta
 		tx = tx.Joins(unnestJoin)
 		sel = fmt.Sprintf("unnest as bucket, count(distinct %s.cnv_id) as count", cnvTable.Alias)
 	} else {
-		sel = fmt.Sprintf("%s.%s as bucket, count(distinct %s.cnv_id) as count", aggCol.Table.Alias, aggCol.Name, cnvTable.Alias)
+		var bucket string
+		bucket, selArgs = aggCol.BucketSQL()
+		sel = fmt.Sprintf("%s as bucket, count(distinct %s.cnv_id) as count", bucket, cnvTable.Alias)
 	}
 
-	tx = tx.Select(sel).
+	tx = tx.Select(sel, selArgs...).
 		Where(fmt.Sprintf("%s.%s is not null", aggCol.Table.Alias, aggCol.Name)). //We don't want to count null values
 		Group("bucket")
 	if err = orderedAggregation(db, aggCol, tx).Find(&aggregation).Error; err != nil {
