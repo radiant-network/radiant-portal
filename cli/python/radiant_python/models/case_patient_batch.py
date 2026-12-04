@@ -45,13 +45,6 @@ class CasePatientBatch(BaseModel):
             raise ValueError("must be one of enum values ('affected', 'non_affected', 'unknown')")
         return value
 
-    @field_validator('relation_to_proband_code')
-    def relation_to_proband_code_validate_enum(cls, value):
-        """Validates the enum"""
-        if value not in set(['mother', 'father', 'brother', 'sister', 'sibling', 'proband']):
-            raise ValueError("must be one of enum values ('mother', 'father', 'brother', 'sister', 'sibling', 'proband')")
-        return value
-
     model_config = ConfigDict(
         populate_by_name=True,
         validate_assignment=True,

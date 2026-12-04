@@ -27,7 +27,7 @@ describe('Cases - Batch - Valid', () => {
             "affected_status_code": "affected",
             "family_history": [
                 {
-                    "family_member_code": "Cypress",
+                    "family_member_code": "mgrmth",
                     "condition": "Cypress"
                 }
             ],

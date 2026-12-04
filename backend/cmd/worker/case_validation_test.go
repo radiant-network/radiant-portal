@@ -278,8 +278,9 @@ func (m *CaseValidationMockRepo) GetCodes(_ context.Context, setType postgres.Va
 // -----------------------------------------------------------------------------
 
 type CodesMockRepo struct {
-	GetCodesFunc     func(setType postgres.ValueSetType) ([]string, error)
-	GetExamCodesFunc func(tenantCode string) ([]string, error)
+	GetCodesFunc                  func(setType postgres.ValueSetType) ([]string, error)
+	GetExamCodesFunc              func(tenantCode string) ([]string, error)
+	GetRelationToProbandCodesFunc func() ([]string, error)
 }
 
 func (m *CodesMockRepo) GetExamCodes(_ context.Context, tenantCode string) ([]string, error) {
@@ -287,6 +288,13 @@ func (m *CodesMockRepo) GetExamCodes(_ context.Context, tenantCode string) ([]st
 		return m.GetExamCodesFunc(tenantCode)
 	}
 	return []string{"eeg", "emg", "other"}, nil
+}
+
+func (m *CodesMockRepo) GetRelationToProbandCodes(_ context.Context) ([]string, error) {
+	if m.GetRelationToProbandCodesFunc != nil {
+		return m.GetRelationToProbandCodesFunc()
+	}
+	return []string{"proband", "mother", "father", "sibling"}, nil
 }
 
 func (m *CodesMockRepo) GetCodes(_ context.Context, setType postgres.ValueSetType) ([]string, error) {
@@ -539,41 +547,6 @@ func Test_validateRegexPattern_EmptyValue(t *testing.T) {
 
 	assert.Len(t, record.Errors, 1)
 	assert.Equal(t, "TEST-001", record.Errors[0].Code)
-	assert.Contains(t, record.Errors[0].Message, "does not match the regular expression")
-}
-
-func Test_validateRegexPattern_FamilyMemberCode(t *testing.T) {
-	record := CaseValidationRecord{
-		TenantCode:           types.DefaultTenantCode,
-		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
-	}
-
-	// Valid family member code
-	record.ValidateRegexPattern(
-		"case",
-		"case[0].patients[0].family_history[0]",
-		"familyMemberCode",
-		"Mother-Paternal",
-		"PATIENT-004",
-		FamilyMemberCodeRegExpCompiled,
-		[]string{},
-	)
-
-	assert.Empty(t, record.Errors)
-
-	// Invalid family member code (contains numbers)
-	record.ValidateRegexPattern(
-		"case",
-		"case[0].patients[0].family_history[1]",
-		"familyMemberCode",
-		"Mother123",
-		"PATIENT-004",
-		FamilyMemberCodeRegExpCompiled,
-		[]string{},
-	)
-
-	assert.Len(t, record.Errors, 1)
-	assert.Equal(t, "PATIENT-004", record.Errors[0].Code)
 	assert.Contains(t, record.Errors[0].Message, "does not match the regular expression")
 }
 
@@ -2294,6 +2267,7 @@ func Test_validateFamilyMemberCode_Valid(t *testing.T) {
 	record := CaseValidationRecord{
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
+		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
 			ProjectCode:     "PROJ-1",
 			SubmitterCaseId: "CASE-1",
@@ -2316,10 +2290,11 @@ func Test_validateFamilyMemberCode_Valid(t *testing.T) {
 	assert.Empty(t, record.Errors)
 }
 
-func Test_validateFamilyMemberCode_InvalidRegex(t *testing.T) {
+func Test_validateFamilyMemberCode_Unlisted(t *testing.T) {
 	record := CaseValidationRecord{
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
+		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
 			ProjectCode:     "PROJ-1",
 			SubmitterCaseId: "CASE-1",
@@ -2329,7 +2304,7 @@ func Test_validateFamilyMemberCode_InvalidRegex(t *testing.T) {
 					SubmitterPatientId:      "PAT-1",
 					FamilyHistory: []*types.FamilyHistoryBatch{
 						{
-							FamilyMemberCode: "mother123",
+							FamilyMemberCode: "aunt",
 							Condition:        "diabetes",
 						},
 					},
@@ -2341,14 +2316,15 @@ func Test_validateFamilyMemberCode_InvalidRegex(t *testing.T) {
 	record.validateFamilyMemberCode(0, 0)
 	assert.Len(t, record.Errors, 1)
 	assert.Equal(t, PatientInvalidField, record.Errors[0].Code)
-	assert.Contains(t, record.Errors[0].Message, "does not match the regular expression")
+	assert.Contains(t, record.Errors[0].Message, `"aunt" is not a valid family member code`)
 	assert.Equal(t, "case[0].patients[0].family_history[0]", record.Errors[0].Path)
 }
 
-func Test_validateFamilyMemberCode_TooLong(t *testing.T) {
+func Test_validateFamilyMemberCode_WrongCase(t *testing.T) {
 	record := CaseValidationRecord{
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
+		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
 			ProjectCode:     "PROJ-1",
 			SubmitterCaseId: "CASE-1",
@@ -2358,7 +2334,7 @@ func Test_validateFamilyMemberCode_TooLong(t *testing.T) {
 					SubmitterPatientId:      "PAT-1",
 					FamilyHistory: []*types.FamilyHistoryBatch{
 						{
-							FamilyMemberCode: createString(TextMaxLength + 1),
+							FamilyMemberCode: "MGRMTH",
 							Condition:        "diabetes",
 						},
 					},
@@ -2369,36 +2345,7 @@ func Test_validateFamilyMemberCode_TooLong(t *testing.T) {
 
 	record.validateFamilyMemberCode(0, 0)
 	assert.Len(t, record.Errors, 1)
-	assert.Equal(t, PatientInvalidField, record.Errors[0].Code)
-	assert.Contains(t, record.Errors[0].Message, "field is too long")
-	assert.Contains(t, record.Errors[0].Message, "maximum length allowed is 100")
-	assert.Equal(t, "case[0].patients[0].family_history[0]", record.Errors[0].Path)
-}
-
-func Test_validateFamilyMemberCode_MultipleErrors(t *testing.T) {
-	record := CaseValidationRecord{
-		TenantCode:           types.DefaultTenantCode,
-		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
-		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
-			SubmitterCaseId: "CASE-1",
-			Patients: []*types.CasePatientBatch{
-				{
-					PatientOrganizationCode: "CHUSJ",
-					SubmitterPatientId:      "PAT-1",
-					FamilyHistory: []*types.FamilyHistoryBatch{
-						{
-							FamilyMemberCode: createString(TextMaxLength+1) + "123",
-							Condition:        "diabetes",
-						},
-					},
-				},
-			},
-		},
-	}
-
-	record.validateFamilyMemberCode(0, 0)
-	assert.Len(t, record.Errors, 2)
+	assert.Contains(t, record.Errors[0].Message, `"MGRMTH" is not a valid family member code`)
 }
 
 func Test_validateCondition_Valid(t *testing.T) {
@@ -2507,6 +2454,7 @@ func Test_validateFamilyHistory_MultipleEntries(t *testing.T) {
 	record := CaseValidationRecord{
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
+		FamilyMemberCodes:    []string{"mother", "father"},
 		Case: types.CaseBatch{
 			ProjectCode:     "PROJ-1",
 			SubmitterCaseId: "CASE-1",
@@ -2537,6 +2485,7 @@ func Test_validateFamilyHistory_WithErrors(t *testing.T) {
 	record := CaseValidationRecord{
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
+		FamilyMemberCodes:    []string{"mother", "father"},
 		Case: types.CaseBatch{
 			ProjectCode:     "PROJ-1",
 			SubmitterCaseId: "CASE-1",
@@ -2560,7 +2509,7 @@ func Test_validateFamilyHistory_WithErrors(t *testing.T) {
 	}
 
 	record.validateFamilyHistory(0)
-	// "mother123" fails the family-member-code regex; the second entry is over both bounds.
+	// "mother123" is unlisted; the second entry is unlisted and its condition too long.
 	assert.Len(t, record.Errors, 3)
 }
 
@@ -3132,6 +3081,7 @@ func Test_validateCasePatients_Valid(t *testing.T) {
 		},
 		PatientAffectedStatusCodes:        []string{"affected", "unaffected", "unknown"},
 		PatientRelationshipToProbandCodes: []string{"proband", "mother", "father", "sibling"},
+		FamilyMemberCodes:                 []string{"proband", "mother", "father", "sibling"},
 	}
 
 	err := record.validateCasePatients()
@@ -3199,6 +3149,7 @@ func Test_validateCasePatients_WithErrors(t *testing.T) {
 		},
 		PatientAffectedStatusCodes:        []string{"affected", "unaffected", "unknown"},
 		PatientRelationshipToProbandCodes: []string{"proband", "mother", "father", "sibling"},
+		FamilyMemberCodes:                 []string{"proband", "mother", "father", "sibling"},
 	}
 
 	err := record.validateCasePatients()

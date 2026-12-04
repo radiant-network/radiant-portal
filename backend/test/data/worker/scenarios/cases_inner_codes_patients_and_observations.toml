@@ -30,6 +30,10 @@ ordering_organization_code = "CHUSJ"
     patient_organization_code = "CHUSJ"
     relation_to_proband_code = "not-proband" # PATIENT-004 invalid relation to proband code
 
+        [[cases.patients.family_history]]
+        family_member_code = "aunt" # PATIENT-004 invalid family member code
+        condition = "Seizure"
+
         [[cases.patients.observations_categorical]]
         code = "phenotype"
         system = "HPO~!@#@!$!"  # OBS-001 regex error
