@@ -6,6 +6,7 @@ import (
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"slices"
 	"testing"
 )
 
@@ -109,10 +110,14 @@ func Test_ListTenantGenePanels_ListsEveryPanelUploadedOnesIncludedByCode(t *test
 		panels, err := repo.ListTenantGenePanels(t.Context())
 
 		require.NoError(t, err)
+		// With no tenant bound, the list holds the panels that tests of other packages write meanwhile.
+		fixturePanels := slices.DeleteFunc(panels, func(p types.FiltersValue) bool {
+			return !slices.Contains([]string{"EPILEP", "HEART", "ONCO"}, p.Key)
+		})
 		assert.Equal(t, []types.FiltersValue{
 			{Key: "EPILEP", Label: "Epilepsy"},
 			{Key: "HEART", Label: "Heart diseases"},
 			{Key: "ONCO", Label: "Oncology"},
-		}, panels)
+		}, fixturePanels)
 	})
 }

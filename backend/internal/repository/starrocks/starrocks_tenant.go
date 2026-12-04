@@ -3,9 +3,12 @@ package starrocks
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"log"
+	"log/slog"
 	"slices"
 	"strings"
 	"text/template"
@@ -55,37 +58,52 @@ func (r *StarrocksTenantRepository) EnsureClinicalViews(ctx context.Context, ten
 	return nil
 }
 
-// EnsureGenePanelMV creates the tenant's gene panel MV, refreshes it, then checks that it holds panel
-// codes. Run it after EnsureClinicalViews, which creates the tenant database. The refresh makes the MV
-// current when this returns: the refresh that StarRocks starts at creation is asynchronous.
+// EnsureGenePanelMV creates the tenant's gene panel MV, re-creates it when its definition is not the
+// current one, then refreshes it. Run it after EnsureClinicalViews, which creates the tenant database. The
+// refresh makes the MV current when this returns: the refresh that StarRocks starts at creation is asynchronous.
 func (r *StarrocksTenantRepository) EnsureGenePanelMV(ctx context.Context, tenantCode string) error {
-	stmt, err := BuildGenePanelMVStatement(tenantCode)
+	stmt, definition, err := genePanelMVStatement(tenantCode)
 	if err != nil {
 		return err
 	}
 	if err := r.db.WithContext(ctx).Exec(stmt).Error; err != nil {
 		return fmt.Errorf("ensure gene panel mv for %q: %w", tenantCode, err)
 	}
-	if err := r.RefreshGenePanelMV(ctx, tenantCode); err != nil {
+	current, err := r.genePanelMVIsCurrent(ctx, tenantCode, definition)
+	if err != nil {
 		return err
 	}
-	return r.checkGenePanelMVHoldsCodes(ctx, tenantCode)
+	if !current {
+		if err := r.recreateGenePanelMV(ctx, tenantCode, stmt); err != nil {
+			return err
+		}
+	}
+	return r.RefreshGenePanelMV(ctx, tenantCode)
 }
 
-// checkGenePanelMVHoldsCodes fails when the MV holds a value that is not a panel code of the tenant: an
-// MV created before its definition changed, which IF NOT EXISTS keeps.
-func (r *StarrocksTenantRepository) checkGenePanelMVHoldsCodes(ctx context.Context, tenantCode string) error {
-	var notCodes int
-	query := fmt.Sprintf("SELECT COUNT(DISTINCT m.panel) FROM `%s`.`%s` m "+
-		"LEFT JOIN radiant_jdbc.public.panel p ON p.code = m.panel AND p.tenant_code = ? "+
-		"WHERE p.id IS NULL", types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
-	if err := r.db.WithContext(ctx).Raw(query, tenantCode).Scan(&notCodes).Error; err != nil {
-		return fmt.Errorf("check gene panel mv of %q: %w", tenantCode, err)
+// genePanelMVIsCurrent tells whether the stored MV carries the definition tag: IF NOT EXISTS keeps an MV
+// created before its definition changed.
+func (r *StarrocksTenantRepository) genePanelMVIsCurrent(ctx context.Context, tenantCode, definition string) (bool, error) {
+	// Not information_schema.materialized_views: StarRocks 3.4 fails to read it when a BE is unknown to the FE.
+	show := fmt.Sprintf("SHOW CREATE MATERIALIZED VIEW `%s`.`%s`", types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
+	var name, stored string
+	if err := r.db.WithContext(ctx).Raw(show).Row().Scan(&name, &stored); err != nil {
+		return false, fmt.Errorf("check gene panel mv of %q: %w", tenantCode, err)
 	}
-	if notCodes > 0 {
-		return fmt.Errorf("gene panel mv of %q holds panels that are not panel codes (%d), it predates its definition: "+
-			"run DROP MATERIALIZED VIEW `%s`.`%s`, then this again", tenantCode, notCodes, types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
+	return strings.Contains(stored, definition), nil
+}
+
+// recreateGenePanelMV drops the MV, then creates it from stmt. Until the refresh that follows, readers get
+// "unknown table", then no rows.
+func (r *StarrocksTenantRepository) recreateGenePanelMV(ctx context.Context, tenantCode, stmt string) error {
+	drop := fmt.Sprintf("DROP MATERIALIZED VIEW IF EXISTS `%s`.`%s`", types.TenantDatabase(tenantCode), types.TenantGenePanelMV)
+	if err := r.db.WithContext(ctx).Exec(drop).Error; err != nil {
+		return fmt.Errorf("drop outdated gene panel mv of %q: %w", tenantCode, err)
 	}
+	if err := r.db.WithContext(ctx).Exec(stmt).Error; err != nil {
+		return fmt.Errorf("re-create gene panel mv of %q: %w", tenantCode, err)
+	}
+	slog.Warn("re-created the gene panel mv on its current definition", slog.String("tenant", tenantCode))
 	return nil
 }
 
@@ -105,22 +123,31 @@ func (r *StarrocksTenantRepository) RefreshGenePanelMV(ctx context.Context, tena
 }
 
 // BuildGenePanelMVStatement builds the DDL of the tenant's gene panel MV. IF NOT EXISTS keeps
-// it idempotent, so a change to the definition needs a drop and a re-create. DEFERRED: no
-// refresh at creation, EnsureGenePanelMV refreshes it synchronously. DISTINCT, because
-// panel_has_genes is keyed by Ensembl ID and two IDs can share a symbol. Every panel type: the
-// upload fills the genes of the analysis catalog's panels too.
+// it idempotent. DEFERRED: no refresh at creation, EnsureGenePanelMV refreshes it synchronously.
+// DISTINCT, because panel_has_genes is keyed by Ensembl ID and two IDs can share a symbol. Every
+// panel type: the upload fills the genes of the analysis catalog's panels too.
 func BuildGenePanelMVStatement(tenantCode string) (string, error) {
+	stmt, _, err := genePanelMVStatement(tenantCode)
+	return stmt, err
+}
+
+// genePanelMVStatement returns the DDL and its definition tag, a hash of the DDL put in the MV's
+// COMMENT: StarRocks 3.4 rewrites the stored query, so the query itself cannot be compared.
+func genePanelMVStatement(tenantCode string) (stmt, definition string, err error) {
 	if err := types.ValidateTenantCode(tenantCode); err != nil {
-		return "", err
+		return "", "", err
 	}
-	return fmt.Sprintf("CREATE MATERIALIZED VIEW IF NOT EXISTS `%s`.`%s` "+
+	ddl := fmt.Sprintf("CREATE MATERIALIZED VIEW IF NOT EXISTS `%s`.`%s` "+
 		"DISTRIBUTED BY HASH(`symbol`) "+
 		"REFRESH DEFERRED MANUAL "+
 		"AS SELECT DISTINCT p.code AS panel, g.symbol AS symbol "+
 		"FROM radiant_jdbc.public.panel p "+
 		"JOIN radiant_jdbc.public.panel_has_genes g ON g.panel_id = p.id "+
 		"WHERE p.tenant_code = '%s'",
-		types.TenantDatabase(tenantCode), types.TenantGenePanelMV, tenantCode), nil
+		types.TenantDatabase(tenantCode), types.TenantGenePanelMV, tenantCode)
+	sum := sha256.Sum256([]byte(ddl))
+	definition = "definition " + hex.EncodeToString(sum[:8])
+	return strings.Replace(ddl, "DISTRIBUTED BY", `COMMENT "`+definition+`" DISTRIBUTED BY`, 1), definition, nil
 }
 
 // BuildGenePanelMVRefreshStatement builds the refresh of the tenant's gene panel MV. FORCE,

@@ -30,18 +30,22 @@ In the toolbox image: `convert-panel-filters -dry-run`. Reads the same Postgres 
 
 The deploy that moves the gene panel MV to panel codes, in this order:
 
-1. The API is deployed. Until step 3 the MV still holds panel names: the « My Network » filter, which sends codes,
-   matches nothing, and the CNV genes overlap lists no panel for any gene.
-2. On each tenant, drop the MV, whose definition changed: `DROP MATERIALIZED VIEW IF EXISTS <code>_tenant.gene_panel_mv`.
-   `refresh-tenants` only creates it when missing.
-3. `refresh-tenants`: recreates the MV on panel codes and refreshes it. It fails for a tenant whose MV was not dropped
-   and still holds names: drop it, then run it again.
-4. `convert-panel-filters -dry-run`, check the report, then `convert-panel-filters`. Until then, saved filters and
-   preferences that hold names match nothing.
-5. Run `convert-panel-filters` again the next day: a query builder left open since before step 4 saves its active query
-   back with the names.
+1. The API is deployed. Until step 2 the MV still holds panel names: the « My Network » facet lists names and its
+   filter on them still works, but the CNV genes overlap, which joins on the code, lists only the panels named by
+   their code.
+2. `refresh-tenants`, right after the deploy: it drops each tenant's MV, whose definition changed, re-creates it on
+   panel codes and refreshes it. For the few seconds until the refresh ends, the « My Network » facet and filter and
+   the CNV genes overlap fail with "unknown table" then find no panel, and a gene panel upload
+   (`PUT /{tenant}/gene_panels`) saves its genes but returns an error: upload nothing during this step. If it fails
+   for a tenant, that tenant may be left with no MV: run it again. Then check each tenant's MV:
 
-Run steps 2 and 3 right after the deploy, and no gene panel upload (`PUT /{tenant}/gene_panels`) between them: with no
-MV, the upload's refresh fails after the genes are saved.
+   ```sql
+   SHOW CREATE MATERIALIZED VIEW <code>_tenant.gene_panel_mv;  -- COMMENT "definition <hash>"
+   SELECT DISTINCT panel FROM <code>_tenant.gene_panel_mv;     -- panel codes
+   ```
+3. `convert-panel-filters -dry-run`, check the report, then `convert-panel-filters`. Until then, saved filters and
+   preferences that hold names match nothing.
+4. Run `convert-panel-filters` again the next day: a query builder left open since before step 3 saves its active query
+   back with the names.
 
 Run the command again if names are entered by hand afterwards: a value it could not map may match then.

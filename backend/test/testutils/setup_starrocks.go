@@ -130,7 +130,8 @@ func registerReadOnlyGuard(db *gorm.DB) {
 			if strings.HasPrefix(upper, "INSERT") ||
 				strings.HasPrefix(upper, "UPDATE") ||
 				strings.HasPrefix(upper, "DELETE") ||
-				strings.HasPrefix(upper, "DROP") ||
+				// The fixture loader creates no MV: EnsureGenePanelMV drops the outdated one of a test's own tenant.
+				(strings.HasPrefix(upper, "DROP") && !strings.HasPrefix(upper, "DROP MATERIALIZED VIEW")) ||
 				strings.HasPrefix(upper, "ALTER") ||
 				strings.HasPrefix(upper, "TRUNCATE") {
 				db.AddError(ErrStarrocksReadOnly)

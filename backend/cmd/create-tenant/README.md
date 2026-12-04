@@ -41,7 +41,8 @@ Three ordered phases (order matters — each builds on the previous):
   (`panel` = the panel code) over `radiant_jdbc.public.panel` / `panel_has_genes`, filtered to
   the tenant, then refreshes it synchronously. `REFRESH DEFERRED MANUAL`: StarRocks does not
   detect changes in a PostgreSQL JDBC table, so the API refreshes it (`FORCE WITH SYNC MODE`)
-  after each panel write. `IF NOT EXISTS`: a change to its definition needs a drop and a re-create.
+  after each panel write. An MV whose definition changed is dropped and re-created (see
+  [`refresh-tenants`](../refresh-tenants)).
 
 How the views are built:
 - **Columns are introspected from `information_schema`**, excluding types the
