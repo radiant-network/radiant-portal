@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { TriangleAlertIcon } from 'lucide-react';
 import { expect, within } from 'storybook/test';
 
+import { Badge } from '@/components/base/shadcn/badge';
 import ThresholdBar, {
   type ThresholdBarProps,
   type ThresholdBarZone,
@@ -8,7 +10,10 @@ import ThresholdBar, {
 
 import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
-type Example = Pick<ThresholdBarProps, 'label' | 'value' | 'showScale' | 'ticks' | 'showValue' | 'formatValue'> & {
+type Example = Pick<
+  ThresholdBarProps,
+  'label' | 'value' | 'showScale' | 'ticks' | 'showValue' | 'formatValue' | 'renderValue'
+> & {
   id: string;
   zones: ThresholdBarZone[];
 };
@@ -160,6 +165,22 @@ const VALUE_EXAMPLES: Example[] = [
       { to: 100, variant: 'emerald' },
     ],
   },
+  {
+    id: 'value-custom',
+    label: 'Custom value',
+    value: 40,
+    showValue: true,
+    renderValue: value => (
+      <Badge variant="amber">
+        <TriangleAlertIcon />
+        {`${value} %`}
+      </Badge>
+    ),
+    zones: [
+      { to: 50, variant: 'amber' },
+      { to: 100, variant: 'emerald' },
+    ],
+  },
 ];
 
 function renderExamples(examples: Example[]) {
@@ -208,7 +229,10 @@ export const Default: Story = {
       <StorySection title="With scale" description="Min and max under the bar, and optional ticks.">
         {renderExamples(SCALE_EXAMPLES)}
       </StorySection>
-      <StorySection title="With value" description="The measured value above the marker.">
+      <StorySection
+        title="With value"
+        description="The measured value above the marker, as text or rendered (e.g. a badge)."
+      >
         {renderExamples(VALUE_EXAMPLES)}
       </StorySection>
     </StoryShowcase>
@@ -310,5 +334,11 @@ export const Default: Story = {
     await expect(valueOf(valueWithScale)).toHaveTextContent('75 %');
     await expect(valueOf(valueWithScale)?.style.left).toBe('75%');
     await expect(valueWithScale.querySelector('[data-slot="threshold-bar-scale"]')).toHaveTextContent(/^0 %.*100 %$/);
+
+    // A rendered value replaces the formatted text, still centered on the marker
+    const customValue = valueOf(meter('Custom value'))!;
+    await expect(customValue).toHaveTextContent('40 %');
+    await expect(customValue.style.left).toBe('40%');
+    await expect(customValue.querySelector('svg')).not.toBeNull();
   },
 };
