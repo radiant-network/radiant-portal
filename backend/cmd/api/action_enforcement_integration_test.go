@@ -334,6 +334,7 @@ var expectedTenantActions = map[string]string{
 	"GET /:tenant/cases/:case_id/:seq_id/tasks_with_occurrences":                       types.ActionSearchCase,
 	"PATCH /:tenant/cases/:case_id":                                                    types.ActionEditCase,
 	"PUT /:tenant/gene_panels":                                                         types.ActionManageAnalysisCatalog,
+	"GET /:tenant/gene_panels":                                                         types.ActionSearchCase,
 	"GET /:tenant/genes/autocomplete":                                                  types.ActionSearchCase,
 	"GET /:tenant/genes/track":                                                         types.ActionSearchCase,
 	"POST /:tenant/genes/search":                                                       types.ActionSearchCase,

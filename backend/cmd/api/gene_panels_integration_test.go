@@ -161,7 +161,8 @@ const genePanelsFixtureDB = "gene_panels"
 
 // bindTenantToGenePanelsFixture makes the tenant read path resolve against the "gene_panels"
 // fixture: per-tenant occurrence tables become views in <tenant>_tenant over the fixture tables,
-// next to the real gene_panel_mv, and the shared database points at the fixture database.
+// next to the real gene_panel_mv and the production panel view, and the shared database points at
+// the fixture database.
 // Changing types.SharedDatabase is safe only because the caller is serial (ExclusivePostgres):
 // Go starts the paused parallel tests after every sequential test has returned.
 func bindTenantToGenePanelsFixture(t *testing.T, env *testutils.Env, tenant string) context.Context {
@@ -169,6 +170,13 @@ func bindTenantToGenePanelsFixture(t *testing.T, env *testutils.Env, tenant stri
 	for _, table := range []types.Table{types.GermlineSNVOccurrenceTable, types.SomaticSNVOccurrenceTable, types.VariantTable} {
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE VIEW `%s_tenant`.`%s` AS SELECT * FROM `%s`.`%s`",
 			tenant, table.Name, genePanelsFixtureDB, table.Name)).Error)
+	}
+	columns, err := postgres.NewTenantRepository(database.PostgresDB{DB: env.Postgres}).FederatableColumns(t.Context(), []string{types.PanelTable.Name})
+	require.NoError(t, err)
+	views, err := starrocks.BuildViewStatements(tenant, columns)
+	require.NoError(t, err)
+	for _, view := range views {
+		require.NoError(t, env.Starrocks.Exec(view).Error)
 	}
 	shared := types.SharedDatabase
 	types.SharedDatabase = genePanelsFixtureDB
@@ -202,11 +210,11 @@ func Test_PutGenePanels_UploadedPanelsFilterAndAggregateSNVOccurrences(t *testin
 
 		// The buckets are the panel codes: the upload names a new panel by its code. CARDIO (MYH7)
 		// has no consequence in the case, so it is not a bucket.
-		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Count: 2}, {Bucket: "ONCO", Count: 3}},
+		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Label: "EPILEP", Count: 2}, {Bucket: "ONCO", Label: "ONCO", Count: 3}},
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
-		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Count: 1}, {Bucket: "ONCO", Count: 2}},
+		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Label: "EPILEP", Count: 1}, {Bucket: "ONCO", Label: "ONCO", Count: 2}},
 			aggregateTenantGenePanel(t, ctx, types.SomaticSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return somatic.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
@@ -231,7 +239,7 @@ func Test_PutGenePanels_ReuploadUpdatesTheTenantGenePanelFacet(t *testing.T) {
 		germline := starrocks.NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
 
 		// EPILEP left the file, so it is gone; ONCO now holds TP53 only (loci 1000 and 1001).
-		assert.Equal(t, []types.Aggregation{{Bucket: "ONCO", Count: 2}},
+		assert.Equal(t, []types.Aggregation{{Bucket: "ONCO", Label: "ONCO", Count: 2}},
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
