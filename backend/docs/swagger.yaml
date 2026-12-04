@@ -7354,6 +7354,57 @@ paths:
       tags:
       - documents
   /{tenant}/gene_panels:
+    get:
+      description: |-
+        Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its
+        name in the request language (`Accept-Language`; the English name when the panel has no
+        French one). Requires the `can_search_case` action.
+      operationId: getGenePanels
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/FiltersValue'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the tenant's gene panels
+      tags:
+      - gene_panels
     put:
       description: |-
         Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the

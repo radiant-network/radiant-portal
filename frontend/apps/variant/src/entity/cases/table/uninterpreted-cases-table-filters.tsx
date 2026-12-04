@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import useSWR from 'swr';
 
-import type { SearchCriterion, VariantCasesFilters } from '@/api/index';
+import type { FiltersValue, SearchCriterion, VariantCasesFilters } from '@/api/index';
 import type { IFilterButton } from '@/components/base/buttons/filter-button';
 import DataTableFilters, {
   getSortedCriterias,
@@ -9,6 +10,7 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import getItemTransmissionMode from '@/components/base/data-table/filters/options/option-transmission-mode';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import getItemZygosity from '@/components/base/data-table/filters/options/option-zygosity';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
@@ -40,6 +42,10 @@ const CRITERIAS = {
   analysis_catalog_code: { key: 'analysis_catalog_code', weight: 5, visible: false },
   sex_code: { key: 'sex_code', weight: 6, visible: false },
 };
+
+function getHiddenFilterOptions(key: string, options: FiltersValue[], t: TFunction<string, undefined>) {
+  return key === 'sex_code' ? getValueSetOptions(options, t, 'common.sex') : options;
+}
 
 async function fetchFilters(tenant: string) {
   const response = await variantsApi.getGermlineVariantCasesFilters(tenant);
@@ -110,7 +116,7 @@ function UninterpretedCasesTableFilters({
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(apiFilters[key] || []),
+            options: sortOptions(getHiddenFilterOptions(key, apiFilters[key] || [], t)),
           };
 
         case 'zygosity':

@@ -17,6 +17,7 @@ const ALL_OPERATOR = '&';
 export type QueryPillValuesProps = Exclude<QueryPillValuesContainerProps, 'canExpand'> & {
   sqon: IValueFacet;
   preserveCase?: boolean;
+  labels?: Record<string, string>;
 };
 
 /**
@@ -31,7 +32,7 @@ export type QueryPillValuesProps = Exclude<QueryPillValuesContainerProps, 'canEx
  *                         └──────────┘
  *
  */
-function QueryPillValues({ sqon, preserveCase = false, ...props }: QueryPillValuesProps) {
+function QueryPillValues({ sqon, preserveCase = false, labels, ...props }: QueryPillValuesProps) {
   const [expanded, setExpanded] = useState(false);
   const { t, sanitize, lazyTranslate } = useI18n();
 
@@ -52,7 +53,7 @@ function QueryPillValues({ sqon, preserveCase = false, ...props }: QueryPillValu
               {preserveCase || isCaseSensitiveField(sqon.content.field)
                 ? val
                 : t(`common.facets.values.${sqon.content.field}.${sanitize(val)}`, {
-                    defaultValue: lazyTranslate(val),
+                    defaultValue: labels?.[String(val)] ?? lazyTranslate(val),
                   })}
             </span>
             {values.length - 1 > index && (

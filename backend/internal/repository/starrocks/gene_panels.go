@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/radiant-network/radiant-api/internal/database"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/internal/utils"
 	"gorm.io/gorm"
 	"strings"
 )
@@ -129,4 +130,21 @@ func (r *GenePanelsRepository) CountGenePanel(ctx context.Context, table types.T
 		}
 	}
 	return &count, nil
+}
+
+func (r *GenePanelsRepository) ListTenantGenePanels(ctx context.Context) ([]types.FiltersValue, error) {
+	return utils.GetLocalizedFilter(r.db.WithContext(ctx), types.PanelTable, nil)
+}
+
+// orderedAggregation orders the grouped buckets of an aggregation. A tenant gene panel bucket is a panel code,
+// named in the request's language from the tenant's panels.
+func orderedAggregation(db *gorm.DB, aggCol types.Field, grouped *gorm.DB) *gorm.DB {
+	if aggCol.GetAlias() == types.TenantGenePanelField.GetAlias() {
+		ctx := utils.CtxOf(db)
+		alias := types.PanelTable.Alias
+		grouped = db.Table("(?) agg", grouped).
+			Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.code = agg.bucket", types.PanelTable.TenantQualifiedName(ctx), alias, alias)).
+			Select(fmt.Sprintf("agg.bucket, agg.count, %s AS label", types.LocalizedName(ctx, alias)))
+	}
+	return grouped.Order("count asc, bucket asc")
 }
