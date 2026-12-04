@@ -34,6 +34,7 @@ const (
 	// SAMPLE-011 was "fetus does not belong to this patient". Resolving submitter_fetus_id against
 	// the mother made it unreachable: an unrelated key is simply not found. Not reused, so an old
 	// report stays readable.
+	SampleParentLoopCode = "SAMPLE-012"
 )
 
 type SampleKey struct {
@@ -120,14 +121,38 @@ func (r *SampleValidationRecord) validateExistingSampleInDb(existingSample *type
 
 func (r *SampleValidationRecord) validateExistingParentSampleInDb(existingParentSample *types.Sample) {
 	fieldName := "submitter_parent_sample_id"
-	path := r.getFormattedPath(fieldName)
 	if existingParentSample != nil {
 		if existingParentSample.PatientID != r.PatientId {
-			message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Invalid parent sample %s for this sample.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
-			r.AddErrors(message, SampleInvalidPatientForParentSampleCode, path)
+			r.addInvalidParentPatientError()
 		} else {
 			validateIsDifferentExistingSampleField(r, fieldName, existingParentSample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
 		}
+	}
+}
+
+func (r *SampleValidationRecord) addInvalidParentPatientError() {
+	fieldName := "submitter_parent_sample_id"
+	message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Invalid parent sample %s for this sample.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterParentSampleId.String())
+	r.AddErrors(message, SampleInvalidPatientForParentSampleCode, r.getFormattedPath(fieldName))
+}
+
+func (r *SampleValidationRecord) validateNoParentLoop(samples map[SampleKey]*types.SampleBatch) {
+	self := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId.String())
+	key := getSampleKey(r.Sample.SampleOrganizationCode, r.Sample.SubmitterParentSampleId.String())
+	visited := make(map[SampleKey]bool)
+	for !visited[key] {
+		if key == self {
+			fieldName := "submitter_parent_sample_id"
+			message := fmt.Sprintf("Invalid field %s for sample (%s / %s). Reason: Sample %s is its own parent or ancestor.", fieldName, r.Sample.SampleOrganizationCode, r.Sample.SubmitterSampleId, r.Sample.SubmitterSampleId)
+			r.AddErrors(message, SampleParentLoopCode, r.getFormattedPath(fieldName))
+			return
+		}
+		visited[key] = true
+		parent, inBatch := samples[key]
+		if !inBatch || parent.SubmitterParentSampleId == "" {
+			return
+		}
+		key = getSampleKey(parent.SampleOrganizationCode, parent.SubmitterParentSampleId.String())
 	}
 }
 
@@ -175,26 +200,20 @@ func processCreateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 	cache := batchval.NewBatchValidationCache(bv)
 
 	if unexpectedErr := json.Unmarshal(payload, &samplesbatch); unexpectedErr != nil {
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error unmarshalling sample batch: %v", unexpectedErr), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error unmarshalling sample batch: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
 
 	records, unexpectedErr := validateSamplesBatch(ctx, bv, cache, samplesbatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error sample batch validation: %v", unexpectedErr), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error sample batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
 
 	slog.InfoContext(ctx, "sample batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndSampleRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sample batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -215,7 +234,7 @@ func persistBatchAndSampleRecords(ctx context.Context, db *gorm.DB, batch *types
 		if !batch.DryRun && batch.Status == types.BatchStatusSuccess {
 			err := insertSampleRecords(ctx, records, txRepoSample, batch.TenantCode)
 			if err != nil {
-				return fmt.Errorf("error during sample insertion %v", err)
+				return fmt.Errorf("error during sample insertion: %w", err)
 			}
 		}
 		return nil
@@ -239,9 +258,11 @@ func insertSampleRecords(ctx context.Context, records []*SampleValidationRecord,
 					OrganizationCode:  record.Sample.SampleOrganizationCode,
 					SubmitterSampleId: record.Sample.SubmitterParentSampleId.String(),
 				}
-				if parentId, exists := createdSamples[parentKey]; exists {
-					parentSampleId = &parentId
+				parentId, exists := createdSamples[parentKey]
+				if !exists {
+					return fmt.Errorf("parent sample %s of sample (%s / %s) was not created before it", record.Sample.SubmitterParentSampleId, record.Sample.SampleOrganizationCode, record.Sample.SubmitterSampleId)
 				}
+				parentSampleId = &parentId
 			}
 
 			sample := types.Sample{
@@ -256,8 +277,15 @@ func insertSampleRecords(ctx context.Context, records []*SampleValidationRecord,
 				FetusID:           record.FetusId,
 			}
 			newSample, err := repo.CreateSample(ctx, &sample)
+			if errors.Is(err, types.ErrRecordExists) {
+				return &batchval.DuplicateRecordError{Message: types.BatchMessage{
+					Code:    SampleAlreadyExistCode,
+					Message: fmt.Sprintf("Sample (%s / %s) was created by another batch while this batch was processed. Nothing from this batch was saved.", record.Sample.SampleOrganizationCode, record.Sample.SubmitterSampleId),
+					Path:    record.getFormattedPath(""),
+				}}
+			}
 			if err != nil {
-				return err
+				return fmt.Errorf("create sample: %w", err)
 			}
 
 			sampleKey := SampleKey{
@@ -345,7 +373,7 @@ func (r *SampleValidationRecord) validateTissueSite() {
 func (r *SampleValidationRecord) validateTypeCode(ctx context.Context) error {
 	codes, err := r.Cache.GetValueSetCodes(ctx, postgres.ValueSetSampleType)
 	if err != nil {
-		return fmt.Errorf("error retrieving sample type codes: %v", err)
+		return fmt.Errorf("error retrieving sample type codes: %w", err)
 	}
 	r.ValidateCode(r.GetResourceType(), r.getFormattedPath("type_code"), "type_code", SampleInvalidValueCode, r.Sample.TypeCode, codes, r.getUniqueIds(), true)
 	return nil
@@ -354,7 +382,7 @@ func (r *SampleValidationRecord) validateTypeCode(ctx context.Context) error {
 func (r *SampleValidationRecord) validateHistologyCode(ctx context.Context) error {
 	codes, err := r.Cache.GetValueSetCodes(ctx, postgres.ValueSetHistologyType)
 	if err != nil {
-		return fmt.Errorf("error retrieving sample histology codes: %v", err)
+		return fmt.Errorf("error retrieving sample histology codes: %w", err)
 	}
 	r.ValidateCode(r.GetResourceType(), r.getFormattedPath("histology_code"), "histology_code", SampleInvalidValueCode, r.Sample.HistologyCode, codes, r.getUniqueIds(), true)
 	return nil
@@ -407,7 +435,7 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 		// 3. Validate patient
 		patient, patientErr := cache.GetPatientByOrgCodeAndSubmitterPatientId(ctx, sample.PatientOrganizationCode, sample.SubmitterPatientId.String(), tenantCode)
 		if patientErr != nil {
-			return nil, fmt.Errorf("error getting existing patient: %v", patientErr)
+			return nil, fmt.Errorf("error getting existing patient: %w", patientErr)
 		}
 		record.validatePatient(patient)
 
@@ -418,7 +446,7 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 			var fetusErr error
 			fetus, fetusErr = cache.GetFetusByMotherAndSubmitterId(ctx, patient.ID, sample.SubmitterFetusId.String())
 			if fetusErr != nil {
-				return nil, fmt.Errorf("error getting existing fetus: %v", fetusErr)
+				return nil, fmt.Errorf("error getting existing fetus: %w", fetusErr)
 			}
 			record.validateFetus(fetus)
 		}
@@ -426,7 +454,7 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 		// 4. Validate organization
 		organization, orgErr := cache.GetOrganizationByCode(ctx, sample.SampleOrganizationCode, tenantCode)
 		if orgErr != nil {
-			return nil, fmt.Errorf("error getting existing sample organization: %v", orgErr)
+			return nil, fmt.Errorf("error getting existing sample organization: %w", orgErr)
 		}
 		record.validateOrganization(organization)
 
@@ -434,7 +462,7 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 		if organization != nil {
 			existingSample, sampleErr := cache.GetSampleByOrgCodeAndSubmitterSampleId(ctx, organization.Code, sample.SubmitterSampleId.String(), tenantCode)
 			if sampleErr != nil {
-				return nil, fmt.Errorf("error getting existing sample: %v", sampleErr)
+				return nil, fmt.Errorf("error getting existing sample: %w", sampleErr)
 			}
 			// 6. If exists, check if all fields are identical, and add error messages
 			record.validateExistingSampleInDb(existingSample)
@@ -443,17 +471,27 @@ func validateSamplesBatch(ctx context.Context, bv *batchval.BatchValidationConte
 			if sample.SubmitterParentSampleId != "" {
 				existingParentSample, parentSampleErr := cache.GetSampleByOrgCodeAndSubmitterSampleId(ctx, organization.Code, sample.SubmitterParentSampleId.String(), tenantCode)
 				if parentSampleErr != nil {
-					return nil, fmt.Errorf("error getting existing parent sample: %v", parentSampleErr)
+					return nil, fmt.Errorf("error getting existing parent sample: %w", parentSampleErr)
 				}
 				record.validateExistingParentSampleInDb(existingParentSample)
 
 				if existingParentSample == nil {
 					// 8. If parent sample does not exist in DB, check if it exists in the current batch
-					_, parentSampleIsInBatch := samplesMap[SampleKey{
+					parentInBatch, parentSampleIsInBatch := samplesMap[SampleKey{
 						OrganizationCode:  sample.SampleOrganizationCode,
 						SubmitterSampleId: sample.SubmitterParentSampleId.String(),
 					}]
 					record.validateExistingParentSampleInBatch(parentSampleIsInBatch)
+					if parentSampleIsInBatch {
+						record.validateNoParentLoop(samplesMap)
+						parentPatient, parentPatientErr := cache.GetPatientByOrgCodeAndSubmitterPatientId(ctx, parentInBatch.PatientOrganizationCode, parentInBatch.SubmitterPatientId.String(), tenantCode)
+						if parentPatientErr != nil {
+							return nil, fmt.Errorf("error getting patient of parent sample: %w", parentPatientErr)
+						}
+						if patient != nil && parentPatient != nil && parentPatient.ID != patient.ID {
+							record.addInvalidParentPatientError()
+						}
+					}
 				} else {
 					// Parent sample exists in DB, set the parent sample ID
 					record.ParentSampleId = &existingParentSample.ID
@@ -473,26 +511,20 @@ func processUpdateSampleBatch(ctx context.Context, bv *batchval.BatchValidationC
 	cache := batchval.NewBatchValidationCache(bv)
 
 	if unexpectedErr := json.Unmarshal(payload, &samplesBatch); unexpectedErr != nil {
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error unmarshalling update sample batch: %v", unexpectedErr), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error unmarshalling update sample batch: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
 
 	records, unexpectedErr := validateUpdateSamplesBatch(ctx, bv, cache, samplesBatch, batch.TenantCode)
 	if unexpectedErr != nil {
-		if errors.Is(unexpectedErr, context.Canceled) {
-			return unexpectedErr
-		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error update sample batch validation: %v", unexpectedErr), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error update sample batch validation: %w", unexpectedErr), bv.BatchRepo)
 		return nil
 	}
 
 	slog.InfoContext(ctx, "update sample batch processed", slog.String("batch_id", batch.ID), slog.Int("records", len(records)))
 
 	if err := persistBatchAndUpdateSampleRecords(ctx, db, batch, records); err != nil {
-		if errors.Is(err, context.Canceled) {
-			return err
-		}
-		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sample batch records: %v", err), bv.BatchRepo)
+		batchval.ProcessUnexpectedError(ctx, batch, fmt.Errorf("error processing update sample batch records: %w", err), bv.BatchRepo)
 		return nil
 	}
 	return nil
@@ -512,7 +544,7 @@ func persistBatchAndUpdateSampleRecords(ctx context.Context, db *gorm.DB, batch 
 		if !batch.DryRun && batch.Status == types.BatchStatusSuccess {
 			err := updateSampleRecords(ctx, records, txRepoSample, batch.TenantCode)
 			if err != nil {
-				return fmt.Errorf("error during sample update %v", err)
+				return fmt.Errorf("error during sample update: %w", err)
 			}
 		}
 		return nil
@@ -591,7 +623,7 @@ func validateUpdateSamplesBatch(ctx context.Context, bv *batchval.BatchValidatio
 
 		patient, patientErr := cache.GetPatientByOrgCodeAndSubmitterPatientId(ctx, sample.PatientOrganizationCode, sample.SubmitterPatientId.String(), tenantCode)
 		if patientErr != nil {
-			return nil, fmt.Errorf("error getting existing patient: %v", patientErr)
+			return nil, fmt.Errorf("error getting existing patient: %w", patientErr)
 		}
 		record.validatePatient(patient)
 
@@ -601,28 +633,28 @@ func validateUpdateSamplesBatch(ctx context.Context, bv *batchval.BatchValidatio
 			var fetusErr error
 			fetus, fetusErr = cache.GetFetusByMotherAndSubmitterId(ctx, patient.ID, sample.SubmitterFetusId.String())
 			if fetusErr != nil {
-				return nil, fmt.Errorf("error getting existing fetus: %v", fetusErr)
+				return nil, fmt.Errorf("error getting existing fetus: %w", fetusErr)
 			}
 			record.validateFetus(fetus)
 		}
 
 		organization, orgErr := cache.GetOrganizationByCode(ctx, sample.SampleOrganizationCode, tenantCode)
 		if orgErr != nil {
-			return nil, fmt.Errorf("error getting existing sample organization: %v", orgErr)
+			return nil, fmt.Errorf("error getting existing sample organization: %w", orgErr)
 		}
 		record.validateOrganization(organization)
 
 		if organization != nil {
 			existingSample, sampleErr := cache.GetSampleByOrgCodeAndSubmitterSampleId(ctx, organization.Code, sample.SubmitterSampleId.String(), tenantCode)
 			if sampleErr != nil {
-				return nil, fmt.Errorf("error getting existing sample: %v", sampleErr)
+				return nil, fmt.Errorf("error getting existing sample: %w", sampleErr)
 			}
 			record.validateExistingSampleForUpdate(existingSample)
 
 			if sample.SubmitterParentSampleId != "" {
 				existingParentSample, parentSampleErr := cache.GetSampleByOrgCodeAndSubmitterSampleId(ctx, organization.Code, sample.SubmitterParentSampleId.String(), tenantCode)
 				if parentSampleErr != nil {
-					return nil, fmt.Errorf("error getting existing parent sample: %v", parentSampleErr)
+					return nil, fmt.Errorf("error getting existing parent sample: %w", parentSampleErr)
 				}
 				if existingParentSample == nil {
 					record.validateExistingParentSampleInBatch(false)

@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 
@@ -22,7 +23,7 @@ func Test_GetSequencingExperimentBySampleID(t *testing.T) {
 		assert.Equal(t, 1, seqExps[0].ID)
 		assert.Equal(t, "NA12892", seqExps[0].Aliquot)
 		assert.Equal(t, 70, seqExps[1].ID)
-		assert.Equal(t, "NA12892", seqExps[1].Aliquot)
+		assert.Equal(t, "NA12892-2", seqExps[1].Aliquot)
 	})
 }
 
@@ -40,9 +41,8 @@ func Test_GetSequencingExperimentByAliquot(t *testing.T) {
 		repo := NewSequencingExperimentRepository(database.PostgresDB{DB: env.Postgres})
 		seqExps, err := repo.GetSequencingExperimentByAliquot(t.Context(), "NA12892", types.DefaultTenantCode)
 		assert.NoError(t, err)
-		assert.Len(t, seqExps, 2)
+		require.Len(t, seqExps, 1)
 		assert.Equal(t, 1, seqExps[0].ID)
-		assert.Equal(t, 70, seqExps[1].ID)
 	})
 }
 
@@ -242,5 +242,32 @@ func Test_UpdateSequencingExperiment_OtherTenantRow_NotModified(t *testing.T) {
 		var statusCode string
 		require.NoError(t, db.Raw(`SELECT status_code FROM sequencing_experiment WHERE id = 1042`).Scan(&statusCode).Error)
 		assert.Equal(t, "submitted", statusCode, "a radiant batch must not update tenant_b's row")
+	})
+}
+
+func Test_CreateSequencingExperiment_ExistingLabAndAliquot_ErrRecordExists(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		repo := NewSequencingExperimentRepository(database.PostgresDB{DB: env.Postgres})
+
+		err := repo.CreateSequencingExperiment(t.Context(), &SequencingExperiment{ID: 990001, SampleID: 2, Aliquot: "NA12892", SequencingLabCode: "CQGC", TenantCode: types.DefaultTenantCode, StatusCode: "completed", ExperimentalStrategyCode: "wgs", SequencingReadTechnologyCode: "short_read", PlatformCode: "illumina"})
+
+		assert.ErrorIs(t, err, types.ErrRecordExists)
+	})
+}
+
+func Test_UpdateSequencingExperiment_ToLabWithSameAliquot_ErrRecordExists(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		var updateErr error
+		_ = env.Postgres.Transaction(func(tx *gorm.DB) error {
+			repo := NewSequencingExperimentRepository(database.PostgresDB{DB: tx})
+			moved := &SequencingExperiment{ID: 990002, SampleID: 2, Aliquot: "NA12892", SequencingLabCode: "CHUSJ", TenantCode: types.DefaultTenantCode, StatusCode: "completed", ExperimentalStrategyCode: "wgs", SequencingReadTechnologyCode: "short_read", PlatformCode: "illumina"}
+			require.NoError(t, repo.CreateSequencingExperiment(t.Context(), moved))
+
+			moved.SequencingLabCode = "CQGC"
+			updateErr = repo.UpdateSequencingExperiment(t.Context(), moved)
+			return errors.New("roll back")
+		})
+
+		assert.ErrorIs(t, updateErr, types.ErrRecordExists)
 	})
 }

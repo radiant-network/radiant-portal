@@ -813,3 +813,62 @@ func Test_QueryConfigs_OnlyCasesHaveCaseSearchOnlyFields(t *testing.T) {
 	assert.Contains(t, CasesQueryConfig.AllFields, CaseMemberRunNameField)
 	assert.Contains(t, CasesQueryConfig.AllFields, CaseTypeField)
 }
+
+// Each input used to reach ComparisonNode.ToSQL and fail there: index out of range, IN (), or an empty condition.
+func Test_CriteriaToFilter_MalformedCriterion_Error(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name      string
+		criterion SearchCriterion
+		expected  string
+	}{
+		{"contains without value", SearchCriterion{FieldName: "city", Operator: "contains", Value: []interface{}{}}, "value must be defined: city"},
+		{"in without value", SearchCriterion{FieldName: "city", Value: []interface{}{}}, "value must be defined: city"},
+		{"nil value", SearchCriterion{FieldName: "city"}, "value must be defined: city"},
+		{"unknown operator", SearchCriterion{FieldName: "city", Operator: "like", Value: []interface{}{"Mont"}}, "invalid operation: like"},
+		{"contains with several values", SearchCriterion{FieldName: "city", Operator: "contains", Value: []interface{}{"a", "b"}}, "operation contains must have exactly one value: city"},
+		{"comparison with several values", SearchCriterion{FieldName: "age", Operator: ">", Value: []interface{}{30, 40}}, "operation > must have exactly one value: age"},
+		{"between with one value", SearchCriterion{FieldName: "age", Operator: "between", Value: []interface{}{30}}, "value array should contain exactly 2 elements when operation is 'between': age"},
+		{"all on a scalar field", SearchCriterion{FieldName: "city", Operator: "all", Value: []interface{}{"Montreal"}}, "operation all is only supported on an array field: city"},
+	}
+	for _, c := range cases {
+		_, _, err := criteriaToFilter([]SearchCriterion{c.criterion}, allEmpoyeeFields)
+		assert.EqualError(t, err, c.expected, c.name)
+	}
+}
+
+func Test_CriteriaToFilter_EveryOperator_Accepted(t *testing.T) {
+	t.Parallel()
+	criteria := []SearchCriterion{
+		{FieldName: "city", Value: []interface{}{"Montreal", "Quebec"}},
+		{FieldName: "city", Operator: "not-in", Value: []interface{}{"Laval"}},
+		{FieldName: "city", Operator: "contains", Value: []interface{}{"Mont"}},
+		{FieldName: "age", Operator: "<=", Value: []interface{}{40}},
+		{FieldName: "salary", Operator: "between", Value: []interface{}{10, 20}},
+		{FieldName: "hobbies", Operator: "all", Value: []interface{}{"Soccer", "Chess"}},
+	}
+
+	root, _, err := criteriaToFilter(criteria, allEmpoyeeFields)
+
+	assert.NoError(t, err)
+	sql, _ := root.ToSQL(nil, nil, nil)
+	assert.Equal(t, "(e.city IN (?, ?) AND e.city <> ? AND LOWER(e.city) like ? AND e.age <= ? AND e.salary BETWEEN ? AND ? AND array_contains_all(e.hobbies, [?, ?]))", sql)
+}
+
+func Test_SqonToFilter_LeafOperatorWithChildren_Error(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "in", Content: SqonArray{}}
+
+	_, _, err := sqonToFilter(&sqon, allEmpoyeeFields, nil)
+
+	assert.EqualError(t, err, "operation in must have a field and a value")
+}
+
+func Test_SqonToFilter_AllOnScalarField_Error(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "all", Content: LeafContent{Field: "city", Value: []interface{}{"Montreal"}}}
+
+	_, _, err := sqonToFilter(&sqon, allEmpoyeeFields, nil)
+
+	assert.EqualError(t, err, "operation all is only supported on an array field: city")
+}

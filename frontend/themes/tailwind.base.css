@@ -405,6 +405,14 @@
   --color-distribution-fuchsia: var(--radiant-fuchsia-600);
   --color-distribution-grey: var(--radiant-slate-300);
 
+  /* Threshold Bar Colors */
+  --color-threshold-red: var(--radiant-red-500);
+  --color-threshold-amber: var(--radiant-amber-500);
+  --color-threshold-emerald: var(--radiant-emerald-600);
+  --color-threshold-blue: var(--radiant-blue-500);
+  --color-threshold-fuchsia: var(--radiant-fuchsia-600);
+  --color-threshold-grey: var(--radiant-slate-300);
+
   /* Table Colors */
   --color-table-accent: var(--table-accent);
   --color-table-active: var(--table-active);

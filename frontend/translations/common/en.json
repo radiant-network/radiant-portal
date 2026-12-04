@@ -193,6 +193,11 @@
     "spinner": {
       "loading": "Loading"
     },
+    "threshold_bar": {
+      "above_scale": "{{value}}, above the scale",
+      "below_scale": "{{value}}, below the scale",
+      "no_value": "{{label}}: no value"
+    },
     "timeline": {
       "filters_group": "Filter timeline by type",
       "results_count_one": "Showing {{count}} result",
@@ -595,7 +600,79 @@
     "sex": {
       "male": "Male",
       "female": "Female",
-      "other": "Other"
+      "other": "Other",
+      "unknown": "Unknown"
+    },
+    "onset": {
+      "unknown": "Unknown",
+      "antenatal": "Antenatal",
+      "congenital": "Congenital",
+      "neonatal": "Neonatal (< 28 days)",
+      "infantile": "Infantile (≥ 28 days and < 1 year)",
+      "childhood": "Childhood (≥ 1 year and < 5 years)",
+      "juvenile": "Juvenile (≥ 5 years and < 16 years)",
+      "young_adult": "Young Adult (≥ 16 years and < 40 years)",
+      "middle_age": "Middle Age (≥ 40 years and < 60 years)",
+      "senior": "Senior (≥ 60 years)"
+    },
+    "life_status": {
+      "alive": "Alive",
+      "deceased": "Deceased",
+      "unknown": "Unknown"
+    },
+    "consanguinity": {
+      "unknown": "Unknown",
+      "consanguinity": "Consanguinity in family",
+      "no_consanguinity": "No consanguinity in family"
+    },
+    "sample_type": {
+      "blood": "Blood",
+      "solid_tissue": "Solid Tissue",
+      "dna": "DNA",
+      "rna": "RNA",
+      "saliva": "Saliva",
+      "not_reported": "Not Reported",
+      "buffy_coat": "Buffy Coat",
+      "buccal_swab": "Buccal Swab",
+      "brain": "Brain",
+      "spinal_cord": "Spinal Cord"
+    },
+    "histology_type": {
+      "tumoral": "Tumoral",
+      "normal": "Normal"
+    },
+    "experimental_strategy": {
+      "wgs": "Whole Genome Sequencing",
+      "wxs": "Whole Exome Sequencing",
+      "rnaseq": "RNA-Seq",
+      "targeted_dna": "Targeted DNA Sequencing"
+    },
+    "sequencing_read_technology": {
+      "short_read": "Short Read",
+      "long_read": "Long Read"
+    },
+    "platform": {
+      "illumina": "Illumina",
+      "pacbio": "PacBio",
+      "nanopore": "Nanopore"
+    },
+    "case_category": {
+      "prenatal": "Prenatal",
+      "postnatal": "Postnatal"
+    },
+    "task_type": {
+      "alignment": "Genome Alignment",
+      "alignment_germline_variant_calling": "Genome Alignment and Germline Variant Calling",
+      "alignment_somatic_variant_calling": "Genome Alignment and Somatic Variant Calling",
+      "family_variant_calling": "Family Joint Genotyping",
+      "somatic_variant_calling": "Somatic Variant Calling by Tumor-Normal Paired Samples",
+      "tumor_only_variant_calling": "Somatic Variant Calling by Tumor-Only Sample",
+      "radiant_germline_annotation": "RADIANT Germline Annotation",
+      "radiant_somatic_annotation": "RADIANT Somatic Annotation",
+      "radiant_germline_cnv_annotation": "RADIANT Germline CNV Annotation",
+      "rnaseq_analysis": "RNAseq Analysis of Transcriptome Profiling and Gene Fusion Calling",
+      "clinical_report": "Clinical Report",
+      "quality_control_metrics": "Quality Control Metrics"
     },
     "classification": {
       "other": "Other",

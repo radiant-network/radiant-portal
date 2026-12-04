@@ -205,6 +205,39 @@ func validateCaseSemiJoinCriterion(field Field, operator string, values []interf
 	}
 }
 
+// validateLeaf refuses a filter that ComparisonNode.ToSQL cannot write (empty condition, IN (), missing value),
+// so the search answers 400 instead of failing in the database or panicking.
+func validateLeaf(field Field, operator string, values []interface{}) error {
+	alias := field.GetAlias()
+	if len(values) == 0 {
+		return fmt.Errorf("value must be defined: %s", alias)
+	}
+	if err := validateCaseSemiJoinCriterion(field, operator, values); err != nil {
+		return err
+	}
+	switch operator {
+	case "in", "not-in":
+		return nil
+	case "all":
+		if !field.IsArray {
+			return fmt.Errorf("operation all is only supported on an array field: %s", alias)
+		}
+		return nil
+	case "between":
+		if len(values) != 2 {
+			return fmt.Errorf("value array should contain exactly 2 elements when operation is 'between': %s", alias)
+		}
+		return nil
+	case "<", ">", "<=", ">=", "contains":
+		if len(values) != 1 {
+			return fmt.Errorf("operation %s must have exactly one value: %s", operator, alias)
+		}
+		return nil
+	default:
+		return fmt.Errorf("invalid operation: %s", operator)
+	}
+}
+
 // CaseSemiJoinTables returns the case semi-join tables the filter tree reads, once each.
 func CaseSemiJoinTables(node FilterNode) []Table {
 	var tables []Table
@@ -303,13 +336,16 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 		return nil, nil, nil
 
 	case "in", "not-in", "<", ">", "<=", ">=", "between", "all":
-		if sqon.Content.Leaf().Value == nil || (sqon.Content.Leaf().Value != nil && len(sqon.Content.Leaf().Value) == 0) {
-			return nil, nil, fmt.Errorf("value must be defined: %s", sqon.Content.Leaf().Field)
+		leaf := sqon.Content.Leaf()
+		if leaf == nil {
+			return nil, nil, fmt.Errorf("operation %s must have a field and a value", sqon.Op)
 		}
-		meta := findFilterByAlias(fields, sqon.Content.Leaf().Field)
-
-		if meta == nil || !meta.CanBeFiltered {
-			return nil, nil, fmt.Errorf("unauthorized or unknown field: %s", sqon.Content.Leaf().Field)
+		meta := findFilterByAlias(fields, leaf.Field)
+		if meta == nil {
+			return nil, nil, fmt.Errorf("unauthorized or unknown field: %s", leaf.Field)
+		}
+		if err := validateLeaf(*meta, sqon.Op, leaf.Value); err != nil {
+			return nil, nil, err
 		}
 
 		//Field is in list of excludedFields, return empty node
@@ -317,32 +353,17 @@ func sqonToFilter(sqon *Sqon, fields []Field, excludedFields []Field) (FilterNod
 			return nil, nil, nil
 		}
 
-		if err := validateCaseSemiJoinCriterion(*meta, sqon.Op, sqon.Content.Leaf().Value); err != nil {
-			return nil, nil, err
-		}
-
-		if sqon.Op == "between" {
-			if len(sqon.Content.Leaf().Value) != 2 {
-				return nil, nil, fmt.Errorf("value array should contain exactly 2 elements when operation is 'between': %s", sqon.Content.Leaf().Field)
-			}
-		}
-
-		isMultipleValue := len(sqon.Content.Leaf().Value) > 1
-		if sqon.Op != "in" && sqon.Op != "not-in" && sqon.Op != "all" && sqon.Op != "between" && isMultipleValue {
-			return nil, nil, fmt.Errorf("operation %s must have exactly one value: %s", sqon.Op, sqon.Content.Leaf().Field)
-		}
-
 		if sqon.Op == "<" || sqon.Op == ">" || sqon.Op == "<=" || sqon.Op == ">=" {
 			return &ComparisonNode{
 				Operator: sqon.Op,
-				Value:    sqon.Content.Leaf().Value[0],
+				Value:    leaf.Value[0],
 				Field:    *meta,
 			}, []Field{*meta}, nil
 		}
 
 		return &ComparisonNode{
 			Operator: sqon.Op,
-			Value:    sqon.Content.Leaf().Value,
+			Value:    leaf.Value,
 			Field:    *meta,
 		}, []Field{*meta}, nil
 
@@ -356,23 +377,22 @@ func criteriaToFilter(searchCriteria []SearchCriterion, fields []Field) (FilterN
 	filters := make([]FilterNode, 0)
 	for _, criterion := range searchCriteria {
 		filteredField := findFilterByAlias(fields, criterion.FieldName)
-		if filteredField != nil {
-			visitedFilteredFields = append(visitedFilteredFields, *filteredField)
-			operator := "in"
-			if criterion.Operator != "" {
-				operator = criterion.Operator
-			}
-			if err := validateCaseSemiJoinCriterion(*filteredField, operator, criterion.Value); err != nil {
-				return nil, nil, err
-			}
-			filters = append(filters, &ComparisonNode{
-				Operator: operator,
-				Value:    criterion.Value,
-				Field:    *filteredField,
-			})
-		} else {
+		if filteredField == nil {
 			return nil, nil, fmt.Errorf("%s can not be filtered", criterion.FieldName)
 		}
+		operator := "in"
+		if criterion.Operator != "" {
+			operator = criterion.Operator
+		}
+		if err := validateLeaf(*filteredField, operator, criterion.Value); err != nil {
+			return nil, nil, err
+		}
+		visitedFilteredFields = append(visitedFilteredFields, *filteredField)
+		filters = append(filters, &ComparisonNode{
+			Operator: operator,
+			Value:    criterion.Value,
+			Field:    *filteredField,
+		})
 	}
 	root := &AndNode{
 		Children: filters,

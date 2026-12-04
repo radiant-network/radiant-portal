@@ -689,6 +689,15 @@ func Test_GetCaseEntity(t *testing.T) {
 	})
 }
 
+func Test_GetCaseEntity_UnknownCase_ReturnsNil(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
+		caseEntity, err := repo.GetCaseEntity(t.Context(), 999999999)
+		assert.NoError(t, err)
+		assert.Nil(t, caseEntity)
+	})
+}
+
 func Test_RetrieveCaseLevelData(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})

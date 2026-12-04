@@ -60,6 +60,11 @@ const PRIORITY_PARAM = 'priority';
 
 const CASE_TYPE_ORDER = ['germline_family', 'germline', 'somatic'];
 
+const OPTION_TRANSLATION_PREFIXES = {
+  life_status_code: 'common.life_status',
+  case_category_code: 'common.case_category',
+};
+
 async function fetchFilters(tenant: string) {
   const response = await caseApi.casesFilters(tenant);
   return response.data;
@@ -171,7 +176,12 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(apiFilters[key] || []),
+            options: sortOptions(
+              (apiFilters[key] || []).map(option => ({
+                ...option,
+                label: t(`${OPTION_TRANSLATION_PREFIXES[key]}.${option.key}`, option.label ?? option.key),
+              })),
+            ),
           };
         default:
           return baseOption;

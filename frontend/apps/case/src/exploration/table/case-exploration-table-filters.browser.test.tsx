@@ -2,6 +2,7 @@ import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import i18n from '@/components/.storybook/i18n';
 import { httpCaseAutocompleteResponse, httpCaseFiltersApiResponse } from '@/components/stories/api/api-case';
 import { renderWithProviders, TEST_TENANT } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
@@ -47,5 +48,34 @@ describe('CaseExplorationTableFilters', () => {
     );
     expect(filterKeys.indexOf('analysis_catalog_code')).toBe(filterKeys.indexOf('diagnosis_lab_code') + 1);
     expect(filterKeys).not.toContain('project_code');
+  });
+
+  it('translates the Pre/Postnatal and Vital Status options', async () => {
+    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
+    localStorage.setItem(
+      'case-exploration-filters',
+      JSON.stringify({ case_category_code: ['prenatal'], life_status_code: ['alive'] }),
+    );
+    await i18n.changeLanguage('fr');
+
+    const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
+      routeId: PROTECTED_LAYOUT_ROUTE_ID,
+      loaderData: { sub: 'test-user' },
+    });
+    await userEvent.click(screen.container.querySelector('[data-cy="filter-button-case_category_code"]')!);
+
+    try {
+      await expect.element(screen.getByText('Prénatal')).toBeVisible();
+      await expect.element(screen.getByText('Postnatal')).toBeVisible();
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(screen.container.querySelector('[data-cy="filter-button-life_status_code"]')!);
+      await expect.element(screen.getByText('Vivant')).toBeVisible();
+      await expect.element(screen.getByText('Décédé')).toBeVisible();
+      await expect.element(screen.getByText('Inconnu')).toBeVisible();
+    } finally {
+      localStorage.removeItem('case-exploration-filters');
+      await i18n.changeLanguage('en');
+    }
   });
 });

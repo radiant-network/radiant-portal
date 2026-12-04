@@ -11,7 +11,7 @@ function BadgeListCell({ badges, ...props }: BadgeListProps) {
   return (
     <div className="flex gap-1">
       {badges.map((badge: string, index: number) => (
-        <Badge key={index} className="capitalize" {...props}>
+        <Badge key={index} {...props}>
           {badge}
         </Badge>
       ))}

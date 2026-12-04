@@ -123,7 +123,10 @@ function SequencingInformationsDialog({ open, seqId, onClose }: SequencingInform
             {/* Exp. Strategy */}
             <InformationField
               label={t('case_entity.details.experimental_strategy_code')}
-              tooltipText={data?.experimental_strategy_name}
+              tooltipText={
+                data?.experimental_strategy_code &&
+                t(`common.experimental_strategy.${data.experimental_strategy_code}`, data.experimental_strategy_code)
+              }
             >
               {data?.experimental_strategy_code && (
                 <Badge className="uppercase" variant="secondary">
@@ -134,11 +137,17 @@ function SequencingInformationsDialog({ open, seqId, onClose }: SequencingInform
 
             {/* Read technology */}
             <InformationField label={t('case_entity.details.read_technology')}>
-              {data?.sequencing_read_technology_name}
+              {data?.sequencing_read_technology_code &&
+                t(
+                  `common.sequencing_read_technology.${data.sequencing_read_technology_code}`,
+                  data.sequencing_read_technology_code,
+                )}
             </InformationField>
 
             {/* Platform */}
-            <InformationField label={t('case_entity.details.platform')}>{data?.platform_code}</InformationField>
+            <InformationField label={t('case_entity.details.platform')}>
+              {data?.platform_code && t(`common.platform.${data.platform_code}`, data.platform_code)}
+            </InformationField>
 
             {/* Capture Kit */}
             <InformationField label={t('case_entity.details.capture_kit')}>{data?.capture_kit}</InformationField>
@@ -159,8 +168,8 @@ function SequencingInformationsDialog({ open, seqId, onClose }: SequencingInform
             {/* Type */}
             <InformationField label={t('case_entity.details.type')}>
               {data?.sample_type_code && (
-                <Badge className="uppercase" variant="secondary">
-                  {data.sample_type_code}
+                <Badge variant="secondary">
+                  {t(`common.sample_type.${data.sample_type_code}`, data.sample_type_code)}
                 </Badge>
               )}
             </InformationField>
@@ -171,8 +180,8 @@ function SequencingInformationsDialog({ open, seqId, onClose }: SequencingInform
             {/* Histology */}
             <InformationField label={t('case_entity.details.histology_code')}>
               {data?.histology_code && (
-                <Badge className="capitalize" variant="outline">
-                  {data.histology_code}
+                <Badge variant="outline">
+                  {t(`common.histology_type.${data.histology_code}`, data.histology_code)}
                 </Badge>
               )}
             </InformationField>

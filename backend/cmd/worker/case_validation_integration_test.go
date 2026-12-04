@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -108,16 +107,9 @@ func Test_ProcessBatch_Case_Not_Dry_Run(t *testing.T) {
 
 		var chse []*types.CaseHasSequencingExperiment
 		env.Postgres.Table("case_has_sequencing_experiment").Where("case_id = ?", ca.ID).Find(&chse)
-		assert.Len(t, chse, 2)
-
-		// Sort to have a predictable order for assertions
-		slices.SortFunc(chse, func(a, b *types.CaseHasSequencingExperiment) int {
-			return a.SequencingExperimentID - b.SequencingExperimentID
-		})
-
+		require.Len(t, chse, 1)
 		assert.Equal(t, 1000, chse[0].CaseID)
 		assert.Equal(t, 2, chse[0].SequencingExperimentID)
-		assert.Equal(t, 71, chse[1].SequencingExperimentID)
 
 		var fa []*types.Family
 		env.Postgres.Table("family").Where("case_id = ?", ca.ID).Find(&fa)
@@ -155,14 +147,8 @@ func Test_ProcessBatch_Case_Not_Dry_Run(t *testing.T) {
 
 		var tc []*types.TaskContext
 		env.Postgres.Table("task_context").Where("task_id = 1000").Find(&tc)
-		assert.Len(t, tc, 2)
-
-		slices.SortFunc(tc, func(a, b *types.TaskContext) int {
-			return a.SequencingExperimentID - b.SequencingExperimentID
-		})
-
+		require.Len(t, tc, 1)
 		assert.Equal(t, 2, tc[0].SequencingExperimentID)
-		assert.Equal(t, 71, tc[1].SequencingExperimentID)
 
 		var ta *types.Task
 		env.Postgres.Table("task").Where("id = 1000").First(&ta)
@@ -425,11 +411,11 @@ func Test_ProcessBatch_Case_Not_Dry_Run_No_SubmitterCaseId(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
 		payload := createBaseCasePayload("")
 		payload[0].SubmitterCaseId = ""
-		payload[0].OrderingPhysician = "Not_Dry_Run_No_SubmitterCaseId"
+		payload[0].OrderingPhysician = "Not Dry Run No SubmitterCaseId"
 		payload[0].Tasks[0].OutputDocuments[0].Url = "s3://test-bucket/Not_Dry_Run_No_SubmitterCaseId_1.recal.crai"
 		payload[0].Tasks[0].OutputDocuments[0].Name = "Not_Dry_Run_No_SubmitterCaseId_1.recal.crai"
 
-		payload = append(payload, payload[0])
+		payload = append(payload, createBaseCasePayload("")[0])
 
 		payload[1].SubmitterCaseId = ""
 		payload[1].OrderingPhysician = "Not Dry Run No SubmitterCaseId"
@@ -501,19 +487,19 @@ func Test_ProcessBatch_Case_Persist_Failure_ID_Collision(t *testing.T) {
 			var msg string
 			switch tableName {
 			case "cases":
-				msg = "error processing case batch records: error during case insertion failed to persist case for case 0: failed to persist case ERROR: duplicate key value violates unique constraint \"case_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist case for case 0: failed to persist case ERROR: duplicate key value violates unique constraint \"case_pkey\" (SQLSTATE 23505)"
 			case "family":
-				msg = "error processing case batch records: error during case insertion failed to persist family for case 0: failed to persist family member \"MRN-283773\" for case 0: ERROR: duplicate key value violates unique constraint \"family_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist family for case 0: failed to persist family member \"MRN-283773\" for case 0: ERROR: duplicate key value violates unique constraint \"family_pkey\" (SQLSTATE 23505)"
 			case "obs_categorical":
-				msg = "error processing case batch records: error during case insertion failed to persist observations categorical for case 0: failed to persist observation categorical for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"observation_coding_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist observations categorical for case 0: failed to persist observation categorical for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"observation_coding_pkey\" (SQLSTATE 23505)"
 			case "obs_string":
-				msg = "error processing case batch records: error during case insertion failed to persist observations text for case 0: failed to persist observation text for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"obs_string_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist observations text for case 0: failed to persist observation text for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"obs_string_pkey\" (SQLSTATE 23505)"
 			case "family_history":
-				msg = "error processing case batch records: error during case insertion failed to persist family history for case 0: failed to persist family history for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"family_history_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist family history for case 0: failed to persist family history for patient \"MRN-283773\" in case 0: ERROR: duplicate key value violates unique constraint \"family_history_pkey\" (SQLSTATE 23505)"
 			case "task":
-				msg = "error processing case batch records: error during case insertion failed to persist tasks for case 0: failed to persist task for case 0: ERROR: duplicate key value violates unique constraint \"task_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist tasks for case 0: failed to persist task for case 0: ERROR: duplicate key value violates unique constraint \"task_pkey\" (SQLSTATE 23505)"
 			case "document":
-				msg = "error processing case batch records: error during case insertion failed to persist tasks for case 0: failed to persist document \"Persist_Failure_ID_Collision_document.recal.crai\" for case 0: ERROR: duplicate key value violates unique constraint \"document_pkey\" (SQLSTATE 23505)"
+				msg = "error processing case batch records: error during case insertion: failed to persist tasks for case 0: failed to persist document \"Persist_Failure_ID_Collision_document.recal.crai\" for case 0: ERROR: duplicate key value violates unique constraint \"document_pkey\" (SQLSTATE 23505)"
 			default:
 				t.Fatalf("unexpected table name: %s", tableName)
 			}
@@ -753,6 +739,41 @@ func Test_ProcessBatch_Case_validateDocument_OrphanDocumentAdopted_ThenSkipped(t
 	})
 }
 
+// An orphan row (no output task left) that differs from the sent document is rejected, not
+// duplicated: the orphan may still be the input of other tasks.
+func Test_ProcessBatch_Case_validateDocument_DifferentOrphanDocument_Document004(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
+		const url = "s3://test-bucket/validateDocument_DifferentOrphanDocument.recal.crai"
+		payload := createBaseCasePayload("validateDocument_DifferentOrphanDocument_1")
+		doc := payload[0].Tasks[0].OutputDocuments[0]
+		doc.Url = url
+		doc.Name = "validateDocument_DifferentOrphanDocument.recal.crai"
+		createDocumentsForBatch(env.Ctx, env.ObjectStore.Client, payload)
+
+		require.NoError(t, env.Postgres.Exec(`
+			INSERT INTO document (name, data_category_code, data_type_code, format_code, size, url, hash, tenant_code)
+			VALUES (?, ?, ?, ?, ?, ?, 'hash-of-the-former-file', 'radiant')`,
+			doc.Name, doc.DataCategoryCode, doc.DataTypeCode, doc.FormatCode, *doc.Size, url).Error)
+
+		payloadBytes, _ := json.Marshal(payload)
+		id := insertPayloadAndProcessBatch(env.Postgres, string(payloadBytes), "PENDING", types.CreateCaseBatchType, false, "user123", "2025-12-04")
+		errors := []types.BatchMessage{
+			{
+				Code:    "DOCUMENT-004",
+				Message: fmt.Sprintf("A document with same url %s has been found but with a different hash (hash-of-the-former-file <> %s).", url, doc.Hash),
+				Path:    "case[0].tasks[0].output_documents[0]",
+			},
+		}
+		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", emptyMsgs, emptyMsgs, errors)
+
+		var docs, owners int64
+		env.Postgres.Table("document").Where("url = ?", url).Count(&docs)
+		env.Postgres.Table("task_has_document thd").Joins("JOIN document d ON d.id = thd.document_id").Where("d.url = ? AND thd.type = ?", url, "output").Count(&owners)
+		assert.Equal(t, int64(1), docs)
+		assert.Equal(t, int64(0), owners)
+	})
+}
+
 // Same outputs, other pipeline version: not the same task, so the former DOCUMENT-005 stands.
 func Test_ProcessBatch_Case_validateDocument_SameOutputsOtherPipelineVersion_Document005(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
@@ -825,41 +846,6 @@ func Test_ProcessBatch_Case_validateDocument_Error_DocumentNotFoundAtUrl(t *test
 			},
 		}
 		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", emptyMsgs, emptyMsgs, errors)
-	})
-}
-
-func Test_ProcessBatch_Case_validateDocument_Warning_PartiallyDifferentDocumentExists(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
-		payload := createBaseCasePayload("validateDocument_Warning_PartiallyDifferentDocumentExists")
-		url := "s3://test-bucket/validateDocument_Warning_PartiallyDifferentDocumentExists.recal.crai"
-		doc := payload[0].Tasks[0].OutputDocuments[0]
-
-		env.Postgres.Exec(`
-            INSERT INTO document (name, data_category_code, data_type_code, format_code, size, url, hash, tenant_code)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'radiant');
-        `,
-			doc.Name,
-			doc.DataCategoryCode,
-			doc.DataTypeCode,
-			doc.FormatCode,
-			doc.Size,
-			url,
-			doc.Hash,
-		)
-
-		payload[0].SubmitterCaseId = "WARNING_CASE_123"
-		payload[0].Tasks[0].OutputDocuments[0].Url = url
-		payload[0].Tasks[0].OutputDocuments[0].Name = "Something Else"
-		payloadBytes, _ := json.Marshal(payload)
-		id := insertPayloadAndProcessBatch(env.Postgres, string(payloadBytes), "PENDING", types.CreateCaseBatchType, false, "user123", "2025-12-04")
-		warnings := []types.BatchMessage{
-			{
-				Code:    "DOCUMENT-004",
-				Message: "A document with same url s3://test-bucket/validateDocument_Warning_PartiallyDifferentDocumentExists.recal.crai has been found but with a different name (validateDocument_Warning_PartiallyDifferentDocumentExists.recal.crai <> Something Else).",
-				Path:    "case[0].tasks[0].output_documents[0]",
-			},
-		}
-		assertBatchProcessing(t, env.Postgres, id, "SUCCESS", false, "user123", emptyMsgs, warnings, emptyMsgs)
 	})
 }
 
@@ -1216,13 +1202,6 @@ func Test_ProcessBatch_Case_Inner_Codes_Documents(t *testing.T) {
 				Path:    "case[0].tasks[0].output_documents[2]",
 			},
 		}
-		warnings := []types.BatchMessage{
-			{
-				Code:    "DOCUMENT-004",
-				Message: "A document with same url s3://cqdg-prod-file-workspace/Postprocessing/exomiser/SH032.exomiser.vcf.gz has been found but with a different data_category_code (genomic <> genomicc).",
-				Path:    "case[0].tasks[0].output_documents[3]",
-			},
-		}
 		errors := []types.BatchMessage{
 			{
 				Code:    "DOCUMENT-001",
@@ -1270,6 +1249,11 @@ func Test_ProcessBatch_Case_Inner_Codes_Documents(t *testing.T) {
 				Path:    "case[0].tasks[0].output_documents[2]",
 			},
 			{
+				Code:    "DOCUMENT-004",
+				Message: "A document with same url s3://cqdg-prod-file-workspace/Postprocessing/exomiser/SH032.exomiser.vcf.gz has been found but with a different data_category_code (genomic <> genomicc).",
+				Path:    "case[0].tasks[0].output_documents[3]",
+			},
+			{
 				Code:    "DOCUMENT-005",
 				Message: "A document with same url s3://cqdg-prod-file-workspace/Postprocessing/exomiser/SH032.exomiser.vcf.gz has been found in the output of a different task.",
 				Path:    "case[0].tasks[0].output_documents[3]",
@@ -1295,7 +1279,7 @@ func Test_ProcessBatch_Case_Inner_Codes_Documents(t *testing.T) {
 				Path:    "case[0].tasks[1].output_documents[0]",
 			},
 		}
-		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", infos, warnings, errors)
+		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", infos, emptyMsgs, errors)
 	})
 }
 
@@ -1674,22 +1658,22 @@ func Test_persistTask_IdenticalExistingDocumentReused(t *testing.T) {
 	})
 }
 
-// Same url, other content: the DOCUMENT-004 path keeps creating its own row, as before.
-func Test_persistTask_DifferentExistingDocumentNotReused(t *testing.T) {
+// Another batch registered the URL after this one validated it: the unique key stops the insert.
+func Test_persistTask_DocumentInsertedByAnotherBatch_DuplicateRecordError(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
-		const url = "s3://test-bucket/persistTask_DifferentExistingDocumentNotReused.cram"
-		sc, cr := persistTaskRecord(env, url, "h2")
-		existing := &types.Document{Name: "persistTask_DifferentExistingDocumentNotReused.cram", DataCategoryCode: "genomic", DataTypeCode: "alignment", FileFormatCode: "cram", Size: 11, Url: url, Hash: "h1", TenantCode: types.DefaultTenantCode}
-		require.NoError(t, sc.DocRepo.CreateDocument(env.Ctx, existing))
-		cr.Documents[url] = existing
+		const url = "s3://test-bucket/persistTask_DocumentInsertedByAnotherBatch.cram"
+		sc, cr := persistTaskRecord(env, url, "h1")
+		other := &types.Document{Name: "persistTask_DocumentInsertedByAnotherBatch.cram", DataCategoryCode: "genomic", DataTypeCode: "alignment", FileFormatCode: "cram", Size: 11, Url: url, Hash: "h1", TenantCode: types.DefaultTenantCode}
+		require.NoError(t, sc.DocRepo.CreateDocument(env.Ctx, other))
 
-		assert.NoError(t, persistTask(env.Ctx, sc, cr))
+		err := persistTask(env.Ctx, sc, cr)
 
-		var docs, ownedExisting int64
-		env.Postgres.Table("document").Where("url = ?", url).Count(&docs)
-		env.Postgres.Table("task_has_document").Where("document_id = ?", existing.ID).Count(&ownedExisting)
-		assert.Equal(t, int64(2), docs)
-		assert.Equal(t, int64(0), ownedExisting)
-		assert.NotEqual(t, existing.ID, cr.Documents[url].ID)
+		var duplicate *batchval.DuplicateRecordError
+		require.ErrorAs(t, err, &duplicate)
+		assert.Equal(t, types.BatchMessage{
+			Code:    "DOCUMENT-005",
+			Message: "A document with same url " + url + " has been found in the output of a different task. Nothing from this batch was saved.",
+			Path:    "case[0].tasks[0].output_documents[0]",
+		}, duplicate.Message)
 	})
 }

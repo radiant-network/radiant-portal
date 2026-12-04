@@ -76,7 +76,7 @@ function FamilyMemberCard({ member, caseEntity }: FamilyMemberCardProps) {
           </div>
           <div className="flex flex-col gap-2 grow">
             <Badge variant="secondary" className="self-start">
-              {t(`common.sex.${member.sex_code}`)}
+              {t(`common.sex.${member.sex_code}`, member.sex_code)}
             </Badge>
             <span className="font-mono">
               {member.date_of_birth ? (

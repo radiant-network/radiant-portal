@@ -3,6 +3,7 @@ import take from 'lodash/take';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { SqonOpEnum } from '@/api/api';
+import { isCaseSensitiveField } from '@/components/base/query-builder/libs/case-sensitive-fields';
 import QueryPillValuesContainer, {
   type QueryPillValuesContainerProps,
 } from '@/components/base/query-builder/pills/containers/query-pill-values-container';
@@ -49,7 +50,7 @@ function QueryPillValues({ sqon, preserveCase = false, labels, ...props }: Query
         values.map((val, index) => (
           <div key={`${val}-${index}`}>
             <span>
-              {preserveCase
+              {preserveCase || isCaseSensitiveField(sqon.content.field)
                 ? val
                 : t(`common.facets.values.${sqon.content.field}.${sanitize(val)}`, {
                     defaultValue: labels?.[String(val)] ?? lazyTranslate(val),

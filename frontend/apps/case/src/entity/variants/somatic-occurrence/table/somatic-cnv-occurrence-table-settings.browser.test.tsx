@@ -34,7 +34,7 @@ const SETTINGS: ExpectedColumnSetting[] = [
   { id: 'maf', visible: true, pinnable: true, sortable: true },
   { id: 'sd', visible: false, pinnable: true, sortable: true },
   { id: 'ascn_as', visible: false, pinnable: true, sortable: true },
-  { id: 'somatic_pf_to_wgs', visible: true, pinnable: true, sortable: false },
+  { id: 'somatic_pf_to_wgs', visible: true, pinnable: true, sortable: true },
   { id: 'gnomad_sf', visible: true, pinnable: true, sortable: true },
   { id: 'gnomad_af', visible: false, pinnable: true, sortable: true },
   { id: 'gnomad_ac', visible: false, pinnable: true, sortable: true },

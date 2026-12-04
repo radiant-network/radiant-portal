@@ -85,7 +85,7 @@ function getCaseExplorationColumns(t: TFunction<string, undefined>, onCaseChange
     // Vital status
     columnHelper.accessor(row => row.proband_life_status_code, {
       id: 'proband_life_status_code',
-      cell: info => info.getValue(),
+      cell: info => info.getValue() && t(`common.life_status.${info.getValue()}`, info.getValue()),
       header: t('case_exploration.case.headers.life_status'),
       size: 124,
       minSize: 40,
@@ -93,7 +93,7 @@ function getCaseExplorationColumns(t: TFunction<string, undefined>, onCaseChange
     // Pre/Postnatal
     columnHelper.accessor(row => row.case_category_code, {
       id: 'case_category_code',
-      cell: info => info.getValue(),
+      cell: info => info.getValue() && t(`common.case_category.${info.getValue()}`, info.getValue()),
       header: t('case_exploration.case.headers.category_code'),
       size: 124,
       minSize: 40,
