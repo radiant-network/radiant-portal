@@ -642,7 +642,7 @@ func Test_GetCasesFilters(t *testing.T) {
 		assert.Equal(t, len((*filters).OrderingOrganization), 4)
 		assert.Equal(t, 3, len((*filters).LifeStatus))
 		assert.Equal(t, 2, len((*filters).CaseCategory))
-		assert.Equal(t, 2, len((*filters).Panel))
+		assert.Equal(t, 2, len((*filters).Panel)) // ONCO, an uploaded panel of the fixture, is left out
 		assert.Equal(t, []types.FiltersValue{{Key: "germline"}, {Key: "germline_family"}, {Key: "somatic"}}, (*filters).CaseType)
 
 		french, err := repo.GetCasesFilters(types.ContextWithLocale(t.Context(), types.LocaleFr))
@@ -650,23 +650,6 @@ func Test_GetCasesFilters(t *testing.T) {
 		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "WGA", Label: "Analyse du génome entier"})
 		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "IDGD", Label: "Intellectual Deficiency and Global Developmental Delay"})
 		assert.Equal(t, []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}, {Key: "HEART", Label: "Heart diseases"}}, french.Panel)
-	})
-}
-
-func Test_GetCasesFilters_LeavesOutUploadedPanels(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('GPFILTER', 'GPFILTER', 'uploaded', 'radiant')").Error)
-		t.Cleanup(func() { env.Postgres.Exec("DELETE FROM panel WHERE code = 'GPFILTER' AND tenant_code = 'radiant'") })
-		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
-
-		filters, err := repo.GetCasesFilters(t.Context())
-
-		require.NoError(t, err)
-		keys := make([]string, len(filters.Panel))
-		for i, p := range filters.Panel {
-			keys[i] = p.Key
-		}
-		assert.ElementsMatch(t, []string{"EPILEP", "HEART"}, keys)
 	})
 }
 
@@ -703,6 +686,15 @@ func Test_GetCaseEntity(t *testing.T) {
 		assert.Len(t, (*caseEntity).SequencingExperiments, 3)
 		assert.Len(t, (*caseEntity).Members, 3)
 		assert.Len(t, (*caseEntity).Tasks, 5)
+	})
+}
+
+func Test_GetCaseEntity_UnknownCase_ReturnsNil(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
+		caseEntity, err := repo.GetCaseEntity(t.Context(), 999999999)
+		assert.NoError(t, err)
+		assert.Nil(t, caseEntity)
 	})
 }
 

@@ -11,7 +11,7 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import getItemPriority, { PRIORITY_ORDER } from '@/components/base/data-table/filters/options/option-priority';
-import getItemStatus from '@/components/base/data-table/filters/options/option-status';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
@@ -59,6 +59,11 @@ export const FILTER_DEFAULTS = {
 const PRIORITY_PARAM = 'priority';
 
 const CASE_TYPE_ORDER = ['germline_family', 'germline', 'somatic'];
+
+const OPTION_TRANSLATION_PREFIXES = {
+  life_status_code: 'common.life_status',
+  case_category_code: 'common.case_category',
+};
 
 async function fetchFilters(tenant: string) {
   const response = await caseApi.casesFilters(tenant);
@@ -134,7 +139,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
         case 'status_code':
           return {
             ...baseOption,
-            options: sortOptions(getItemStatus(apiFilters[key] || [], t)),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'case_exploration.status')),
           };
         case 'case_type':
           return {
@@ -171,7 +176,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(apiFilters[key] || []),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, OPTION_TRANSLATION_PREFIXES[key])),
           };
         default:
           return baseOption;

@@ -343,6 +343,63 @@ func Test_ToSQL_Return_Expected_Sql_Filter_When_In_With_Single_Value(t *testing.
 	assert.Equal(t, expectedSQL, sqlQuery)
 	assert.Equal(t, expectedParams, params)
 }
+
+var copiesField = Field{
+	Name:          "cn",
+	CanBeFiltered: true,
+	Buckets:       &ValueBuckets{{Label: "0", Min: 0, Max: new(0)}, {Label: "3-4", Min: 3, Max: new(4)}, {Label: "9+", Min: 9}},
+	Type:          IntegerType,
+	Table:         Table{Alias: "c"},
+}
+
+func Test_ToSQL_BucketField_InWithLabels_EachLabelAsItsRange(t *testing.T) {
+	t.Parallel()
+	node := ComparisonNode{Operator: "in", Value: []interface{}{"1", "0", "3-4", "9+"}, Field: copiesField}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, `(c.cn IN (?) OR c.cn = ? OR c.cn BETWEEN ? AND ? OR c.cn >= ?)`, sqlQuery)
+	assert.Equal(t, []interface{}{"1", 0, 3, 4, 9}, params)
+}
+
+func Test_ToSQL_BucketField_NotInWithLabel_NegatedCondition(t *testing.T) {
+	t.Parallel()
+	node := ComparisonNode{Operator: "not-in", Value: []interface{}{"3-4"}, Field: copiesField}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, `NOT (c.cn BETWEEN ? AND ?)`, sqlQuery)
+	assert.Equal(t, []interface{}{3, 4}, params)
+}
+
+func Test_ToSQL_BucketField_InWithoutLabel_PlainIn(t *testing.T) {
+	t.Parallel()
+	node := ComparisonNode{Operator: "in", Value: []interface{}{"1", "2"}, Field: copiesField}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, `c.cn IN (?, ?)`, sqlQuery)
+	assert.Equal(t, []interface{}{"1", "2"}, params)
+}
+
+func Test_SqonToFilter_BucketField_UnknownLabel_Error(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "in", Content: LeafContent{Field: "cn", Value: []interface{}{"0", "3–4"}}}
+
+	_, _, err := sqonToFilter(&sqon, []Field{copiesField}, nil)
+
+	assert.EqualError(t, err, "value 3–4 must be one of 0, 3-4, 9+ or an integer: cn")
+}
+
+func Test_SqonToFilter_BucketField_LabelsAndIntegers_NoError(t *testing.T) {
+	t.Parallel()
+	sqon := Sqon{Op: "not-in", Content: LeafContent{Field: "cn", Value: []interface{}{"3-4", "9+", "2", float64(5)}}}
+
+	_, _, err := sqonToFilter(&sqon, []Field{copiesField}, nil)
+
+	assert.NoError(t, err)
+}
+
 func Test_ToSQL_Return_Expected_Sql_Filter_With_Alias(t *testing.T) {
 	t.Parallel()
 	node := ComparisonNode{Operator: "in", Value: []interface{}{10, 20}, Field: Field{Name: "age", CanBeFiltered: true, Table: Table{Alias: "e"}}}

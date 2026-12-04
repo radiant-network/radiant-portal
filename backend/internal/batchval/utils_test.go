@@ -3,6 +3,7 @@ package batchval
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"testing"
 
@@ -122,4 +123,22 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 	testutils.StopAllContainers()
 	os.Exit(code)
+}
+
+type capturingBatchUpdater struct{ batch types.Batch }
+
+func (c *capturingBatchUpdater) UpdateBatch(_ context.Context, batch types.Batch) (int64, error) {
+	c.batch = batch
+	return 1, nil
+}
+
+func Test_ProcessUnexpectedError_DuplicateRecord_ReportsItsMessage(t *testing.T) {
+	message := types.BatchMessage{Code: "SAMPLE-001", Message: "Sample (CQGC / S1) was created by another batch.", Path: "sample[0]"}
+	err := fmt.Errorf("error processing sample batch records: %w", &DuplicateRecordError{Message: message})
+	repo := &capturingBatchUpdater{}
+
+	ProcessUnexpectedError(t.Context(), &types.Batch{ID: "b1"}, err, repo)
+
+	assert.Equal(t, types.BatchStatusError, repo.batch.Status)
+	assert.Equal(t, []types.BatchMessage{message}, repo.batch.Report.Errors)
 }

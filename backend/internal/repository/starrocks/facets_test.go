@@ -44,6 +44,39 @@ func Test_GetFacets_CNVType(t *testing.T) {
 	assert.ElementsMatch(t, []string{"GAIN", "LOSS", "GAINLOH", "CNLOH"}, facets[0].Values)
 }
 
+func Test_GetSomaticCNVFacets_CN_ListsTheSomaticCNVBuckets(t *testing.T) {
+	repo := NewFacetsRepository()
+	facets, err := repo.GetSomaticCNVFacets(t.Context(), []string{"cn"})
+	assert.NoError(t, err)
+	if assert.Len(t, facets, 1) {
+		assert.Equal(t, []string{"0", "1", "2", "3-4", "5-8", "9+"}, facets[0].Values)
+	}
+}
+
+func Test_GetSomaticCNVFacets_SharedFacet_FallsBackToSharedDictionary(t *testing.T) {
+	repo := NewFacetsRepository()
+	facets, err := repo.GetSomaticCNVFacets(t.Context(), []string{"type"})
+	assert.NoError(t, err)
+	if assert.Len(t, facets, 1) {
+		assert.ElementsMatch(t, []string{"GAIN", "LOSS", "GAINLOH", "CNLOH"}, facets[0].Values)
+	}
+}
+
+func Test_GetFacets_CN_IsNotInTheSharedDictionary(t *testing.T) {
+	repo := NewFacetsRepository()
+	_, err := repo.GetFacets(t.Context(), []string{"cn"})
+	assert.Error(t, err)
+}
+
+func Test_GetGermlineCNVFacets_CN_ListsTheGermlineCNVBuckets(t *testing.T) {
+	repo := NewFacetsRepository()
+	facets, err := repo.GetGermlineCNVFacets(t.Context(), []string{"cn"})
+	assert.NoError(t, err)
+	if assert.Len(t, facets, 1) {
+		assert.Equal(t, []string{"0", "1", "2", "3", "4+"}, facets[0].Values)
+	}
+}
+
 func Test_GetFacets_CmcTier(t *testing.T) {
 	repo := NewFacetsRepository()
 	facets, err := repo.GetFacets(t.Context(), []string{"cmc_tier"})

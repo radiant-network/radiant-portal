@@ -67,6 +67,9 @@ func (r *SamplesRepository) GetSampleByOrgCodeAndSubmitterSampleId(ctx context.C
 
 func (r *SamplesRepository) CreateSample(ctx context.Context, newSample *Sample) (*Sample, error) {
 	err := r.db.WithContext(ctx).Table(types.SampleTable.Name).Create(newSample).Error
+	if uniqueViolationOn(err, sampleSubmitterSampleKey) {
+		return newSample, types.ErrRecordExists
+	}
 	return newSample, err
 }
 

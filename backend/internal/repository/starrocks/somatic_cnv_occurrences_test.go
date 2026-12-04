@@ -318,6 +318,23 @@ func Test_SomaticCNV_AggregateOccurrences_ByType_ReturnsLohBuckets(t *testing.T)
 	})
 }
 
+func Test_SomaticCNV_AggregateOccurrences_ByCn(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewSomaticCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		query, err := types.NewAggregationQueryFromSqon("cn", nil, SomaticCnvQueryConfigForTest.AllFields)
+		require.NoError(t, err)
+
+		aggregate, err := repo.AggregateOccurrences(t.Context(), 71, 74, 85, query)
+
+		require.NoError(t, err)
+		buckets := map[string]int64{}
+		for _, a := range aggregate {
+			buckets[a.Bucket] = a.Count
+		}
+		assert.Equal(t, map[string]int64{"2": 1, "3-4": 1}, buckets)
+	})
+}
+
 func Test_SomaticCNV_GetStatisticsOccurrences_Length(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewSomaticCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
@@ -640,7 +657,7 @@ func Test_SomaticCNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_Hi
 		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 2, 2, query)
 		require.NoError(t, err)
 		// CARDIO (MYH7) overlaps no CNV of the case, so it is not a bucket. SCNV4 counts once in ONCO.
-		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Count: 2}, {Bucket: "ONCO", Count: 3}}, aggregate)
+		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Label: "Epilepsy", Count: 2}, {Bucket: "ONCO", Label: "Oncology", Count: 3}}, aggregate)
 	})
 }
 

@@ -326,17 +326,26 @@ var SomaticCNVSymbolField = Field{
 	Table:         SomaticCNVOccurrenceTable,
 }
 
-// The ASCN block below is selectable, filterable and sortable but never aggregable: the values are
+// The ASCN block below is selectable, filterable and sortable. Only cn is aggregable: the other values are
 // continuous, and /statistics already reports their min/max. None are default fields — clients ask
 // for them through additional_fields.
 
 var SomaticCNVCNField = Field{
-	Name:          "cn",
-	CanBeSelected: true,
-	CanBeFiltered: true,
-	CanBeSorted:   true,
-	Type:          IntegerType,
-	Table:         SomaticCNVOccurrenceTable,
+	Name:            "cn",
+	CanBeSelected:   true,
+	CanBeFiltered:   true,
+	CanBeSorted:     true,
+	CanBeAggregated: true,
+	Buckets: &ValueBuckets{
+		{Label: "0", Min: 0, Max: new(0)},
+		{Label: "1", Min: 1, Max: new(1)},
+		{Label: "2", Min: 2, Max: new(2)},
+		{Label: "3-4", Min: 3, Max: new(4)},
+		{Label: "5-8", Min: 5, Max: new(8)},
+		{Label: "9+", Min: 9},
+	},
+	Type:  IntegerType,
+	Table: SomaticCNVOccurrenceTable,
 }
 
 var SomaticCNVCNFField = Field{

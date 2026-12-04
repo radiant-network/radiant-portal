@@ -50,9 +50,10 @@ func (r *SomaticSNVOccurrencesRepository) GetOccurrences(ctx context.Context, ca
 	if len(locusIds) == 0 {
 		return []SomaticSNVOccurrence{}, nil
 	}
+	noteJoin, noteArgs := occurrenceNoteJoin(ctx, "note", "s_snv_o", "locus_id", caseId, seqId)
 	tx = db.Table(fmt.Sprintf("(%s s_snv_o, %s v)", types.SomaticSNVOccurrenceTable.TenantQualifiedName(ctx), types.VariantTable.TenantQualifiedName(ctx)))
 	tx = joinSNVInterpretations(types.SomaticSNVOccurrenceTable, types.InterpretationSomaticTable, "oncogenicity", caseId, seqId, locusIds, tx).
-		Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note ON note.occurrence_id = s_snv_o.locus_id AND note.task_id = s_snv_o.task_id AND note.seq_id = ? AND note.case_id = ?", types.OccurrenceNoteTable.TenantQualifiedName(ctx)), seqId, caseId).
+		Joins(noteJoin, noteArgs...).
 		Joins(fmt.Sprintf("LEFT JOIN %s flag ON flag.occurrence_id = s_snv_o.locus_id AND flag.task_id = s_snv_o.task_id AND flag.seq_id = ? AND flag.case_id = ?", types.OccurrenceFlagTable.TenantQualifiedName(ctx)), seqId, caseId).
 		Select(columns).
 		Where("s_snv_o.tumor_seq_id = ? and s_snv_o.task_id = ? and part=? and v.locus_id = s_snv_o.locus_id and s_snv_o.locus_id in (?)", seqId, taskId, part, locusIds)

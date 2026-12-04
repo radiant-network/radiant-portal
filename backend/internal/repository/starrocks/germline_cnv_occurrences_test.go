@@ -692,7 +692,7 @@ func Test_GermlineCNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_H
 		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 2, 2, query)
 		require.NoError(t, err)
 		// CARDIO (MYH7) overlaps no CNV of the case, so it is not a bucket. CNV4 counts once in ONCO.
-		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Count: 2}, {Bucket: "ONCO", Count: 3}}, aggregate)
+		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Label: "Epilepsy", Count: 2}, {Bucket: "ONCO", Label: "Oncology", Count: 3}}, aggregate)
 	})
 }
 
@@ -1083,6 +1083,43 @@ func Test_GermlineCNV_AggregateOccurrences_ByTransmissionMode(t *testing.T) {
 			buckets[a.Bucket] = a.Count
 		}
 		assert.Equal(t, map[string]int64{"denovo": 1, "inherited_maternal": 1}, buckets)
+	})
+}
+
+// Task 92086 of seq 70 holds copy numbers 1, 4 and 6.
+func Test_GermlineCNV_AggregateOccurrences_ByCn_FourAndMoreInOneBucket(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		query, err := types.NewAggregationQueryFromSqon("cn", nil, GermlineCnvQueryConfigForTest.AllFields)
+		require.NoError(t, err)
+
+		aggregate, err := repo.AggregateOccurrences(t.Context(), 70, 70, 92086, query)
+
+		require.NoError(t, err)
+		buckets := map[string]int64{}
+		for _, a := range aggregate {
+			buckets[a.Bucket] = a.Count
+		}
+		assert.Equal(t, map[string]int64{"1": 1, "4+": 2}, buckets)
+	})
+}
+
+func Test_GermlineCNV_GetOccurrences_FilterByCnOpenBucket(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		sqon := &types.Sqon{
+			Content: types.SqonArray{{Op: "in", Content: types.LeafContent{Field: "cn", Value: []interface{}{"4+"}}}},
+			Op:      "and",
+		}
+		sort := []types.SortBody{{Field: "cn", Order: "asc"}}
+		query, err := types.NewOccurrenceListQueryFromSqon(GermlineCnvQueryConfigForTest, nil, sqon, nil, sort)
+		require.NoError(t, err)
+
+		occurrences, err := repo.GetOccurrences(t.Context(), 70, 70, 92086, query)
+
+		require.NoError(t, err)
+		names := sliceutils.Map(occurrences, func(o types.GermlineCNVOccurrence, _ int, _ []types.GermlineCNVOccurrence) string { return o.Name })
+		assert.Equal(t, []string{"CNV10", "CNV11"}, names)
 	})
 }
 

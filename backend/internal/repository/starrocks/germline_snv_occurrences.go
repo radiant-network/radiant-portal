@@ -56,9 +56,10 @@ func (r *GermlineSNVOccurrencesRepository) GetOccurrences(ctx context.Context, c
 	if len(locusIds) == 0 {
 		return []GermlineSNVOccurrence{}, nil
 	}
+	noteJoin, noteArgs := occurrenceNoteJoin(ctx, "note", "g_snv_o", "locus_id", caseId, seqId)
 	tx = db.Table(fmt.Sprintf("(%s g_snv_o, %s v)", types.GermlineSNVOccurrenceTable.TenantQualifiedName(ctx), types.VariantTable.TenantQualifiedName(ctx)))
 	tx = joinSNVInterpretations(types.GermlineSNVOccurrenceTable, types.InterpretationGermlineTable, "classification", caseId, seqId, locusIds, tx).
-		Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note ON note.occurrence_id = g_snv_o.locus_id AND note.task_id = g_snv_o.task_id AND note.seq_id = ? AND note.case_id = ?", types.OccurrenceNoteTable.TenantQualifiedName(ctx)), seqId, caseId).
+		Joins(noteJoin, noteArgs...).
 		Joins(fmt.Sprintf("LEFT JOIN %s flag ON flag.occurrence_id = g_snv_o.locus_id AND flag.task_id = g_snv_o.task_id AND flag.seq_id = ? AND flag.case_id = ?", types.OccurrenceFlagTable.TenantQualifiedName(ctx)), seqId, caseId).
 		Select(columns).
 		Where("g_snv_o.seq_id = ? and g_snv_o.task_id = ? and part=? and v.locus_id = g_snv_o.locus_id and g_snv_o.locus_id in (?)", seqId, taskId, part, locusIds)

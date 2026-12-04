@@ -7,6 +7,7 @@ import QueryPillContainer from '@/components/base/query-builder/pills/containers
 import LabelOperator from '@/components/base/query-builder/pills/operators/label-operator';
 import Operator from '@/components/base/query-builder/pills/operators/operator';
 import QueryPillValues from '@/components/base/query-builder/pills/values/query-pill-values';
+import TenantGenePanelQueryPillValues from '@/components/base/query-builder/pills/values/tenant-gene-panel-query-pill-values';
 import type { IValueFacet } from '@/components/base/query-builder/type';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/base/shadcn/popover';
 
@@ -41,7 +42,11 @@ function MultiSelectQueryPill({ queryId, sqon }: MultiSelectPillProps) {
         <LabelOperator field={sqon.content.field} operator={<Operator size={14} type={sqon.op} />} />
         <Popover>
           <PopoverTrigger data-cy="query-pill-value">
-            <QueryPillValues sqon={sqon} clickable />
+            {aggregation.panelCodes ? (
+              <TenantGenePanelQueryPillValues sqon={sqon} clickable />
+            ) : (
+              <QueryPillValues sqon={sqon} clickable />
+            )}
           </PopoverTrigger>
           <PopoverContent align="start" className="p-2.5" data-cy="query-pill-editor">
             <FacetComponent field={aggregation} isOpen />

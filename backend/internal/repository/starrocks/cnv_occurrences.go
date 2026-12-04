@@ -45,7 +45,8 @@ func prepareCNVQuery(ctx context.Context, db *gorm.DB, cnvTable types.Table, fre
 // joinCNVNoteAndFlag joins, as note and flag, the notes and the flag of the CNVs of a case and
 // sequencing: at most one row each per CNV.
 func joinCNVNoteAndFlag(ctx context.Context, tx *gorm.DB, alias string, caseId int, seqId int) *gorm.DB {
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN (SELECT DISTINCT occurrence_id, case_id, seq_id, task_id FROM %s WHERE deleted = false) note ON note.occurrence_id = %s.cnv_id AND note.task_id = %s.task_id AND note.seq_id = ? AND note.case_id = ?", types.OccurrenceNoteTable.TenantQualifiedName(ctx), alias, alias), seqId, caseId)
+	join, joinArgs := occurrenceNoteJoin(ctx, "note", alias, "cnv_id", caseId, seqId)
+	tx = tx.Joins(join, joinArgs...)
 	return tx.Joins(fmt.Sprintf("LEFT JOIN %s flag ON flag.occurrence_id = %s.cnv_id AND flag.task_id = %s.task_id AND flag.seq_id = ? AND flag.case_id = ?", types.OccurrenceFlagTable.TenantQualifiedName(ctx), alias, alias), seqId, caseId)
 }
 
@@ -153,6 +154,7 @@ func aggregateCNVOccurrences(ctx context.Context, db *gorm.DB, cnvTable types.Ta
 	var aggregation []Aggregation
 	var aggCol = userQuery.GetAggregateField()
 	var sel string
+	var selArgs []interface{}
 	if aggCol.IsArray {
 		//Example :
 		// SELECT unnest as bucket, count(distinct cnvo.name) as count
@@ -162,13 +164,15 @@ func aggregateCNVOccurrences(ctx context.Context, db *gorm.DB, cnvTable types.Ta
 		tx = tx.Joins(unnestJoin)
 		sel = fmt.Sprintf("unnest as bucket, count(distinct %s.cnv_id) as count", cnvTable.Alias)
 	} else {
-		sel = fmt.Sprintf("%s.%s as bucket, count(distinct %s.cnv_id) as count", aggCol.Table.Alias, aggCol.Name, cnvTable.Alias)
+		var bucket string
+		bucket, selArgs = aggCol.BucketSQL()
+		sel = fmt.Sprintf("%s as bucket, count(distinct %s.cnv_id) as count", bucket, cnvTable.Alias)
 	}
 
-	tx = tx.Select(sel).
+	tx = tx.Select(sel, selArgs...).
 		Where(fmt.Sprintf("%s.%s is not null", aggCol.Table.Alias, aggCol.Name)). //We don't want to count null values
-		Group("bucket").Order("count asc, bucket asc")
-	if err = tx.Find(&aggregation).Error; err != nil {
+		Group("bucket")
+	if err = orderedAggregation(db, aggCol, tx).Find(&aggregation).Error; err != nil {
 		return nil, fmt.Errorf("error query aggregation: %w", err)
 	}
 	return aggregation, nil

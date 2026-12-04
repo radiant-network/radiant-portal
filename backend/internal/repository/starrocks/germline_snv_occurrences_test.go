@@ -741,15 +741,15 @@ func Test_Germline_SNV_CountOccurrences_Return_Number_Occurrences_Matching_Tenan
 	})
 }
 
-func Test_Germline_SNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_Hits(t *testing.T) {
+func Test_Germline_SNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_Hits_Labelled_In_French_With_English_Fallback(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "gene_panels"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
 		query, err := types.NewAggregationQueryFromSqon("tenant_gene_panel", nil, types.GermlineSNVOccurrencesFields)
 		require.NoError(t, err)
-		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 1, 1, query)
+		aggregate, err := repo.AggregateOccurrences(types.ContextWithLocale(t.Context(), types.LocaleFr), 1, 1, 1, query)
 		require.NoError(t, err)
-		// CARDIO (MYH7) has no consequence in the case, so it is not a bucket.
-		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Count: 2}, {Bucket: "ONCO", Count: 3}}, aggregate)
+		// CARDIO (MYH7) has no consequence in the case, so it is not a bucket. ONCO has no French name.
+		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Label: "Épilepsie", Count: 2}, {Bucket: "ONCO", Label: "Oncology", Count: 3}}, aggregate)
 	})
 }
 

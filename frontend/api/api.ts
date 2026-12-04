@@ -13711,6 +13711,44 @@ export class DocumentsApi extends BaseAPI {
 export const GenePanelsApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its name in the request language (`Accept-Language`; the English name when the panel has no French one). Requires the `can_search_case` action.
+         * @summary List the tenant\'s gene panels
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGenePanels: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('getGenePanels', 'tenant', tenant)
+            const localVarPath = `/{tenant}/gene_panels`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant\'s full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
          * @summary Replace the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -13775,6 +13813,19 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GenePanelsApiAxiosParamCreator(configuration)
     return {
         /**
+         * Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its name in the request language (`Accept-Language`; the English name when the panel has no French one). Requires the `can_search_case` action.
+         * @summary List the tenant\'s gene panels
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getGenePanels(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<FiltersValue>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGenePanels(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.getGenePanels']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant\'s full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
          * @summary Replace the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -13800,6 +13851,16 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
     const localVarFp = GenePanelsApiFp(configuration)
     return {
         /**
+         * Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its name in the request language (`Accept-Language`; the English name when the panel has no French one). Requires the `can_search_case` action.
+         * @summary List the tenant\'s gene panels
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGenePanels(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<FiltersValue>> {
+            return localVarFp.getGenePanels(tenant, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant\'s full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
          * @summary Replace the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -13821,6 +13882,18 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
  * @extends {BaseAPI}
  */
 export class GenePanelsApi extends BaseAPI {
+    /**
+     * Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its name in the request language (`Accept-Language`; the English name when the panel has no French one). Requires the `can_search_case` action.
+     * @summary List the tenant\'s gene panels
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public getGenePanels(tenant: string, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).getGenePanels(tenant, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant\'s full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
      * @summary Replace the tenant\'s gene panels

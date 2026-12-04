@@ -72,6 +72,7 @@ export interface Aggregation {
   tooltips?: string[];
   intervalDecimal?: { [key: string]: number };
   withDictionary?: boolean;
+  panelCodes?: boolean;
   facetHidden?: boolean;
   badge?: string;
 }

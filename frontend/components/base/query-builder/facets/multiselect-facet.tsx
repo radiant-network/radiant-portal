@@ -116,7 +116,7 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
     const multiAggregates = (apiAggregates ?? []).map((aggregate: Aggregation) => ({
       ...aggregate,
       label: t(`common.facets.values.${field.key}.${sanitize(aggregate.key)}`, {
-        defaultValue: lazyTranslate(aggregate.key),
+        defaultValue: aggregate.label ?? lazyTranslate(aggregate.key),
       }),
     })) as MultiSelectAggregation[];
     return multiAggregates.sort(sortAggregates(defaultItems));

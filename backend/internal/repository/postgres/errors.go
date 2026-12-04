@@ -15,6 +15,13 @@ const (
 	sqlStateForeignKeyViolation = "23503"
 )
 
+// Unique indexes on the natural keys of the batch records.
+const (
+	sampleSubmitterSampleKey          = "sample_submitter_sample_key"
+	sequencingExperimentLabAliquotKey = "sequencing_experiment_lab_aliquot_key"
+	documentURLKey                    = "document_url_key"
+)
+
 func pgErrorCodeIs(err error, code string) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == code

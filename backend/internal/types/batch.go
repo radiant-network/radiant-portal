@@ -3,9 +3,13 @@ package types
 import (
 	"database/sql/driver"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 )
+
+// ErrRecordExists is a batch record whose key another batch inserted after this one checked it.
+var ErrRecordExists = errors.New("a record with the same key already exists")
 
 type BatchSummary struct {
 	Created int `json:"created"`
