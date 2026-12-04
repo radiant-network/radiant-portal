@@ -2,7 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { DownloadIcon, UploadIcon } from 'lucide-react';
+import { DownloadIcon, TriangleAlertIcon, UploadIcon } from 'lucide-react';
 
 import DataTable, {
   createAppColumnHelper,
@@ -10,19 +10,23 @@ import DataTable, {
   type TableColumnDef,
 } from '@/components/base/data-table/data-table';
 import TableSelectionSummary from '@/components/base/data-table/data-table-selection-summary';
+import DisplayTable from '@/components/base/data-table/display-table';
 import DistributionBar, {
   type DistributionBarColor,
   type DistributionBarItem,
 } from '@/components/base/distribution-bar/distribution-bar';
 import DistributionFilter from '@/components/base/distribution-bar/distribution-filter';
+import DistributionSwatch from '@/components/base/distribution-bar/distribution-swatch';
 import InformationField from '@/components/base/information/information-field';
 import AnchorLink from '@/components/base/navigation/anchor-link';
+import PedigreeDiagram from '@/components/base/pedigree/pedigree-diagram';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/shadcn/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/base/shadcn/card';
 import { Input } from '@/components/base/shadcn/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/base/shadcn/toggle-group';
+import ThresholdBar, { type ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
 import { cn } from '@/components/lib/utils';
 
 import { type MockPanel, PANELS, SAMPLES } from './qc-gene-coverage-mock';
@@ -41,6 +45,24 @@ import {
   sortWorstFirst,
 } from './qc-gene-coverage-rules';
 import { METRIC_GROUPS, type MetricGroup } from './qc-metric-details-mock';
+import {
+  CONTAMINATION_MAX,
+  CONTAMINATION_MIN,
+  CONTAMINATION_TICKS,
+  CONTAMINATION_ZONES,
+  FAMILY,
+  KINSHIP_MAX,
+  KINSHIP_MIN,
+  KINSHIP_PAIRS,
+  KINSHIP_TICKS,
+  type KinshipPair,
+  QC_SAMPLES,
+  type QcSample,
+  QUALITY_METRICS,
+  type QualityMetric,
+  SEX_CHECKS,
+  type SexCheck,
+} from './qc-overview-mock';
 
 // Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
 const TONE_CLASSES: Record<CoverageStatus, string> = {
@@ -202,14 +224,14 @@ function SampleSelect({ value, onValueChange }: { value: string; onValueChange: 
   );
 }
 
-function GeneCoveragePrototype() {
+function GeneCoveragePrototype({ initialStatuses }: { initialStatuses: string[] }) {
   const [sampleId, setSampleId] = useState(SAMPLES[0].id);
   const [geneSearch, setGeneSearch] = useState('');
   const [panelId, setPanelId] = useState(ALL_GENES);
   const [depth, setDepth] = useState<number>(DEFAULT_DEPTH);
   const [cutoff, setCutoff] = useState<number>(DEFAULT_CUTOFF);
   const [showAllDepths, setShowAllDepths] = useState(false);
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(initialStatuses);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const sample = SAMPLES.find(({ id }) => id === sampleId) ?? SAMPLES[0];
@@ -375,6 +397,327 @@ function GeneCoveragePrototype() {
   );
 }
 
+type QcVerdict = 'pass' | 'warning' | 'fail';
+
+const VERDICT_ORDER: QcVerdict[] = ['pass', 'warning', 'fail'];
+
+const VERDICT_BADGES: Record<QcVerdict, { label: string; variant: 'green' | 'amber' | 'red' }> = {
+  pass: { label: 'Pass', variant: 'green' },
+  warning: { label: 'Warning', variant: 'amber' },
+  fail: { label: 'Fail', variant: 'red' },
+};
+
+const OVERVIEW_CRITERIA: CoverageCriteria = { depth: DEFAULT_DEPTH, cutoff: DEFAULT_CUTOFF };
+
+const NO_STATUSES: string[] = [];
+
+const KINSHIP_LEGEND: { color: DistributionBarColor; label: string }[] = [
+  { color: 'emerald', label: 'Pass' },
+  { color: 'red', label: 'Fail' },
+  { color: 'grey', label: 'Not defined yet (0.20–0.35) · pending lab' },
+];
+
+const formatKinship = (value: number) => value.toFixed(2);
+const formatPercent = (value: number) => `${value}%`;
+
+function getZoneVerdict(zones: ThresholdBarZone[], value: number): QcVerdict {
+  const variant = (zones.find(zone => value < zone.to) ?? zones.at(-1))?.variant;
+  if (variant === 'red') return 'fail';
+  if (variant === 'amber') return 'warning';
+  return 'pass';
+}
+
+const worstVerdict = (verdicts: QcVerdict[]) =>
+  VERDICT_ORDER[Math.max(0, ...verdicts.map(verdict => VERDICT_ORDER.indexOf(verdict)))];
+
+function getSampleVerdict(sampleId: string) {
+  return worstVerdict(QUALITY_METRICS.map(metric => getZoneVerdict(metric.zones, metric.values[sampleId])));
+}
+
+function getSampleRole(sampleId: string) {
+  return QC_SAMPLES.find(({ id }) => id === sampleId)?.role ?? sampleId;
+}
+
+function VerdictBadge({ verdict, children }: { verdict: QcVerdict; children?: ReactNode }) {
+  return <Badge variant={VERDICT_BADGES[verdict].variant}>{children ?? VERDICT_BADGES[verdict].label}</Badge>;
+}
+
+function SectionHeading({ children }: { children: ReactNode }) {
+  return <span className="text-xs font-semibold uppercase text-muted-foreground">{children}</span>;
+}
+
+function SampleHeader({ sample }: { sample: QcSample }) {
+  return (
+    <span className="flex flex-col">
+      <span>{sample.role}</span>
+      <span className="text-xs font-normal text-muted-foreground">{sample.id}</span>
+    </span>
+  );
+}
+
+const kinshipColumnHelper = createAppColumnHelper<KinshipPair>();
+
+const KINSHIP_COLUMNS = [
+  kinshipColumnHelper.accessor(row => row.pair, { id: 'pair', header: 'Pair', cell: info => info.getValue() }),
+  kinshipColumnHelper.accessor(row => row.expected, {
+    id: 'expected',
+    header: 'Expected',
+    cell: info => info.getValue(),
+  }),
+  kinshipColumnHelper.accessor(row => row, {
+    id: 'kinship',
+    header: 'Kinship',
+    size: 320,
+    cell: info => (
+      <ThresholdBar
+        zones={info.getValue().zones}
+        value={info.getValue().value}
+        min={KINSHIP_MIN}
+        max={KINSHIP_MAX}
+        ticks={KINSHIP_TICKS}
+        formatValue={formatKinship}
+        label={`Kinship ${info.getValue().pair}`}
+      />
+    ),
+  }),
+  kinshipColumnHelper.accessor(row => row.value, {
+    id: 'value',
+    header: 'Value',
+    cell: info => <span className="font-semibold">{formatKinship(info.getValue())}</span>,
+  }),
+] as TableColumnDef<KinshipPair, any>[];
+
+const sexColumnHelper = createAppColumnHelper<SexCheck>();
+
+const SEX_COLUMNS = [
+  sexColumnHelper.accessor(row => row.sampleId, {
+    id: 'sample',
+    header: 'Sample',
+    cell: info => `${getSampleRole(info.getValue())} (${info.getValue()})`,
+  }),
+  sexColumnHelper.accessor(row => row.reportedSex, {
+    id: 'reported_sex',
+    header: 'Reported Sex',
+    cell: info => info.getValue(),
+  }),
+  sexColumnHelper.accessor(row => row.measuredSex, {
+    id: 'measured_sex',
+    header: 'Measured Sex (Ploidy)',
+    cell: info => info.getValue(),
+  }),
+  sexColumnHelper.accessor(row => row, {
+    id: 'contamination',
+    header: 'Contamination',
+    size: 320,
+    cell: info => (
+      <ThresholdBar
+        zones={CONTAMINATION_ZONES}
+        value={info.getValue().contamination}
+        min={CONTAMINATION_MIN}
+        max={CONTAMINATION_MAX}
+        ticks={CONTAMINATION_TICKS}
+        formatValue={formatPercent}
+        label={`Contamination ${getSampleRole(info.getValue().sampleId)}`}
+      />
+    ),
+  }),
+  sexColumnHelper.accessor(row => row.contamination, {
+    id: 'value',
+    header: 'Value',
+    cell: info => <span className="font-semibold">{formatPercent(info.getValue())}</span>,
+  }),
+] as TableColumnDef<SexCheck, any>[];
+
+function IdentityCard() {
+  const [showChecks, setShowChecks] = useState(false);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Identity</CardTitle>
+        <CardDescription>Does each sample match the right person?</CardDescription>
+        <CardAction>
+          <VerdictBadge verdict="pass" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span>{`Sex, contamination and kinship pass for ${QC_SAMPLES.length} samples.`}</span>
+          <Button variant="link" className="px-0" aria-expanded={showChecks} onClick={() => setShowChecks(!showChecks)}>
+            {showChecks ? 'Hide checks' : 'Show checks'}
+          </Button>
+        </div>
+        {showChecks && (
+          <>
+            <section className="flex flex-col gap-3">
+              <SectionHeading>Family</SectionHeading>
+              <div className="rounded-md bg-muted p-4">
+                <PedigreeDiagram
+                  father={FAMILY.father}
+                  mother={FAMILY.mother}
+                  offspring={[FAMILY.proband]}
+                  className="flex justify-center"
+                />
+              </div>
+            </section>
+            <section className="flex flex-col gap-3">
+              <SectionHeading>{`Kinship · ${KINSHIP_PAIRS.length} pairs`}</SectionHeading>
+              <DisplayTable data={KINSHIP_PAIRS} columns={KINSHIP_COLUMNS} />
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                {KINSHIP_LEGEND.map(({ color, label }, index) => (
+                  <li key={color} className="flex items-center gap-2">
+                    <DistributionSwatch color={color} index={index} />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="flex flex-col gap-3">
+              <SectionHeading>Sex and contamination</SectionHeading>
+              <DisplayTable data={SEX_CHECKS} columns={SEX_COLUMNS} />
+            </section>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+type QualityRow = { id: string; label: string; rule?: string; metric?: QualityMetric };
+
+const QUALITY_ROWS: QualityRow[] = [
+  { id: 'verdict', label: 'Verdict' },
+  ...QUALITY_METRICS.map(metric => ({ id: metric.id, label: metric.label, rule: metric.rule, metric })),
+];
+
+function QualityValue({ metric, sample }: { metric: QualityMetric; sample: QcSample }) {
+  const value = metric.values[sample.id];
+  const verdict = getZoneVerdict(metric.zones, value);
+  const text = `${value}${metric.unit}`;
+
+  return (
+    // The table cell clips its first div: this wrapper gives the value room past the bar ends
+    <div>
+      <ThresholdBar
+        zones={metric.zones}
+        value={value}
+        min={metric.min}
+        max={metric.max}
+        label={`${metric.label} ${sample.role}`}
+        showValue
+        renderValue={() =>
+          verdict === 'pass' ? (
+            <span className="font-semibold">{text}</span>
+          ) : (
+            <VerdictBadge verdict={verdict}>
+              <TriangleAlertIcon />
+              {text}
+            </VerdictBadge>
+          )
+        }
+        className="w-32"
+      />
+    </div>
+  );
+}
+
+const qualityColumnHelper = createAppColumnHelper<QualityRow>();
+
+const QUALITY_COLUMNS = [
+  qualityColumnHelper.accessor(row => row, {
+    id: 'indicator',
+    header: 'Indicator',
+    size: 220,
+    cell: info => (
+      <span className="flex flex-col">
+        <span className="font-medium">{info.getValue().label}</span>
+        {info.getValue().rule && <span className="text-xs text-muted-foreground">{info.getValue().rule}</span>}
+      </span>
+    ),
+  }),
+  ...QC_SAMPLES.map(sample =>
+    qualityColumnHelper.accessor(row => row.metric, {
+      id: sample.id,
+      header: () => <SampleHeader sample={sample} />,
+      cell: info => {
+        const metric = info.getValue();
+        return metric ? (
+          <QualityValue metric={metric} sample={sample} />
+        ) : (
+          <VerdictBadge verdict={getSampleVerdict(sample.id)} />
+        );
+      },
+    }),
+  ),
+] as TableColumnDef<QualityRow, any>[];
+
+function SequencingQualityCard() {
+  const verdicts = QC_SAMPLES.map(sample => getSampleVerdict(sample.id));
+  const verdict = worstVerdict(verdicts);
+  const count = verdicts.filter(sampleVerdict => sampleVerdict === verdict).length;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sequencing Quality</CardTitle>
+        <CardDescription>
+          Did sequencing work for each person? The bars place each value against its threshold.
+        </CardDescription>
+        <CardAction>
+          <VerdictBadge verdict={verdict}>
+            {verdict === 'pass'
+              ? undefined
+              : `${VERDICT_BADGES[verdict].label} · ${count} sample${count > 1 ? 's' : ''}`}
+          </VerdictBadge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <DisplayTable data={QUALITY_ROWS} columns={QUALITY_COLUMNS} fullHeight />
+      </CardContent>
+    </Card>
+  );
+}
+
+function GeneCoverageSummaryCard({ onOpenGeneCoverage }: { onOpenGeneCoverage: (statuses: string[]) => void }) {
+  const sample = SAMPLES[0];
+  const distributionItems = useMemo(() => getDistributionItems(sample.genes, OVERVIEW_CRITERIA), [sample]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Gene Coverage</CardTitle>
+        <CardDescription>
+          {`${sample.label} · All genes · ${DEFAULT_DEPTH}x on ${DEFAULT_CUTOFF}% of bases · ${sample.genes.length} genes`}
+        </CardDescription>
+        <CardAction>
+          <Button variant="outline" onClick={() => onOpenGeneCoverage(NO_STATUSES)}>
+            Open gene coverage
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2.5">
+        <DistributionBar items={distributionItems} />
+        <DistributionFilter
+          items={distributionItems}
+          value={NO_STATUSES}
+          onValueChange={onOpenGeneCoverage}
+          allLabel="All"
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+function OverviewPrototype({ onOpenGeneCoverage }: { onOpenGeneCoverage: (statuses: string[]) => void }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <IdentityCard />
+      <SequencingQualityCard />
+      <GeneCoverageSummaryCard onOpenGeneCoverage={onOpenGeneCoverage} />
+    </div>
+  );
+}
+
 function MetricGroupCard({ group }: { group: MetricGroup }) {
   return (
     <Card>
@@ -416,16 +759,32 @@ function MetricDetailsPrototype() {
   );
 }
 
+const OVERVIEW_SECTION = 'overview';
+const GENE_COVERAGE_SECTION = 'gene-coverage';
+const METRIC_DETAILS_SECTION = 'metric-details';
+
 const QC_SECTIONS = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'gene-coverage', label: 'Gene coverage' },
-  { value: 'metric-details', label: 'Metric details' },
+  { value: OVERVIEW_SECTION, label: 'Overview' },
+  { value: GENE_COVERAGE_SECTION, label: 'Gene coverage' },
+  { value: METRIC_DETAILS_SECTION, label: 'Metric details' },
 ];
 
-const DEFAULT_QC_SECTION = 'gene-coverage';
+const DEFAULT_QC_SECTION = OVERVIEW_SECTION;
 
 function QcPrototype() {
   const [section, setSection] = useState(DEFAULT_QC_SECTION);
+  const [initialStatuses, setInitialStatuses] = useState<string[]>(NO_STATUSES);
+
+  const handleSectionChange = (value: string) => {
+    if (!value) return;
+    setInitialStatuses(NO_STATUSES);
+    setSection(value);
+  };
+
+  const openGeneCoverage = (statuses: string[]) => {
+    setInitialStatuses(statuses);
+    setSection(GENE_COVERAGE_SECTION);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -435,7 +794,7 @@ function QcPrototype() {
         value={section}
         aria-label="QC sections"
         className="self-start"
-        onValueChange={value => value && setSection(value)}
+        onValueChange={handleSectionChange}
       >
         {QC_SECTIONS.map(({ value, label }) => (
           <ToggleGroupItem key={value} value={value}>
@@ -443,13 +802,9 @@ function QcPrototype() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      {section === 'overview' && (
-        <Card>
-          <CardContent className="text-sm text-muted-foreground">Overview: not prototyped yet.</CardContent>
-        </Card>
-      )}
-      {section === 'gene-coverage' && <GeneCoveragePrototype />}
-      {section === 'metric-details' && <MetricDetailsPrototype />}
+      {section === OVERVIEW_SECTION && <OverviewPrototype onOpenGeneCoverage={openGeneCoverage} />}
+      {section === GENE_COVERAGE_SECTION && <GeneCoveragePrototype initialStatuses={initialStatuses} />}
+      {section === METRIC_DETAILS_SECTION && <MetricDetailsPrototype />}
     </div>
   );
 }
