@@ -552,7 +552,7 @@ func Test_Somatic_SNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_H
 		require.NoError(t, err)
 		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 1, 1, query)
 		require.NoError(t, err)
-		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Count: 1}, {Bucket: "ONCO", Count: 2}}, aggregate)
+		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Label: "Epilepsy", Count: 1}, {Bucket: "ONCO", Label: "Oncology", Count: 2}}, aggregate)
 	})
 }
 

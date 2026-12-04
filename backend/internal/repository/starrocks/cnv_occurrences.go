@@ -170,8 +170,8 @@ func aggregateCNVOccurrences(ctx context.Context, db *gorm.DB, cnvTable types.Ta
 
 	tx = tx.Select(sel, selArgs...).
 		Where(fmt.Sprintf("%s.%s is not null", aggCol.Table.Alias, aggCol.Name)). //We don't want to count null values
-		Group("bucket").Order("count asc, bucket asc")
-	if err = tx.Find(&aggregation).Error; err != nil {
+		Group("bucket")
+	if err = orderedAggregation(db, aggCol, tx).Find(&aggregation).Error; err != nil {
 		return nil, fmt.Errorf("error query aggregation: %w", err)
 	}
 	return aggregation, nil

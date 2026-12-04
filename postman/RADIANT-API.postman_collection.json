@@ -2892,6 +2892,45 @@
       ]
     },
     {
+      "name": "Gene Panels",
+      "item": [
+        {
+          "name": "List gene panels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "fr",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/gene_panels",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "gene_panels"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Preferences",
       "item": [
         {

@@ -5,6 +5,7 @@ import {
   CasesApi,
   Configuration,
   DocumentsApi,
+  GenePanelsApi,
   GenesApi,
   IgvApi,
   InterpretationsApi,
@@ -42,6 +43,7 @@ export const mondoApi = new MondoApi(config, BASE_PATH, axiosClient);
 export const caseApi = new CasesApi(config, BASE_PATH, axiosClient);
 export const caseGroupsApi = new CaseGroupsApi(config, BASE_PATH, axiosClient);
 export const documentApi = new DocumentsApi(config, BASE_PATH, axiosClient);
+export const genePanelsApi = new GenePanelsApi(config, BASE_PATH, axiosClient);
 export const savedFiltersApi = new SavedFiltersApi(config, BASE_PATH, axiosClient);
 export const sequencingApi = new SequencingApi(config, BASE_PATH, axiosClient);
 export const igvApi = new IgvApi(config, BASE_PATH, axiosClient);

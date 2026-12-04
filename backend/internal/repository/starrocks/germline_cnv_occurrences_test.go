@@ -692,7 +692,7 @@ func Test_GermlineCNV_AggregateOccurrences_Return_Only_Tenant_Gene_Panels_With_H
 		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 2, 2, query)
 		require.NoError(t, err)
 		// CARDIO (MYH7) overlaps no CNV of the case, so it is not a bucket. CNV4 counts once in ONCO.
-		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Count: 2}, {Bucket: "ONCO", Count: 3}}, aggregate)
+		assert.Equal(t, []Aggregation{{Bucket: "EPILEP", Label: "Epilepsy", Count: 2}, {Bucket: "ONCO", Label: "Oncology", Count: 3}}, aggregate)
 	})
 }
 
