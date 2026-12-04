@@ -281,6 +281,8 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
 	referenceTranscript := types.GeneReferenceTranscriptTable.TenantQualifiedName(ctx)
 	cytoband := types.Table{Name: "cytoband"}.TenantQualifiedName(ctx)
 	tenantGenePanels := types.TenantGenePanelTable.TenantQualifiedName(ctx)
+	panel := types.PanelTable.TenantQualifiedName(ctx)
+	panelName := types.LocalizedName(ctx, types.PanelTable.Alias)
 	return fmt.Sprintf(`WITH gene_overlap AS (
     	SELECT
     	    g.gene_id,
@@ -325,8 +327,9 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
      gene_tenant_panels AS (
          SELECT
              tgp.symbol,
-             array_agg(distinct tgp.panel order by tgp.panel asc) AS panels
+             array_agg(distinct %s order by %s asc) AS panels
          FROM %s tgp
+         JOIN %s %s ON %s.code = tgp.panel
          WHERE tgp.symbol IN (SELECT symbol FROM gene_overlap)
          GROUP BY tgp.symbol
      )
@@ -353,5 +356,5 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
     	     LEFT JOIN gene_overlap_cytoband gc ON go.gene_id=gc.gene_id
     	     LEFT JOIN gene_tenant_panels gtp ON go.symbol = gtp.symbol
 		ORDER BY overlapping_gene_percent DESC, overlapping_cnv_percent DESC;`,
-		ensemblGene, referenceTranscript, ensemblExon, cytoband, tenantGenePanels)
+		ensemblGene, referenceTranscript, ensemblExon, cytoband, panelName, panelName, tenantGenePanels, panel, types.PanelTable.Alias, types.PanelTable.Alias)
 }

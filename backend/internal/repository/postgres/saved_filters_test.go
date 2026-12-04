@@ -1,13 +1,18 @@
 package postgres
 
 import (
+	"encoding/json"
+	"fmt"
 	"testing"
+	"time"
 
 	"github.com/radiant-network/radiant-api/internal/database"
 	"github.com/radiant-network/radiant-api/internal/types"
 	"github.com/radiant-network/radiant-api/internal/utils"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"gorm.io/gorm"
 )
 
 func Test_GetSavedFilterByID(t *testing.T) {
@@ -287,5 +292,62 @@ func Test_DeleteSavedFilter(t *testing.T) {
 		savedFilter, err3 := repo.GetSavedFilterByID(t.Context(), savedFilter.ID)
 		assert.NoError(t, err3)
 		assert.Nil(t, savedFilter)
+	})
+}
+
+func insertSavedFilter(t *testing.T, db *gorm.DB, userID, name, queries string) string {
+	t.Helper()
+	var id string
+	require.NoError(t, db.Raw("INSERT INTO saved_filter (user_id, name, type, queries) VALUES (?, ?, 'germline_snv_occurrence', ?::jsonb) RETURNING id",
+		userID, name, queries).Scan(&id).Error)
+	return id
+}
+
+const tenantGenePanelQueries = `[{"op":"in","content":{"field":"tenant_gene_panel","value":["Epilepsy"]}}]`
+
+func Test_ListSavedFilterQueriesWithField_ReturnsTheStoredQueriesOfTheFiltersThatMentionIt(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		userID := fmt.Sprintf("panelfilters_%d", time.Now().UnixNano())
+		id := insertSavedFilter(t, env.Postgres, userID, "with panel", tenantGenePanelQueries)
+		insertSavedFilter(t, env.Postgres, userID, "without panel", `[{"op":"in","content":{"field":"omim_gene_panel","value":["Epilepsy"]}}]`)
+		repo := NewSavedFiltersRepository(database.PostgresDB{DB: env.Postgres})
+
+		filters, err := repo.ListSavedFilterQueriesWithField(t.Context(), "tenant_gene_panel")
+
+		require.NoError(t, err)
+		var mine []types.SavedFilterQueries
+		for _, f := range filters {
+			if f.UserID == userID {
+				mine = append(mine, f)
+			}
+		}
+		require.Len(t, mine, 1)
+		assert.Equal(t, id, mine[0].ID)
+		assert.JSONEq(t, tenantGenePanelQueries, string(mine[0].Queries))
+	})
+}
+
+func Test_UpdateSavedFilterQueries_ReplacesTheQueriesStillAsReadAndSkipsTheOthers(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		userID := fmt.Sprintf("panelfilters_%d", time.Now().UnixNano())
+		id := insertSavedFilter(t, env.Postgres, userID, "with panel", tenantGenePanelQueries)
+		changedID := insertSavedFilter(t, env.Postgres, userID, "changed since read", tenantGenePanelQueries)
+		repo := NewSavedFiltersRepository(database.PostgresDB{DB: env.Postgres})
+		converted := `[{"op":"in","content":{"field":"tenant_gene_panel","value":["EPILEP"]}}]`
+		changedSince := `[{"op":"in","content":{"field":"tenant_gene_panel","value":["Heart diseases"]}}]`
+
+		skipped, err := repo.UpdateSavedFilterQueries(t.Context(), []types.SavedFilterQueries{
+			{ID: id, UserID: userID, Queries: json.RawMessage(converted), Previous: json.RawMessage(tenantGenePanelQueries)},
+			{ID: changedID, UserID: userID, Queries: json.RawMessage(converted), Previous: json.RawMessage(changedSince)},
+		})
+
+		require.NoError(t, err)
+		require.Len(t, skipped, 1)
+		assert.Equal(t, changedID, skipped[0].ID)
+		var stored, kept string
+		require.NoError(t, env.Postgres.Raw("SELECT queries::text FROM saved_filter WHERE id = ?", id).Scan(&stored).Error)
+		assert.JSONEq(t, converted, stored)
+		require.NoError(t, env.Postgres.Raw("SELECT queries::text FROM saved_filter WHERE id = ?", changedID).Scan(&kept).Error)
+		assert.JSONEq(t, tenantGenePanelQueries, kept)
 	})
 }

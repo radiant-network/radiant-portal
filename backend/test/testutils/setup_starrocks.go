@@ -130,7 +130,8 @@ func registerReadOnlyGuard(db *gorm.DB) {
 			if strings.HasPrefix(upper, "INSERT") ||
 				strings.HasPrefix(upper, "UPDATE") ||
 				strings.HasPrefix(upper, "DELETE") ||
-				strings.HasPrefix(upper, "DROP") ||
+				// The fixture loader creates no MV: EnsureGenePanelMV drops the outdated one of a test's own tenant.
+				(strings.HasPrefix(upper, "DROP") && !strings.HasPrefix(upper, "DROP MATERIALIZED VIEW")) ||
 				strings.HasPrefix(upper, "ALTER") ||
 				strings.HasPrefix(upper, "TRUNCATE") {
 				db.AddError(ErrStarrocksReadOnly)
@@ -281,6 +282,14 @@ func loadMultiTenantFixture(folderName string, tenants, keyColumns []string) err
 			}
 		} else if err := loadTableInto(db, types.SharedDatabase, folderName, file, 0, nil); err != nil {
 			return fmt.Errorf("failed to ingest %s into %s: %w", file.Name(), types.SharedDatabase, err)
+		}
+	}
+	// Each tenant gets the panels of the radiant Postgres fixture tenant, the only one with panels.
+	for _, code := range tenants {
+		view := fmt.Sprintf("CREATE VIEW `%s`.`%s` AS SELECT * FROM %s WHERE tenant_code = 'radiant'",
+			types.TenantDatabase(code), types.PanelTable.Name, types.PanelTable.FederationName)
+		if _, err := db.Exec(view); err != nil {
+			return fmt.Errorf("failed to create the panel view of %s: %w", code, err)
 		}
 	}
 	return nil

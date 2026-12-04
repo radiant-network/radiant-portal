@@ -91,15 +91,15 @@ func Test_PutGenePanels_UploadFillsTheTenantMV(t *testing.T) {
 		router := genePanelUploadRouter(env)
 
 		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\tversion\n"+
-			"tnmd\tEPILEP\tEPILEP_v2\n"+
-			"NOTAGENE\tEPILEP,ONCO\tEPILEP_v2,ONCO_v1\n"+
-			"BRAF\tONCO\tONCO_v1\n")
+			"tnmd\tGPEPI\tGPEPI_v2\n"+
+			"NOTAGENE\tGPEPI,GPONC\tGPEPI_v2,GPONC_v1\n"+
+			"BRAF\tGPONC\tGPONC_v1\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.JSONEq(t, `{"panels":2,"genes":2,"warnings":[
 			{"line":3,"symbol":"NOTAGENE","message":"symbol matches no Ensembl gene, row skipped"}
 		]}`, w.Body.String())
-		assert.Equal(t, []genePanelMVRow{{"EPILEP", "TNMD"}, {"ONCO", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		assert.Equal(t, []genePanelMVRow{{"GPEPI", "TNMD"}, {"GPONC", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
 	})
 }
 
@@ -107,12 +107,12 @@ func Test_PutGenePanels_SecondUploadReplacesTheFirstInTheMV(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
-		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tEPILEP\n").Code)
+		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tGPEPI\n").Code)
 
-		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nBRAF\tONCO\n")
+		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nBRAF\tGPONC\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
-		assert.Equal(t, []genePanelMVRow{{"ONCO", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		assert.Equal(t, []genePanelMVRow{{"GPONC", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
 	})
 }
 
@@ -120,12 +120,12 @@ func Test_PutGenePanels_StrictUnmatchedKeepsThePreviousPanels(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
-		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tEPILEP\n").Code)
+		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tGPEPI\n").Code)
 
-		w := putGenePanelFile(t, router, tenant, "?strict=true", "symbol\tpanels\nNOTAGENE\tONCO\n")
+		w := putGenePanelFile(t, router, tenant, "?strict=true", "symbol\tpanels\nNOTAGENE\tGPONC\n")
 
 		assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
-		assert.Equal(t, []genePanelMVRow{{"EPILEP", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		assert.Equal(t, []genePanelMVRow{{"GPEPI", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
 	})
 }
 
@@ -134,25 +134,27 @@ func Test_PutGenePanels_FileWithoutVersionColumnIsAccepted(t *testing.T) {
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
 
-		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tEPILEP,ONCO\n")
+		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTNMD\tGPEPI,GPONC\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.JSONEq(t, `{"panels":2,"genes":2,"warnings":[]}`, w.Body.String())
-		assert.Equal(t, []genePanelMVRow{{"EPILEP", "TNMD"}, {"ONCO", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		assert.Equal(t, []genePanelMVRow{{"GPEPI", "TNMD"}, {"GPONC", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
 	})
 }
 
 func Test_PutGenePanels_FillsTheGenesOfAnAnalysisCatalogPanel(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
-		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name, name_en, type_code, tenant_code) VALUES ('EPILEP', 'Epilepsy', 'Epilepsy', 'physical', ?)", tenant).Error)
+		require.NoError(t, env.Postgres.Exec("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('GPEPI', 'Epilepsy', 'physical', ?)", tenant).Error)
 		router := genePanelUploadRouter(env)
 
-		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\tversion\nTNMD\tepilep\tepilep_v2\n")
+		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\tversion\nTNMD\tgpepi\tgpepi_v2\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
-		assert.Equal(t, []genePanelMVRow{{"Epilepsy", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant),
-			"the catalog panel keeps its name and gets the genes")
+		assert.Equal(t, []genePanelMVRow{{"GPEPI", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		var name string
+		require.NoError(t, env.Postgres.Raw("SELECT name_en FROM panel WHERE code = 'GPEPI' AND tenant_code = ?", tenant).Scan(&name).Error)
+		assert.Equal(t, "Epilepsy", name, "the catalog panel keeps its name")
 	})
 }
 
@@ -198,8 +200,8 @@ func Test_PutGenePanels_UploadedPanelsFilterAndAggregateSNVOccurrences(t *testin
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
 		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\n"+
-			"BRAF\tEPILEP,ONCO\n"+
-			"TP53\tONCO\n"+
+			"BRAF\tGPEPI,GPONC\n"+
+			"TP53\tGPONC\n"+
 			"MYH7\tCARDIO\n")
 		require.Equal(t, http.StatusOK, w.Code, w.Body.String())
 
@@ -210,16 +212,16 @@ func Test_PutGenePanels_UploadedPanelsFilterAndAggregateSNVOccurrences(t *testin
 
 		// The buckets are the panel codes: the upload names a new panel by its code. CARDIO (MYH7)
 		// has no consequence in the case, so it is not a bucket.
-		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Label: "EPILEP", Count: 2}, {Bucket: "ONCO", Label: "ONCO", Count: 3}},
+		assert.Equal(t, []types.Aggregation{{Bucket: "GPEPI", Label: "GPEPI", Count: 2}, {Bucket: "GPONC", Label: "GPONC", Count: 3}},
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
-		assert.Equal(t, []types.Aggregation{{Bucket: "EPILEP", Label: "EPILEP", Count: 1}, {Bucket: "ONCO", Label: "ONCO", Count: 2}},
+		assert.Equal(t, []types.Aggregation{{Bucket: "GPEPI", Label: "GPEPI", Count: 1}, {Bucket: "GPONC", Label: "GPONC", Count: 2}},
 			aggregateTenantGenePanel(t, ctx, types.SomaticSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return somatic.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
 
-		sqon := &types.Sqon{Op: "in", Content: types.LeafContent{Field: "tenant_gene_panel", Value: []any{"EPILEP"}}}
+		sqon := &types.Sqon{Op: "in", Content: types.LeafContent{Field: "tenant_gene_panel", Value: []any{"GPEPI"}}}
 		countQuery, err := types.NewOccurrenceCountQueryFromSqon(sqon, types.GermlineSNVOccurrencesFields)
 		require.NoError(t, err)
 		count, err := germline.CountOccurrences(ctx, 1, 1, 1, countQuery)
@@ -232,14 +234,14 @@ func Test_PutGenePanels_ReuploadUpdatesTheTenantGenePanelFacet(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: genePanelsFixtureDB, Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
-		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nBRAF\tEPILEP,ONCO\n").Code)
-		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTP53\tONCO\n").Code)
+		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nBRAF\tGPEPI,GPONC\n").Code)
+		require.Equal(t, http.StatusOK, putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nTP53\tGPONC\n").Code)
 
 		ctx := bindTenantToGenePanelsFixture(t, env, tenant)
 		germline := starrocks.NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
 
-		// EPILEP left the file, so it is gone; ONCO now holds TP53 only (loci 1000 and 1001).
-		assert.Equal(t, []types.Aggregation{{Bucket: "ONCO", Label: "ONCO", Count: 2}},
+		// GPEPI left the file, so it is gone; GPONC now holds TP53 only (loci 1000 and 1001).
+		assert.Equal(t, []types.Aggregation{{Bucket: "GPONC", Label: "GPONC", Count: 2}},
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))

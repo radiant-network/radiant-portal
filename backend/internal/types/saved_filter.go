@@ -1,6 +1,9 @@
 package types
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 type SavedFilter struct {
 	ID        string          `json:"id" validate:"required" gorm:"primary_key; unique; type:uuid; column:id; default:gen_random_uuid()"`
@@ -46,3 +49,12 @@ const (
 	SOMATIC_SNV_VARIANT     SavedFilterType = "somatic_snv_variant"
 	SOMATIC_CNV_VARIANT     SavedFilterType = "somatic_cnv_variant"
 )
+
+// SavedFilterQueries is a saved filter's raw queries, kept as stored so a rewrite loses no key. On an update,
+// Previous holds the queries as read: a filter changed since is left as is.
+type SavedFilterQueries struct {
+	ID       string
+	UserID   string
+	Queries  json.RawMessage
+	Previous json.RawMessage
+}

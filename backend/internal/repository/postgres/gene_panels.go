@@ -107,3 +107,16 @@ func ensurePanel(tx *gorm.DB, tenantCode string, panel types.GenePanel) (int, er
 	}
 	return id, nil
 }
+
+// ListUserPanels returns, for each user, the panels of every tenant the user holds a role in.
+func (r *GenePanelsRepository) ListUserPanels(ctx context.Context) ([]types.UserPanel, error) {
+	var panels []types.UserPanel
+	if err := r.db.WithContext(ctx).Raw(`
+		SELECT DISTINCT ur.user_id, p.code, p.name, p.name_en, p.name_fr
+		FROM user_role ur
+		JOIN panel p ON p.tenant_code = ur.tenant_code
+		ORDER BY ur.user_id, p.code`).Scan(&panels).Error; err != nil {
+		return nil, fmt.Errorf("list user panels: %w", err)
+	}
+	return panels, nil
+}

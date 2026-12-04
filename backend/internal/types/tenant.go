@@ -20,7 +20,7 @@ func ValidateTenantCode(code string) error {
 	return nil
 }
 
-// TenantGenePanelMV is the per-tenant materialized view (panel, symbol) over the tenant's
+// TenantGenePanelMV is the per-tenant materialized view (panel code, symbol) over the tenant's
 // panel / panel_has_genes rows.
 const TenantGenePanelMV = "gene_panel_mv"
 

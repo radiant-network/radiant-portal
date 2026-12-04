@@ -577,7 +577,7 @@ func Test_CNVOccurrence_GetGenesOverlap(t *testing.T) {
 			"overlapping_cnv_percent": 40,
 			"overlapping_gene_percent": 100,
 			"symbol": "TSPAN6",
-			"tenant_gene_panels": ["EPILEP", "ONCO"],
+			"tenant_gene_panels": ["Epilepsy", "Oncology"],
 			"biotype": "protein_coding",
 			"strand": "-"
 		  },
@@ -591,7 +591,7 @@ func Test_CNVOccurrence_GetGenesOverlap(t *testing.T) {
 			"overlapping_cnv_percent": 50,
 			"overlapping_gene_percent": 50,
 			"symbol": "DPM1",
-			"tenant_gene_panels": ["ONCO"],
+			"tenant_gene_panels": ["Oncology"],
 			"biotype": "lncRNA",
 			"strand": "-",
 			"gnomad_pli": 0.5

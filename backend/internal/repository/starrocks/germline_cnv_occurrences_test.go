@@ -715,10 +715,23 @@ func Test_GermlineCNV_GetGenesOverlap_Return_Tenant_Gene_Panels_Of_Each_Gene(t *
 			// One row per gene: a gene in two panels is not duplicated.
 			assert.Len(t, overlaps, 3)
 			assert.Equal(t, map[string]types.JsonArray[string]{
-				"TSPAN6": {"EPILEP", "ONCO"},
-				"DPM1":   {"ONCO"},
+				"TSPAN6": {"Epilepsy", "Oncology"},
+				"DPM1":   {"Oncology"},
 				"TNMD":   {},
 			}, panelsBySymbol)
+
+			french, err := repo.GetGenesOverlap(types.ContextWithLocale(env.TenantCtx("tenant1"), types.LocaleFr), 1, 1, 1, 1)
+			require.NoError(t, err)
+			frenchPanelsBySymbol := map[string]types.JsonArray[string]{}
+			for _, overlap := range french {
+				frenchPanelsBySymbol[overlap.Symbol] = overlap.TenantGenePanels
+			}
+			// ONCO has no French name. Names sort by bytes, so É comes after O.
+			assert.Equal(t, map[string]types.JsonArray[string]{
+				"TSPAN6": {"Oncology", "Épilepsie"},
+				"DPM1":   {"Oncology"},
+				"TNMD":   {},
+			}, frenchPanelsBySymbol)
 		})
 }
 
