@@ -87,7 +87,7 @@ export const data = {
     size: '1.43 GB',
     case: CASE_GERMLINE_VALUE,
     diag_lab: DIAGLAB_GERMLINE_VALUE,
-    relationship: REL_PROBAND_VALUE,
+    relationship: 'Proband',
     patient: PATIENT_GERMLINE_VALUE,
     sample: 'S13224',
     task: '1000092',
@@ -186,7 +186,7 @@ export const data = {
     },
     interpreted: {
       case: CASE_GERMLINE_VALUE,
-      relationship: REL_PROBAND_VALUE,
+      relationship: 'Proband',
       date: '2026-10-08',
       primary_condition_name: 'adrenocortical insufficiency',
       primary_condition_id: 'MONDO:0000004',

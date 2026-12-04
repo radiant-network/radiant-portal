@@ -155,7 +155,7 @@ const FR: ExpectedColumnHeader[] = [
     id: 'comphet_genes',
     label: 'HC',
     tooltip:
-      'Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le Proband, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.',
+      'Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.',
   },
   { id: 'ad_ratio', label: 'Ratio PA', tooltip: 'Ratio profondeur allélique ALT/(ALT+REF)' },
 ];

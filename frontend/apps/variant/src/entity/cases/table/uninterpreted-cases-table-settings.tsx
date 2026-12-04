@@ -1,4 +1,3 @@
-import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import type { TFunction } from 'i18next';
 
 import type { Term, VariantUninterpretedCase } from '@/api/api';
@@ -13,6 +12,7 @@ import PhenotypeConditionLinkCell from '@/components/base/data-table/cells/pheno
 import RelationshipToProbandCell from '@/components/base/data-table/cells/relationship-to-proband-cell';
 import TextCell from '@/components/base/data-table/cells/text-cell';
 import TextTooltipCell from '@/components/base/data-table/cells/text-tooltip-cell';
+import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import PhenotypeConditionLink from '@/components/base/navigation/phenotypes/phenotype-condition-link';
@@ -97,9 +97,7 @@ function getUninterpretedCasesColumns(t: TFunction<string, undefined>) {
       id: 'filter_is_pass',
       cell: info => (
         <BadgeCell variant={info.getValue() ? 'green' : 'red'}>
-          {info.getValue()
-            ? t('variant_entity.cases.other_table.headers.filter_pass')
-            : t('variant_entity.cases.other_table.headers.filter_fail')}
+          {info.getValue() ? t('common.filter.pass') : t('common.filter.fail')}
         </BadgeCell>
       ),
       header: t('variant_entity.cases.other_table.headers.filter_is_pass'),

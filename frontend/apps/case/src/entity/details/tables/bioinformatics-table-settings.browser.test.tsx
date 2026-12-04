@@ -75,7 +75,7 @@ function renderRow(language: string, row: CaseTask) {
 describe('Bioinformatics table cells', () => {
   it.each([
     ['en', 'Family Joint Genotyping', ['Proband', 'Mother']],
-    ['fr', 'Génotypage conjoint familial', ['Proband', 'Mère']],
+    ['fr', 'Génotypage conjoint familial', ['Cas index', 'Mère']],
   ])('shows the %s task type and patient relationships', async (language, type, patients) => {
     const screen = await renderRow(language, task('family_variant_calling', ['proband', 'mother']));
 

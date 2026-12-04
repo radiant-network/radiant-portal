@@ -1,20 +1,17 @@
 import { Badge } from '@/components/base/shadcn/badge';
-
-import RelationshipToProbandField from '../../information/relationship-to-proband-field';
+import { useI18n } from '@/components/hooks/i18n';
 
 type RelationshipToProbandCellProps = {
   children?: React.ReactElement;
   relationship?: string;
 };
 function RelationshipToProbandCell({ children, relationship }: RelationshipToProbandCellProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center gap-2">
       {children}
-      {relationship && (
-        <Badge className="capitalize" variant="outline">
-          <RelationshipToProbandField relationship={relationship} />
-        </Badge>
-      )}
+      {relationship && <Badge variant="outline">{t(`common.relationships.${relationship}`, relationship)}</Badge>}
     </div>
   );
 }

@@ -135,8 +135,8 @@ function UninterpretedCasesTableFilters({
           return {
             ...baseOption,
             options: [
-              { key: 'true', label: t('variant_entity.cases.other_table.filters.filter_pass') },
-              { key: 'false', label: t('variant_entity.cases.other_table.filters.filter_fail') },
+              { key: 'true', label: t('common.filter.pass') },
+              { key: 'false', label: t('common.filter.fail') },
             ],
           };
 
