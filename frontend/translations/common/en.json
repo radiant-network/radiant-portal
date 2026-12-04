@@ -820,6 +820,10 @@
         "or": "or"
       }
     },
+    "filter": {
+      "fail": "Fail",
+      "pass": "Pass"
+    },
     "relationships": {
       "proband": "Proband",
       "mother": "Mother",
@@ -2716,9 +2720,7 @@
           "sq": "Somatic Quality",
           "aq": "Systematic Noise (AQ)",
           "genotype_quality": "Genotype Quality",
-          "filter": "Filter",
-          "pass": "Pass",
-          "fail": "Fail"
+          "filter": "Filter"
         }
       }
     },
@@ -3306,9 +3308,7 @@
           "case_tooltip": "Case and sequencing IDs",
           "date": "Date",
           "date_tooltip": "Date of last case modification (yyyy-mm-dd)",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filter",
-          "filter_pass": "Pass",
           "gq": "GQ",
           "gq_tooltip": "Genotype Quality",
           "inheritance": "Inheritance",
@@ -3332,9 +3332,7 @@
         "filters": {
           "analysis_catalog_code": "Analysis",
           "diagnosis_lab_code": "Diagnostic Lab",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filter",
-          "filter_pass": "Pass",
           "search_hpo": "Search by phenotype",
           "search_hpo_placeholder": "Filter by HPO phenotype",
           "sex_code": "Sex",

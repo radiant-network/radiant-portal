@@ -142,7 +142,7 @@
       "members": "Membres de la famille",
       "not_affected": "non atteint",
       "not_sequenced": "non séquencé",
-      "proband": "proband",
+      "proband": "cas index",
       "unknown_sex": "sexe inconnu"
     },
     "pubmed_form_field": {
@@ -820,8 +820,12 @@
         "or": "ou"
       }
     },
+    "filter": {
+      "fail": "Échoué",
+      "pass": "Réussi"
+    },
     "relationships": {
-      "proband": "Proband",
+      "proband": "Cas index",
       "mother": "Mère",
       "father": "Père",
       "sister": "Sœur",
@@ -1088,7 +1092,7 @@
         "gnomad_v3_af": "gnomAD 4.1.0",
         "comphet_of": "Hét. composé de",
         "has_comphet": "Hét. composé",
-        "has_comphet_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le Proband, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
+        "has_comphet_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
         "hgvsg": "ID du variant",
         "hotspot": "Hotspot",
         "hpo_gene_panel": "HPO",
@@ -1431,7 +1435,7 @@
       "skip": "Passer"
     },
     "sequencing_experiment": {
-      "seq_id": "Choisissez le membre de la famille dont vous voulez interroger les données de séquençage — proband, parents ou fratrie. Le statut atteint et le lien de parenté sont indiqués à côté de chaque échantillon.",
+      "seq_id": "Choisissez le membre de la famille dont vous voulez interroger les données de séquençage — cas index, parents ou fratrie. Le statut atteint et le lien de parenté sont indiqués à côté de chaque échantillon.",
       "variant_type": "Basculez entre les différents types de variant. Vos filtres sont conservés séparément pour chaque type.",
       "tasks": "Basculez entre les runs d'analyse — par exemple, différentes versions de variant callers — sans perdre vos filtres en cours."
     },
@@ -1934,9 +1938,9 @@
         "ordering_organization_code": "Req. par",
         "ordering_organization_code_tooltip": "Requête faite par",
         "proband_submitter_sample_ids": "Échantillon",
-        "proband_submitter_sample_ids_tooltip": "Identifiant d'échantillon du proband (échantillon tumoral pour les cas somatiques)",
+        "proband_submitter_sample_ids_tooltip": "Identifiant d'échantillon du cas index (échantillon tumoral pour les cas somatiques)",
         "run_names": "Lot",
-        "run_names_tooltip": "Numéro de lot pour l'échantillon du proband",
+        "run_names_tooltip": "Numéro de lot pour l'échantillon du cas index",
         "project_code": "Projet",
         "updated_on": "Dernière modification",
         "updated_on_tooltip": "Date de la dernière modification du cas (aaaa-mm-jj)",
@@ -2280,7 +2284,7 @@
       "cmc_tier": "Tier",
       "cmc_tier_tooltip": "CMC tier. Signification de la mutation. 1 - haute signification, 2 - signification moyenne, 3 - faible signification, Other - Pas de signification prédite (autres mutations)",
       "comphet_genes": "HC",
-      "comphet_genes_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le Proband, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
+      "comphet_genes_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
       "cn": "CN",
       "cn_tooltip": "Nombre de copies",
       "cnf": "CNF",
@@ -2717,9 +2721,7 @@
           "sq": "Qualité somatique",
           "aq": "Bruit systématique (AQ)",
           "genotype_quality": "Qualité de génotype",
-          "filter": "Filtre",
-          "pass": "Pass",
-          "fail": "Fail"
+          "filter": "Filtre"
         }
       }
     },
@@ -2839,7 +2841,7 @@
       "mother": "Mère",
       "name": "Nom (Prénom / Nom de famille)",
       "no_patient": "Aucune information du patient disponible",
-      "proband": "Proband",
+      "proband": "Cas index",
       "sex": "Sexe",
       "submitter_patient_id": "ID patient org.",
       "submitter_patient_id_tooltip": "ID patient de l’organisation",
@@ -2936,7 +2938,7 @@
     "variants": {
       "title": "Variants",
       "filters": {
-        "proband": "Proband",
+        "proband": "Cas index",
         "affected_status_code": {
           "affected": "Affecté",
           "non_affected": "Non-affecté",
@@ -3287,7 +3289,7 @@
           "test": "Analyse"
         },
         "expand": {
-          "patient_id": "ID du proband du cas",
+          "patient_id": "ID du cas index",
           "copy": "Copier",
           "copy_success": "Copié dans le presse-papiers"
         }
@@ -3307,9 +3309,7 @@
           "case_tooltip": "ID du cas et du séquençage",
           "date": "Date",
           "date_tooltip": "Date de la dernière modification du cas (aaaa-mm-jj)",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filtre",
-          "filter_pass": "Pass",
           "gq": "QG",
           "gq_tooltip": "Qualité du génotypage",
           "inheritance": "Hérédité",
@@ -3333,9 +3333,7 @@
         "filters": {
           "analysis_catalog_code": "Analyse",
           "diagnosis_lab_code": "Lab. de diagnostic",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filtre",
-          "filter_pass": "Pass",
           "search_hpo": "Recherche par phénotype",
           "search_hpo_placeholder": "Filtrer par phénotype HPO",
           "sex_code": "Sexe",

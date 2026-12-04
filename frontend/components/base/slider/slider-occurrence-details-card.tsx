@@ -44,9 +44,9 @@ function getFilterValue(filter: string | undefined, t: (key: string) => string):
   if (!filter) return <EmptyField />;
 
   if (filter === 'PASS') {
-    return <Badge variant="green">{t('preview_sheet.occurrence_details.sections.metrics.pass')}</Badge>;
+    return <Badge variant="green">{t('common.filter.pass')}</Badge>;
   }
-  return <Badge variant="red">{t('preview_sheet.occurrence_details.sections.metrics.fail')}</Badge>;
+  return <Badge variant="red">{t('common.filter.fail')}</Badge>;
 }
 
 function getGenotypeQuality(genotypeQuality?: number): React.ReactNode {

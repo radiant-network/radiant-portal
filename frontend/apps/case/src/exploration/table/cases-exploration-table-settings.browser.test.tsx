@@ -97,9 +97,9 @@ const FR: ExpectedColumnHeader[] = [
   {
     id: 'proband_submitter_sample_ids',
     label: 'Échantillon',
-    tooltip: "Identifiant d'échantillon du proband (échantillon tumoral pour les cas somatiques)",
+    tooltip: "Identifiant d'échantillon du cas index (échantillon tumoral pour les cas somatiques)",
   },
-  { id: 'run_names', label: 'Lot', tooltip: "Numéro de lot pour l'échantillon du proband" },
+  { id: 'run_names', label: 'Lot', tooltip: "Numéro de lot pour l'échantillon du cas index" },
   { id: 'project_code', label: 'Projet' },
   { id: 'created_on', label: 'Créé le', tooltip: 'Date de création du cas (aaaa-mm-jj)' },
   { id: 'updated_on', label: 'Dernière modification', tooltip: 'Date de la dernière modification du cas (aaaa-mm-jj)' },

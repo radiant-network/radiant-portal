@@ -3,12 +3,14 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import BadgeListCell from '@/components/base/data-table/cells/badge-list-cell';
 import ExperimentalStrategyCell from '@/components/base/data-table/cells/experimental-strategy-code-cell';
+import RelationshipToProbandCell from '@/components/base/data-table/cells/relationship-to-proband-cell';
 import { useI18n } from '@/components/hooks/i18n';
 
 import { StoryLabel, StorySection } from '../story-section';
 
 const RELATIONSHIPS = ['proband', 'mother', 'father'];
 const STRATEGIES = ['wgs', 'wxs'];
+const RELATIONSHIP_CELLS = ['ftwinbro', 'relationship_x'];
 
 function ValueSetCells() {
   const { t } = useI18n();
@@ -18,6 +20,12 @@ function ValueSetCells() {
       <div className="flex flex-col gap-3">
         <StoryLabel>BadgeListCell (relationships)</StoryLabel>
         <BadgeListCell variant="outline" badges={RELATIONSHIPS.map(code => t(`common.relationships.${code}`, code))} />
+        <StoryLabel>RelationshipToProbandCell</StoryLabel>
+        <div className="flex gap-2">
+          {RELATIONSHIP_CELLS.map(code => (
+            <RelationshipToProbandCell key={code} relationship={code} />
+          ))}
+        </div>
         <StoryLabel>ExperimentalStrategyCell</StoryLabel>
         <div className="flex gap-2">
           {STRATEGIES.map(code => (
@@ -57,7 +65,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     await expectCells(
       canvasElement,
-      ['Proband', 'Mother', 'Father'],
+      ['Proband', 'Mother', 'Father', 'Fraternal Twin Brother', 'relationship_x'],
       ['Whole Genome Sequencing', 'Whole Exome Sequencing'],
     );
   },
@@ -68,7 +76,7 @@ export const French: Story = {
   play: async ({ canvasElement }) => {
     await expectCells(
       canvasElement,
-      ['Proband', 'Mère', 'Père'],
+      ['Cas index', 'Mère', 'Père', 'Frère jumeau fraternel', 'relationship_x'],
       ['Séquençage du génome entier', "Séquençage de l'exome entier"],
     );
   },
