@@ -125,6 +125,7 @@ Class | Method | HTTP request | Description
 *GenesApi* | [**gene_track**](docs/GenesApi.md#gene_track) | **GET** /{tenant}/genes/track | List the genes of a region
 *HpoApi* | [**hpo_term_auto_complete**](docs/HpoApi.md#hpo_term_auto_complete) | **GET** /{tenant}/hpo/autocomplete | Get AutoCompleteTerm list of matching input string with highlighted
 *IgvApi* | [**get_igv**](docs/IgvApi.md#get_igv) | **GET** /{tenant}/igv/{case_id} | Get IGV
+*IgvApi* | [**get_igv_public_tracks**](docs/IgvApi.md#get_igv_public_tracks) | **GET** /{tenant}/igv/public_tracks | Get IGV public tracks
 *InterpretationsApi* | [**get_interpretation_germline**](docs/InterpretationsApi.md#get_interpretation_germline) | **GET** /{tenant}/interpretations/v2/germline/{case_id}/{sequencing_id}/{locus_id}/{transcript_id} | Get interpretation germline
 *InterpretationsApi* | [**get_interpretation_somatic**](docs/InterpretationsApi.md#get_interpretation_somatic) | **GET** /{tenant}/interpretations/v2/somatic/{case_id}/{sequencing_id}/{locus_id}/{transcript_id} | Get interpretation somatic
 *InterpretationsApi* | [**get_pubmed_citation**](docs/InterpretationsApi.md#get_pubmed_citation) | **GET** /{tenant}/interpretations/pubmed/{citation_id} | Get pubmed citation by ID
