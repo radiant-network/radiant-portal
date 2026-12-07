@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
-import type { IGVTracks } from '@/api/api';
+import type { IGVPublicTrack, IGVTracks } from '@/api/api';
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '@/components/base/shadcn/dialog';
 import { Spinner } from '@/components/base/spinner';
 import { useI18n } from '@/components/hooks/i18n';
@@ -30,6 +30,15 @@ type IGVDialogProps = {
 const fetchIGVForCaseId = async ({ caseId }: { caseId: number }, tenant: string) =>
   igvApi.getIGV(tenant, caseId.toString()).then(response => response.data);
 
+const fetchIGVPublicTracks = async (tenant: string) =>
+  igvApi.getIGVPublicTracks(tenant).then(response => response.data);
+
+const IGV_FETCH_OPTIONS = {
+  revalidateOnFocus: false,
+  revalidateOnMount: false,
+  shouldRetryOnError: false,
+};
+
 const IGVDialog = ({
   caseId,
   seqId,
@@ -50,11 +59,13 @@ const IGVDialog = ({
       caseId: caseId,
     },
     ({ caseId }: { caseId: number }) => fetchIGVForCaseId({ caseId }, tenant),
-    {
-      revalidateOnFocus: false,
-      revalidateOnMount: false,
-      shouldRetryOnError: false,
-    },
+    IGV_FETCH_OPTIONS,
+  );
+  // A user who cannot download the case files still gets the public tracks.
+  const fetchPublicTracks = useSWR<Record<string, IGVPublicTrack>>(
+    `igv-public-tracks-${tenant}`,
+    () => fetchIGVPublicTracks(tenant),
+    IGV_FETCH_OPTIONS,
   );
 
   // Back to the defaults at each opening.
@@ -62,8 +73,8 @@ const IGVDialog = ({
 
   const caseTracks = useMemo(() => buildCaseTracks(fetchIGV.data), [fetchIGV.data]);
   const publicTrackOptions = useMemo(
-    () => buildPublicTracks(context, fetchIGV.data?.public_tracks, id => t(`variant.igv.public_tracks.${id}`)),
-    [context, fetchIGV.data, t],
+    () => buildPublicTracks(context, fetchPublicTracks.data, id => t(`variant.igv.public_tracks.${id}`)),
+    [context, fetchPublicTracks.data, t],
   );
   const shownIds = useMemo(
     () =>
@@ -80,6 +91,7 @@ const IGVDialog = ({
     if (open) {
       setShownPublicTrackIds(undefined);
       fetchIGV.mutate();
+      fetchPublicTracks.mutate();
     }
   }, [open]);
 
@@ -98,7 +110,7 @@ const IGVDialog = ({
         }}
       >
         {/* The cached response of an earlier opening may hold expired URLs: IGV waits for the refetch. */}
-        {fetchIGV.isValidating ? (
+        {fetchIGV.isValidating || fetchPublicTracks.isValidating ? (
           <DialogBody className="flex items-center justify-center">
             <Spinner size={32} />
           </DialogBody>
