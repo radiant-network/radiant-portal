@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -18,6 +19,9 @@ const (
 	pubmedCacheSize = 10_000
 	pubmedCacheTTL  = 24 * time.Hour
 )
+
+// ErrPubmedFetch marks a citation that could not be read from PubMed, as opposed to one PubMed does not know.
+var ErrPubmedFetch = errors.New("pubmed fetch failed")
 
 type PubmedClient struct {
 	httpClient *http.Client

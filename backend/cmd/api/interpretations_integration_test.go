@@ -71,7 +71,7 @@ func Test_GetInterpretationGermline(t *testing.T) {
 		assert.Equal(t, actual.Metadata.AnalysisId, "analysis1")
 		// Update with a pubmed citation that fails
 		interpretation.Pubmed = append(interpretation.Pubmed, types.InterpretationPubmed{CitationID: "2"})
-		assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"failed to fetch pubmed citation 2: error"}`)
+		assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusInternalServerError, interpretation, `{"status": 500, "message":"Internal Server Error"}`)
 		// Update with known pubmed
 		interpretation.Pubmed[0].CitationID = "1"
 		actual = assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusOK, interpretation, "")
@@ -152,7 +152,7 @@ func Test_GetInterpretationSomatic(t *testing.T) {
 		assert.Equal(t, "some tumoral condition", fetched.TumoralName)
 		// Update with a pubmed citation that fails
 		interpretation.Pubmed = append(interpretation.Pubmed, types.InterpretationPubmed{CitationID: "2"})
-		assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"failed to fetch pubmed citation 2: error"}`)
+		assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusInternalServerError, interpretation, `{"status": 500, "message":"Internal Server Error"}`)
 		// Update with known pubmed
 		interpretation.Pubmed[0].CitationID = "1"
 		actual = assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusOK, interpretation, "")

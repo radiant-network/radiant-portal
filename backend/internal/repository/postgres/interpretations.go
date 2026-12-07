@@ -65,7 +65,7 @@ func (r *InterpretationsRepository) mapToInterpretationCommonWith(ctx context.Co
 		citation, err := r.pubmedClient.GetCitationById(ctx, v)
 		if err != nil {
 			if strictCitations {
-				return nil, fmt.Errorf("failed to fetch pubmed citation %s: %w", v, err)
+				return nil, fmt.Errorf("%w %s: %w", client.ErrPubmedFetch, v, err)
 			}
 			slog.WarnContext(ctx, "pubmed citation left empty", slog.String("citation_id", v), slog.Any("error", err))
 		}
@@ -109,7 +109,7 @@ func (r *InterpretationsRepository) mapToInterpretationCommonDAO(ctx context.Con
 	for _, v := range interpretation.Pubmed {
 		citation, err := r.pubmedClient.GetCitationById(ctx, v.CitationID)
 		if err != nil {
-			return nil, fmt.Errorf("failed to fetch pubmed citation %s: %w", v.CitationID, err)
+			return nil, fmt.Errorf("%w %s: %w", client.ErrPubmedFetch, v.CitationID, err)
 		}
 		if citation == nil {
 			return nil, fmt.Errorf("pubmed citation not found: %s", v.CitationID)

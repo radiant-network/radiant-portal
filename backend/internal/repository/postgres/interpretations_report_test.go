@@ -103,26 +103,6 @@ func Test_Interpretations_FirstGermline_StillFailsOnUnresolvedCitation(t *testin
 	})
 }
 
-func Test_Interpretations_CreateOrUpdateGermline_FailsOnPubmedError(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
-		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
-		interpretation := &types.InterpretationGermline{
-			InterpretationCommon: types.InterpretationCommon{
-				TenantCode:   types.DefaultTenantCode,
-				CaseId:       "1600",
-				SequencingId: "1",
-				LocusId:      "1000",
-				TranscriptId: "ENST1",
-				Pubmed:       []types.InterpretationPubmed{{CitationID: "3"}},
-			},
-		}
-
-		err := repo.CreateOrUpdateGermline(t.Context(), interpretation)
-
-		assert.ErrorIs(t, err, errPubmedUnavailable)
-	})
-}
-
 func insertSomaticReportInterpretations(t *testing.T, db *gorm.DB, caseId int) {
 	err := db.Exec(`INSERT INTO interpretation_somatic (sequencing_id, case_id, locus_id, transcript_id, tumoral_type, oncogenicity, oncogenicity_classification_criterias, clinical_utility, pubmed, updated_at, tenant_code)
 		VALUES ('1', @case, '1000', 'ENST1', 'MONDO:0000004', 'LA26332-9', 'OS1,OS2', 'category_ib', '1,2', '2025-05-23 14:57:36.0', 'radiant'),

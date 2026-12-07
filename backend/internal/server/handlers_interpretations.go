@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -174,6 +175,10 @@ func PostInterpretationGermline(repo interpretationsStore) gin.HandlerFunc {
 
 		err = repo.CreateOrUpdateGermline(c.Request.Context(), interpretation)
 
+		if errors.Is(err, client.ErrPubmedFetch) {
+			HandleError(c, err)
+			return
+		}
 		if err != nil {
 			HandleValidationError(c, err)
 			return
@@ -267,6 +272,10 @@ func PostInterpretationSomatic(repo interpretationsStore) gin.HandlerFunc {
 
 		err = repo.CreateOrUpdateSomatic(c.Request.Context(), interpretation)
 
+		if errors.Is(err, client.ErrPubmedFetch) {
+			HandleError(c, err)
+			return
+		}
 		if err != nil {
 			HandleValidationError(c, err)
 			return
