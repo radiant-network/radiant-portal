@@ -6,8 +6,16 @@ import { CommonTexts } from 'pom/shared/Texts';
 // igv.js renders the browser in a shadow root of its container.
 const findInIGV = (selector: string) => cy.get(CommonSelectors.igvContainer).shadow().find(selector);
 
+const cnvPublicTracks = [CommonTexts.en.igvTrackDGV, CommonTexts.en.igvTrackClinVarSVs, CommonTexts.en.igvTrackClinGenRegionHaploinsufficiency, CommonTexts.en.igvTrackClinGenRegionTriplosensitivity];
+
 export const IGV = {
   actions: {
+    /**
+     * Answers 403 to the case tracks request, as for a user who cannot download the case files. Call it before opening IGV.
+     */
+    forbidCaseTracks() {
+      cy.intercept('GET', /\/igv\/\d+$/, { statusCode: 403, body: { status: 403, message: 'forbidden' } });
+    },
     /**
      * Clicks on the zoom out button.
      */
@@ -44,7 +52,7 @@ export const IGV = {
      * @param context The context IGV is opened from: the CNV one shows public tracks below the case tracks.
      */
     shouldHaveTracks(context: 'snv' | 'cnv' = 'snv') {
-      const publicTracks = context === 'cnv' ? [CommonTexts.en.igvTrackDGV, CommonTexts.en.igvTrackClinVarSVs, CommonTexts.en.igvTrackClinGenRegionHaploinsufficiency, CommonTexts.en.igvTrackClinGenRegionTriplosensitivity] : [];
+      const publicTracks = context === 'cnv' ? cnvPublicTracks : [];
       findInIGV(CommonSelectors.igvTrack).eq(0).contains(CommonTexts.en.igvTrackRefseq).should('exist');
       findInIGV(CommonSelectors.igvTrack).eq(1).contains(CommonTexts.en.igvTrackCNVs(data.variantGermline.igv.proband, 'proband')).should('exist');
       findInIGV(CommonSelectors.igvTrack).eq(2).contains(CommonTexts.en.igvTrackReads(data.variantGermline.igv.proband, 'proband')).should('exist');
@@ -61,6 +69,21 @@ export const IGV = {
       });
       findInIGV(CommonSelectors.igvTrack)
         .eq(8 + publicTracks.length)
+        .should('not.exist');
+    },
+    /**
+     * Validates the CNV default public tracks below the reference genes, with no case track.
+     */
+    shouldHavePublicTracksOnly() {
+      findInIGV(CommonSelectors.igvTrack).eq(0).contains(CommonTexts.en.igvTrackRefseq).should('exist');
+      cnvPublicTracks.forEach((name, index) => {
+        findInIGV(CommonSelectors.igvTrack)
+          .eq(1 + index)
+          .contains(name)
+          .should('exist');
+      });
+      findInIGV(CommonSelectors.igvTrack)
+        .eq(1 + cnvPublicTracks.length)
         .should('not.exist');
     },
     /**
