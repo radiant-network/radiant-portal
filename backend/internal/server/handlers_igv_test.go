@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"github.com/radiant-network/radiant-api/internal/types"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_IGVGetHandler_germline(t *testing.T) {
@@ -166,6 +168,37 @@ func Test_IGVGetHandler_publicTracks(t *testing.T) {
 			"self_chain":{"url":"presigned.s3://tracks/igv/hg38.chainSelf.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/hg38.chainSelf.gff3.gz.tbi","indexURLExpireAt":1234567890}
 		}
 	}`, w.Body.String())
+}
+
+func Test_IGVPublicTracksHandler_presignsEveryTrack(t *testing.T) {
+	router := gin.Default()
+	router.GET("/:tenant/igv/public_tracks", GetIGVPublicTracksHandler(testutils.NewMockS3PreSigner(), "s3://tracks/igv/"))
+
+	req, _ := http.NewRequest("GET", "/radiant/igv/public_tracks", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	var actual map[string]types.IGVPublicTrack
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &actual))
+	assert.Len(t, actual, 11)
+	assert.Equal(t, types.IGVPublicTrack{
+		URL:              "presigned.s3://tracks/igv/clinvar.vcf.gz",
+		URLExpireAt:      1234567890,
+		IndexURL:         "presigned.s3://tracks/igv/clinvar.vcf.gz.tbi",
+		IndexURLExpireAt: 1234567890,
+	}, actual["clinvar"])
+}
+
+func Test_IGVPublicTracksHandler_invalidPrefixReturns500(t *testing.T) {
+	router := gin.Default()
+	router.GET("/:tenant/igv/public_tracks", GetIGVPublicTracksHandler(testutils.NewMockS3PreSigner(), "https://tracks/igv/"))
+
+	req, _ := http.NewRequest("GET", "/radiant/igv/public_tracks", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
 }
 
 func Test_IGVGetHandler_publicTracksInvalidPrefixReturns500(t *testing.T) {

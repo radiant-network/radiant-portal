@@ -7829,6 +7829,57 @@ paths:
       summary: Get IGV
       tags:
       - igv
+  /{tenant}/igv/public_tracks:
+    get:
+      description: |-
+        Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id.
+        Empty when no public tracks prefix is configured.
+      operationId: getIGVPublicTracks
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  $ref: '#/components/schemas/IGVPublicTrack'
+                type: object
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Get IGV public tracks
+      tags:
+      - igv
   /{tenant}/interpretations/germline:
     get:
       description: Search interpretation germline

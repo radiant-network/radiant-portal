@@ -90,3 +90,33 @@ func GetIGVHandler(igvRepo igvReader, casesRepo caseTypeReader, presigner utils.
 		c.JSON(http.StatusOK, igvEnrichedTracks)
 	}
 }
+
+// GetIGVPublicTracksHandler
+// @Summary Get IGV public tracks
+// @Id getIGVPublicTracks
+// @Description Get the public reference tracks of IGV (ClinVar, DGV, ...), presigned and keyed by file id.
+// @Description Empty when no public tracks prefix is configured.
+// @Tags igv
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Produce json
+// @Success 200 {object} map[string]types.IGVPublicTrack
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/igv/public_tracks [get]
+func GetIGVPublicTracksHandler(presigner utils.PreSigner, publicTracksPrefix string) gin.HandlerFunc {
+	if presigner == nil {
+		presigner = utils.NewS3PreSigner()
+	}
+
+	return func(c *gin.Context) {
+		tracks, err := utils.PrepareIGVPublicTracks(publicTracksPrefix, presigner)
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, tracks)
+	}
+}
