@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"log/slog"
 	"strings"
 
 	"github.com/Goldziher/go-utils/sliceutils"
@@ -61,7 +62,13 @@ func (r *InterpretationsRepository) mapToInterpretationCommonWith(ctx context.Co
 		}
 	}
 	for i, v := range pubmeds {
-		citation, _ := r.pubmedClient.GetCitationById(ctx, v)
+		citation, err := r.pubmedClient.GetCitationById(ctx, v)
+		if err != nil {
+			if strictCitations {
+				return nil, fmt.Errorf("%w %s: %w", client.ErrPubmedFetch, v, err)
+			}
+			slog.WarnContext(ctx, "pubmed citation left empty", slog.String("citation_id", v), slog.Any("error", err))
+		}
 		if citation == nil {
 			if strictCitations {
 				return nil, fmt.Errorf("pubmed citation not found: %s", v)
@@ -100,7 +107,10 @@ func (r *InterpretationsRepository) mapToInterpretationCommonDAO(ctx context.Con
 		TenantCode:    interpretation.TenantCode,
 	}
 	for _, v := range interpretation.Pubmed {
-		citation, _ := r.pubmedClient.GetCitationById(ctx, v.CitationID)
+		citation, err := r.pubmedClient.GetCitationById(ctx, v.CitationID)
+		if err != nil {
+			return nil, fmt.Errorf("%w %s: %w", client.ErrPubmedFetch, v.CitationID, err)
+		}
 		if citation == nil {
 			return nil, fmt.Errorf("pubmed citation not found: %s", v.CitationID)
 		}

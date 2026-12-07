@@ -14,6 +14,7 @@ import (
 )
 
 func newFakePubmed(t *testing.T, calls *atomic.Int32) *httptest.Server {
+	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		_, _ = fmt.Fprintf(w, `{"id": "pmid:%s", "nlm": {"format": "citation %s"}}`, r.URL.Query().Get("id"), r.URL.Query().Get("id"))

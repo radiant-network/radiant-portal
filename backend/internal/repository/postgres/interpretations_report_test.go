@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strconv"
 	"testing"
 
@@ -13,23 +14,29 @@ import (
 	"gorm.io/gorm"
 )
 
-// partialPubmedClient resolves id 1 only: id 2 is unknown to PubMed, like a retracted or mistyped id.
+var errPubmedUnavailable = errors.New("pubmed unavailable")
+
+// partialPubmedClient resolves id 1 only: id 2 is unknown to PubMed, like a retracted or mistyped id,
+// and id 3 fails, like a PubMed outage.
 type partialPubmedClient struct{}
 
 func (m *partialPubmedClient) GetCitationById(_ context.Context, id string) (*types.PubmedCitation, error) {
-	if id == "1" {
+	switch id {
+	case "1":
 		return &types.PubmedCitation{ID: id, Nlm: types.PubmedCitationDetails{Format: "citation_1"}}, nil
+	case "3":
+		return nil, errPubmedUnavailable
 	}
 	return nil, nil
 }
 
-// insertReportInterpretations seeds one case (caseId) and a sibling case (caseId+1) so the
-// tests run in parallel on disjoint keys; cleanUp drops every case but '1'.
+// insertReportInterpretations seeds one case (caseId) and a sibling case (caseId+1). The tests that call it
+// are exclusive: a parallel test's cleanUp drops every case but '1', and the classification counts read locus 1000.
 func insertReportInterpretations(t *testing.T, db *gorm.DB, caseId int) {
 	err := db.Exec(`INSERT INTO interpretation_germline (sequencing_id, case_id, locus_id, transcript_id, condition, classification, classification_criterias, transmission_modes, pubmed, updated_at, tenant_code)
 		VALUES ('1', @case, '1000', 'ENST1', 'MONDO:0000001', 'LA6668-3', 'PM1,PM2', 'autosomal_dominant', '1,2', '2025-05-23 14:57:36.0', 'radiant'),
 		       ('1', @case, '2000', 'ENST2', 'MONDO:0000002', 'LA6675-8', '', '', '', '2025-05-23 14:57:36.0', 'radiant'),
-		       ('1', @case, '3000', 'ENST3', 'MONDO:0000003', 'LA6675-8', '', '', '', '2025-05-23 14:57:36.0', 'radiant'),
+		       ('1', @case, '3000', 'ENST3', 'MONDO:0000003', 'LA6675-8', '', '', '3', '2025-05-23 14:57:36.0', 'radiant'),
 		       ('2', @case, '1000', 'ENST1', 'MONDO:0000001', 'LA6668-3', '', '', '', '2025-05-23 14:57:36.0', 'radiant'),
 		       ('1', @sibling, '1000', 'ENST1', 'MONDO:0000001', 'LA6668-3', '', '', '', '2025-05-23 14:57:36.0', 'radiant')`,
 		sql.Named("case", strconv.Itoa(caseId)), sql.Named("sibling", strconv.Itoa(caseId+1))).Error
@@ -37,14 +44,14 @@ func insertReportInterpretations(t *testing.T, db *gorm.DB, caseId int) {
 }
 
 func Test_Interpretations_ListGermlineForReport(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		insertReportInterpretations(t, env.Postgres, 1100)
 		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
 
-		interpretations, err := repo.ListGermlineForReport(t.Context(), "1100", "1", []string{"1000", "2000"})
+		interpretations, err := repo.ListGermlineForReport(t.Context(), "1100", "1", []string{"1000", "2000", "3000"})
 
 		assert.NoError(t, err)
-		if assert.Len(t, interpretations, 2) {
+		if assert.Len(t, interpretations, 3) {
 			first := interpretations[0]
 			assert.Equal(t, "1100", first.CaseId)
 			assert.Equal(t, "1", first.SequencingId)
@@ -61,12 +68,14 @@ func Test_Interpretations_ListGermlineForReport(t *testing.T) {
 			assert.Equal(t, "ENST2", second.TranscriptId)
 			assert.Empty(t, second.Pubmed)
 			assert.Empty(t, second.ClassificationCriterias)
+
+			assert.Equal(t, []types.InterpretationPubmed{{CitationID: "3"}}, interpretations[2].Pubmed)
 		}
 	})
 }
 
 func Test_Interpretations_ListGermlineForReport_NoMatch_ReturnsEmpty(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		insertReportInterpretations(t, env.Postgres, 1200)
 		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
 
@@ -77,8 +86,8 @@ func Test_Interpretations_ListGermlineForReport_NoMatch_ReturnsEmpty(t *testing.
 	})
 }
 
-func Test_Interpretations_FirstGermline_StillFailsOnUnknownCitation(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+func Test_Interpretations_FirstGermline_StillFailsOnUnresolvedCitation(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		insertReportInterpretations(t, env.Postgres, 1300)
 		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
 
@@ -86,6 +95,11 @@ func Test_Interpretations_FirstGermline_StillFailsOnUnknownCitation(t *testing.T
 
 		assert.Nil(t, interpretation)
 		assert.EqualError(t, err, "pubmed citation not found: 2")
+
+		interpretation, err = repo.FirstGermline(t.Context(), "1300", "1", "3000", "ENST3")
+
+		assert.Nil(t, interpretation)
+		assert.ErrorIs(t, err, errPubmedUnavailable)
 	})
 }
 
@@ -100,7 +114,7 @@ func insertSomaticReportInterpretations(t *testing.T, db *gorm.DB, caseId int) {
 }
 
 func Test_Interpretations_ListSomaticForReport(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		insertSomaticReportInterpretations(t, env.Postgres, 1300)
 		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
 
@@ -129,7 +143,7 @@ func Test_Interpretations_ListSomaticForReport(t *testing.T) {
 }
 
 func Test_Interpretations_ListSomaticForReport_NoMatch_ReturnsEmpty(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		insertSomaticReportInterpretations(t, env.Postgres, 1400)
 		repo := NewInterpretationsRepository(database.PostgresDB{DB: env.Postgres}, &partialPubmedClient{})
 
