@@ -136,8 +136,8 @@ type GenePanelMVProvisioner interface {
 	EnsureGenePanelMV(ctx context.Context, tenantCode string) error
 }
 
-// EnsureAllGenePanelMVs creates (if missing) and refreshes the gene panel MV of each given
-// tenant, continuing past a per-tenant failure and returning the failures joined. It is kept
+// EnsureAllGenePanelMVs creates (if missing), re-creates (if its definition changed) and refreshes
+// the gene panel MV of each given tenant, continuing past a per-tenant failure and returning the failures joined. It is kept
 // out of RefreshAllTenantViews on purpose: the API startup refresh calls that function and
 // exits on error, so a JDBC refresh failure there would crash-loop every replica.
 func EnsureAllGenePanelMVs(ctx context.Context, sr GenePanelMVProvisioner, codes []string) error {

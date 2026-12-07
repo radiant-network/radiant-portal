@@ -642,14 +642,18 @@ func Test_GetCasesFilters(t *testing.T) {
 		assert.Equal(t, len((*filters).OrderingOrganization), 4)
 		assert.Equal(t, 3, len((*filters).LifeStatus))
 		assert.Equal(t, 2, len((*filters).CaseCategory))
-		assert.Equal(t, 2, len((*filters).Panel)) // ONCO, an uploaded panel of the fixture, is left out
 		assert.Equal(t, []types.FiltersValue{{Key: "germline"}, {Key: "germline_family"}, {Key: "somatic"}}, (*filters).CaseType)
 
 		french, err := repo.GetCasesFilters(types.ContextWithLocale(t.Context(), types.LocaleFr))
 		require.NoError(t, err)
 		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "WGA", Label: "Analyse du génome entier"})
 		assert.Contains(t, french.AnalysisCatalog, types.FiltersValue{Key: "IDGD", Label: "Intellectual Deficiency and Global Developmental Delay"})
-		assert.Equal(t, []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}, {Key: "HEART", Label: "Heart diseases"}}, french.Panel)
+		// With no tenant bound, the list holds the panels that tests of other packages write meanwhile.
+		fixturePanels := slices.DeleteFunc(french.Panel, func(p types.FiltersValue) bool {
+			return !slices.Contains([]string{"EPILEP", "HEART", "ONCO"}, p.Key)
+		})
+		// ONCO, an uploaded panel of the fixture, is left out
+		assert.Equal(t, []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}, {Key: "HEART", Label: "Heart diseases"}}, fixturePanels)
 	})
 }
 

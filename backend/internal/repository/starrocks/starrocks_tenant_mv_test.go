@@ -42,8 +42,8 @@ func insertPanel(t *testing.T, pg *gorm.DB, tenantCode, code, name string, genes
 func insertPanelOfType(t *testing.T, pg *gorm.DB, tenantCode, typeCode, code, name string, genes map[string]string) {
 	t.Helper()
 	var id int
-	require.NoError(t, pg.Raw("INSERT INTO panel (code, name, name_en, type_code, tenant_code) VALUES (?, ?, ?, ?, ?) RETURNING id",
-		code, name, name, typeCode, tenantCode).Scan(&id).Error)
+	require.NoError(t, pg.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES (?, ?, ?, ?) RETURNING id",
+		code, name, typeCode, tenantCode).Scan(&id).Error)
 	for ensemblID, symbol := range genes {
 		require.NoError(t, pg.Exec("INSERT INTO panel_has_genes (panel_id, ensembl_id, symbol) VALUES (?, ?, ?)",
 			id, ensemblID, symbol).Error)
@@ -67,7 +67,7 @@ func Test_EnsureGenePanelMV_LoadsTenantPanelsAtCreation(t *testing.T) {
 
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 
-		assert.Equal(t, []panelSymbol{{"Epilepsy", "KCNQ2"}, {"Epilepsy", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
+		assert.Equal(t, []panelSymbol{{"EPI", "KCNQ2"}, {"EPI", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
 	})
 }
 
@@ -82,7 +82,7 @@ func Test_EnsureGenePanelMV_ExcludesOtherTenantsPanels(t *testing.T) {
 
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 
-		assert.Equal(t, []panelSymbol{{"Epilepsy", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
+		assert.Equal(t, []panelSymbol{{"EPI", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
 	})
 }
 
@@ -96,7 +96,7 @@ func Test_EnsureGenePanelMV_IncludesPrescriptionPanels(t *testing.T) {
 
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 
-		assert.Equal(t, []panelSymbol{{"Epilepsy", "SCN1A"}, {"Epilepsy prescription", "KCNQ2"}}, readGenePanelMV(t, env.Starrocks, code))
+		assert.Equal(t, []panelSymbol{{"EPI", "SCN1A"}, {"PRESC", "KCNQ2"}}, readGenePanelMV(t, env.Starrocks, code))
 	})
 }
 
@@ -109,7 +109,7 @@ func Test_EnsureGenePanelMV_DeduplicatesSymbolsSharedByTwoEnsemblIDs(t *testing.
 
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 
-		assert.Equal(t, []panelSymbol{{"Epilepsy", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
+		assert.Equal(t, []panelSymbol{{"EPI", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
 	})
 }
 
@@ -121,6 +121,39 @@ func Test_EnsureGenePanelMV_IsIdempotent(t *testing.T) {
 
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code), "a second create must be a no-op")
+
+		_, definition, err := genePanelMVStatement(code)
+		require.NoError(t, err)
+		current, err := repo.genePanelMVIsCurrent(t.Context(), code, definition)
+		require.NoError(t, err)
+		assert.True(t, current, "the MV it created must not be re-created on the next run")
+	})
+}
+
+func Test_EnsureGenePanelMV_RecreatesAnMVWithAnotherDefinition(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		code := mvScratchTenant(t, env.Postgres)
+		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A"})
+		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
+		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
+		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE MATERIALIZED VIEW `%s_tenant`.`gene_panel_mv` "+
+			"DISTRIBUTED BY HASH(`symbol`) REFRESH DEFERRED MANUAL "+
+			"AS SELECT DISTINCT p.name_en AS panel, g.symbol AS symbol FROM radiant_jdbc.public.panel p "+
+			"JOIN radiant_jdbc.public.panel_has_genes g ON g.panel_id = p.id WHERE p.tenant_code = '%s'", code, code)).Error)
+
+		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
+
+		assert.Equal(t, []panelSymbol{{"EPI", "SCN1A"}}, readGenePanelMV(t, env.Starrocks, code))
+	})
+}
+
+func Test_genePanelMVIsCurrent_FailsWhenTheMVIsMissing(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		_, err := repo.genePanelMVIsCurrent(t.Context(), "nomv_tenant_code", "definition 0")
+
+		assert.ErrorContains(t, err, `check gene panel mv of "nomv_tenant_code"`)
 	})
 }
 
@@ -138,7 +171,7 @@ func Test_RefreshGenePanelMV_ReflectsPostgresWritesSinceCreation(t *testing.T) {
 
 		require.NoError(t, repo.RefreshGenePanelMV(t.Context(), code))
 
-		assert.Equal(t, []panelSymbol{{"Heart", "MYH7"}}, readGenePanelMV(t, env.Starrocks, code),
+		assert.Equal(t, []panelSymbol{{"HRT", "MYH7"}}, readGenePanelMV(t, env.Starrocks, code),
 			"the sync refresh returns only after the MV holds the new panels")
 	})
 }

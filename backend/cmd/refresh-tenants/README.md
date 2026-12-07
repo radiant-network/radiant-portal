@@ -23,8 +23,8 @@ go run ./cmd/refresh-tenants -code demo # one tenant
    the per-tenant views to be recreated. (See [`create-tenant`](../create-tenant) for how
    the views are built — this command re-runs that same view DDL.) Recreating is safe: each
    view is `DROP` + `CREATE`, and a missing tenant database is created on the fly.
-3. **Per-tenant gene panel MV.** `<code>_tenant.gene_panel_mv` is created if missing
-   (`IF NOT EXISTS`, so a definition change needs a manual drop first), then refreshed
+3. **Per-tenant gene panel MV.** `<code>_tenant.gene_panel_mv` is created if missing, dropped and
+   re-created if its definition changed (its `COMMENT` holds a hash of the DDL), then refreshed
    synchronously from Postgres. Run this once for existing tenants before the gene panel
    filter is exposed: without the MV the filter fails with "unknown table". Only this
    command (and `create-tenant`) does it, never the API startup refresh.

@@ -163,6 +163,7 @@ func Test_CNVGenesOverlapSQL_Reads_Only_The_Bound_Tenant_Gene_Panel_MV(t *testin
 
 	assert.Contains(t, sql, "tenant1_tenant.gene_panel_mv")
 	assert.Equal(t, 1, strings.Count(sql, "gene_panel_mv"), "the MV must be read once, through the tenant database")
+	assert.Contains(t, sql, "JOIN tenant1_tenant.panel panel", "the panel names must come from the tenant's own panels")
 }
 
 func Test_CNVGenesOverlapSQL_BoundTenant_Reads_The_Shared_Reference_Transcript(t *testing.T) {
