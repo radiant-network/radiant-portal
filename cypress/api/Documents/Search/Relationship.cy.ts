@@ -2,7 +2,7 @@
 import { data } from 'pom/shared/Data';
 
 describe('Documents - Search - Relationship', () => {
-  const relationship = data.file.relationship;
+  const relationship = data.file.relationship_code;
   let response: any;
 
   before(() => {
