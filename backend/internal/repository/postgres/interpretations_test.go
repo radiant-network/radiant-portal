@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -15,7 +16,7 @@ import (
 
 type MockPubmedClient struct{}
 
-func (m *MockPubmedClient) GetCitationById(id string) (*types.PubmedCitation, error) {
+func (m *MockPubmedClient) GetCitationById(_ context.Context, id string) (*types.PubmedCitation, error) {
 	return &types.PubmedCitation{
 		ID:  id,
 		Nlm: types.PubmedCitationDetails{Format: "citation_" + id},

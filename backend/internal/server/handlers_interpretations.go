@@ -296,7 +296,7 @@ func PostInterpretationSomatic(repo interpretationsStore) gin.HandlerFunc {
 func GetPubmedCitation(pubmedClient client.PubmedClientService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id := c.Param("citation_id")
-		citation, err := pubmedClient.GetCitationById(id)
+		citation, err := pubmedClient.GetCitationById(c.Request.Context(), id)
 		if err != nil {
 			HandleError(c, err)
 			return
