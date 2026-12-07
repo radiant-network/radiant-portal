@@ -21,7 +21,7 @@ const (
 
 type PubmedClient struct {
 	httpClient *http.Client
-	baseUrl    string
+	baseURL    string
 	cache      *expirable.LRU[string, *types.PubmedCitation]
 }
 
@@ -33,10 +33,10 @@ func NewPubmedClient() *PubmedClient {
 	return newPubmedClient(os.Getenv("PUBMED_BASE_URL"), pubmedCacheSize, pubmedCacheTTL)
 }
 
-func newPubmedClient(baseUrl string, cacheSize int, cacheTTL time.Duration) *PubmedClient {
+func newPubmedClient(baseURL string, cacheSize int, cacheTTL time.Duration) *PubmedClient {
 	return &PubmedClient{
 		httpClient: &http.Client{Timeout: time.Duration(15) * time.Second},
-		baseUrl:    baseUrl,
+		baseURL:    baseURL,
 		cache:      expirable.NewLRU[string, *types.PubmedCitation](cacheSize, nil, cacheTTL),
 	}
 }
@@ -51,7 +51,7 @@ func (client *PubmedClient) GetCitationById(ctx context.Context, id string) (*ty
 		return citation, nil
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s/lit/ctxp/v1/pubmed/?format=citation&id=%s", client.baseUrl, id), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s/lit/ctxp/v1/pubmed/?format=citation&id=%s", client.baseURL, id), nil)
 	if err != nil {
 		return nil, fmt.Errorf("build pubmed request: %w", err)
 	}
