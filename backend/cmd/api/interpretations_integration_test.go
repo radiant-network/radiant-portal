@@ -69,9 +69,9 @@ func Test_GetInterpretationGermline(t *testing.T) {
 		actual = assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusOK, interpretation, "")
 		assert.Equal(t, actual.Condition, "one condition")
 		assert.Equal(t, actual.Metadata.AnalysisId, "analysis1")
-		// Update with unknown pubmed
+		// Update with a pubmed citation that fails
 		interpretation.Pubmed = append(interpretation.Pubmed, types.InterpretationPubmed{CitationID: "2"})
-		assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"pubmed citation not found: 2"}`)
+		assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"failed to fetch pubmed citation 2: error"}`)
 		// Update with known pubmed
 		interpretation.Pubmed[0].CitationID = "1"
 		actual = assertPostInterpretationGermline(t, repo, "10", "seq1", "locus1", "trans1", http.StatusOK, interpretation, "")
@@ -150,9 +150,9 @@ func Test_GetInterpretationSomatic(t *testing.T) {
 		fetched := assertGetInterpretationSomatic(t, repo, termsRepo, "11", "seq1", "locus1", "trans1", http.StatusOK, "")
 		assert.Equal(t, "MONDO:0000032", fetched.TumoralType)
 		assert.Equal(t, "some tumoral condition", fetched.TumoralName)
-		// Update with unknown pubmed
+		// Update with a pubmed citation that fails
 		interpretation.Pubmed = append(interpretation.Pubmed, types.InterpretationPubmed{CitationID: "2"})
-		assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"pubmed citation not found: 2"}`)
+		assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusBadRequest, interpretation, `{"status": 400, "message":"failed to fetch pubmed citation 2: error"}`)
 		// Update with known pubmed
 		interpretation.Pubmed[0].CitationID = "1"
 		actual = assertPostInterpretationSomatic(t, repo, "11", "seq1", "locus1", "trans1", http.StatusOK, interpretation, "")
