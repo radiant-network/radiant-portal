@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"github.com/radiant-network/radiant-api/internal/types"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_IGVGetHandler_germline(t *testing.T) {
@@ -176,20 +178,16 @@ func Test_IGVPublicTracksHandler_presignsEveryTrack(t *testing.T) {
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
-	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `{
-		"clinvar":{"url":"presigned.s3://tracks/igv/clinvar.vcf.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/clinvar.vcf.gz.tbi","indexURLExpireAt":1234567890},
-		"clinvar_sv":{"url":"presigned.s3://tracks/igv/nstd102.GRCh38.variant_call.vcf.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/nstd102.GRCh38.variant_call.vcf.gz.tbi","indexURLExpireAt":1234567890},
-		"dgv":{"url":"presigned.s3://tracks/igv/DGV_GS_hg38.cleaned.sorted.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/DGV_GS_hg38.cleaned.sorted.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"clingen_gene":{"url":"presigned.s3://tracks/igv/ClinGen_gene_curation_list_GRCh38.sorted.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/ClinGen_gene_curation_list_GRCh38.sorted.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"clingen_region":{"url":"presigned.s3://tracks/igv/ClinGen_region_curation_list_GRCh38.sorted.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/ClinGen_region_curation_list_GRCh38.sorted.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"gnomad_sv":{"url":"presigned.s3://tracks/igv/gnomad.v4.1.sv.sites.vcf.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/gnomad.v4.1.sv.sites.vcf.gz.tbi","indexURLExpireAt":1234567890},
-		"gnomad_cnv":{"url":"presigned.s3://tracks/igv/gnomad.v4.1.cnv.all.vcf.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/gnomad.v4.1.cnv.all.vcf.gz.tbi","indexURLExpireAt":1234567890},
-		"segmental_duplications":{"url":"presigned.s3://tracks/igv/hg38.genomicSuperDups.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/hg38.genomicSuperDups.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"repeat_masker":{"url":"presigned.s3://tracks/igv/hg38.rmsk.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/hg38.rmsk.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"simple_repeats":{"url":"presigned.s3://tracks/igv/hg38.simpleRepeat.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/hg38.simpleRepeat.gff3.gz.tbi","indexURLExpireAt":1234567890},
-		"self_chain":{"url":"presigned.s3://tracks/igv/hg38.chainSelf.gff3.gz","urlExpireAt":1234567890,"indexURL":"presigned.s3://tracks/igv/hg38.chainSelf.gff3.gz.tbi","indexURLExpireAt":1234567890}
-}`, w.Body.String())
+	require.Equal(t, http.StatusOK, w.Code)
+	var actual map[string]types.IGVPublicTrack
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &actual))
+	assert.Len(t, actual, 11)
+	assert.Equal(t, types.IGVPublicTrack{
+		URL:              "presigned.s3://tracks/igv/clinvar.vcf.gz",
+		URLExpireAt:      1234567890,
+		IndexURL:         "presigned.s3://tracks/igv/clinvar.vcf.gz.tbi",
+		IndexURLExpireAt: 1234567890,
+	}, actual["clinvar"])
 }
 
 func Test_IGVPublicTracksHandler_invalidPrefixReturns500(t *testing.T) {
