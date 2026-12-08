@@ -1,8 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 
-import PedigreeDiagram, { type PedigreeMember } from '@/components/base/pedigree/pedigree-diagram';
+import PedigreeDiagram, {
+  type PedigreeMember,
+  type PedigreePregnancy,
+  type Zygosity,
+} from '@/components/base/pedigree/pedigree-diagram';
+import { useI18n } from '@/components/hooks/i18n';
 
-import { StorySection, StoryShowcase } from '../story-section';
+import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
 const proband: PedigreeMember = {
   key: 'proband',
@@ -37,7 +43,163 @@ const LEGEND: PedigreeMember[] = [
   { key: 'proband', label: 'Proband', sex: 'male', isProband: true },
   { key: 'proband-affected', label: 'Proband, affected', sex: 'male', isProband: true, isAffected: true },
   { key: 'failed', label: 'Failed check', sex: 'female', status: 'error' },
+  { key: 'pregnancy', label: 'Pregnancy', sex: 'unknown', pregnancy: { outcome: 'ongoing' } },
+  {
+    key: 'pregnancy-affected',
+    label: 'Pregnancy, affected',
+    sex: 'unknown',
+    isAffected: true,
+    pregnancy: { outcome: 'ongoing' },
+  },
+  {
+    key: 'pregnancy-proband',
+    label: 'Pregnancy, proband',
+    sex: 'unknown',
+    isProband: true,
+    pregnancy: { outcome: 'ongoing' },
+  },
+  { key: 'miscarriage', label: 'Miscarriage', sex: 'unknown', pregnancy: { outcome: 'miscarriage' } },
+  {
+    key: 'miscarriage-affected',
+    label: 'Miscarriage, affected',
+    sex: 'unknown',
+    isAffected: true,
+    pregnancy: { outcome: 'miscarriage' },
+  },
+  { key: 'ectopic', label: 'Ectopic', sex: 'unknown', pregnancy: { outcome: 'ectopic' } },
+  { key: 'termination', label: 'Termination', sex: 'unknown', pregnancy: { outcome: 'termination' } },
+  {
+    key: 'termination-affected',
+    label: 'Termination, affected',
+    sex: 'unknown',
+    isAffected: true,
+    pregnancy: { outcome: 'termination' },
+  },
 ];
+
+const ONGOING: PedigreePregnancy = { outcome: 'ongoing', gestationalWeeks: 20, date: '2026-11-01' };
+
+const OUTCOMES: { title: string; pregnancy: PedigreePregnancy; isAffected: boolean }[] = [
+  { title: 'Ongoing', pregnancy: ONGOING, isAffected: false },
+  { title: 'Ongoing, affected', pregnancy: ONGOING, isAffected: true },
+  { title: 'Miscarriage', pregnancy: { outcome: 'miscarriage' }, isAffected: false },
+  { title: 'Miscarriage, affected', pregnancy: { outcome: 'miscarriage' }, isAffected: true },
+  { title: 'Ectopic', pregnancy: { outcome: 'ectopic' }, isAffected: false },
+  { title: 'Termination', pregnancy: { outcome: 'termination' }, isAffected: false },
+  { title: 'Termination, affected', pregnancy: { outcome: 'termination' }, isAffected: true },
+];
+
+const ZYGOSITIES: { title: string; zygosity: Zygosity }[] = [
+  { title: 'Dizygotic', zygosity: 'dizygotic' },
+  { title: 'Monozygotic', zygosity: 'monozygotic' },
+  { title: 'Unknown zygosity', zygosity: 'unknown' },
+];
+
+const FETUS_SAMPLES = ['DM189234', 'DM189239', 'DM189240'];
+
+/**
+ * Parents and fetuses labeled with the portal's copy, so the French story shows French labels.
+ */
+function usePregnancyFamily() {
+  const { t } = useI18n();
+  const pregnancyFather: PedigreeMember = { ...father, label: t('common.relationships.father') };
+  const pregnancyMother: PedigreeMember = { ...mother, label: t('common.relationships.mother') };
+  const fetuses = (count: number): PedigreeMember[] =>
+    FETUS_SAMPLES.slice(0, count).map((sample, index) => {
+      const numbered = t('case_entity.details.fetus_numbered', { index: index + 1 });
+      if (index > 0) return { key: sample, label: numbered, sublabel: sample, sex: 'unknown', pregnancy: ONGOING };
+      return {
+        key: sample,
+        label: t('common.relationships.proband'),
+        sublabel: `${count > 1 ? numbered : t('common.relationships.fetus')} · ${sample}`,
+        sex: 'unknown',
+        isProband: true,
+        pregnancy: ONGOING,
+      };
+    });
+
+  return { father: pregnancyFather, mother: pregnancyMother, fetuses };
+}
+
+function PregnancyOutcomes() {
+  const family = usePregnancyFamily();
+  const [fetus] = family.fetuses(1);
+
+  return (
+    <div className="flex flex-wrap gap-8">
+      {OUTCOMES.map(({ title, pregnancy, isAffected }) => (
+        <div key={title} data-example={title} className="flex flex-col gap-2">
+          <StoryLabel>{title}</StoryLabel>
+          <PedigreeDiagram
+            father={family.father}
+            mother={family.mother}
+            offspring={[{ ...fetus, isAffected, pregnancy }]}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MultiplePregnancies() {
+  const family = usePregnancyFamily();
+
+  return (
+    <div className="flex flex-col gap-8">
+      {ZYGOSITIES.map(({ title, zygosity }) => (
+        <div key={zygosity} className="flex flex-wrap gap-8">
+          {[2, 3].map(count => (
+            <div key={count} data-example={`${title}, ${count}`} className="flex flex-col gap-2">
+              <StoryLabel>{`${title}, ${count} fetuses`}</StoryLabel>
+              <PedigreeDiagram
+                father={family.father}
+                mother={family.mother}
+                offspring={family.fetuses(count)}
+                multiplePregnancy={{ zygosity }}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FetusOnlySequenced() {
+  const family = usePregnancyFamily();
+
+  return (
+    <PedigreeDiagram
+      father={{ ...family.father, sublabel: 'Not sequenced', isSequenced: false }}
+      mother={{ ...family.mother, sublabel: 'Not sequenced', isSequenced: false }}
+      offspring={family.fetuses(1)}
+    />
+  );
+}
+
+function SiblingAndPregnancy() {
+  const { t } = useI18n();
+  const family = usePregnancyFamily();
+
+  return (
+    <div data-example="Sibling and pregnancy">
+      <PedigreeDiagram
+        father={family.father}
+        mother={family.mother}
+        offspring={[{ ...sister, label: t('common.relationships.sister') }, ...family.fetuses(1)]}
+      />
+    </div>
+  );
+}
+
+// The default 720 px viewport cuts the capture of these long stories
+const TALL_SCREENSHOT = { screenshot: { viewports: { tall: [1280, 2600] } } };
+
+const exampleOf = (canvasElement: HTMLElement, title: string) =>
+  canvasElement.querySelector<HTMLElement>(`[data-example="${title}"]`)!;
+
+// The last line of a single-child diagram goes down to the child
+const lastLineEndOf = (example: HTMLElement) => Array.from(example.querySelectorAll('line')).at(-1)?.getAttribute('y2');
 
 const meta = {
   title: 'Components/Pedigree Diagram',
@@ -94,11 +256,13 @@ export const AllVariants: Story = {
         <PedigreeDiagram father={{ ...father, status: 'error' }} mother={mother} offspring={[proband, sister]} />
       </StorySection>
 
-      <StorySection title="Fetus" description="The proband is a fetus: unknown sex.">
+      <StorySection title="Fetus" description="The proband is an ongoing pregnancy: unknown sex.">
         <PedigreeDiagram
           father={father}
           mother={mother}
-          offspring={[{ ...proband, label: 'Proband', sublabel: 'Fetus · DM189234', sex: 'unknown' }]}
+          offspring={[
+            { ...proband, label: 'Proband', sublabel: 'Fetus · DM189234', sex: 'unknown', pregnancy: ONGOING },
+          ]}
         />
       </StorySection>
 
@@ -118,4 +282,88 @@ export const AllVariants: Story = {
       </StorySection>
     </StoryShowcase>
   ),
+};
+
+export const Pregnancy: Story = {
+  tags: ['vitest'],
+  parameters: TALL_SCREENSHOT,
+  render: () => (
+    <StoryShowcase>
+      <StorySection
+        title="Pregnancy"
+        description="The fetus is the proband. Only an ongoing pregnancy has the proband arrow."
+      >
+        <PregnancyOutcomes />
+      </StorySection>
+
+      <StorySection
+        title="Multiple pregnancy"
+        description="The fetus lines leave from one point. A bar joins monozygotic fetuses, a ? marks an unknown zygosity."
+      >
+        <MultiplePregnancies />
+      </StorySection>
+
+      <StorySection title="Fetus only sequenced" description="Both parents are drawn, not sequenced.">
+        <FetusOnlySequenced />
+      </StorySection>
+
+      <StorySection
+        title="Born sibling and ongoing pregnancy"
+        description="A sibship line: the born child as usual, the fetus as the proband."
+      >
+        <SiblingAndPregnancy />
+      </StorySection>
+    </StoryShowcase>
+  ),
+  play: async ({ canvasElement }) => {
+    const ongoing = exampleOf(canvasElement, 'Ongoing');
+    const miscarriage = exampleOf(canvasElement, 'Miscarriage');
+    const termination = exampleOf(canvasElement, 'Termination');
+
+    // Third line: gestational age when ongoing, ECT when ectopic, nothing after a miscarriage or a termination
+    await expect(within(ongoing).getByText('20 SA on 2026-11-01')).toBeInTheDocument();
+    await expect(within(exampleOf(canvasElement, 'Ectopic')).getByText('ECT')).toBeInTheDocument();
+    await expect(miscarriage).not.toHaveTextContent('SA on');
+    await expect(termination).not.toHaveTextContent('SA on');
+
+    // Lines stop at the edge of the diamond (18 px) and of the triangle (12 px), below a center at 132
+    await expect(lastLineEndOf(ongoing)).toBe('114');
+    await expect(lastLineEndOf(miscarriage)).toBe('120');
+    await expect(lastLineEndOf(termination)).toBe('120');
+
+    await expect(within(ongoing).getByText(/20 SA on 2026-11-01, pregnancy/)).toBeInTheDocument();
+
+    // A bar for each monozygotic pregnancy, a ? between each pair of fetuses of unknown zygosity
+    await expect(canvasElement.querySelectorAll('[data-slot="pedigree-monozygotic-bar"]')).toHaveLength(2);
+    await expect(canvasElement.querySelectorAll('[data-slot="pedigree-unknown-zygosity"]')).toHaveLength(3);
+    await expect(exampleOf(canvasElement, 'Dizygotic, 3')).toHaveTextContent('Fetus 3');
+
+    // In a sibship, each child's line stops at its own shape: the circle (15 px), then the diamond (18 px)
+    const siblingLines = Array.from(exampleOf(canvasElement, 'Sibling and pregnancy').querySelectorAll('line'));
+    await expect(siblingLines.slice(-2).map(line => line.getAttribute('y2'))).toEqual(['117', '114']);
+  },
+};
+
+export const PregnancyFrench: Story = {
+  tags: ['vitest'],
+  globals: { locale: 'fr' },
+  parameters: TALL_SCREENSHOT,
+  render: () => (
+    <StoryShowcase>
+      <StorySection title="Pregnancy">
+        <PregnancyOutcomes />
+      </StorySection>
+      <StorySection title="Multiple pregnancy">
+        <MultiplePregnancies />
+      </StorySection>
+    </StoryShowcase>
+  ),
+  play: async ({ canvasElement }) => {
+    const ongoing = exampleOf(canvasElement, 'Ongoing');
+
+    await expect(within(ongoing).getByText('20 SA le 2026-11-01')).toBeInTheDocument();
+    await expect(within(ongoing).getByText('Fœtus · DM189234')).toBeInTheDocument();
+    await expect(within(exampleOf(canvasElement, 'Ectopic')).getByText('ECT')).toBeInTheDocument();
+    await expect(within(exampleOf(canvasElement, 'Monozygotic, 2')).getByText('Fœtus 2')).toBeInTheDocument();
+  },
 };

@@ -136,14 +136,21 @@
       "affected": "atteint",
       "carrier": "porteur",
       "deceased": "décédé",
+      "dizygotic": "dizygote",
+      "ectopic": "grossesse extra-utérine",
       "failed": "vérification en échec",
       "female": "femme",
       "male": "homme",
       "members": "Membres de la famille",
+      "miscarriage": "fausse couche",
+      "monozygotic": "monozygote",
       "not_affected": "non atteint",
       "not_sequenced": "non séquencé",
+      "pregnancy": "grossesse",
       "proband": "cas index",
-      "unknown_sex": "sexe inconnu"
+      "termination": "interruption de grossesse",
+      "unknown_sex": "sexe inconnu",
+      "unknown_zygosity": "zygotie inconnue"
     },
     "pubmed_form_field": {
       "remove_citation": "Retirer la citation"
@@ -1470,6 +1477,10 @@
         "moderate": "modérée",
         "low": "faible"
       }
+    },
+    "pedigree": {
+      "gestational_age": "{{weeks}} SA le {{date}}",
+      "ectopic": "ECT"
     }
   },
   "onboarding": {

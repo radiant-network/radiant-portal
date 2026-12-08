@@ -17,6 +17,14 @@ import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-n
 import PedigreeMaleNotSequencedIcon from '@/components/base/icons/pedigree-male-not-sequenced-icon';
 import PedigreeMaleProbandAffectedIcon from '@/components/base/icons/pedigree-male-proband-affected-icon';
 import PedigreeMaleProbandIcon from '@/components/base/icons/pedigree-male-proband-icon';
+import PedigreeMiscarriageAffectedIcon from '@/components/base/icons/pedigree-miscarriage-affected-icon';
+import PedigreeMiscarriageIcon from '@/components/base/icons/pedigree-miscarriage-icon';
+import PedigreePregnancyAffectedIcon from '@/components/base/icons/pedigree-pregnancy-affected-icon';
+import PedigreePregnancyIcon from '@/components/base/icons/pedigree-pregnancy-icon';
+import PedigreePregnancyProbandAffectedIcon from '@/components/base/icons/pedigree-pregnancy-proband-affected-icon';
+import PedigreePregnancyProbandIcon from '@/components/base/icons/pedigree-pregnancy-proband-icon';
+import PedigreeTerminationAffectedIcon from '@/components/base/icons/pedigree-termination-affected-icon';
+import PedigreeTerminationIcon from '@/components/base/icons/pedigree-termination-icon';
 import PedigreeUnknownAffectedIcon from '@/components/base/icons/pedigree-unknown-affected-icon';
 import PedigreeUnknownAffectedNotSequencedIcon from '@/components/base/icons/pedigree-unknown-affected-not-sequenced-icon';
 import PedigreeUnknownCarrierIcon from '@/components/base/icons/pedigree-unknown-carrier-icon';
@@ -34,6 +42,17 @@ import { cn } from '@/components/lib/utils';
 
 export type PedigreeSex = 'male' | 'female' | 'unknown';
 
+export type PregnancyOutcome = 'ongoing' | 'miscarriage' | 'ectopic' | 'termination';
+
+export type PedigreePregnancy = {
+  outcome: PregnancyOutcome;
+  /** Shown with the date, for an ongoing pregnancy only */
+  gestationalWeeks?: number;
+  date?: string;
+};
+
+export type Zygosity = 'dizygotic' | 'monozygotic' | 'unknown';
+
 export type PedigreeMember = {
   key: string;
   /** Already translated relation, e.g. "Mother" */
@@ -50,12 +69,16 @@ export type PedigreeMember = {
   status?: 'error';
   /** Shown after the sublabel, never for a member that is not sequenced */
   genotypeQuality?: number;
+  /** Drawn as a pregnancy instead of a born person */
+  pregnancy?: PedigreePregnancy;
 };
 
 type PedigreeDiagramProps = {
   father?: PedigreeMember;
   mother?: PedigreeMember;
   offspring: PedigreeMember[];
+  /** The offspring are the fetuses of one pregnancy */
+  multiplePregnancy?: { zygosity: Zygosity };
   className?: string;
 };
 
@@ -103,18 +126,19 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
 };
 
 const ICON_SIZE = 36;
-// The icons draw squares and circles on 20 of their 24 units, diamonds on all 24
-const SHAPE_HALF: Record<PedigreeSex, number> = {
-  male: (ICON_SIZE * 10) / 24,
-  female: (ICON_SIZE * 10) / 24,
-  unknown: ICON_SIZE / 2,
-};
+// The icons draw squares and circles on 20 of their 24 units, diamonds on 24 and triangles on 16
+const SQUARE_HALF = (ICON_SIZE * 10) / 24;
+const DIAMOND_HALF = ICON_SIZE / 2;
+const TRIANGLE_HALF = (ICON_SIZE * 8) / 24;
 const COUPLE_GAP = 180;
 const CHILD_GAP = 140;
 const LABEL_SLOT = 140;
 const TOP_ROW_Y = 24;
 const SIBSHIP_Y = 96;
 const BOTTOM_ROW_Y = 132;
+// Lower than the born children, so the fetus lines can slant from one point
+const MULTIPLE_PREGNANCY_ROW_Y = 168;
+const ZYGOSITY_MARK_Y = (SIBSHIP_Y + MULTIPLE_PREGNANCY_ROW_Y - DIAMOND_HALF) / 2;
 const LABEL_LINE_HEIGHT = 18;
 const LABEL_FIRST_LINE = ICON_SIZE / 2 + 18;
 const LABELS_HEIGHT = LABEL_FIRST_LINE + LABEL_LINE_HEIGHT + 8;
@@ -138,15 +162,54 @@ function getVariant(member: PedigreeMember): PedigreeVariant {
   return 'notAffected';
 }
 
+/**
+ * Only an ongoing pregnancy has the proband arrow, and no ectopic pregnancy is drawn affected.
+ */
+function getPregnancyIcon(member: PedigreeMember, { outcome }: PedigreePregnancy): ComponentType<IconType> {
+  if (outcome === 'ongoing') {
+    if (member.isProband)
+      return member.isAffected ? PedigreePregnancyProbandAffectedIcon : PedigreePregnancyProbandIcon;
+    return member.isAffected ? PedigreePregnancyAffectedIcon : PedigreePregnancyIcon;
+  }
+  if (outcome === 'termination') return member.isAffected ? PedigreeTerminationAffectedIcon : PedigreeTerminationIcon;
+  if (outcome === 'miscarriage' && member.isAffected) return PedigreeMiscarriageAffectedIcon;
+  return PedigreeMiscarriageIcon;
+}
+
+function getIcon(member: PedigreeMember) {
+  return member.pregnancy ? getPregnancyIcon(member, member.pregnancy) : PEDIGREE_ICONS[member.sex][getVariant(member)];
+}
+
+/**
+ * Distance from the symbol's center to its top or side edge, where the lines stop.
+ */
+function getShapeHalf(member: PedigreeMember) {
+  if (member.pregnancy) return member.pregnancy.outcome === 'ongoing' ? DIAMOND_HALF : TRIANGLE_HALF;
+  return member.sex === 'unknown' ? DIAMOND_HALF : SQUARE_HALF;
+}
+
+/**
+ * Third label line: the gestational age of an ongoing pregnancy, or "ECT".
+ */
+function getNote(member: PedigreeMember, t: TFunction<string, undefined>) {
+  const pregnancy = member.pregnancy;
+  if (pregnancy?.outcome === 'ectopic') return t('common.pedigree.ectopic');
+  if (pregnancy?.outcome === 'ongoing' && pregnancy.gestationalWeeks !== undefined && pregnancy.date) {
+    return t('common.pedigree.gestational_age', { weeks: pregnancy.gestationalWeeks, date: pregnancy.date });
+  }
+  return undefined;
+}
+
 type PedigreeSymbolProps = {
   member: PedigreeMember;
+  note?: string;
   x: number;
   y: number;
 };
 
-function PedigreeSymbol({ member, x, y }: PedigreeSymbolProps) {
+function PedigreeSymbol({ member, note, x, y }: PedigreeSymbolProps) {
   const isError = member.status === 'error';
-  const Icon = PEDIGREE_ICONS[member.sex][getVariant(member)];
+  const Icon = getIcon(member);
   const genotypeQuality = getGenotypeQuality(member);
   const sublabelY = y + LABEL_FIRST_LINE + LABEL_LINE_HEIGHT;
 
@@ -196,6 +259,11 @@ function PedigreeSymbol({ member, x, y }: PedigreeSymbolProps) {
           </div>
         </foreignObject>
       )}
+      {note && (
+        <text x={x} y={sublabelY + LABEL_LINE_HEIGHT} textAnchor="middle" className="fill-muted-foreground text-xs">
+          {note}
+        </text>
+      )}
     </g>
   );
 }
@@ -206,10 +274,23 @@ const SEX_KEYS: Record<PedigreeSex, string> = {
   unknown: 'a11y.pedigree.unknown_sex',
 };
 
+const PREGNANCY_KEYS: Record<PregnancyOutcome, string> = {
+  ongoing: 'a11y.pedigree.pregnancy',
+  miscarriage: 'a11y.pedigree.miscarriage',
+  ectopic: 'a11y.pedigree.ectopic',
+  termination: 'a11y.pedigree.termination',
+};
+
+const ZYGOSITY_KEYS: Record<Zygosity, string> = {
+  dizygotic: 'a11y.pedigree.dizygotic',
+  monozygotic: 'a11y.pedigree.monozygotic',
+  unknown: 'a11y.pedigree.unknown_zygosity',
+};
+
 /**
  * Text read by screen readers: everything the symbol shows, without repeating the labels.
  */
-function getMemberDescription(member: PedigreeMember, t: TFunction<string, undefined>) {
+function getMemberDescription(member: PedigreeMember, t: TFunction<string, undefined>, zygosity?: Zygosity) {
   const probandLabel = t('a11y.pedigree.proband');
   const labelNamesProband = member.label.toLowerCase().includes(probandLabel.toLowerCase());
   const genotypeQuality = getGenotypeQuality(member);
@@ -219,6 +300,10 @@ function getMemberDescription(member: PedigreeMember, t: TFunction<string, undef
     member.sublabel,
     genotypeQuality !== undefined &&
       `${t('common.genotype_quality.label')} ${Math.round(genotypeQuality)} (${getGenotypeQualityTooltip(genotypeQuality, t)})`,
+    // "ECT" is read as its outcome below
+    member.pregnancy?.outcome === 'ongoing' && getNote(member, t),
+    member.pregnancy && t(PREGNANCY_KEYS[member.pregnancy.outcome]),
+    zygosity && t(ZYGOSITY_KEYS[zygosity]),
     t(SEX_KEYS[member.sex]),
     member.isProband && !labelNamesProband && probandLabel,
     member.isAffected ? t('a11y.pedigree.affected') : t('a11y.pedigree.not_affected'),
@@ -231,17 +316,112 @@ function getMemberDescription(member: PedigreeMember, t: TFunction<string, undef
     .join(', ');
 }
 
-function PedigreeDiagram({ father, mother, offspring, className }: PedigreeDiagramProps) {
+type PedigreeLinesProps = {
+  father?: PedigreeMember;
+  mother?: PedigreeMember;
+  offspring: PedigreeMember[];
+  middle: number;
+  fatherX: number;
+  motherX: number;
+  childrenX: number[];
+  childrenEndY: number[];
+  isMultiplePregnancy: boolean;
+  zygosity?: Zygosity;
+};
+
+function PedigreeLines({
+  father,
+  mother,
+  offspring,
+  middle,
+  fatherX,
+  motherX,
+  childrenX,
+  childrenEndY,
+  isMultiplePregnancy,
+  zygosity,
+}: PedigreeLinesProps) {
+  // Where a fetus line crosses the height of the zygosity marks
+  const fetusLineX = (index: number) =>
+    middle + ((childrenX[index] - middle) * (ZYGOSITY_MARK_Y - SIBSHIP_Y)) / (childrenEndY[index] - SIBSHIP_Y);
+
+  return (
+    <>
+      <g className={LINE_CLASS} strokeWidth={2}>
+        <line
+          x1={father ? fatherX + getShapeHalf(father) : middle}
+          y1={TOP_ROW_Y}
+          x2={mother ? motherX - getShapeHalf(mother) : middle}
+          y2={TOP_ROW_Y}
+        />
+        {offspring.length === 1 && <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={childrenEndY[0]} />}
+        {offspring.length > 1 && <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={SIBSHIP_Y} />}
+        {offspring.length > 1 && !isMultiplePregnancy && (
+          <>
+            <line x1={childrenX[0]} y1={SIBSHIP_Y} x2={childrenX[childrenX.length - 1]} y2={SIBSHIP_Y} />
+            {offspring.map((child, index) => (
+              <line
+                key={child.key}
+                x1={childrenX[index]}
+                y1={SIBSHIP_Y}
+                x2={childrenX[index]}
+                y2={childrenEndY[index]}
+              />
+            ))}
+          </>
+        )}
+        {isMultiplePregnancy &&
+          offspring.map((child, index) => (
+            <line key={child.key} x1={middle} y1={SIBSHIP_Y} x2={childrenX[index]} y2={childrenEndY[index]} />
+          ))}
+        {zygosity === 'monozygotic' && (
+          <line
+            data-slot="pedigree-monozygotic-bar"
+            x1={fetusLineX(0)}
+            y1={ZYGOSITY_MARK_Y}
+            x2={fetusLineX(offspring.length - 1)}
+            y2={ZYGOSITY_MARK_Y}
+          />
+        )}
+      </g>
+      {zygosity === 'unknown' &&
+        offspring.slice(1).map((child, index) => (
+          <text
+            key={child.key}
+            data-slot="pedigree-unknown-zygosity"
+            x={(fetusLineX(index) + fetusLineX(index + 1)) / 2}
+            y={ZYGOSITY_MARK_Y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="fill-foreground text-sm font-semibold"
+          >
+            ?
+          </text>
+        ))}
+    </>
+  );
+}
+
+function getChildrenY(hasParents: boolean, isMultiplePregnancy: boolean) {
+  if (!hasParents) return TOP_ROW_Y;
+  return isMultiplePregnancy ? MULTIPLE_PREGNANCY_ROW_Y : BOTTOM_ROW_Y;
+}
+
+function PedigreeDiagram({ father, mother, offspring, multiplePregnancy, className }: PedigreeDiagramProps) {
   const { t } = useI18n();
   const hasParents = Boolean(father || mother);
+  const isMultiplePregnancy = Boolean(multiplePregnancy) && offspring.length > 1;
+  const zygosity = isMultiplePregnancy ? multiplePregnancy?.zygosity : undefined;
   const childrenSpan = Math.max(offspring.length - 1, 0) * CHILD_GAP;
   const width = Math.max(childrenSpan, hasParents ? COUPLE_GAP : 0) + LABEL_SLOT;
   const middle = width / 2;
   const fatherX = middle - COUPLE_GAP / 2;
   const motherX = middle + COUPLE_GAP / 2;
-  const childrenY = hasParents ? BOTTOM_ROW_Y : TOP_ROW_Y;
+  const childrenY = getChildrenY(hasParents, isMultiplePregnancy);
   const childrenX = offspring.map((_, index) => middle - childrenSpan / 2 + index * CHILD_GAP);
-  const height = childrenY + LABELS_HEIGHT;
+  const childrenEndY = offspring.map(child => childrenY - getShapeHalf(child));
+  const notes = offspring.map(child => getNote(child, t));
+  const height = childrenY + LABELS_HEIGHT + (notes.some(Boolean) ? LABEL_LINE_HEIGHT : 0);
   const members = [father, mother, ...offspring].filter((member): member is PedigreeMember => Boolean(member));
 
   return (
@@ -254,44 +434,30 @@ function PedigreeDiagram({ father, mother, offspring, className }: PedigreeDiagr
         className="max-w-full overflow-visible"
       >
         {hasParents && (
-          <g className={LINE_CLASS} strokeWidth={2}>
-            <line
-              x1={father ? fatherX + SHAPE_HALF[father.sex] : middle}
-              y1={TOP_ROW_Y}
-              x2={mother ? motherX - SHAPE_HALF[mother.sex] : middle}
-              y2={TOP_ROW_Y}
-            />
-            {offspring.length === 1 && (
-              <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={childrenY - SHAPE_HALF[offspring[0].sex]} />
-            )}
-            {offspring.length > 1 && (
-              <>
-                <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={SIBSHIP_Y} />
-                <line x1={childrenX[0]} y1={SIBSHIP_Y} x2={childrenX[childrenX.length - 1]} y2={SIBSHIP_Y} />
-                {offspring.map((child, index) => (
-                  <line
-                    key={child.key}
-                    x1={childrenX[index]}
-                    y1={SIBSHIP_Y}
-                    x2={childrenX[index]}
-                    y2={childrenY - SHAPE_HALF[child.sex]}
-                  />
-                ))}
-              </>
-            )}
-          </g>
+          <PedigreeLines
+            father={father}
+            mother={mother}
+            offspring={offspring}
+            middle={middle}
+            fatherX={fatherX}
+            motherX={motherX}
+            childrenX={childrenX}
+            childrenEndY={childrenEndY}
+            isMultiplePregnancy={isMultiplePregnancy}
+            zygosity={zygosity}
+          />
         )}
 
-        {father && <PedigreeSymbol member={father} x={fatherX} y={TOP_ROW_Y} />}
-        {mother && <PedigreeSymbol member={mother} x={motherX} y={TOP_ROW_Y} />}
+        {father && <PedigreeSymbol member={father} note={getNote(father, t)} x={fatherX} y={TOP_ROW_Y} />}
+        {mother && <PedigreeSymbol member={mother} note={getNote(mother, t)} x={motherX} y={TOP_ROW_Y} />}
         {offspring.map((child, index) => (
-          <PedigreeSymbol key={child.key} member={child} x={childrenX[index]} y={childrenY} />
+          <PedigreeSymbol key={child.key} member={child} note={notes[index]} x={childrenX[index]} y={childrenY} />
         ))}
       </svg>
 
       <ul className="sr-only" aria-label={t('a11y.pedigree.members')}>
         {members.map(member => (
-          <li key={member.key}>{getMemberDescription(member, t)}</li>
+          <li key={member.key}>{getMemberDescription(member, t, offspring.includes(member) ? zygosity : undefined)}</li>
         ))}
       </ul>
     </div>
