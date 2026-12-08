@@ -21,7 +21,7 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
             "affected_status_code": "InvalidValue",
             "family_history": [
                 {
-                    "family_member_code": "mgrmth",
+                    "family_member_code": "Cypress",
                     "condition": "Cypress"
                 }
             ],
@@ -42,7 +42,7 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
             ],
             "submitter_patient_id": "Cypress0001",
             "patient_organization_code": "Cypress",
-            "relation_to_proband_code": "proband"
+            "relation_to_proband_code": "InvalidValue"
             }
         ],
         "sequencing_experiments": [
