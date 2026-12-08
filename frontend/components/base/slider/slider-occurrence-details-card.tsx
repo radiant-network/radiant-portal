@@ -1,11 +1,11 @@
 /* eslint-disable complexity */
 import { useId, useState } from 'react';
-import { FlipVertical2, Triangle, Users } from 'lucide-react';
+import { FlipVertical2, Users } from 'lucide-react';
 
 import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-female-not-affected-icon';
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
-import ShapeTriangleUpIcon from '@/components/base/icons/shape-triangle-up-icon';
 import IGVDialog from '@/components/base/igv/igv-dialog';
+import GenotypeQualityIndicator from '@/components/base/indicators/genotype-quality-indicator';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -52,16 +52,7 @@ function getFilterValue(filter: string | undefined, t: (key: string) => string):
 function getGenotypeQuality(genotypeQuality?: number): React.ReactNode {
   if (!genotypeQuality || genotypeQuality <= 0) return <EmptyField />;
 
-  return (
-    <span className="inline-flex gap-1 items-center">
-      {genotypeQuality >= 20 ? (
-        <Triangle strokeWidth={1.5} className={`w-[13px] h-[13px] text-opacity-50`} />
-      ) : (
-        <ShapeTriangleUpIcon className="w-[13px] h-[13px] text-destructive" />
-      )}
-      {thousandNumberFormat(genotypeQuality)}
-    </span>
-  );
+  return <GenotypeQualityIndicator value={genotypeQuality} />;
 }
 
 const SliderOccurrenceDetailsCard = ({
@@ -228,7 +219,7 @@ const SliderOccurrenceDetailsCard = ({
             </DescriptionRow>
           </>
         )}
-        {genotype_quality && (
+        {genotype_quality !== undefined && genotype_quality !== null && (
           <DescriptionRow label={t('preview_sheet.occurrence_details.sections.metrics.genotype_quality')}>
             {getGenotypeQuality(genotype_quality)}
           </DescriptionRow>

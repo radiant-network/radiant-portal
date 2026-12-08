@@ -1423,6 +1423,15 @@
     "unassigned_avatar": {
       "can_assign": "Assign case",
       "unassigned": "Unassigned"
+    },
+    "genotype_quality": {
+      "label": "GQ",
+      "tooltip": "Genotype Quality: {{level}}",
+      "levels": {
+        "high": "high",
+        "moderate": "moderate",
+        "low": "low"
+      }
     }
   },
   "onboarding": {

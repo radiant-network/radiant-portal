@@ -40,7 +40,6 @@ import {
   type GeneCoverage,
   getCellTone,
   getStatus,
-  getWeightedMeanCoverage,
   pctAt,
   sortWorstFirst,
 } from './qc-gene-coverage-rules';
@@ -341,12 +340,8 @@ function GeneCoveragePrototype({ initialStatuses }: { initialStatuses: string[] 
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <CardHeader>
           <CardTitle>{`${scopedGenes.length} genes · ${depth}x on ${cutoffLabel} of bases`}</CardTitle>
-          <span className="text-sm text-muted-foreground">
-            {`${sample.label} · weighted mean coverage `}
-            <span className="font-semibold text-foreground">{`${getWeightedMeanCoverage(scopedGenes).toFixed(0)}x`}</span>
-          </span>
         </CardHeader>
         <CardContent className="flex flex-col gap-2.5">
           <DistributionBar items={distributionItems} />
@@ -551,7 +546,7 @@ function IdentityCard() {
           <>
             <section className="flex flex-col gap-3">
               <SectionHeading>Family</SectionHeading>
-              <div className="rounded-md bg-muted p-4">
+              <div className="rounded-md bg-muted-subdued p-4">
                 <PedigreeDiagram
                   father={FAMILY.father}
                   mother={FAMILY.mother}

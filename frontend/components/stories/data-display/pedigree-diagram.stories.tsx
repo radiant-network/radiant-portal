@@ -105,6 +105,17 @@ export const AllVariants: Story = {
       <StorySection title="Three children">
         <PedigreeDiagram father={father} mother={mother} offspring={[proband, sister, brother]} />
       </StorySection>
+
+      <StorySection title="With GQ" description="High, moderate and low GQ; a member not sequenced shows none.">
+        <PedigreeDiagram
+          father={{ ...father, genotypeQuality: 35 }}
+          mother={{ ...mother, sublabel: 'Not sequenced', isSequenced: false, genotypeQuality: 99 }}
+          offspring={[
+            { ...proband, genotypeQuality: 99 },
+            { ...sister, genotypeQuality: 12 },
+          ]}
+        />
+      </StorySection>
     </StoryShowcase>
   ),
 };
