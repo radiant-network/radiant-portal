@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { hasVisibleText } from '../shared/Utils';
+import { hasVisibleText, stringToRegExp } from '../shared/Utils';
 import { getColumnName, getColumnPosition, getTableResultsCount, shouldHaveTableResultsCount } from '../shared/Utils';
 
 const selectors = {
@@ -60,116 +60,256 @@ const tableColumns = [
     position: 6,
   },
   {
+    id: 'exomiser',
+    name: 'Exo.',
+    apiField: 'exomiser_gene_combined_score',
+    isVisibleByDefault: true,
+    position: 7,
+  },
+  {
+    id: 'acmg_exomiser',
+    name: 'ACMG Exo.',
+    apiField: 'exomiser_acmg_classification',
+    isVisibleByDefault: true,
+    position: 8,
+  },
+  {
+    id: 'exomiser_variant_score',
+    name: 'Exo. V',
+    apiField: 'exomiser_variant_score',
+    isVisibleByDefault: false,
+    position: 9,
+  },
+  {
+    id: 'exomiser_moi',
+    name: 'Exo. M',
+    apiField: 'exomiser_moi',
+    isVisibleByDefault: false,
+    position: 10,
+  },
+  {
+    id: 'exomiser_rank',
+    name: 'Exo. R',
+    apiField: 'exomiser_rank',
+    isVisibleByDefault: false,
+    position: 11,
+  },
+  {
+    id: 'exomiser_acmg_evidence',
+    name: 'ACMG Exo. Crit.',
+    apiField: 'exomiser_acmg_evidence',
+    isVisibleByDefault: false,
+    position: 12,
+  },
+  {
+    id: 'transmission_mode',
+    name: 'Trans.',
+    apiField: 'transmission_mode',
+    isVisibleByDefault: false,
+    position: 13,
+  },
+  {
+    id: 'parental_origin',
+    name: 'Parental Origin',
+    apiField: 'parental_origin',
+    isVisibleByDefault: false,
+    position: 14,
+  },
+  {
     id: 'chromosome',
     name: 'Chr',
     apiField: 'chromosome',
     isVisibleByDefault: true,
-    position: 7,
+    position: 15,
   },
   {
     id: 'start',
     name: 'Start',
     apiField: 'start',
     isVisibleByDefault: true,
-    position: 8,
+    position: 16,
   },
   {
     id: 'end',
     name: 'End',
     apiField: 'end',
     isVisibleByDefault: true,
-    position: 9,
+    position: 17,
   },
   {
     id: 'type',
     name: 'Type',
     apiField: 'type',
     isVisibleByDefault: true,
-    position: 10,
+    position: 18,
   },
   {
     id: 'length',
     name: 'Length',
     apiField: 'length',
     isVisibleByDefault: true,
-    position: 11,
+    position: 19,
   },
   {
     id: 'cn',
     name: 'CN',
     apiField: 'cn',
     isVisibleByDefault: true,
-    position: 12,
+    position: 20,
   },
   {
     id: 'gnomad_sf',
     name: 'gnomAD SF',
     apiField: 'gnomad_sf',
     isVisibleByDefault: true,
-    position: 13,
+    position: 21,
   },
   {
     id: 'gnomad_af',
     name: 'gnomAD AF',
     apiField: 'gnomad_af',
     isVisibleByDefault: false,
-    position: 14,
+    position: 22,
   },
   {
     id: 'gnomad_ac',
     name: 'gnomAD AC',
     apiField: 'gnomad_ac',
     isVisibleByDefault: false,
-    position: 15,
+    position: 23,
   },
   {
     id: 'gnomad_sc',
     name: 'gnomAD SC',
     apiField: 'gnomad_sc',
     isVisibleByDefault: false,
-    position: 16,
+    position: 24,
   },
   {
     id: 'nb_genes',
     name: '# Genes',
     apiField: 'nb_genes',
     isVisibleByDefault: true,
-    position: 17,
+    position: 25,
   },
   {
     id: 'gt',
     name: 'GT',
     apiField: 'gt',
     isVisibleByDefault: false,
-    position: 18,
+    position: 26,
   },
   {
     id: 'filter',
     name: 'Filter',
     apiField: 'filter',
     isVisibleByDefault: false,
-    position: 19,
+    position: 27,
   },
   {
     id: 'quality',
     name: 'Qual.',
     apiField: 'quality',
     isVisibleByDefault: false,
-    position: 20,
+    position: 28,
   },
   {
     id: 'bc',
     name: 'BC',
     apiField: 'bc',
     isVisibleByDefault: false,
-    position: 21,
+    position: 29,
   },
   {
     id: 'pe',
     name: 'PE',
     apiField: 'pe',
     isVisibleByDefault: false,
-    position: 22,
+    position: 30,
+  },
+  {
+    id: 'mother_calls',
+    name: 'Mother GT',
+    apiField: 'mother_calls',
+    isVisibleByDefault: false,
+    position: 31,
+  },
+  {
+    id: 'mother_cn',
+    name: 'Mother CN',
+    apiField: 'mother_cn',
+    isVisibleByDefault: false,
+    position: 32,
+  },
+  {
+    id: 'mother_bc',
+    name: 'Mother BC',
+    apiField: 'mother_bc',
+    isVisibleByDefault: false,
+    position: 33,
+  },
+  {
+    id: 'mother_pe',
+    name: 'Mother PE',
+    apiField: 'mother_pe',
+    isVisibleByDefault: false,
+    position: 34,
+  },
+  {
+    id: 'mother_sm',
+    name: 'Mother SM',
+    apiField: 'mother_sm',
+    isVisibleByDefault: false,
+    position: 35,
+  },
+  {
+    id: 'mother_name',
+    name: 'Mother ID',
+    apiField: 'mother_name',
+    isVisibleByDefault: false,
+    position: 36,
+  },
+  {
+    id: 'father_calls',
+    name: 'Father GT',
+    apiField: 'father_calls',
+    isVisibleByDefault: false,
+    position: 37,
+  },
+  {
+    id: 'father_cn',
+    name: 'Father CN',
+    apiField: 'father_cn',
+    isVisibleByDefault: false,
+    position: 38,
+  },
+  {
+    id: 'father_bc',
+    name: 'Father BC',
+    apiField: 'father_bc',
+    isVisibleByDefault: false,
+    position: 39,
+  },
+  {
+    id: 'father_pe',
+    name: 'Father PE',
+    apiField: 'father_pe',
+    isVisibleByDefault: false,
+    position: 40,
+  },
+  {
+    id: 'father_sm',
+    name: 'Father SM',
+    apiField: 'father_sm',
+    isVisibleByDefault: false,
+    position: 41,
+  },
+  {
+    id: 'father_name',
+    name: 'Father ID',
+    apiField: 'father_name',
+    isVisibleByDefault: false,
+    position: 42,
   },
 ];
 
@@ -261,7 +401,7 @@ export const CaseEntity_Variants_CNV_Table = {
     showAllColumns() {
       tableColumns.forEach(column => {
         if (!column.isVisibleByDefault) {
-          cy.showColumn(column.name);
+          cy.showColumn(stringToRegExp(column.name, true /*exact*/));
         }
       });
     },
@@ -270,7 +410,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to show.
      */
     showColumn(columnID: string) {
-      cy.showColumn(getColumnName(tableColumns, columnID));
+      cy.showColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
     },
     /**
      * Unpins a specific column in the table.

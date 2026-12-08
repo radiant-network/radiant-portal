@@ -455,6 +455,57 @@ const cnvAggregations = {
   },
 } satisfies AggregationConfig;
 
+const germlineCnvAggregations = {
+  panel: cnvAggregations.panel,
+  variant: cnvAggregations.variant,
+  gene: cnvAggregations.gene,
+  pathogenicity: {
+    items: [
+      {
+        key: 'pathogenicity_exomiser_divider',
+        translation_key: 'pathogenicity_exomiser_divider',
+        type: FilterTypes.DIVIDER,
+      },
+      {
+        key: 'exomiser_gene_combined_score',
+        translation_key: 'cnv_exomiser_gene_combined_score',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 1,
+          defaultOperator: RangeOperators.GreaterThan,
+          defaultMin: 0,
+          defaultMax: 1,
+        },
+      },
+      {
+        key: 'exomiser_acmg_classification',
+        translation_key: 'cnv_exomiser_acmg_classification',
+        type: FilterTypes.MULTIPLE,
+      },
+      { key: 'exomiser_acmg_evidence', translation_key: 'exomiser_acmg_evidence', type: FilterTypes.MULTIPLE },
+    ],
+  },
+  frequency: cnvAggregations.frequency,
+  occurrence: {
+    items: [
+      {
+        key: 'zygosity_divider_parental_analysis',
+        translation_key: 'zygosity_divider_parental_analysis',
+        type: FilterTypes.DIVIDER,
+      },
+      { key: 'parental_origin', translation_key: 'parental_origin', type: FilterTypes.MULTIPLE },
+      {
+        key: 'transmission_mode',
+        translation_key: 'cnv_transmission_mode',
+        type: FilterTypes.MULTIPLE,
+        withDictionary: true,
+      },
+    ],
+  },
+  metric_qc: cnvAggregations.metric_qc,
+} satisfies AggregationConfig;
+
 export const qlinConfig = {
   admin: {
     app_id: ApplicationId.admin,
@@ -770,7 +821,7 @@ export const qlinConfig = {
   germline_cnv_occurrence: {
     app_id: ApplicationId.germline_cnv_occurrence,
     saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-    aggregations: cnvAggregations,
+    aggregations: germlineCnvAggregations,
   },
   somatic_snv_tn_occurrence: {
     app_id: ApplicationId.somatic_snv_tn_occurrence,
