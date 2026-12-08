@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/base/shadcn/sonner';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
 
@@ -25,18 +26,33 @@ const publicFile = (file: string) => ({
   indexURLExpireAt: 1,
 });
 
+const publicTracksResponse = () =>
+  HttpResponse.json({
+    clinvar: publicFile('clinvar'),
+    dgv: publicFile('dgv'),
+    clinvar_sv: publicFile('clinvar_sv'),
+    clingen_region: publicFile('clingen_region'),
+  });
+
+const forbiddenCaseTracks = http.get('*/api/:tenant/igv/:caseId', () =>
+  HttpResponse.json({ message: 'forbidden', status: 403 }, { status: 403 }),
+);
+
 const renderDialog = (context: IGVContext) =>
   renderWithProviders(
-    <IGVDialog
-      open
-      setOpen={() => {}}
-      caseId={1}
-      seqId={1}
-      locus="1-1000-A-T"
-      start={1000}
-      chromosome="1"
-      context={context}
-    />,
+    <>
+      <IGVDialog
+        open
+        setOpen={() => {}}
+        caseId={1}
+        seqId={1}
+        locus="1-1000-A-T"
+        start={1000}
+        chromosome="1"
+        context={context}
+      />
+      <Toaster />
+    </>,
   );
 
 describe('IGVDialog', () => {
@@ -47,19 +63,7 @@ describe('IGVDialog', () => {
     },
     { context: 'snv', shownPublicTracks: [] },
   ])('shows the $context public tracks when the case tracks are forbidden', async ({ context, shownPublicTracks }) => {
-    worker.use(
-      http.get('*/api/:tenant/igv/public_tracks', () =>
-        HttpResponse.json({
-          clinvar: publicFile('clinvar'),
-          dgv: publicFile('dgv'),
-          clinvar_sv: publicFile('clinvar_sv'),
-          clingen_region: publicFile('clingen_region'),
-        }),
-      ),
-      http.get('*/api/:tenant/igv/:caseId', () =>
-        HttpResponse.json({ message: 'forbidden', status: 403 }, { status: 403 }),
-      ),
-    );
+    worker.use(http.get('*/api/:tenant/igv/public_tracks', publicTracksResponse), forbiddenCaseTracks);
 
     const screen = await renderDialog(context);
 
@@ -67,5 +71,25 @@ describe('IGVDialog', () => {
     await expect
       .element(screen.getByRole('status', { name: 'igv' }))
       .toHaveTextContent(JSON.stringify({ caseTracks: 0, publicTracks: shownPublicTracks }));
+  });
+
+  it('drops the previous public tracks and shows a toast when their refetch fails', async () => {
+    worker.use(http.get('*/api/:tenant/igv/public_tracks', publicTracksResponse), forbiddenCaseTracks);
+    const firstOpening = await renderDialog('cnv');
+    await expect.element(firstOpening.getByRole('button', { name: 'Tracks' })).toBeVisible();
+    await firstOpening.unmount();
+
+    worker.use(
+      http.get('*/api/:tenant/igv/public_tracks', () =>
+        HttpResponse.json({ message: 'error', status: 500 }, { status: 500 }),
+      ),
+    );
+    const screen = await renderDialog('cnv');
+
+    await expect.element(screen.getByText('Public tracks could not be loaded')).toBeVisible();
+    await expect
+      .element(screen.getByRole('status', { name: 'igv' }))
+      .toHaveTextContent(JSON.stringify({ caseTracks: 0, publicTracks: [] }));
+    await expect.element(screen.getByRole('button', { name: 'Tracks' })).not.toBeInTheDocument();
   });
 });
