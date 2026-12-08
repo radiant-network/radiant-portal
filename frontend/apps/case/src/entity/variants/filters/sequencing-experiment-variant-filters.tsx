@@ -114,6 +114,8 @@ function SequencingVariantFilters({
   const selectedSequencingExperiment = sequencingExperiments.find(seqExp => seqExp.seq_id === selectedSeqId);
   const selectedTask = tasks.find(task => task.id === selectedTaskId);
   const latestTaskId = tasks[0]?.id; // the API returns tasks ordered by created_on DESC
+  const getTaskTypeLabel = (task: TaskOccurrenceType) =>
+    t(`case_entity.variants.filters.task_type.${task.task_type_code}`, task.task_type_name);
 
   if (isLoading || sequencingExperiments.length === 0) {
     return (
@@ -206,12 +208,17 @@ function SequencingVariantFilters({
             value={selectedTaskId ? `${selectedTaskId}` : undefined}
             onValueChange={value => onTaskChange?.(Number(value))}
           >
-            <SelectTrigger className="min-w-[125px] max-w-[150px]" size="xs" data-cy="task-select">
+            <SelectTrigger className="min-w-[125px] max-w-xs" size="xs" data-cy="task-select">
               <SelectValue>
-                {selectedTask && formatDate(selectedTask.created_on, t('common.date.year_month_day'))}
+                {selectedTask && (
+                  <span className="inline-flex items-center gap-2">
+                    {formatDate(selectedTask.created_on, t('common.date.year_month_day'))}
+                    <span className="text-muted-foreground truncate">{getTaskTypeLabel(selectedTask)}</span>
+                  </span>
+                )}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="max-w-[200px]">
+            <SelectContent className="max-w-xs">
               <SelectGroup>
                 <SelectLabel className="text-muted-foreground text-xs font-medium">
                   {t('case_entity.variants.filters.select_task_label')}
@@ -221,6 +228,7 @@ function SequencingVariantFilters({
                   <SelectItem key={`task-${task.id}`} value={`${task.id}`} data-cy={`task-option-${task.id}`}>
                     <span className="inline-flex items-center gap-2">
                       {formatDate(task.created_on, t('common.date.year_month_day'))}
+                      <span className="text-muted-foreground">{getTaskTypeLabel(task)}</span>
                       {task.id === latestTaskId && (
                         <Badge variant="outline" data-cy="task-latest-badge">
                           {t('case_entity.variants.filters.latest')}

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import TransmissionModeBadge, { getTransmissionModeList } from '@/components/base/badges/transmission-mode-badge';
+import TransmissionModeBadge, {
+  getCNVTransmissionModeList,
+  getTransmissionModeList,
+} from '@/components/base/badges/transmission-mode-badge';
 import { useI18n } from '@/components/hooks/i18n';
 
 import { StorySection } from '../story-section';
@@ -25,6 +28,25 @@ export const Default: Story = {
     const list = getTransmissionModeList(t);
     return (
       <StorySection title="Default">
+        <div className="flex flex-col gap-2 items-start">
+          {list.map(transmission => (
+            <div key={transmission.value}>
+              <TransmissionModeBadge value={transmission.value} />
+            </div>
+          ))}
+        </div>
+      </StorySection>
+    );
+  },
+};
+
+export const CNV: Story = {
+  render: () => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const { t } = useI18n();
+    const list = getCNVTransmissionModeList(t);
+    return (
+      <StorySection title="CNV">
         <div className="flex flex-col gap-2 items-start">
           {list.map(transmission => (
             <div key={transmission.value}>

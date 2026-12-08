@@ -639,6 +639,38 @@ export const tableCNVFacets = [
     ],
   },
   {
+    section: 'Pathogenicity',
+    facets: [
+      {
+        id: 'exo_score',
+        name: 'Exomiser Score',
+        apiField: 'exomiser_gene_combined_score',
+        position: 0,
+        tooltip: 'Exomiser’s CNV functionality is intended solely for germline variant prioritization and is not designed for somatic variant analysis',
+        defaultOperator: '>',
+        hasDictionary: false,
+      },
+      {
+        id: 'exo_acmg',
+        name: 'Exomiser ACMG',
+        apiField: 'exomiser_acmg_classification',
+        position: 1,
+        tooltip: 'Exomiser’s CNV functionality is intended solely for germline variant prioritization and is not designed for somatic variant analysis',
+        defaultOperator: null,
+        hasDictionary: false,
+      },
+      {
+        id: 'exo_acmg_evi',
+        name: 'Exomiser ACMG Evidences',
+        apiField: 'exomiser_acmg_evidence',
+        position: 2,
+        tooltip: null,
+        defaultOperator: null,
+        hasDictionary: false,
+      },
+    ],
+  },
+  {
     section: 'Frequency',
     facets: [
       {
@@ -658,6 +690,29 @@ export const tableCNVFacets = [
         tooltip: null,
         defaultOperator: '<',
         hasDictionary: false,
+      },
+    ],
+  },
+  {
+    section: 'Occurrence',
+    facets: [
+      {
+        id: 'parental_origin',
+        name: 'Parental Origin',
+        apiField: 'parental_origin',
+        position: 0,
+        tooltip: null,
+        defaultOperator: null,
+        hasDictionary: false,
+      },
+      {
+        id: 'transmission',
+        name: 'Transmission',
+        apiField: 'transmission_mode',
+        position: 1,
+        tooltip: 'Indicator of the possible relationship between the genetics dominance of the variant and its parental origin',
+        defaultOperator: null,
+        hasDictionary: true,
       },
     ],
   },
