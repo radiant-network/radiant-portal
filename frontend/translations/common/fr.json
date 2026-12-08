@@ -2579,7 +2579,6 @@
         "title_one": "Une piste n'a pas pu être chargée",
         "title_other": "{{count}} pistes n'ont pas pu être chargées"
       },
-      "public_tracks_failed": "Les pistes publiques n'ont pas pu être chargées",
       "public_tracks": {
         "menu": "Pistes",
         "clinvar": "ClinVar",

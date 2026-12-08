@@ -2578,7 +2578,6 @@
         "title_one": "A track could not be loaded",
         "title_other": "{{count}} tracks could not be loaded"
       },
-      "public_tracks_failed": "Public tracks could not be loaded",
       "public_tracks": {
         "menu": "Tracks",
         "clinvar": "ClinVar",

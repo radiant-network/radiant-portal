@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import useSWR from 'swr';
 
 import type { IGVPublicTrack, IGVTracks } from '@/api/api';
@@ -11,7 +10,6 @@ import { igvApi } from '@/utils/api';
 
 import { buildCaseTracks } from './case-tracks';
 import IGV from './igv';
-import { IGV_TOAST_CLASS_NAME } from './igv-toast';
 import IGVTracksMenu from './igv-tracks-menu';
 import { buildPublicTracks, type PublicTrackId } from './public-tracks';
 import type { IGVContext } from './types';
@@ -40,8 +38,6 @@ const IGV_FETCH_OPTIONS = {
   revalidateOnMount: false,
   shouldRetryOnError: false,
 };
-
-const PUBLIC_TRACKS_FAILED_TOAST_ID = 'igv-public-tracks-failed';
 
 const IGVDialog = ({
   caseId,
@@ -76,11 +72,9 @@ const IGVDialog = ({
   const [shownPublicTrackIds, setShownPublicTrackIds] = useState<PublicTrackId[]>();
 
   const caseTracks = useMemo(() => buildCaseTracks(fetchIGV.data), [fetchIGV.data]);
-  // On a failed refetch SWR keeps the previous response, whose presigned URLs may have expired.
-  const publicTracksData = fetchPublicTracks.error ? undefined : fetchPublicTracks.data;
   const publicTrackOptions = useMemo(
-    () => buildPublicTracks(context, publicTracksData, id => t(`variant.igv.public_tracks.${id}`)),
-    [context, publicTracksData, t],
+    () => buildPublicTracks(context, fetchPublicTracks.data, id => t(`variant.igv.public_tracks.${id}`)),
+    [context, fetchPublicTracks.data, t],
   );
   const shownIds = useMemo(
     () =>
@@ -100,14 +94,6 @@ const IGVDialog = ({
       fetchPublicTracks.mutate();
     }
   }, [open]);
-
-  useEffect(() => {
-    if (!open || !fetchPublicTracks.error) return;
-    toast.error(t('variant.igv.public_tracks_failed'), {
-      id: PUBLIC_TRACKS_FAILED_TOAST_ID,
-      className: IGV_TOAST_CLASS_NAME,
-    });
-  }, [open, fetchPublicTracks.error, t]);
 
   const handlePublicTrackShownChange = (id: PublicTrackId, shown: boolean) =>
     setShownPublicTrackIds(shown ? [...shownIds, id] : shownIds.filter(shownId => shownId !== id));
