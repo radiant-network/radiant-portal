@@ -52,7 +52,7 @@ type CasePatientBatch struct {
 	ObservationsText        []*ObservationTextBatch        `json:"observations_text,omitempty" toml:"observations_text" binding:"dive"`
 	SubmitterPatientId      string                         `json:"submitter_patient_id" toml:"submitter_patient_id" binding:"required"`
 	PatientOrganizationCode string                         `json:"patient_organization_code" toml:"patient_organization_code" binding:"required"`
-	RelationToProbandCode   string                         `json:"relation_to_proband_code" toml:"relation_to_proband_code" binding:"required,oneof=mother father brother sister sibling proband"`
+	RelationToProbandCode   string                         `json:"relation_to_proband_code" toml:"relation_to_proband_code" binding:"required"`
 }
 
 // A case's fetuses always belong to its proband, so — unlike CasePatientBatch — no mother

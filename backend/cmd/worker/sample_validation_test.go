@@ -102,6 +102,10 @@ func (m *MockValueSetRepository) GetExamCodes(_ context.Context, _ string) ([]st
 	return []string{"eeg", "emg", "other"}, nil
 }
 
+func (m *MockValueSetRepository) GetRelationToProbandCodes(_ context.Context) ([]string, error) {
+	return nil, nil
+}
+
 func (m *MockValueSetRepository) GetCodes(_ context.Context, vsType postgres.ValueSetType) ([]string, error) {
 	if m.GetCodesFunc != nil {
 		return m.GetCodesFunc(vsType)

@@ -143,6 +143,7 @@ func Test_ProcessBatch_Case_Not_Dry_Run(t *testing.T) {
 		assert.Len(t, famhist, 1)
 		assert.Equal(t, 1000, famhist[0].ID)
 		assert.Equal(t, 1, famhist[0].PatientID)
+		assert.Equal(t, "mgrfth", famhist[0].FamilyMemberCode)
 		assert.Equal(t, "Seizure", famhist[0].Condition)
 
 		var tc []*types.TaskContext
@@ -1032,6 +1033,11 @@ func Test_ProcessBatch_Case_Inner_Codes_PatientsAndObservations(t *testing.T) {
 				Code:    "PATIENT-004",
 				Message: "Invalid field relation_to_proband_code for case 0 - patient 1. Reason: \"not-proband\" is not a valid relation to proband code. Valid values [brother, father, mother, proband, sibling, sister].",
 				Path:    "case[0].patients[1].relation_to_proband_code",
+			},
+			{
+				Code:    "PATIENT-004",
+				Message: "Invalid field family_member_code for case. Reason: \"aunt\" is not a valid family member code. Valid values [brother, child, dauc, father, ftwinbro, ftwinsis, grnddau, grndson, hbro, hsis, itwinbro, itwinsis, matmem, maunt, mcousn, mgrfth, mgrmth, mother, muncle, nephew, niece, other, patmem, paunt, pcousn, pgrfth, pgrmth, puncle, sibling, sister, sonc].",
+				Path:    "case[0].patients[1].family_history[0]",
 			},
 			{
 				Code:    "OBS-001",

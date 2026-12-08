@@ -116,6 +116,9 @@ func (f cancellingValueSets) GetCodes(context.Context, postgres.ValueSetType) ([
 func (cancellingValueSets) GetExamCodes(context.Context, string) ([]string, error) {
 	return nil, nil
 }
+func (cancellingValueSets) GetRelationToProbandCodes(context.Context) ([]string, error) {
+	return nil, nil
+}
 
 func Test_processBatch_RequeuesInflightBatchOnCancel(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {

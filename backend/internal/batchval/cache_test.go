@@ -35,8 +35,9 @@ func (m *mockSampleRepo) GetFetusIDsWithSamples(_ context.Context, _ []int) ([]i
 }
 
 type mockValueSetsRepo struct {
-	GetCodesFunc     func(vsType postgres.ValueSetType) ([]string, error)
-	GetExamCodesFunc func(tenantCode string) ([]string, error)
+	GetCodesFunc                  func(vsType postgres.ValueSetType) ([]string, error)
+	GetExamCodesFunc              func(tenantCode string) ([]string, error)
+	GetRelationToProbandCodesFunc func() ([]string, error)
 }
 
 func (m *mockValueSetsRepo) GetCodes(_ context.Context, vsType postgres.ValueSetType) ([]string, error) {
@@ -45,6 +46,10 @@ func (m *mockValueSetsRepo) GetCodes(_ context.Context, vsType postgres.ValueSet
 
 func (m *mockValueSetsRepo) GetExamCodes(_ context.Context, tenantCode string) ([]string, error) {
 	return m.GetExamCodesFunc(tenantCode)
+}
+
+func (m *mockValueSetsRepo) GetRelationToProbandCodes(_ context.Context) ([]string, error) {
+	return m.GetRelationToProbandCodesFunc()
 }
 
 type mockProjectRepo struct {
@@ -197,6 +202,29 @@ func TestBatchValidationCache_GetValueSetCodes(t *testing.T) {
 		return nil, nil
 	}
 	result, err = cache.GetValueSetCodes(t.Context(), postgres.ValueSetStatus)
+	assert.NoError(t, err)
+	assert.Equal(t, codes, result)
+}
+
+func TestBatchValidationCache_GetRelationToProbandCodes(t *testing.T) {
+	mockRepo := &mockValueSetsRepo{}
+	ctx := &BatchValidationContext{ValueSetsRepo: mockRepo}
+	cache := NewBatchValidationCache(ctx)
+
+	codes := []string{"mother", "proband"}
+
+	mockRepo.GetRelationToProbandCodesFunc = func() ([]string, error) {
+		return codes, nil
+	}
+	result, err := cache.GetRelationToProbandCodes(t.Context())
+	assert.NoError(t, err)
+	assert.Equal(t, codes, result)
+
+	mockRepo.GetRelationToProbandCodesFunc = func() ([]string, error) {
+		t.Fatal("Repo should not be called on cache hit")
+		return nil, nil
+	}
+	result, err = cache.GetRelationToProbandCodes(t.Context())
 	assert.NoError(t, err)
 	assert.Equal(t, codes, result)
 }
