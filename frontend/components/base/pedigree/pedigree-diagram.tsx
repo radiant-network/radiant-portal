@@ -20,7 +20,15 @@ import PedigreeMaleProbandIcon from '@/components/base/icons/pedigree-male-proba
 import PedigreeMiscarriageAffectedIcon from '@/components/base/icons/pedigree-miscarriage-affected-icon';
 import PedigreeMiscarriageIcon from '@/components/base/icons/pedigree-miscarriage-icon';
 import PedigreePregnancyAffectedIcon from '@/components/base/icons/pedigree-pregnancy-affected-icon';
+import PedigreePregnancyFemaleAffectedIcon from '@/components/base/icons/pedigree-pregnancy-female-affected-icon';
+import PedigreePregnancyFemaleIcon from '@/components/base/icons/pedigree-pregnancy-female-icon';
+import PedigreePregnancyFemaleProbandAffectedIcon from '@/components/base/icons/pedigree-pregnancy-female-proband-affected-icon';
+import PedigreePregnancyFemaleProbandIcon from '@/components/base/icons/pedigree-pregnancy-female-proband-icon';
 import PedigreePregnancyIcon from '@/components/base/icons/pedigree-pregnancy-icon';
+import PedigreePregnancyMaleAffectedIcon from '@/components/base/icons/pedigree-pregnancy-male-affected-icon';
+import PedigreePregnancyMaleIcon from '@/components/base/icons/pedigree-pregnancy-male-icon';
+import PedigreePregnancyMaleProbandAffectedIcon from '@/components/base/icons/pedigree-pregnancy-male-proband-affected-icon';
+import PedigreePregnancyMaleProbandIcon from '@/components/base/icons/pedigree-pregnancy-male-proband-icon';
 import PedigreePregnancyProbandAffectedIcon from '@/components/base/icons/pedigree-pregnancy-proband-affected-icon';
 import PedigreePregnancyProbandIcon from '@/components/base/icons/pedigree-pregnancy-proband-icon';
 import PedigreeTerminationAffectedIcon from '@/components/base/icons/pedigree-termination-affected-icon';
@@ -125,6 +133,29 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
   },
 };
 
+type OngoingPregnancyVariant = 'notAffected' | 'affected' | 'proband' | 'probandAffected';
+
+const ONGOING_PREGNANCY_ICONS: Record<PedigreeSex, Record<OngoingPregnancyVariant, ComponentType<IconType>>> = {
+  male: {
+    notAffected: PedigreePregnancyMaleIcon,
+    affected: PedigreePregnancyMaleAffectedIcon,
+    proband: PedigreePregnancyMaleProbandIcon,
+    probandAffected: PedigreePregnancyMaleProbandAffectedIcon,
+  },
+  female: {
+    notAffected: PedigreePregnancyFemaleIcon,
+    affected: PedigreePregnancyFemaleAffectedIcon,
+    proband: PedigreePregnancyFemaleProbandIcon,
+    probandAffected: PedigreePregnancyFemaleProbandAffectedIcon,
+  },
+  unknown: {
+    notAffected: PedigreePregnancyIcon,
+    affected: PedigreePregnancyAffectedIcon,
+    proband: PedigreePregnancyProbandIcon,
+    probandAffected: PedigreePregnancyProbandAffectedIcon,
+  },
+};
+
 const ICON_SIZE = 36;
 // The icons draw squares and circles on 20 of their 24 units, diamonds on 24 and triangles on 16
 const SQUARE_HALF = (ICON_SIZE * 10) / 24;
@@ -167,9 +198,9 @@ function getVariant(member: PedigreeMember): PedigreeVariant {
  */
 function getPregnancyIcon(member: PedigreeMember, { outcome }: PedigreePregnancy): ComponentType<IconType> {
   if (outcome === 'ongoing') {
-    if (member.isProband)
-      return member.isAffected ? PedigreePregnancyProbandAffectedIcon : PedigreePregnancyProbandIcon;
-    return member.isAffected ? PedigreePregnancyAffectedIcon : PedigreePregnancyIcon;
+    const icons = ONGOING_PREGNANCY_ICONS[member.sex];
+    if (member.isProband) return member.isAffected ? icons.probandAffected : icons.proband;
+    return member.isAffected ? icons.affected : icons.notAffected;
   }
   if (outcome === 'termination') return member.isAffected ? PedigreeTerminationAffectedIcon : PedigreeTerminationIcon;
   if (outcome === 'miscarriage' && member.isAffected) return PedigreeMiscarriageAffectedIcon;
@@ -184,7 +215,7 @@ function getIcon(member: PedigreeMember) {
  * Distance from the symbol's center to its top or side edge, where the lines stop.
  */
 function getShapeHalf(member: PedigreeMember) {
-  if (member.pregnancy) return member.pregnancy.outcome === 'ongoing' ? DIAMOND_HALF : TRIANGLE_HALF;
+  if (member.pregnancy && member.pregnancy.outcome !== 'ongoing') return TRIANGLE_HALF;
   return member.sex === 'unknown' ? DIAMOND_HALF : SQUARE_HALF;
 }
 

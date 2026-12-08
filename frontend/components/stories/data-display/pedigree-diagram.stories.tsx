@@ -58,6 +58,26 @@ const LEGEND: PedigreeMember[] = [
     isProband: true,
     pregnancy: { outcome: 'ongoing' },
   },
+  ...(['male', 'female'] as const).flatMap((sex): PedigreeMember[] => {
+    const name = sex === 'male' ? 'Male pregnancy' : 'Female pregnancy';
+    return [
+      { key: `${sex}-pregnancy`, label: name, sex, pregnancy: { outcome: 'ongoing' } },
+      {
+        key: `${sex}-pregnancy-affected`,
+        label: `${name}, affected`,
+        sex,
+        isAffected: true,
+        pregnancy: { outcome: 'ongoing' },
+      },
+      {
+        key: `${sex}-pregnancy-proband`,
+        label: `${name}, proband`,
+        sex,
+        isProband: true,
+        pregnancy: { outcome: 'ongoing' },
+      },
+    ];
+  }),
   { key: 'miscarriage', label: 'Miscarriage', sex: 'unknown', pregnancy: { outcome: 'miscarriage' } },
   {
     key: 'miscarriage-affected',
@@ -177,6 +197,34 @@ function FetusOnlySequenced() {
   );
 }
 
+function KnownSexPregnancies() {
+  const family = usePregnancyFamily();
+  const [fetus] = family.fetuses(1);
+  const twins = family.fetuses(2).map((twin): PedigreeMember => ({ ...twin, sex: 'female' }));
+
+  return (
+    <div className="flex flex-wrap gap-8">
+      <div data-example="Male fetus" className="flex flex-col gap-2">
+        <StoryLabel>Male, affected</StoryLabel>
+        <PedigreeDiagram
+          father={family.father}
+          mother={family.mother}
+          offspring={[{ ...fetus, sex: 'male', isAffected: true }]}
+        />
+      </div>
+      <div data-example="Female twins" className="flex flex-col gap-2">
+        <StoryLabel>Female, monozygotic</StoryLabel>
+        <PedigreeDiagram
+          father={family.father}
+          mother={family.mother}
+          offspring={twins}
+          multiplePregnancy={{ zygosity: 'monozygotic' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function SiblingAndPregnancy() {
   const { t } = useI18n();
   const family = usePregnancyFamily();
@@ -193,7 +241,7 @@ function SiblingAndPregnancy() {
 }
 
 // The default 720 px viewport cuts the capture of these long stories
-const TALL_SCREENSHOT = { screenshot: { viewports: { tall: [1280, 2600] } } };
+const TALL_SCREENSHOT = { screenshot: { viewports: { tall: [1280, 2900] } } };
 
 const exampleOf = (canvasElement: HTMLElement, title: string) =>
   canvasElement.querySelector<HTMLElement>(`[data-example="${title}"]`)!;
@@ -303,6 +351,10 @@ export const Pregnancy: Story = {
         <MultiplePregnancies />
       </StorySection>
 
+      <StorySection title="Known sex" description="An ongoing pregnancy of known sex is a square or a circle with a P.">
+        <KnownSexPregnancies />
+      </StorySection>
+
       <StorySection title="Fetus only sequenced" description="Both parents are drawn, not sequenced.">
         <FetusOnlySequenced />
       </StorySection>
@@ -334,9 +386,14 @@ export const Pregnancy: Story = {
     await expect(within(ongoing).getByText(/20 SA on 2026-11-01, pregnancy/)).toBeInTheDocument();
 
     // A bar for each monozygotic pregnancy, a ? between each pair of fetuses of unknown zygosity
-    await expect(canvasElement.querySelectorAll('[data-slot="pedigree-monozygotic-bar"]')).toHaveLength(2);
+    await expect(canvasElement.querySelectorAll('[data-slot="pedigree-monozygotic-bar"]')).toHaveLength(3);
     await expect(canvasElement.querySelectorAll('[data-slot="pedigree-unknown-zygosity"]')).toHaveLength(3);
     await expect(exampleOf(canvasElement, 'Dizygotic, 3')).toHaveTextContent('Fetus 3');
+
+    // A fetus of known sex is a square: its line stops at 15 px
+    const maleFetus = exampleOf(canvasElement, 'Male fetus');
+    await expect(lastLineEndOf(maleFetus)).toBe('117');
+    await expect(within(maleFetus).getByText(/pregnancy, male/)).toBeInTheDocument();
 
     // In a sibship, each child's line stops at its own shape: the circle (15 px), then the diamond (18 px)
     const siblingLines = Array.from(exampleOf(canvasElement, 'Sibling and pregnancy').querySelectorAll('line'));
