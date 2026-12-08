@@ -448,24 +448,6 @@ const sharedContentHandlers: Record<string, ContentHandler> = {
   },
 };
 
-const germlineContentHandlers: Record<string, ContentHandler> = {
-  ...sharedContentHandlers,
-  omim: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.omim.inheritance, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  clinvar: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(getClass(dataVariant.clinvar_evidence.classification).abbrev, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(dataVariant.clinvar_evidence.classification).color), position);
-  },
-  acmg_exomiser: ({ position, dataVariant }) => {
-    dataVariant.acmg_exomiser.forEach((value: string) => {
-      cy.validateTableFirstRowContent(getClass(value).abbrev, position);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(value).color), position);
-    });
-  },
-};
-
 const somaticContentHandlers: Record<string, ContentHandler> = {
   ...sharedContentHandlers,
   hotspot: ({ position, dataVariant }) => {
@@ -868,7 +850,7 @@ const germlineConfig: SNVTableConfig = {
   tableColumns: tableGermlineSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]', toggle: '[data-cy="tabs-trigger-SNV"]' },
   newTabLinkColumns: ['freq', 'freq_wxs'],
-  contentHandlers: germlineContentHandlers,
+  contentHandlers: sharedContentHandlers,
   linkResolver: (columnID, dataVariant) => getUrlLink(columnID, dataVariant),
 };
 

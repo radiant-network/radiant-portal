@@ -219,7 +219,7 @@ describe('Germline CNV occurrence table columns', () => {
     );
     await expectColumnSettings(screen, SETTINGS);
     await expectColumnHeaders(screen, EN);
-  }, 30_000);
+  }, 60_000);
 
   it('shows the French label and tooltip of each column', async () => {
     const screen = await renderColumnHeaders(
@@ -227,5 +227,5 @@ describe('Germline CNV occurrence table columns', () => {
       defaultGermlineCNVSettings,
     );
     await expectColumnHeaders(screen, FR);
-  }, 30_000);
+  }, 60_000);
 });

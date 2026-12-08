@@ -81,25 +81,6 @@ const tableColumns = [
   },
 ];
 
-const columnContentHandler = (columnID: string, dataGene: any, position: number) => {
-  const tableId = selectors.tableId;
-  switch (columnID) {
-    case 'clingen':
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    case 'gene':
-      cy.validateTableFirstRowContent(dataGene[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    case 'overlap_type':
-      cy.validateTableFirstRowClass('svg', position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataGene[columnID], position, tableId);
-      break;
-  }
-};
-
 export const OverlappingGenesModal = {
   actions: {
     /**
@@ -137,20 +118,6 @@ export const OverlappingGenesModal = {
           cy.validateTableFirstRowContent(value, position, selectors.tableId);
         })
       );
-    },
-    /**
-     * Validates the content of a specific column in the table for a given data.
-     * @param columnID The ID of the column to validate.
-     * @param dataGene The overlapping gene object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataGene: any) {
-      getColumnPosition(CommonSelectors.tableHead(selectors.tableId), tableColumns, columnID, selectors.tableHeadRow).then(position => {
-        if (position !== -1) {
-          columnContentHandler(columnID, dataGene, position);
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
     },
     /**
      * Validates the client-side sorting functionality of a column.
