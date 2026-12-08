@@ -41,6 +41,7 @@ const (
 	authAccessPolicy           = "sr_access_auth"
 	authViewAccessPolicy       = "sr_access_auth_views"
 	sharedAccessPolicy         = "sr_access_shared"
+	sharedViewAccessPolicy     = "sr_access_shared_views"
 	authRowFilterPolicy        = "sr_rowfilter_auth"
 	authLabPatientRowFilterPol = "sr_rowfilter_auth_lab_patient"
 	maskRedactPolicy           = "sr_mask_pii_redact"
@@ -104,11 +105,14 @@ func BootstrapMaskingPolicies(ctx context.Context, ranger RangerMaskingProvision
 	// Cross-tenant reference/annotation data (snv__consequence, genes, HPO/MONDO, external
 	// frequencies, staging_sequencing_experiment, …) lives in the shared base database, which
 	// per-tenant reads join (types.SharedDatabase). These are base tables, non-PII, and readable
-	// by every tenant user, so grant the marker role SELECT — a table policy is enough here, no
-	// view companion needed. snv__variant is *not* here — it is per-tenant, covered by the
-	// tenant DB grant in EnsureTenantRangerConfig.
+	// by every tenant user, so grant the marker role SELECT. snv__variant is *not* here — it is
+	// per-tenant, covered by the tenant DB grant in EnsureTenantRangerConfig.
 	if err := ranger.EnsureAccessPolicy(ctx, sharedAccessPolicy, []string{types.SharedDatabase}, []string{"*"}, roles); err != nil {
 		return fmt.Errorf("ranger: ensure access policy %q: %w", sharedAccessPolicy, err)
+	}
+	// A view of the base database is a `view` resource, which the table policy above does not reach.
+	if err := ranger.EnsureViewAccessPolicy(ctx, sharedViewAccessPolicy, []string{types.SharedDatabase}, []string{"*"}, roles); err != nil {
+		return fmt.Errorf("ranger: ensure view access policy %q: %w", sharedViewAccessPolicy, err)
 	}
 
 	dbs := []string{tenantDatabaseGlob}

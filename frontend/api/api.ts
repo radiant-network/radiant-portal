@@ -3110,6 +3110,12 @@ export interface ExpandedGermlineSNVOccurrence {
      * @type {number}
      * @memberof ExpandedGermlineSNVOccurrence
      */
+    'gnomad_af': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ExpandedGermlineSNVOccurrence
+     */
     'gnomad_loeuf'?: number;
     /**
      * 
@@ -3118,7 +3124,7 @@ export interface ExpandedGermlineSNVOccurrence {
      */
     'gnomad_pli'?: number;
     /**
-     * 
+     * Deprecated alias of gnomad_af, same value.
      * @type {number}
      * @memberof ExpandedGermlineSNVOccurrence
      */
@@ -3737,6 +3743,12 @@ export interface ExpandedSomaticSNVOccurrence {
      * @type {number}
      * @memberof ExpandedSomaticSNVOccurrence
      */
+    'gnomad_af'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ExpandedSomaticSNVOccurrence
+     */
     'gnomad_loeuf'?: number;
     /**
      * 
@@ -3745,7 +3757,7 @@ export interface ExpandedSomaticSNVOccurrence {
      */
     'gnomad_pli'?: number;
     /**
-     * 
+     * Deprecated alias of gnomad_af, same value.
      * @type {number}
      * @memberof ExpandedSomaticSNVOccurrence
      */
@@ -5090,6 +5102,12 @@ export interface GermlineSNVOccurrence {
     'germline_pn_wxs_not_affected'?: number;
     /**
      * 
+     * @type {number}
+     * @memberof GermlineSNVOccurrence
+     */
+    'gnomad_af': number;
+    /**
+     * Deprecated alias of gnomad_af, same value.
      * @type {number}
      * @memberof GermlineSNVOccurrence
      */
@@ -9470,6 +9488,12 @@ export interface SomaticSNVOccurrence {
      * @type {number}
      * @memberof SomaticSNVOccurrence
      */
+    'gnomad_af': number;
+    /**
+     * Deprecated alias of gnomad_af, same value.
+     * @type {number}
+     * @memberof SomaticSNVOccurrence
+     */
     'gnomad_v3_af': number;
     /**
      * 
@@ -10896,6 +10920,12 @@ export interface VariantOverview {
      * @type {number}
      * @memberof VariantOverview
      */
+    'gnomad_af': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof VariantOverview
+     */
     'gnomad_loeuf'?: number;
     /**
      * 
@@ -10904,7 +10934,7 @@ export interface VariantOverview {
      */
     'gnomad_pli'?: number;
     /**
-     * 
+     * Deprecated alias of gnomad_af, same value.
      * @type {number}
      * @memberof VariantOverview
      */

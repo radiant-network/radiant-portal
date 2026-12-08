@@ -1725,12 +1725,16 @@ components:
           type: integer
         germline_pn_wxs_not_affected:
           type: integer
+        gnomad_af:
+          type: number
         gnomad_loeuf:
           type: number
         gnomad_pli:
           type: number
         gnomad_v3_af:
+          description: Deprecated alias of gnomad_af, same value.
           type: number
+          x-deprecated: true
         hgvsg:
           type: string
         interpretation_classification_counts:
@@ -1859,6 +1863,7 @@ components:
       - exomiser_acmg_evidence
       - exomiser_gene_combined_score
       - genotype_quality
+      - gnomad_af
       - gnomad_v3_af
       - hgvsg
       - locus
@@ -1992,12 +1997,16 @@ components:
           type: integer
         germline_pn_wxs_not_affected:
           type: integer
+        gnomad_af:
+          type: number
         gnomad_loeuf:
           type: number
         gnomad_pli:
           type: number
         gnomad_v3_af:
+          description: Deprecated alias of gnomad_af, same value.
           type: number
+          x-deprecated: true
         hgvsg:
           type: string
         interpretation_classification_counts:
@@ -2633,8 +2642,12 @@ components:
           type: integer
         germline_pn_wxs_not_affected:
           type: integer
-        gnomad_v3_af:
+        gnomad_af:
           type: number
+        gnomad_v3_af:
+          description: Deprecated alias of gnomad_af, same value.
+          type: number
+          x-deprecated: true
         has_comphet:
           description: True when the variant has a compound heterozygous partner (slivar),
             false otherwise, absent when not computed
@@ -2754,6 +2767,7 @@ components:
       - exomiser_variant_score
       - genotype_quality
       - germline_pf_wgs
+      - gnomad_af
       - gnomad_v3_af
       - has_interpretation
       - has_note
@@ -4901,8 +4915,12 @@ components:
           type: integer
         germline_pn_wxs_not_affected:
           type: integer
-        gnomad_v3_af:
+        gnomad_af:
           type: number
+        gnomad_v3_af:
+          description: Deprecated alias of gnomad_af, same value.
+          type: number
+          x-deprecated: true
         has_interpretation:
           type: boolean
         has_note:
@@ -5015,6 +5033,7 @@ components:
       - end
       - germline_pc_wgs
       - germline_pf_wgs
+      - gnomad_af
       - gnomad_v3_af
       - has_interpretation
       - has_note
@@ -5635,12 +5654,16 @@ components:
           type: number
         germline_pn_wgs:
           type: integer
+        gnomad_af:
+          type: number
         gnomad_loeuf:
           type: number
         gnomad_pli:
           type: number
         gnomad_v3_af:
+          description: Deprecated alias of gnomad_af, same value.
           type: number
+          x-deprecated: true
         interpretation_classification_counts:
           additionalProperties:
             type: integer
@@ -5696,6 +5719,7 @@ components:
           $ref: '#/components/schemas/VepImpact'
       required:
       - germline_pf_wgs
+      - gnomad_af
       - gnomad_v3_af
       - is_canonical
       - is_mane_plus

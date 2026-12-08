@@ -16,9 +16,9 @@ import (
 var searchHitLocus1 = types.VariantSearchHit{LocusId: "1000", Hgvsg: "hgvsg1", Locus: "locus1", Rsnumber: "rs111111111", ClinvarId: "11111", Symbol: "BRAF", AaChange: "p.Arg19His"}
 var searchHitLocus2 = types.VariantSearchHit{LocusId: "2000", Hgvsg: "hgvsg2", Locus: "locus2", Rsnumber: "rs222222222", Symbol: "symbol1", AaChange: "p.Arg19His"}
 
-var allGermlineSNVFields = sliceutils.Map(types.GermlineSNVOccurrencesFields, func(value types.Field, index int, slice []types.Field) string {
+var allGermlineSNVFields = append(sliceutils.Map(types.GermlineSNVOccurrencesFields, func(value types.Field, index int, slice []types.Field) string {
 	return value.Name
-})
+}), types.GnomadV3AfAliasField.GetAlias())
 
 var defaultGermlineSNVFieldsForTest = []types.Field{
 	types.GermlineSNVLocusIdField,
@@ -48,6 +48,8 @@ func Test_Germline_SNV_GetOccurrences(t *testing.T) {
 			assert.Equal(t, "hgvsg1", occurrences[0].Hgvsg)
 			assert.Equal(t, float32(1.0), occurrences[0].AdRatio)
 			assert.Equal(t, "class1", occurrences[0].VariantClass)
+			assert.Equal(t, 0.001, occurrences[0].GnomadAf)
+			assert.Equal(t, occurrences[0].GnomadAf, occurrences[0].GnomadV3Af)
 			assert.True(t, occurrences[0].HasInterpretation)
 			assert.True(t, occurrences[0].HasNote)
 			assert.Equal(t, "T001", occurrences[0].TranscriptId)
@@ -779,6 +781,43 @@ func Test_Germline_SNV_GetStatisticsOccurrences_Integer(t *testing.T) {
 	})
 }
 
+func Test_Germline_SNV_GnomadAf_And_Deprecated_Key_Filter_And_Summarize_The_Same_Column(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "multiple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		for _, key := range []string{"gnomad_af", "gnomad_v3_af"} {
+			atLeast := &types.Sqon{Op: ">=", Content: &types.LeafContent{Field: key, Value: []interface{}{0.001}}}
+			above := &types.Sqon{Op: ">", Content: &types.LeafContent{Field: key, Value: []interface{}{0.001}}}
+
+			countQuery, err := types.NewOccurrenceCountQueryFromSqon(atLeast, types.GermlineSNVOccurrencesFields)
+			require.NoError(t, err, key)
+			count, err := repo.CountOccurrences(t.Context(), 1, 1, 5, countQuery)
+			require.NoError(t, err, key)
+			assert.EqualValues(t, 2, count.FilteredCount, key)
+
+			countQuery, err = types.NewOccurrenceCountQueryFromSqon(above, types.GermlineSNVOccurrencesFields)
+			require.NoError(t, err, key)
+			count, err = repo.CountOccurrences(t.Context(), 1, 1, 5, countQuery)
+			require.NoError(t, err, key)
+			assert.EqualValues(t, 0, count.FilteredCount, key)
+
+			statisticsQuery, err := types.NewStatisticsQueryFromSqon(key, nil, types.GermlineSNVOccurrencesFields)
+			require.NoError(t, err, key)
+			statistics, err := repo.GetStatisticsOccurrences(t.Context(), 1, 1, 5, statisticsQuery)
+			require.NoError(t, err, key)
+			assert.EqualValues(t, 0.001, statistics.Min, key)
+			assert.EqualValues(t, 0.001, statistics.Max, key)
+			assert.EqualValues(t, types.DecimalType, statistics.Type, key)
+
+			sorted := []types.SortBody{{Field: key, Order: "desc"}}
+			listQuery, err := types.NewOccurrenceListQueryFromSqon(GermlineSNVQueryConfigForTest, allGermlineSNVFields, nil, nil, sorted)
+			require.NoError(t, err, key)
+			occurrences, err := repo.GetOccurrences(t.Context(), 1, 1, 5, listQuery)
+			require.NoError(t, err, key)
+			assert.Len(t, occurrences, 2, key)
+		}
+	})
+}
+
 func Test_Germline_SNV_GetStatisticsOccurrences_Non_Numeric_Field(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "pagination"}, func(t *testing.T, env *testutils.Env) {
 		_, err := types.NewStatisticsQueryFromSqon("hgvsg", nil, types.GermlineSNVOccurrencesFields)
@@ -828,6 +867,8 @@ func Test_Germline_SNV_GetExpandedOccurrence(t *testing.T) {
 		assert.Equal(t, 3, *expandedOccurrence.SomaticHomToWxs)
 		assert.Equal(t, 0.25, *expandedOccurrence.SomaticAfToWxs)
 		assert.Equal(t, "UNCERTAIN_SIGNIFICANCE", expandedOccurrence.ExomiserAcmgClassification)
+		assert.Equal(t, 0.001, expandedOccurrence.GnomadAf)
+		assert.Equal(t, expandedOccurrence.GnomadAf, expandedOccurrence.GnomadV3Af)
 		assert.Equal(t, "T001", expandedOccurrence.TranscriptId)
 		assert.Equal(t, "BRAF", expandedOccurrence.Symbol)
 		assert.Equal(t, "ENSG00000157764", expandedOccurrence.EnsemblGeneId)

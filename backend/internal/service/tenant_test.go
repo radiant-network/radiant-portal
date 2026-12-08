@@ -79,8 +79,8 @@ func Test_CreateTenant_RunsAllStepsInPostgresStarrocksRangerOrder(t *testing.T) 
 		"EnsureTenant", "SeedDefaultRoles", // Phase A — Postgres
 		"EnsureAuthDatabase", "FederatableColumnsForViews", "EnsureClinicalViews", "EnsureGenePanelMV", // Phase B — StarRocks
 		// Phase C — Ranger: global masking bootstrap (marker role + auth grant/row-filter +
-		// shared-DB grant + 2 masks)...
-		"EnsureRole", "EnsureAccessPolicy", "EnsureViewAccessPolicy", "EnsureRowFilterPolicy", "EnsureRowFilterPolicy", "EnsureAccessPolicy", "EnsureMaskPolicy", "EnsureMaskPolicy",
+		// shared-DB table and view grants + 2 masks)...
+		"EnsureRole", "EnsureAccessPolicy", "EnsureViewAccessPolicy", "EnsureRowFilterPolicy", "EnsureRowFilterPolicy", "EnsureAccessPolicy", "EnsureViewAccessPolicy", "EnsureMaskPolicy", "EnsureMaskPolicy",
 		// ...then this tenant's role + table/view/MV access policies + nesting under the marker.
 		"EnsureRole", "EnsureAccessPolicy", "EnsureViewAccessPolicy", "EnsureMaterializedViewAccessPolicy", "AddRoleToRole",
 	}, d.calls)

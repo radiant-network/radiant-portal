@@ -35,9 +35,9 @@ func sortedQuery(t *testing.T, field string, order string) string {
 	require.NoError(t, err)
 
 	config := types.QueryConfig{
-		AllFields:     []types.Field{types.CmcSampleRatioField, types.GnomadV3AfField, types.FamilyRelationshipToProbandCodeField},
-		DefaultFields: []types.Field{types.GnomadV3AfField},
-		IdField:       types.GnomadV3AfField,
+		AllFields:     []types.Field{types.CmcSampleRatioField, types.GnomadAfField, types.GnomadV3AfAliasField, types.FamilyRelationshipToProbandCodeField},
+		DefaultFields: []types.Field{types.GnomadAfField},
+		IdField:       types.GnomadAfField,
 	}
 	query, err := types.NewListQueryFromCriteria(config, nil, nil, nil, []types.SortBody{{Field: field, Order: order}})
 	require.NoError(t, err)
@@ -60,10 +60,15 @@ func Test_AddSort_NullsLastField_Desc_AppendsNullsLast(t *testing.T) {
 
 func Test_AddSort_RegularField_KeepsDefaultNullOrdering(t *testing.T) {
 	t.Parallel()
-	sql := sortedQuery(t, "gnomad_v3_af", "asc")
-	assert.Contains(t, sql, "ORDER BY v.gnomad_v3_af asc")
+	sql := sortedQuery(t, "gnomad_af", "asc")
+	assert.Contains(t, sql, "ORDER BY v.gnomad_af asc")
 	assert.NotContains(t, sql, "NULLS")
 	assert.NotContains(t, sql, "DESC")
+}
+
+func Test_AddSort_DeprecatedGnomadKey_SortsTheGnomadAfColumn(t *testing.T) {
+	t.Parallel()
+	assert.Contains(t, sortedQuery(t, "gnomad_v3_af", "desc"), "ORDER BY v.gnomad_af desc")
 }
 
 func Test_AddSort_SortFirstValueField_Asc_PutsValueFirst(t *testing.T) {

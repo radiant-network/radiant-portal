@@ -54,7 +54,8 @@ Name | Type | Description | Notes
 **germline_pn_wxs** | **int** |  | [optional] 
 **germline_pn_wxs_affected** | **int** |  | [optional] 
 **germline_pn_wxs_not_affected** | **int** |  | [optional] 
-**gnomad_v3_af** | **float** |  | 
+**gnomad_af** | **float** |  | 
+**gnomad_v3_af** | **float** | Deprecated alias of gnomad_af, same value. | 
 **has_comphet** | **bool** | True when the variant has a compound heterozygous partner (slivar), false otherwise, absent when not computed | [optional] 
 **has_interpretation** | **bool** |  | 
 **has_note** | **bool** |  | 

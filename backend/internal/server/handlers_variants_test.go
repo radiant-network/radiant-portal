@@ -38,6 +38,7 @@ func (m *MockRepository) GetVariantOverview(context.Context, int) (*types.Varian
 		SpliceaiType:  []string{"AG"},
 		GnomadPli:     0.1,
 		GnomadLoeuf:   0.1,
+		GnomadAf:      0.01,
 		GnomadV3Af:    0.01,
 		Consequences:  []string{"splice acceptor"},
 		InterpretationClassificationCounts: map[string]int{
@@ -224,7 +225,7 @@ func (m *MockRepository) GetVariantExternalFrequencies(ctx context.Context, locu
 				Hom:    &hom,
 			},
 			{
-				Cohort: "gnomad_genomes_v3",
+				Cohort: "gnomad_joint",
 				Af:     &af,
 				Ac:     &ac,
 				An:     &an,
@@ -384,7 +385,7 @@ func Test_GetVariantOverviewHandler(t *testing.T) {
 		"fathmm_score":0.1,
 		"gnomad_loeuf":0.1,
 		"gnomad_pli":0.1,
-		"gnomad_v3_af":0.01,
+		"gnomad_af":0.01, "gnomad_v3_af":0.01,
 		"interpretation_classification_counts":{"benign":2, "pathogenic":1},
 		"is_canonical":false,
 		"is_mane_plus":false, 
@@ -420,7 +421,7 @@ func Test_GetVariantOverviewHandler_With_ExomiserACMGClassificationCounts(t *tes
 		"fathmm_score":0.1,
 		"gnomad_loeuf":0.1,
 		"gnomad_pli":0.1,
-		"gnomad_v3_af":0.01,
+		"gnomad_af":0.01, "gnomad_v3_af":0.01,
 		"interpretation_classification_counts":{"benign":2, "pathogenic":1},
 		"is_canonical":false,
 		"is_mane_plus":false,
@@ -706,7 +707,7 @@ func Test_GetGermlineVariantExternalFrequenciesHandler(t *testing.T) {
 	expected := `{
 		"external_frequencies":[
 			{"ac":1, "af":0.01, "an":100, "cohort":"topmed_bravo", "hom":0}, 
-			{"ac":1, "af":0.01, "an":100, "cohort":"gnomad_genomes_v3", "hom":0}, 
+			{"ac":1, "af":0.01, "an":100, "cohort":"gnomad_joint", "hom":0}, 
 			{"ac":1, "af":0.01, "an":100, "cohort":"1000_genomes"}
 		], 
 		"locus":"1-123-A-C"

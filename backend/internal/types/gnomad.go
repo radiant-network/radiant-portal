@@ -1,6 +1,6 @@
 package types
 
-var GnomadGenomesV3Table = Table{
-	Name:  "gnomad_genomes_v3",
+var GnomadJointTable = Table{
+	Name:  "gnomad_joint",
 	Alias: "gnomad",
 }

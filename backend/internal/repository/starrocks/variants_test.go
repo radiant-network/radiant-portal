@@ -32,6 +32,8 @@ func Test_GetVariantOverview(t *testing.T) {
 		assert.Equal(t, "locus1", variantOverview.Locus)
 		assert.Equal(t, float32(0.1), variantOverview.SiftScore)
 		assert.Equal(t, "T", variantOverview.SiftPred)
+		assert.Equal(t, 0.001, variantOverview.GnomadAf)
+		assert.Equal(t, variantOverview.GnomadAf, variantOverview.GnomadV3Af)
 		assert.Equal(t, 2, len(variantOverview.OmimConditions))
 		assert.False(t, variantOverview.IsManePlus)
 	})
@@ -445,7 +447,7 @@ func Test_GetVariantExternalFrequencies(t *testing.T) {
 		assert.Equal(t, 1000, *(topmed.An))
 		assert.Equal(t, 0, *(topmed.Hom))
 
-		assert.Equal(t, "gnomad_genomes_v3", gnomadV3.Cohort)
+		assert.Equal(t, "gnomad_joint", gnomadV3.Cohort)
 		assert.Equal(t, 0.01, *(gnomadV3.Af))
 		assert.Equal(t, 1, *(gnomadV3.Ac))
 		assert.Equal(t, 100, *(gnomadV3.An))
@@ -477,7 +479,7 @@ func Test_GetVariantExternalFrequencies_PartialFound(t *testing.T) {
 		assert.Nil(t, topmed.An)
 		assert.Nil(t, topmed.Hom)
 
-		assert.Equal(t, "gnomad_genomes_v3", gnomadV3.Cohort)
+		assert.Equal(t, "gnomad_joint", gnomadV3.Cohort)
 		assert.Equal(t, 0.03, *(gnomadV3.Af))
 		assert.Equal(t, 2, *(gnomadV3.Ac))
 		assert.Equal(t, 600, *(gnomadV3.An))
