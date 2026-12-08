@@ -98,9 +98,38 @@ export function getTransmissionModeList(t: TFunction): TransmissionModeValue[] {
   ];
 }
 
+const CNV_TRANSMISSION_MODES = [
+  'denovo',
+  'denovo_suspect',
+  'possible_denovo',
+  'inherited_maternal',
+  'inherited_paternal',
+  'possible_inherited_maternal',
+  'possible_inherited_paternal',
+  'recessive',
+  'recessive_lowconf',
+  'inheritance_unresolved',
+  'mendelian_inconsistent',
+  'unknown_cn',
+  'x_linked_denovo',
+];
+
+/**
+ * Transmission modes of the germline CNVs (slivar). Kept apart from the SNV list, which is also the
+ * option list of the SNV interpretation form.
+ */
+export function getCNVTransmissionModeList(t: TFunction): TransmissionModeValue[] {
+  return CNV_TRANSMISSION_MODES.map(value => ({
+    label: t(`common.facets.values.transmission_mode.${value}`),
+    value,
+    abbreviation: t(`common.facets.values.transmission_mode.${value}_abbrev`),
+    title: '',
+  }));
+}
+
 function TransmissionModeBadge({ value, ...props }: TransmissionModeBadgeProps) {
   const { t } = useI18n();
-  const list = getTransmissionModeList(t);
+  const list = [...getTransmissionModeList(t), ...getCNVTransmissionModeList(t)];
 
   const result = list.find(transmissionMode => transmissionMode.value === value);
 
