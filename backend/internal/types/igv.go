@@ -32,8 +32,7 @@ type IGVTrackEnriched struct {
 	Name                   string `json:"name"`
 }
 
-// IGVPublicTrack is a public reference file (ClinVar, DGV, ...) shared by every case, keyed in
-// IGVTracks.PublicTracks by a fixed file id.
+// IGVPublicTrack is a public reference file (ClinVar, DGV, ...) shared by every case, keyed by a fixed file id.
 type IGVPublicTrack struct {
 	URL              string `json:"url" validate:"required"`
 	URLExpireAt      int64  `json:"urlExpireAt" validate:"required"`
@@ -42,11 +41,10 @@ type IGVPublicTrack struct {
 }
 
 type IGVTracks struct {
-	Alignment      []IGVTrackEnriched        `json:"alignment,omitempty"`
-	CNV            []IGVTrackEnriched        `json:"cnv,omitempty"`
-	Seg            []IGVTrackEnriched        `json:"seg,omitempty"`
-	BAF            []IGVTrackEnriched        `json:"baf,omitempty"`
-	ROH            []IGVTrackEnriched        `json:"roh,omitempty"`
-	CaptureTargets []IGVTrackEnriched        `json:"capture_targets,omitempty"`
-	PublicTracks   map[string]IGVPublicTrack `json:"public_tracks" validate:"required"`
+	Alignment      []IGVTrackEnriched `json:"alignment,omitempty"`
+	CNV            []IGVTrackEnriched `json:"cnv,omitempty"`
+	Seg            []IGVTrackEnriched `json:"seg,omitempty"`
+	BAF            []IGVTrackEnriched `json:"baf,omitempty"`
+	ROH            []IGVTrackEnriched `json:"roh,omitempty"`
+	CaptureTargets []IGVTrackEnriched `json:"capture_targets,omitempty"`
 }

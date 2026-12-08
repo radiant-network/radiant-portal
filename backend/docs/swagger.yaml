@@ -2864,10 +2864,6 @@ components:
             $ref: '#/components/schemas/IGVTrackEnriched'
           type: array
           uniqueItems: false
-        public_tracks:
-          additionalProperties:
-            $ref: '#/components/schemas/IGVPublicTrack'
-          type: object
         roh:
           items:
             $ref: '#/components/schemas/IGVTrackEnriched'
@@ -2878,8 +2874,6 @@ components:
             $ref: '#/components/schemas/IGVTrackEnriched'
           type: array
           uniqueItems: false
-      required:
-      - public_tracks
       type: object
     InputDocumentBatch:
       properties:
@@ -7763,9 +7757,8 @@ paths:
       - hpo
   /{tenant}/igv/{case_id}:
     get:
-      description: |-
-        Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files,
-        and the public reference tracks, all presigned
+      description: 'Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and
+        capture targets files, presigned'
       operationId: getIGV
       parameters:
       - description: Tenant code
