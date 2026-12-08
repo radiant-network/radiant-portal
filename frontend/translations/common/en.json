@@ -136,14 +136,21 @@
       "affected": "affected",
       "carrier": "carrier",
       "deceased": "deceased",
+      "dizygotic": "dizygotic",
+      "ectopic": "ectopic pregnancy",
       "failed": "failed check",
       "female": "female",
       "male": "male",
       "members": "Family members",
+      "miscarriage": "miscarriage",
+      "monozygotic": "monozygotic",
       "not_affected": "not affected",
       "not_sequenced": "not sequenced",
+      "pregnancy": "pregnancy",
       "proband": "proband",
-      "unknown_sex": "unknown sex"
+      "termination": "termination of pregnancy",
+      "unknown_sex": "unknown sex",
+      "unknown_zygosity": "unknown zygosity"
     },
     "pubmed_form_field": {
       "remove_citation": "Remove citation"
@@ -1469,6 +1476,10 @@
         "moderate": "moderate",
         "low": "low"
       }
+    },
+    "pedigree": {
+      "gestational_age": "{{weeks}} SA on {{date}}",
+      "ectopic": "ECT"
     }
   },
   "onboarding": {
