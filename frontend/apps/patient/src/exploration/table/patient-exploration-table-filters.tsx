@@ -10,6 +10,7 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import { useI18n } from '@/components/hooks/i18n';
+import usePersistedAddedFilters from '@/components/hooks/use-persisted-added-filters';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
 import { patientsApi } from '@/utils/api';
@@ -31,6 +32,8 @@ const CRITERIAS = {
   got_radiation_ever: { key: 'got_radiation_ever', visible: false },
   diagnosis_type_cohort: { key: 'diagnosis_type_cohort', visible: false },
 };
+
+export const ADDED_FILTERS_STORAGE_KEY = 'patient-exploration-added-filters';
 
 const AGE_AT_INITIAL_DX_GROUP_ORDER = [
   'congenital',
@@ -58,7 +61,10 @@ export const FILTER_DEFAULTS: StringArrayRecord = {
 function FiltersGroupForm({ loading = true, setSearchCriteria }: FiltersGroupFormProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
-  const [changedFilterButtons, setChangedFilterButtons] = useState<string[]>([]);
+  const [changedFilterButtons, setChangedFilterButtons] = usePersistedAddedFilters(
+    ADDED_FILTERS_STORAGE_KEY,
+    CRITERIAS,
+  );
   const [openFilters, setOpenFilters] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = usePersistedFilters<StringArrayRecord>('patient-exploration-filters', {
     ...FILTER_DEFAULTS,

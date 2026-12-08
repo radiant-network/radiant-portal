@@ -213,25 +213,28 @@ function DataTableFilters({
   /*
    * Make filter in more button available in the filter list for the user
    */
-  const makeFiltersVisible = useCallback((selectedKeys: string[]) => {
-    const newChangedFilter = [
-      ...changedFilterButtons,
-      ...selectedKeys.filter(key => !changedFilterButtons.includes(key)),
-    ];
+  const makeFiltersVisible = useCallback(
+    (selectedKeys: string[]) => {
+      const newChangedFilter = [
+        ...changedFilterButtons,
+        ...selectedKeys.filter(key => !changedFilterButtons.includes(key)),
+      ];
 
-    // Update changed filter buttons to make them visible
-    setChangedFilterButtons(newChangedFilter);
+      // Update changed filter buttons to make them visible
+      setChangedFilterButtons(newChangedFilter);
 
-    const newOpenFilters = selectedKeys.reduce(
-      (acc, key) => {
-        acc[key] = true;
-        return acc;
-      },
-      {} as Record<string, boolean>,
-    );
+      const newOpenFilters = selectedKeys.reduce(
+        (acc, key) => {
+          acc[key] = true;
+          return acc;
+        },
+        {} as Record<string, boolean>,
+      );
 
-    setOpenFilters({ ...openFilters, ...newOpenFilters });
-  }, []);
+      setOpenFilters({ ...openFilters, ...newOpenFilters });
+    },
+    [changedFilterButtons, openFilters, setChangedFilterButtons, setOpenFilters],
+  );
 
   /*
    * Handle autocomplete item selection - only one search term allowed at a time
