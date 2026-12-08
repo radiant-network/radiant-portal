@@ -19,7 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
-from radiant_python.models.igv_public_track import IGVPublicTrack
 from radiant_python.models.igv_track_enriched import IGVTrackEnriched
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,10 +31,9 @@ class IGVTracks(BaseModel):
     baf: Optional[List[IGVTrackEnriched]] = None
     capture_targets: Optional[List[IGVTrackEnriched]] = None
     cnv: Optional[List[IGVTrackEnriched]] = None
-    public_tracks: Dict[str, IGVPublicTrack]
     roh: Optional[List[IGVTrackEnriched]] = None
     seg: Optional[List[IGVTrackEnriched]] = None
-    __properties: ClassVar[List[str]] = ["alignment", "baf", "capture_targets", "cnv", "public_tracks", "roh", "seg"]
+    __properties: ClassVar[List[str]] = ["alignment", "baf", "capture_targets", "cnv", "roh", "seg"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -104,13 +102,6 @@ class IGVTracks(BaseModel):
                 if _item_cnv:
                     _items.append(_item_cnv.to_dict())
             _dict['cnv'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each value in public_tracks (dict)
-        _field_dict = {}
-        if self.public_tracks:
-            for _key_public_tracks in self.public_tracks:
-                if self.public_tracks[_key_public_tracks]:
-                    _field_dict[_key_public_tracks] = self.public_tracks[_key_public_tracks].to_dict()
-            _dict['public_tracks'] = _field_dict
         # override the default output from pydantic by calling `to_dict()` of each item in roh (list)
         _items = []
         if self.roh:
@@ -141,12 +132,6 @@ class IGVTracks(BaseModel):
             "baf": [IGVTrackEnriched.from_dict(_item) for _item in obj["baf"]] if obj.get("baf") is not None else None,
             "capture_targets": [IGVTrackEnriched.from_dict(_item) for _item in obj["capture_targets"]] if obj.get("capture_targets") is not None else None,
             "cnv": [IGVTrackEnriched.from_dict(_item) for _item in obj["cnv"]] if obj.get("cnv") is not None else None,
-            "public_tracks": dict(
-                (_k, IGVPublicTrack.from_dict(_v))
-                for _k, _v in obj["public_tracks"].items()
-            )
-            if obj.get("public_tracks") is not None
-            else None,
             "roh": [IGVTrackEnriched.from_dict(_item) for _item in obj["roh"]] if obj.get("roh") is not None else None,
             "seg": [IGVTrackEnriched.from_dict(_item) for _item in obj["seg"]] if obj.get("seg") is not None else None
         })

@@ -27,7 +27,6 @@ const trioTracks: IGVTracks = {
   baf: [apiTrack(101, 'BAF: S123 proband'), apiTrack(102, 'BAF: S124 mother')],
   roh: [apiTrack(102, 'ROH: S124 mother')],
   capture_targets: [apiTrack(101, 'Capture targets')],
-  public_tracks: {},
 };
 
 describe('buildCaseTracks', () => {
@@ -53,7 +52,6 @@ describe('buildCaseTracks', () => {
     const tracks = buildCaseTracks({
       alignment: [apiTrack(7, 'Reads: S9 tumor'), apiTrack(3, 'Reads: S8 normal')],
       cnv: [apiTrack(3, 'CNVs: S8 normal')],
-      public_tracks: {},
     });
 
     expect(tracks.map(({ name }) => name)).toEqual(['Reads: S9 tumor', 'CNVs: S8 normal', 'Reads: S8 normal']);
