@@ -13,6 +13,7 @@ import DataTableFilters, {
 import getItemPriority, { PRIORITY_ORDER } from '@/components/base/data-table/filters/options/option-priority';
 import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import { useI18n } from '@/components/hooks/i18n';
+import usePersistedAddedFilters from '@/components/hooks/use-persisted-added-filters';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
 import { caseApi } from '@/utils/api';
@@ -58,6 +59,8 @@ export const FILTER_DEFAULTS = {
 
 const PRIORITY_PARAM = 'priority';
 
+export const ADDED_FILTERS_STORAGE_KEY = 'case-exploration-added-filters';
+
 const CASE_TYPE_ORDER = ['germline_family', 'germline', 'somatic'];
 
 const OPTION_TRANSLATION_PREFIXES = {
@@ -75,7 +78,10 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
   const { tenant } = useTenant();
   const [searchParams, setSearchParams] = useSearchParams();
   const sessionUser = useRouteLoaderData<{ sub: string }>(PROTECTED_LAYOUT_ROUTE_ID);
-  const [changedFilterButtons, setChangedFilterButtons] = useState<string[]>([]);
+  const [changedFilterButtons, setChangedFilterButtons] = usePersistedAddedFilters(
+    ADDED_FILTERS_STORAGE_KEY,
+    CRITERIAS,
+  );
   const [openFilters, setOpenFilters] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = usePersistedFilters<StringArrayRecord>('case-exploration-filters', {
     ...FILTER_DEFAULTS,

@@ -9,7 +9,20 @@ import { worker } from '@/components/tests/setup-browser';
 
 import { PROTECTED_LAYOUT_ROUTE_ID } from '../../components/case-assignment';
 
-import TableFilters from './case-exploration-table-filters';
+import TableFilters, { ADDED_FILTERS_STORAGE_KEY } from './case-exploration-table-filters';
+
+function renderFilters() {
+  return renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
+    routeId: PROTECTED_LAYOUT_ROUTE_ID,
+    loaderData: { sub: 'test-user' },
+  });
+}
+
+function getFilterKeys(container: HTMLElement) {
+  return Array.from(container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
+    button.getAttribute('data-cy')?.replace('filter-button-', ''),
+  );
+}
 
 describe('CaseExplorationTableFilters', () => {
   it('requests the autocomplete with the typed prefix', async () => {
@@ -77,5 +90,37 @@ describe('CaseExplorationTableFilters', () => {
       localStorage.removeItem('case-exploration-filters');
       await i18n.changeLanguage('en');
     }
+  });
+
+  it('keeps a filter added from More with no value after leaving the page', async () => {
+    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
+    const screen = await renderFilters();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Project' }));
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('project_code');
+
+    await screen.unmount();
+    const returned = await renderFilters();
+
+    await expect.poll(() => getFilterKeys(returned.container)).toContain('project_code');
+  });
+
+  it('does not bring back the cleared filters when adding another one', async () => {
+    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
+    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['project_code'] }));
+    const screen = await renderFilters();
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('project_code');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await expect.poll(() => getFilterKeys(screen.container)).not.toContain('project_code');
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Prescribing Institution' }));
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('ordering_organization_code');
+
+    await screen.unmount();
+    const returned = await renderFilters();
+
+    await expect.poll(() => getFilterKeys(returned.container)).toContain('ordering_organization_code');
+    expect(getFilterKeys(returned.container)).not.toContain('project_code');
   });
 });

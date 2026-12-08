@@ -66,6 +66,18 @@ describe('Patient exploration filters', () => {
     await expect.poll(() => getFilterKeys(screen.container)).toContain('got_radiation_ever');
   });
 
+  it('keeps a filter added from More with no value after leaving the page', async () => {
+    const { screen } = await renderFilters();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Radiation' }));
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('got_radiation_ever');
+
+    await screen.unmount();
+    const { screen: returned } = await renderFilters();
+
+    await expect.poll(() => getFilterKeys(returned.container)).toContain('got_radiation_ever');
+  });
+
   it('keeps a filter from More with a saved value after the default filters', async () => {
     localStorage.setItem('patient-exploration-filters', JSON.stringify({ chemotherapy_agents: ['Cisplatin'] }));
     const { screen } = await renderFilters();
