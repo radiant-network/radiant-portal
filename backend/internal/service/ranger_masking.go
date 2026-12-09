@@ -38,14 +38,14 @@ const (
 
 // Global masking policy names (static, independent of tenant count).
 const (
-	authAccessPolicy           = "sr_access_auth"
-	authViewAccessPolicy       = "sr_access_auth_views"
-	sharedAccessPolicy         = "sr_access_shared"
-	sharedViewAccessPolicy     = "sr_access_shared_views"
-	authRowFilterPolicy        = "sr_rowfilter_auth"
-	authLabPatientRowFilterPol = "sr_rowfilter_auth_lab_patient"
-	maskRedactPolicy           = "sr_mask_pii_redact"
-	maskDobPolicy              = "sr_mask_dob"
+	authAccessPolicy             = "sr_access_auth"
+	authViewAccessPolicy         = "sr_access_auth_views"
+	sharedAccessPolicy           = "sr_access_shared"
+	gnomadLegacyViewAccessPolicy = "sr_access_shared_gnomad_legacy_view"
+	authRowFilterPolicy          = "sr_rowfilter_auth"
+	authLabPatientRowFilterPol   = "sr_rowfilter_auth_lab_patient"
+	maskRedactPolicy             = "sr_mask_pii_redact"
+	maskDobPolicy                = "sr_mask_dob"
 )
 
 // current_user() returns '<user_id>'@'%'; drop the leading quote and take up to the next
@@ -110,9 +110,10 @@ func BootstrapMaskingPolicies(ctx context.Context, ranger RangerMaskingProvision
 	if err := ranger.EnsureAccessPolicy(ctx, sharedAccessPolicy, []string{types.SharedDatabase}, []string{"*"}, roles); err != nil {
 		return fmt.Errorf("ranger: ensure access policy %q: %w", sharedAccessPolicy, err)
 	}
-	// A view of the base database is a `view` resource, which the table policy above does not reach.
-	if err := ranger.EnsureViewAccessPolicy(ctx, sharedViewAccessPolicy, []string{types.SharedDatabase}, []string{"*"}, roles); err != nil {
-		return fmt.Errorf("ranger: ensure view access policy %q: %w", sharedViewAccessPolicy, err)
+	// A view is a `view` resource, which the table policy above does not reach. Never `*`: the other
+	// views of the base database read the clinical catalog of every tenant.
+	if err := ranger.EnsureViewAccessPolicy(ctx, gnomadLegacyViewAccessPolicy, []string{types.SharedDatabase}, []string{types.GnomadLegacyViewName}, roles); err != nil {
+		return fmt.Errorf("ranger: ensure view access policy %q: %w", gnomadLegacyViewAccessPolicy, err)
 	}
 
 	dbs := []string{tenantDatabaseGlob}

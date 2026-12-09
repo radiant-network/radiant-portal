@@ -142,19 +142,20 @@ func Test_BootstrapMaskingPolicies_GrantsSelectOnTheAuthViews(t *testing.T) {
 
 	require.NoError(t, BootstrapMaskingPolicies(context.Background(), m))
 
-	assert.Equal(t, []string{authViewAccessPolicy, sharedViewAccessPolicy}, m.viewNames,
+	assert.Equal(t, []string{authViewAccessPolicy, gnomadLegacyViewAccessPolicy}, m.viewNames,
 		"pii_grant/pii_lab_patient are views: the auth table policy does not reach them")
 	assert.Equal(t, []string{authGrantDatabase}, m.viewDBs[authViewAccessPolicy])
 }
 
-func Test_BootstrapMaskingPolicies_GrantsSelectOnEveryViewOfTheSharedDatabase(t *testing.T) {
+func Test_BootstrapMaskingPolicies_GrantsSelectOnlyOnTheGnomadLegacyViewOfTheSharedDatabase(t *testing.T) {
 	m := newMaskingRecorder()
 
 	require.NoError(t, BootstrapMaskingPolicies(context.Background(), m))
 
-	assert.Equal(t, []string{types.SharedDatabase}, m.viewDBs[sharedViewAccessPolicy])
-	assert.Equal(t, []string{"*"}, m.viewObjects[sharedViewAccessPolicy])
-	assert.Equal(t, []string{RangerMaskingRole}, m.viewRoles[sharedViewAccessPolicy], "same roles as sr_access_shared")
+	assert.Equal(t, []string{types.SharedDatabase}, m.viewDBs[gnomadLegacyViewAccessPolicy])
+	assert.Equal(t, []string{"gnomad_genomes_v3"}, m.viewObjects[gnomadLegacyViewAccessPolicy],
+		"never *: the other views of the shared database read the clinical catalog of every tenant")
+	assert.Equal(t, []string{RangerMaskingRole}, m.viewRoles[gnomadLegacyViewAccessPolicy], "same roles as sr_access_shared")
 }
 
 func Test_EnsureTenantRangerConfig_GrantsSelectOnTenantTablesAndViews(t *testing.T) {
