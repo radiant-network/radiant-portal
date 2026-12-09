@@ -13,9 +13,18 @@ import (
 	"gorm.io/gorm"
 )
 
-const aliceUserID = "25286548-fbef-4e93-b3c4-c659e6169396"
-
 var errRollback = errors.New("rollback")
+
+// scratchUser creates a user and deletes it after the test, so that a grant made by the test does not
+// show in the memberships of a shared fixture user that a parallel test reads.
+func scratchUser(t *testing.T, db *gorm.DB, userID string) {
+	t.Helper()
+	require.NoError(t, db.Exec("INSERT INTO users (user_id) VALUES (?)", userID).Error)
+	t.Cleanup(func() {
+		db.Exec("DELETE FROM user_role WHERE user_id = ?", userID)
+		db.Exec("DELETE FROM users WHERE user_id = ?", userID)
+	})
+}
 
 type auditEntry struct {
 	TableName  string
@@ -56,8 +65,10 @@ func tableOperations(entries []auditEntry) []string {
 func Test_AuthAuditLog_RecordsEachChangeWithItsTenantAndDefaultActor(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const tenant = "zz_audit_capture"
+		const userID = "a0d17000-0000-4000-8000-000000000002"
 		db := env.Postgres
 		start := lastAuditID(t, db)
+		scratchUser(t, db, userID)
 		scratchTenant(t, db, tenant)
 		t.Cleanup(func() { db.Exec("DELETE FROM organization WHERE tenant_code = ?", tenant) })
 
@@ -66,7 +77,7 @@ func Test_AuthAuditLog_RecordsEachChangeWithItsTenantAndDefaultActor(t *testing.
 		require.NoError(t, db.Exec("INSERT INTO role (tenant_code, code, name_en) VALUES (?, 'auditor', 'Auditor')", tenant).Error)
 		require.NoError(t, db.Exec("INSERT INTO role_action (tenant_code, role_code, action_code) VALUES (?, 'auditor', ?)", tenant, types.ActionSeeAuthAuditLog).Error)
 		require.NoError(t, db.Exec("UPDATE role SET name_en = 'Auditors' WHERE tenant_code = ? AND code = 'auditor'", tenant).Error)
-		require.NoError(t, db.Exec("INSERT INTO user_role (user_id, tenant_code, org_code, role_code) VALUES (?, ?, NULL, 'auditor')", aliceUserID, tenant).Error)
+		require.NoError(t, db.Exec("INSERT INTO user_role (user_id, tenant_code, org_code, role_code) VALUES (?, ?, NULL, 'auditor')", userID, tenant).Error)
 		require.NoError(t, db.Exec("DELETE FROM user_role WHERE tenant_code = ?", tenant).Error)
 
 		entries := auditEntries(t, db, start, "tenant_code = ?", tenant)
@@ -84,7 +95,7 @@ func Test_AuthAuditLog_RecordsEachChangeWithItsTenantAndDefaultActor(t *testing.
 		assert.Contains(t, *update.OldRow, `"name_en": "Auditor"`)
 		assert.Contains(t, *update.NewRow, `"name_en": "Auditors"`)
 		assert.Nil(t, entries[6].NewRow)
-		assert.Contains(t, *entries[6].OldRow, aliceUserID)
+		assert.Contains(t, *entries[6].OldRow, userID)
 	})
 }
 
@@ -112,12 +123,14 @@ func Test_AuthAuditLog_RecordsActorAndRequestIDOfTheTransaction(t *testing.T) {
 func Test_AuthAuditLog_RoleDeleteRecordsCascadedActionsAndGrants(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const tenant = "zz_audit_cascade"
+		const userID = "a0d17000-0000-4000-8000-000000000003"
 		db := env.Postgres
 		start := lastAuditID(t, db)
+		scratchUser(t, db, userID)
 		scratchTenant(t, db, tenant)
 		require.NoError(t, db.Exec("INSERT INTO role (tenant_code, code, name_en) VALUES (?, 'auditor', 'Auditor')", tenant).Error)
 		require.NoError(t, db.Exec("INSERT INTO role_action (tenant_code, role_code, action_code) VALUES (?, 'auditor', ?)", tenant, types.ActionSeeAuthAuditLog).Error)
-		require.NoError(t, db.Exec("INSERT INTO user_role (user_id, tenant_code, org_code, role_code) VALUES (?, ?, NULL, 'auditor')", aliceUserID, tenant).Error)
+		require.NoError(t, db.Exec("INSERT INTO user_role (user_id, tenant_code, org_code, role_code) VALUES (?, ?, NULL, 'auditor')", userID, tenant).Error)
 
 		require.NoError(t, db.Exec("DELETE FROM role WHERE tenant_code = ? AND code = 'auditor'", tenant).Error)
 
