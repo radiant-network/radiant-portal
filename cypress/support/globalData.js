@@ -380,7 +380,7 @@ const globalData = {
         field: 'cn',
         value: '4+',
         op: 'in',
-        count: 0,
+        count: 63,
       },
       Variant: [
         {
