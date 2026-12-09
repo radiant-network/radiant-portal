@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { getClass, getColumnName, getColumnPosition, getTableResultsCount, getTier, getUrlLink, shouldHaveTableResultsCount, hasVisibleText } from '../shared/Utils';
+import { getColumnName, getColumnPosition, getTableResultsCount, getUrlLink, shouldHaveTableResultsCount, hasVisibleText } from '../shared/Utils';
 
 const tableGermlineSNVColumns = [
   {
@@ -386,92 +386,10 @@ const tableSomaticSNVColumns = [
   },
 ];
 
-type ContentCtx = { position: number; dataVariant: any; columnID: string; tableCell: (dataVariant: any) => string };
-type ContentHandler = (ctx: ContentCtx) => void;
-
-const defaultContentHandler: ContentHandler = ({ position, dataVariant, columnID }) => {
-  cy.validateTableFirstRowContent(dataVariant[columnID], position);
-};
-
-const sharedContentHandlers: Record<string, ContentHandler> = {
-  interpretation: ({ position }) => cy.validateTableFirstRowClass(CommonSelectors.interpretationIcon, position),
-  dbsnp: ({ position, dataVariant }) => {
-    if (dataVariant.dbsnp !== '-') {
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position);
-    }
-  },
-  gene: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.gene, position);
-    cy.validateTableFirstRowClass(CommonSelectors.plusIcon, position);
-  },
-  type: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.type, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  consequence: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowClass(dataVariant.consequenceImpact, position);
-    cy.validateTableFirstRowContent(dataVariant.consequence, position);
-  },
-  mane: ({ position, dataVariant, tableCell }) => {
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneC)
-      .should(dataVariant.maneC ? 'exist' : 'not.exist');
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneM)
-      .should(dataVariant.maneM ? 'exist' : 'not.exist');
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneP)
-      .should(dataVariant.maneP ? 'exist' : 'not.exist');
-  },
-  gnomad: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.gnomad, position);
-    cy.validateTableFirstRowClass(CommonSelectors.gnomadRedIcon, position);
-  },
-  cmc: ({ position, dataVariant }) => {
-    if (dataVariant.cmc) {
-      cy.validateTableFirstRowContent(dataVariant.cmc.sample_mutated, position);
-      cy.validateTableFirstRowContent(dataVariant.cmc.sample_ratio, position);
-    } else {
-      cy.validateTableFirstRowContent(null, position);
-    }
-  },
-  tier: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(getTier(dataVariant.tier).display, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tag(getTier(dataVariant.tier).color), position);
-  },
-  actions: ({ position }) => {
-    cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position);
-    cy.validateTableFirstRowClass(CommonSelectors.actionButton, position);
-  },
-};
-
-const somaticContentHandlers: Record<string, ContentHandler> = {
-  ...sharedContentHandlers,
-  hotspot: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowClass(dataVariant.hotspot ? CommonSelectors.hotspotOnIcon : CommonSelectors.hotspotOffIcon, position);
-  },
-  omim: ({ position, dataVariant }) => {
-    dataVariant.omim.codes.forEach((code: string) => {
-      cy.validateTableFirstRowContent(code, position);
-    });
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  clinvar: ({ position, dataVariant }) => {
-    dataVariant.clinvar.forEach((value: string) => {
-      cy.validateTableFirstRowContent(getClass(value).abbrev, position);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(value).color), position);
-    });
-  },
-};
-
 type SNVTableConfig = {
   tableColumns: typeof tableGermlineSNVColumns;
   selectors: { tab: string; toggle?: string };
   newTabLinkColumns: string[];
-  contentHandlers: Record<string, ContentHandler>;
   linkResolver: (columnID: string, dataVariant: any) => string | undefined;
 };
 
@@ -609,7 +527,7 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
 type SNVTableActions = ReturnType<typeof generateSNVTableActions>;
 
 const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableActions) => {
-  const { tableColumns, contentHandlers, linkResolver } = config;
+  const { tableColumns, linkResolver } = config;
   return {
     /**
      * Checks that the drawer is displayed.
@@ -630,18 +548,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
      */
     shouldHaveCustomQuery() {
       cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.saveIcon}`).should('not.exist');
-    },
-    /**
-     * Validates the value of the first row for a given column.
-     * @param value The expected value (string or RegExp).
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.validateTableFirstRowContent(value, position);
-        })
-      );
     },
     /**
      * Validates the pill in the selected query.
@@ -775,64 +681,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       shouldHaveTableResultsCount(count, beEqual);
     },
     /**
-     * Validates the content of a specific column in the table for a given variant.
-     * @param columnID The ID of the column to validate.
-     * @param dataVariant The variant object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataVariant: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          const handler = contentHandlers[columnID] ?? defaultContentHandler;
-          handler({ position, dataVariant, columnID, tableCell: tableCellSelector });
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
-     * Validates the sorting functionality of a column with mocked request.
-     * @param columnID The ID of the column to sort.
-     * @param hasUniqueValues The data of the column to sort has unique values.
-     * @param isReverseSorting The first sort of the column is Ascending (compare to Descending by default).
-     */
-    shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-      actions.showAllColumns();
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            actions.sortColumn(columnID);
-            cy.get(CommonSelectors.tableRow())
-              .eq(0)
-              .find(CommonSelectors.tableCellData)
-              .eq(position)
-              .invoke('text')
-              .then(biggestValue => {
-                const biggest = biggestValue.trim();
-
-                actions.sortColumn(columnID);
-                cy.get(CommonSelectors.tableRow())
-                  .eq(0)
-                  .find(CommonSelectors.tableCellData)
-                  .eq(position)
-                  .invoke('text')
-                  .then(smallestValue => {
-                    const smallest = smallestValue.trim();
-                    if (hasUniqueValues) {
-                      if (biggest.localeCompare(smallest) !== 0) {
-                        throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                      }
-                    } else if (!isReverseSorting && biggest.localeCompare(smallest) <= 0) {
-                      throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                    } else if (isReverseSorting && biggest.localeCompare(smallest) >= 0) {
-                      throw new Error(`Error: "${biggest}" should be < "${smallest}"`);
-                    }
-                  });
-              });
-          }
-        })
-      );
-    },
-    /**
      * Validates that a specific column is unpinned.
      * @param columnID The ID of the column to check.
      */
@@ -850,7 +698,6 @@ const germlineConfig: SNVTableConfig = {
   tableColumns: tableGermlineSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]', toggle: '[data-cy="tabs-trigger-SNV"]' },
   newTabLinkColumns: ['freq', 'freq_wxs'],
-  contentHandlers: sharedContentHandlers,
   linkResolver: (columnID, dataVariant) => getUrlLink(columnID, dataVariant),
 };
 
@@ -858,7 +705,6 @@ const somaticConfig: SNVTableConfig = {
   tableColumns: tableSomaticSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]' },
   newTabLinkColumns: ['freq_to', 'freq_to_wxs', 'freq_tn', 'freq_tn_wxs', 'freq_g', 'freq_g_wxs'],
-  contentHandlers: somaticContentHandlers,
   linkResolver: (columnID, dataVariant) => {
     switch (columnID) {
       case 'freq_to':
