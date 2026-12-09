@@ -2579,6 +2579,9 @@
         "title_other": "{{count}} tracks could not be loaded"
       },
       "public_tracks": {
+        "toast": {
+          "error": "Public tracks could not be loaded"
+        },
         "menu": "Tracks",
         "clinvar": "ClinVar",
         "dgv": "DGV",

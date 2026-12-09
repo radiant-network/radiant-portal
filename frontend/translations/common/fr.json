@@ -2580,6 +2580,9 @@
         "title_other": "{{count}} pistes n'ont pas pu être chargées"
       },
       "public_tracks": {
+        "toast": {
+          "error": "Les pistes publiques n'ont pas pu être chargées"
+        },
         "menu": "Pistes",
         "clinvar": "ClinVar",
         "dgv": "DGV",
