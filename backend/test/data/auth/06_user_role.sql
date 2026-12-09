@@ -1,3 +1,5 @@
+SELECT set_config('app.actor', 'fixture', true);
+
 -- Grants covering each org_code shape, plus a user in two tenants. Orgs are the
 -- existing radiant orgs (CHOP, CHUSJ, ...); tenant_b has no orgs of its own.
 --   alice: specific-org geneticist (CHOP) + tenant-wide researcher (NULL)   [radiant]

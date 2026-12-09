@@ -1,3 +1,5 @@
+SELECT set_config('app.actor', 'fixture', true);
+
 -- Users keyed by user_id (the Keycloak `sub`, a uuid). Email/first_name/last_name are
 -- optional attributes; the email keeps each row recognizable.
 INSERT INTO users (user_id, email, first_name, last_name)
