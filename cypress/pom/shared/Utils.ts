@@ -188,21 +188,6 @@ export const getDateTime = () => {
 };
 
 /**
- * Gets the display label associated with an external reference link.
- * @param ref The external reference key (e.g., 'clinvar', 'gnomad', 'dbsnp').
- * @returns The display label.
- */
-export const getExternalRefDisplay = (ref: string) => {
-  const mapping: Record<string, string> = {
-    clinvar: 'ClinVar',
-    dbsnp: 'dbSNP',
-    gnomad: 'gnomAD',
-  };
-
-  return mapping[ref];
-};
-
-/**
  * Resolves a saved filter name to its UUID by reading the matching list item's
  * `data-cy` attribute in the manage-filters modal. The modal must be open.
  * @param name The saved filter name to look up.
