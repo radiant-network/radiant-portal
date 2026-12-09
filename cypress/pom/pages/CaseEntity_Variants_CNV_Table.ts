@@ -482,18 +482,6 @@ export const CaseEntity_Variants_CNV_Table = {
       shouldHaveTableResultsCount(count, beEqual);
     },
     /**
-     * Validates the value of the first row for a given column.
-     * @param value The expected value (string or RegExp).
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.validateTableFirstRowContent(value, position);
-        })
-      );
-    },
-    /**
      * Validates the pill in the selected query.
      * @param dataCNV The cnv object.
      * @param columnID The ID of the column to check.
@@ -610,49 +598,6 @@ export const CaseEntity_Variants_CNV_Table = {
       }).as('sortRequest');
       CaseEntity_Variants_CNV_Table.actions.sortColumn(columnID, false /*needIntercept*/);
       cy.wait('@sortRequest');
-    },
-    /**
-     * Validates the sorting functionality of a column with mocked request.
-     * @param columnID The ID of the column to sort.
-     * @param hasUniqueValues The data of the column to sort has unique values.
-     * @param isReverseSorting The first sort of the column is Ascending (compare to Descending by default).
-     */
-    shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-      CaseEntity_Variants_CNV_Table.actions.showAllColumns();
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            CaseEntity_Variants_CNV_Table.actions.sortColumn(columnID);
-            cy.get(CommonSelectors.tableRow())
-              .eq(0)
-              .find(CommonSelectors.tableCellData)
-              .eq(position)
-              .invoke('text')
-              .then(biggestValue => {
-                const biggest = biggestValue.trim();
-
-                CaseEntity_Variants_CNV_Table.actions.sortColumn(columnID);
-                cy.get(CommonSelectors.tableRow())
-                  .eq(0)
-                  .find(CommonSelectors.tableCellData)
-                  .eq(position)
-                  .invoke('text')
-                  .then(smallestValue => {
-                    const smallest = smallestValue.trim();
-                    if (hasUniqueValues) {
-                      if (biggest.localeCompare(smallest) !== 0) {
-                        throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                      }
-                    } else if (!isReverseSorting && biggest.localeCompare(smallest) <= 0) {
-                      throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                    } else if (isReverseSorting && biggest.localeCompare(smallest) >= 0) {
-                      throw new Error(`Error: "${biggest}" should be < "${smallest}"`);
-                    }
-                  });
-              });
-          }
-        })
-      );
     },
     /**
      * Validates that a specific column is unpinned.
