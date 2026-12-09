@@ -1,3 +1,5 @@
+SELECT set_config('app.actor', 'fixture', true);
+
 INSERT INTO organization (code, name, category_code, tenant_code, notification_emails)
 VALUES ('CHOP', 'Children Hospital of Philadelphia', 'healthcare_provider', 'radiant', NULL),
        ('UCSF', 'University of California San-Francisco', 'healthcare_provider', 'radiant', NULL),

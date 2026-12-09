@@ -1,3 +1,5 @@
+SELECT set_config('app.actor', 'fixture', true);
+
 -- Actions are seeded by migration 000009. Org-scoped actions go to the geneticist
 -- role, tenant-scoped actions to the researcher role, in each tenant.
 --
