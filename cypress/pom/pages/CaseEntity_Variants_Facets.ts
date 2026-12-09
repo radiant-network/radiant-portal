@@ -529,8 +529,8 @@ export const tableCNVFacets = [
         apiField: 'cn',
         position: 1,
         tooltip: null,
-        defaultOperator: '>',
-        hasDictionary: false,
+        defaultOperator: null,
+        hasDictionary: true,
       },
       {
         id: 'size',

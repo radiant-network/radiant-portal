@@ -17,8 +17,13 @@ describe('Case Entity - Variants - Germline - CNV - Facets - Request Validation'
     CaseEntity_Variants_Facets.cnv.validations.shouldRequestOnApply('Variant', 'variant_type');
   });
 
-  it('Numerical', () => {
+  it('MultiSelect - Copy Number', () => {
     setupTest();
     CaseEntity_Variants_Facets.cnv.validations.shouldRequestOnApply('Variant', 'copy_number');
+  });
+
+  it('Numerical', () => {
+    setupTest();
+    CaseEntity_Variants_Facets.cnv.validations.shouldRequestOnApply('Variant', 'size');
   });
 });
