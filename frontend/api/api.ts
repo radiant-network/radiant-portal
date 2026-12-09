@@ -5588,12 +5588,6 @@ export interface IGVTracks {
     'cnv'?: Array<IGVTrackEnriched>;
     /**
      * 
-     * @type {{ [key: string]: IGVPublicTrack; }}
-     * @memberof IGVTracks
-     */
-    'public_tracks': { [key: string]: IGVPublicTrack; };
-    /**
-     * 
      * @type {Array<IGVTrackEnriched>}
      * @memberof IGVTracks
      */
@@ -14385,7 +14379,7 @@ export class HpoApi extends BaseAPI {
 export const IgvApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, and the public reference tracks, all presigned
+         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, presigned
          * @summary Get IGV
          * @param {string} tenant Tenant code
          * @param {string} caseId Case ID
@@ -14475,7 +14469,7 @@ export const IgvApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = IgvApiAxiosParamCreator(configuration)
     return {
         /**
-         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, and the public reference tracks, all presigned
+         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, presigned
          * @summary Get IGV
          * @param {string} tenant Tenant code
          * @param {string} caseId Case ID
@@ -14512,7 +14506,7 @@ export const IgvApiFactory = function (configuration?: Configuration, basePath?:
     const localVarFp = IgvApiFp(configuration)
     return {
         /**
-         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, and the public reference tracks, all presigned
+         * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, presigned
          * @summary Get IGV
          * @param {string} tenant Tenant code
          * @param {string} caseId Case ID
@@ -14543,7 +14537,7 @@ export const IgvApiFactory = function (configuration?: Configuration, basePath?:
  */
 export class IgvApi extends BaseAPI {
     /**
-     * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, and the public reference tracks, all presigned
+     * Get IGV tracks for a case: its alignment, CNV, Seg, BAF, ROH and capture targets files, presigned
      * @summary Get IGV
      * @param {string} tenant Tenant code
      * @param {string} caseId Case ID

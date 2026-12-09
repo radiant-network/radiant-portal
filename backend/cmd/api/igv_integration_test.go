@@ -69,7 +69,7 @@ func Test_GetIGVByCaseIdHandler(t *testing.T) {
 		igvRepo := starrocks.NewIGVRepository(database.StarrocksDB{DB: env.Starrocks})
 		casesRepo := starrocks.NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
 		router := tenantRouter()
-		router.GET("/:tenant/igv/:case_id", server.GetIGVHandler(igvRepo, casesRepo, nil, ""))
+		router.GET("/:tenant/igv/:case_id", server.GetIGVHandler(igvRepo, casesRepo, nil))
 
 		url := func(key string) string {
 			return fmt.Sprintf("http://%s/cqdg-prod-file-workspace/%s", env.ObjectStore.Endpoint, key)
@@ -115,7 +115,6 @@ func Test_GetIGVByCaseIdHandler(t *testing.T) {
 			assertIGVTracks(t, []types.IGVTrackEnriched{
 				track(proband, "igv", "bed", "Capture targets", "dragen/NA12892/NA12892.HyperExomeV2_combined_targets.bed", ""),
 			}, actual.CaptureTargets)
-			assert.Empty(t, actual.PublicTracks)
 		})
 
 		t.Run("somatic (case 71)", func(t *testing.T) {
@@ -139,20 +138,6 @@ func Test_GetIGVByCaseIdHandler(t *testing.T) {
 			}, actual.CaptureTargets)
 		})
 
-		t.Run("public tracks", func(t *testing.T) {
-			publicRouter := tenantRouter()
-			publicRouter.GET("/:tenant/igv/:case_id", server.GetIGVHandler(igvRepo, casesRepo, nil, "s3://tracks/igv/"))
-
-			actual := getIGV(t, publicRouter, 70)
-
-			assert.Len(t, actual.PublicTracks, 11)
-			clinvar := actual.PublicTracks["clinvar"]
-			assert.True(t, strings.HasPrefix(clinvar.URL, fmt.Sprintf("http://%s/tracks/igv/clinvar.vcf.gz?", env.ObjectStore.Endpoint)), "got %s", clinvar.URL)
-			assert.True(t, strings.HasPrefix(clinvar.IndexURL, fmt.Sprintf("http://%s/tracks/igv/clinvar.vcf.gz.tbi?", env.ObjectStore.Endpoint)), "got %s", clinvar.IndexURL)
-			assert.NotZero(t, clinvar.URLExpireAt)
-			assert.NotZero(t, clinvar.IndexURLExpireAt)
-		})
-
 		t.Run("public tracks route", func(t *testing.T) {
 			publicRouter := tenantRouter()
 			publicRouter.GET("/:tenant/igv/public_tracks", server.GetIGVPublicTracksHandler(nil, "s3://tracks/igv/"))
@@ -167,6 +152,9 @@ func Test_GetIGVByCaseIdHandler(t *testing.T) {
 			assert.Len(t, actual, 11)
 			clinvar := actual["clinvar"]
 			assert.True(t, strings.HasPrefix(clinvar.URL, fmt.Sprintf("http://%s/tracks/igv/clinvar.vcf.gz?", env.ObjectStore.Endpoint)), "got %s", clinvar.URL)
+			assert.True(t, strings.HasPrefix(clinvar.IndexURL, fmt.Sprintf("http://%s/tracks/igv/clinvar.vcf.gz.tbi?", env.ObjectStore.Endpoint)), "got %s", clinvar.IndexURL)
+			assert.NotZero(t, clinvar.URLExpireAt)
+			assert.NotZero(t, clinvar.IndexURLExpireAt)
 		})
 	})
 }

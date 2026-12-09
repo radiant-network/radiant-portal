@@ -208,7 +208,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 
 	igvGroup := tenantRoutes.Group("/igv")
 	igvGroup.GET("/public_tracks", requireAction(types.ActionSearchCase), server.GetIGVPublicTracksHandler(s3Presigner, igvPublicTracksPrefix))
-	igvGroup.GET("/:case_id", requireActionAt(types.ActionDownloadFile, orgFromCase), server.GetIGVHandler(repoIGV, repoCases, s3Presigner, igvPublicTracksPrefix))
+	igvGroup.GET("/:case_id", requireActionAt(types.ActionDownloadFile, orgFromCase), server.GetIGVHandler(repoIGV, repoCases, s3Presigner))
 
 	interpretationsGroup := tenantRoutes.Group("/interpretations")
 	interpretationsGroup.GET("/pubmed/:citation_id", requireAction(types.ActionSearchCase), server.GetPubmedCitation(pubmedClient))
