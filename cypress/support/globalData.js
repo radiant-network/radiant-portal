@@ -376,6 +376,12 @@ const globalData = {
     },
     cnv: {
       task_id: 1175,
+      copyNumberBucket: {
+        field: 'cn',
+        value: '4+',
+        op: 'in',
+        count: 0,
+      },
       Variant: [
         {
           field: 'type',
