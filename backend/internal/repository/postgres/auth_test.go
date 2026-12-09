@@ -433,14 +433,14 @@ func purge(db *gorm.DB, userID string) {
 	db.Exec("DELETE FROM public.users WHERE user_id = ?", userID)
 }
 
-func Test_AuthRepository_UpsertUser_InsertsThenConvergesEmail(t *testing.T) {
+func Test_AuthRepository_UpsertUserWithGrants_InsertsThenConvergesEmail(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const userID = "sub-upsert"
 		defer purge(env.Postgres, userID)
 		repo := NewAuthRepository(database.PostgresDB{DB: env.Postgres})
 
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "first@provisioning.test", "First", "Last"))
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "second@provisioning.test", "First", "Last")) // re-run, new email
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "first@provisioning.test", "First", "Last", nil, ""))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "second@provisioning.test", "First", "Last", nil, "")) // re-run, new email
 
 		var email string
 		require.NoError(t, env.Postgres.Raw("SELECT email FROM public.users WHERE user_id = ?", userID).Scan(&email).Error)
@@ -448,15 +448,15 @@ func Test_AuthRepository_UpsertUser_InsertsThenConvergesEmail(t *testing.T) {
 	})
 }
 
-func Test_AuthRepository_UpsertUser_EmptyAttributesPreserveStoredValues(t *testing.T) {
+func Test_AuthRepository_UpsertUserWithGrants_EmptyAttributesPreserveStoredValues(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const userID = "sub-upsert-preserve"
 		defer purge(env.Postgres, userID)
 		repo := NewAuthRepository(database.PostgresDB{DB: env.Postgres})
 
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "keep@provisioning.test", "Keep", "Me"))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "keep@provisioning.test", "Keep", "Me", nil, ""))
 		// Provisioning by sub alone hands over no attributes.
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "", "", ""))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "", "", "", nil, ""))
 
 		var email, firstName, lastName string
 		require.NoError(t, env.Postgres.Raw(
@@ -468,16 +468,16 @@ func Test_AuthRepository_UpsertUser_EmptyAttributesPreserveStoredValues(t *testi
 	})
 }
 
-func Test_AuthRepository_GrantRole_GrantsActionAtOrg(t *testing.T) {
+func Test_AuthRepository_UpsertUserWithGrants_GrantsActionAtOrg(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const userID, role, tenant = "sub-grant", "cu_role_atorg", "zz_grant_at_org"
 		defer purge(env.Postgres, userID)
 		scratchTenant(t, env.Postgres, tenant)
 		seedRole(t, env.Postgres, tenant, role)
 		repo := NewAuthRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "grant@provisioning.test", "First", "Last"))
 
-		require.NoError(t, repo.GrantRole(t.Context(), userID, tenant, "ORG_X", role, "test-admin"))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "grant@provisioning.test", "First", "Last",
+			[]types.Grant{{TenantCode: tenant, OrgCode: "ORG_X", RoleCode: role}}, "test-admin"))
 
 		atOrg, err := repo.HasAction(t.Context(), userID, tenant, "ORG_X", "can_read_pii")
 		require.NoError(t, err)
@@ -495,17 +495,17 @@ func Test_AuthRepository_GrantRole_GrantsActionAtOrg(t *testing.T) {
 	})
 }
 
-func Test_AuthRepository_GrantRole_IsIdempotent(t *testing.T) {
+func Test_AuthRepository_UpsertUserWithGrants_IsIdempotent(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const userID, role, tenant = "sub-idem", "cu_role_idem", "zz_grant_idem"
 		defer purge(env.Postgres, userID)
 		scratchTenant(t, env.Postgres, tenant)
 		seedRole(t, env.Postgres, tenant, role)
 		repo := NewAuthRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "idem@provisioning.test", "First", "Last"))
+		grants := []types.Grant{{TenantCode: tenant, OrgCode: "ORG_X", RoleCode: role}}
 
-		require.NoError(t, repo.GrantRole(t.Context(), userID, tenant, "ORG_X", role, "createuser"))
-		require.NoError(t, repo.GrantRole(t.Context(), userID, tenant, "ORG_X", role, "createuser")) // re-run
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "idem@provisioning.test", "First", "Last", grants, "createuser"))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "idem@provisioning.test", "First", "Last", grants, "createuser")) // re-run
 
 		var count int64
 		require.NoError(t, env.Postgres.Raw(
@@ -515,17 +515,17 @@ func Test_AuthRepository_GrantRole_IsIdempotent(t *testing.T) {
 	})
 }
 
-func Test_AuthRepository_GrantRole_TenantWideStoresNullOrg(t *testing.T) {
+func Test_AuthRepository_UpsertUserWithGrants_TenantWideStoresNullOrg(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		const userID, role, tenant = "sub-tw", "cu_role_tw", "zz_grant_tenant_wide"
 		defer purge(env.Postgres, userID)
 		scratchTenant(t, env.Postgres, tenant)
 		seedRole(t, env.Postgres, tenant, role)
 		repo := NewAuthRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.UpsertUser(t.Context(), userID, "tw@provisioning.test", "First", "Last"))
 
 		// An empty orgCode (tenant-wide grant) must store NULL, not the empty string.
-		require.NoError(t, repo.GrantRole(t.Context(), userID, tenant, "", role, "createuser"))
+		require.NoError(t, repo.UpsertUserWithGrants(t.Context(), userID, "tw@provisioning.test", "First", "Last",
+			[]types.Grant{{TenantCode: tenant, RoleCode: role}}, "createuser"))
 
 		var nullOrgCount int64
 		require.NoError(t, env.Postgres.Raw(

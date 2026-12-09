@@ -8,6 +8,7 @@ import (
 	"github.com/radiant-network/radiant-api/internal/database"
 	"github.com/radiant-network/radiant-api/internal/types"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type RolesRepository struct {
@@ -82,7 +83,7 @@ func roleConflictField(err error) (string, bool) {
 // actions here is what makes can_manage_user impossible to confer through a custom role — and
 // tenant_admin, whose only distinguishing action is that one, un-duplicable as a consequence.
 func (r *RolesRepository) CreateRole(ctx context.Context, tenantCode string, req types.CreateRoleRequest) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		refused, err := ungrantableActions(tx, req.Actions)
 		if err != nil {
 			return err
@@ -110,15 +111,15 @@ func (r *RolesRepository) CreateRole(ctx context.Context, tenantCode string, req
 	})
 }
 
-// UpdateRole replaces a custom role's labels and its whole action set in one transaction, so a
-// role is never briefly readable with the new name and the old actions.
+// UpdateRole replaces a custom role's labels and its action set in one transaction, so a role is
+// never briefly readable with the new name and the old actions.
 //
 // Only custom roles are editable: a seeded role comes back as types.ErrRoleIsDefault and a role
 // the tenant does not define as types.ErrRoleNotFound, both before anything is written. The
 // grantable check is the same one creation applies — otherwise editing a role would be a way in
 // for can_manage_user, which is exactly what refusing it at creation prevents.
 func (r *RolesRepository) UpdateRole(ctx context.Context, tenantCode, roleCode string, req types.UpdateRoleRequest) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		if err := lockCustomRole(tx, tenantCode, roleCode); err != nil {
 			return err
 		}
@@ -144,12 +145,14 @@ func (r *RolesRepository) UpdateRole(ctx context.Context, tenantCode, roleCode s
 			return fmt.Errorf("error updating role %q in tenant %q: %w", roleCode, tenantCode, err)
 		}
 
+		// Only the difference is written, so an action the edit kept leaves no audit entry.
 		if err := tx.Exec(
-			`DELETE FROM role_action WHERE tenant_code = ? AND role_code = ?`,
-			tenantCode, roleCode).Error; err != nil {
-			return fmt.Errorf("error clearing actions of role %q in tenant %q: %w", roleCode, tenantCode, err)
+			`DELETE FROM role_action WHERE tenant_code = ? AND role_code = ? AND action_code NOT IN ?`,
+			tenantCode, roleCode, req.Actions).Error; err != nil {
+			return fmt.Errorf("error removing actions of role %q in tenant %q: %w", roleCode, tenantCode, err)
 		}
-		if err := tx.Table("role_action").Create(roleActionMappings(tenantCode, roleCode, req.Actions)).Error; err != nil {
+		if err := tx.Table("role_action").Clauses(clause.OnConflict{DoNothing: true}).
+			Create(roleActionMappings(tenantCode, roleCode, req.Actions)).Error; err != nil {
 			return fmt.Errorf("error mapping actions to role %q in tenant %q: %w", roleCode, tenantCode, err)
 		}
 		return nil
@@ -164,7 +167,7 @@ func (r *RolesRepository) UpdateRole(ctx context.Context, tenantCode, roleCode s
 // Only custom roles are deletable — a seeded role comes back as types.ErrRoleIsDefault and a role
 // the tenant does not define as types.ErrRoleNotFound, both before anything is written.
 func (r *RolesRepository) DeleteRole(ctx context.Context, tenantCode, roleCode string) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		if err := lockCustomRole(tx, tenantCode, roleCode); err != nil {
 			return err
 		}

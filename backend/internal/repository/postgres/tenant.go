@@ -109,11 +109,13 @@ func (r *TenantRepository) EnsureTenant(ctx context.Context, code, name string) 
 	if err := types.ValidateTenantCode(code); err != nil {
 		return err
 	}
-	err := r.db.WithContext(ctx).Exec(`
-		INSERT INTO public.tenant (code, name)
-		VALUES (?, ?)
-		ON CONFLICT (code) DO NOTHING`,
-		code, name).Error
+	err := auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
+		return tx.Exec(`
+			INSERT INTO public.tenant (code, name)
+			VALUES (?, ?)
+			ON CONFLICT (code) DO NOTHING`,
+			code, name).Error
+	})
 	if err != nil {
 		return fmt.Errorf("ensure tenant %q: %w", code, err)
 	}
@@ -124,7 +126,7 @@ func (r *TenantRepository) SeedDefaultRoles(ctx context.Context, tenantCode stri
 	if err := types.ValidateTenantCode(tenantCode); err != nil {
 		return err
 	}
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		for _, role := range DefaultRoles {
 			// is_default marks these as the locked catalog: a tenant's own custom roles are the
 			// only ones its administrators may edit or delete.

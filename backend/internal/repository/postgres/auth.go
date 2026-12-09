@@ -334,46 +334,34 @@ func appendUnique(values []string, value string) []string {
 	return append(values, value)
 }
 
-// UpsertUser inserts the user or, on user_id conflict, converges its email and
-// name. user_id (the Keycloak sub) is the identity key; email is an optional
-// attribute. This is the write side used at provisioning time, paired with the
-// read side above. Idempotent.
-//
-// An empty attribute preserves the stored value instead of blanking it, so
-// provisioning an existing user by sub alone (no email/names to hand) doesn't
-// erase attributes an earlier run or a login recorded.
-func (r *AuthRepository) UpsertUser(ctx context.Context, userID, email, firstName, lastName string) error {
-	err := r.db.WithContext(ctx).Exec(`
-		INSERT INTO public.users (user_id, email, first_name, last_name)
-		VALUES (?, ?, ?, ?)
-		ON CONFLICT (user_id) DO UPDATE
-		SET email = COALESCE(NULLIF(EXCLUDED.email, ''), users.email),
-		    first_name = COALESCE(NULLIF(EXCLUDED.first_name, ''), users.first_name),
-		    last_name = COALESCE(NULLIF(EXCLUDED.last_name, ''), users.last_name)`,
-		userID, email, firstName, lastName).Error
-	if err != nil {
-		return fmt.Errorf("upsert user %q: %w", userID, err)
-	}
-	return nil
-}
-
-// GrantRole grants a role to the user within a tenant. An empty orgCode is stored
-// as NULL (a tenant-wide grant); "*" and specific codes are stored verbatim. The
-// role must already exist (FK to public.role). grantedBy records audit attribution
-// for the grant (who performed it). Idempotent via ON CONFLICT DO NOTHING, which
-// catches either partial-unique index (NULL vs non-NULL org_code).
-func (r *AuthRepository) GrantRole(ctx context.Context, userID, tenantCode, orgCode, roleCode, grantedBy string) error {
-	var org any
-	if orgCode != "" {
-		org = orgCode
-	}
-	err := r.db.WithContext(ctx).Exec(`
-		INSERT INTO public.user_role (user_id, tenant_code, org_code, role_code, granted_by)
-		VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT DO NOTHING`,
-		userID, tenantCode, org, roleCode, grantedBy).Error
-	if err != nil {
-		return fmt.Errorf("grant %s/%s/%s to %q: %w", tenantCode, orgCode, roleCode, userID, err)
-	}
-	return nil
+// UpsertUserWithGrants writes the user and its grants in one transaction, so a failed grant
+// leaves neither behind. An empty attribute keeps the stored value: provisioning by sub alone
+// must not erase what an earlier run recorded.
+func (r *AuthRepository) UpsertUserWithGrants(ctx context.Context, userID, email, firstName, lastName string, grants []types.Grant, grantedBy string) error {
+	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
+		if err := tx.Exec(`
+			INSERT INTO public.users (user_id, email, first_name, last_name)
+			VALUES (?, ?, ?, ?)
+			ON CONFLICT (user_id) DO UPDATE
+			SET email = COALESCE(NULLIF(EXCLUDED.email, ''), users.email),
+			    first_name = COALESCE(NULLIF(EXCLUDED.first_name, ''), users.first_name),
+			    last_name = COALESCE(NULLIF(EXCLUDED.last_name, ''), users.last_name)`,
+			userID, email, firstName, lastName).Error; err != nil {
+			return fmt.Errorf("upsert user %q: %w", userID, err)
+		}
+		for _, g := range grants {
+			var org any
+			if g.OrgCode != "" {
+				org = g.OrgCode
+			}
+			if err := tx.Exec(`
+				INSERT INTO public.user_role (user_id, tenant_code, org_code, role_code, granted_by)
+				VALUES (?, ?, ?, ?, ?)
+				ON CONFLICT DO NOTHING`,
+				userID, g.TenantCode, org, g.RoleCode, grantedBy).Error; err != nil {
+				return fmt.Errorf("grant %s/%s/%s to %q: %w", g.TenantCode, g.OrgCode, g.RoleCode, userID, err)
+			}
+		}
+		return nil
+	})
 }
