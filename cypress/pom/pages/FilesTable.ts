@@ -358,30 +358,6 @@ export const FilesTable = {
       cy.wait('@sortRequest');
     },
     /**
-     * Validates the content of a specific column in the table for a given file.
-     * @param columnID The ID of the column to validate.
-     * @param dataFile The file object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataFile: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          switch (columnID) {
-            case 'format':
-            case 'type':
-            case 'relationship':
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-              break;
-            default:
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              break;
-          }
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
      * Validates the sorting functionality of a column with mocked data.
      * @param columnID The ID of the column to sort.
      */
