@@ -13,18 +13,24 @@ import { TEST_PORTAL_CONFIG } from './portal-config';
 
 export const TEST_TENANT = 'radiant';
 
-type RenderOptions = {
+export type RenderOptions = {
   config?: PortalConfig;
   /** Route id whose loader data the component reads with `useRouteLoaderData`. */
   routeId?: string;
   loaderData?: unknown;
+  /** Route path, for a component that reads route params (e.g. `/case/:caseId`). */
+  path?: string;
+  /** URL the router starts on, matching `path`. */
+  initialEntry?: string;
 };
 
 export function renderWithProviders(
   ui: ReactElement,
-  { config = TEST_PORTAL_CONFIG, routeId = 'root', loaderData = null }: RenderOptions = {},
+  { config = TEST_PORTAL_CONFIG, routeId = 'root', loaderData = null, path = '/', initialEntry }: RenderOptions = {},
 ) {
-  const router = createMemoryRouter([{ id: routeId, path: '/', loader: () => loaderData, element: ui }]);
+  const router = createMemoryRouter([{ id: routeId, path, loader: () => loaderData, element: ui }], {
+    initialEntries: [initialEntry ?? path],
+  });
 
   return render(
     <I18nextProvider i18n={i18n}>

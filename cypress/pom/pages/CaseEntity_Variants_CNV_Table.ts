@@ -612,31 +612,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.wait('@sortRequest');
     },
     /**
-     * Validates the content of a specific column in the table for a given cnv.
-     * @param columnID The ID of the column to validate.
-     * @param dataCNV The cnv object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataCNV: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          switch (columnID) {
-            case 'clingen':
-              cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position);
-              break;
-            case 'gnomad_sf':
-              cy.validateTableFirstRowContent(dataCNV[columnID], position);
-              cy.validateTableFirstRowClass(CommonSelectors.gnomadRedIcon, position);
-              break;
-            default:
-              cy.validateTableFirstRowContent(dataCNV[columnID], position);
-              break;
-          }
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
      * Validates the sorting functionality of a column with mocked request.
      * @param columnID The ID of the column to sort.
      * @param hasUniqueValues The data of the column to sort has unique values.

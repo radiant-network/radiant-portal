@@ -111,6 +111,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 - MSW paths start with `*/api/:tenant/…`: the test page is not served from `/`, so the relative paths of `stories/api/*` do not match.
 - `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider` with `TEST_PORTAL_CONFIG` (`components/tests/portal-config.ts`), `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
 - `components/tests/setup-browser.ts` starts MSW once and resets handlers and storage after each test.
+- **Table cells** (what a column shows for a row): `renderTableRows(columns, rows, ids)` and `cellOf(screen, id, rowIndex)` from `components/tests/table-row.tsx` render the real cells of the listed columns. Leave out the columns that call the API (row actions, interpretation). A cell that reads route params needs `{ path, initialEntry }`, e.g. `germline-cnv-occurrence-table-row.browser.test.tsx`.
 
 ## Commands (from `frontend/`)
 
