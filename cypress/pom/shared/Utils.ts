@@ -241,22 +241,6 @@ export const getPredictionDisplay = (prediction: string) => {
 };
 
 /**
- * Gets the color associated with a priority.
- * @param priority The priority (e.g., 'Routine', 'ASAP', etc.).
- * @returns The color string.
- */
-export const getPriorityColor = (priority: string) => {
-  const mapping: Record<string, string> = {
-    Routine: 'grey',
-    Urgent: 'blue',
-    ASAP: 'amber',
-    STAT: 'red',
-  };
-
-  return mapping[priority];
-};
-
-/**
  * Returns a settings checkbox by matching its label with a string or RegExp.
  * @param value Text or RegExp to match in the label.
  * @returns Cypress chainable for the matching checkbox(es).

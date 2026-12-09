@@ -112,6 +112,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 - `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider` with `TEST_PORTAL_CONFIG` (`components/tests/portal-config.ts`), `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
 - `components/tests/setup-browser.ts` starts MSW once and resets handlers and storage after each test.
 - **Table cells** (what a column shows for a row): `renderTableRows(columns, rows, ids)` and `cellOf(screen, id, rowIndex)` from `components/tests/table-row.tsx` render the real cells of the listed columns. Leave out the columns that call the API (row actions, interpretation). A cell that reads route params needs `{ path, initialEntry }`, e.g. `germline-cnv-occurrence-table-row.browser.test.tsx`.
+- **Table sort**: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW. A client-sorted table renders the real component and checks the row order of **each sortable column**, plus one sort on two columns, so that a column that loses its sort fails a test. `sortBy(tableSelector, label)` and `columnTexts(tableSelector)` from `components/tests/table-sort.ts` trigger the sort button (hidden until hover or focus: focus + Enter) and read the order. Numeric columns sort descending first, text and date columns ascending first. Example: `apps/case/src/entity/details/sequencing-informations-card.browser.test.tsx`.
 
 ## Commands (from `frontend/`)
 
