@@ -348,7 +348,7 @@ export const VariantZygosity: Story = {
           </div>
         </StorySection>
 
-        <StorySection title="Not sequenced" description="A member not sequenced shows no badge.">
+        <StorySection title="Not sequenced" description="A member not sequenced shows its badge too.">
           <div data-example="Not sequenced">
             <PedigreeDiagram
               father={{ ...father, sublabel: 'Not sequenced', isSequenced: false, zygosity: 'UNK' }}
@@ -375,11 +375,14 @@ export const VariantZygosity: Story = {
           </div>
         </StorySection>
 
-        <StorySection title="Multiple pregnancy">
+        <StorySection
+          title="Multiple pregnancy"
+          description="The mother has no badge: her labels stay under her symbol."
+        >
           <div data-example="Multiple pregnancy">
             <PedigreeDiagram
               father={{ ...father, zygosity: 'HET' }}
-              mother={{ ...mother, zygosity: 'WT' }}
+              mother={mother}
               offspring={[
                 { ...proband, sex: 'unknown', pregnancy: ONGOING, zygosity: 'HET' },
                 { ...sister, sex: 'unknown', pregnancy: ONGOING, zygosity: 'HET' },
@@ -399,7 +402,8 @@ export const VariantZygosity: Story = {
 
     await expect(badgesOf('Trio')).toEqual(['WT', 'WT', 'HET']);
     await expect(within(exampleOf(canvasElement, 'Trio')).getByText(/DM189234, zygosity HET/)).toBeInTheDocument();
-    await expect(badgesOf('Not sequenced')).toEqual(['HOM', 'HEM', 'HET', 'WT']);
+    await expect(badgesOf('Not sequenced')).toEqual(['UNK', 'HOM', 'HEM', 'HET', 'WT']);
+    await expect(badgesOf('Multiple pregnancy')).toEqual(['HET', 'HET', 'HET']);
 
     // The parents' badges push the children down by 26 px: the line stops at the square (15 px) below 158
     await expect(lastLineEndOf(exampleOf(canvasElement, 'Trio'))).toBe('143');

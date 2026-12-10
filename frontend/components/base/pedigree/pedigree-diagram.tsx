@@ -78,7 +78,7 @@ export type PedigreeMember = {
   status?: 'error';
   /** Shown after the sublabel, never for a member that is not sequenced */
   genotypeQuality?: number;
-  /** Zygosity of the variant (e.g. HET), shown as a badge under the symbol; never for a member that is not sequenced */
+  /** Zygosity of the variant (e.g. HET), shown as a badge under the symbol */
   zygosity?: string;
   /** Drawn as a pregnancy instead of a born person */
   pregnancy?: PedigreePregnancy;
@@ -188,15 +188,11 @@ function getGenotypeQuality(member: PedigreeMember) {
   return member.isSequenced === false ? undefined : member.genotypeQuality;
 }
 
-function getZygosity(member: PedigreeMember) {
-  return member.isSequenced === false ? undefined : member.zygosity;
-}
-
 /**
  * Space a row needs under its symbols when one of its members shows a badge.
  */
 function getRowBadgeSlot(row: (PedigreeMember | undefined)[]) {
-  return row.some(member => member && getZygosity(member)) ? BADGE_SLOT : 0;
+  return row.some(member => member?.zygosity) ? BADGE_SLOT : 0;
 }
 
 /**
@@ -260,7 +256,7 @@ function PedigreeSymbol({ member, note, x, y }: PedigreeSymbolProps) {
   const isError = member.status === 'error';
   const Icon = getIcon(member);
   const genotypeQuality = getGenotypeQuality(member);
-  const zygosity = getZygosity(member);
+  const { zygosity } = member;
   const labelY = y + LABEL_FIRST_LINE + (zygosity ? BADGE_SLOT : 0);
   const sublabelY = labelY + LABEL_LINE_HEIGHT;
 
@@ -361,12 +357,11 @@ function getMemberDescription(member: PedigreeMember, t: TFunction<string, undef
   const probandLabel = t('a11y.pedigree.proband');
   const labelNamesProband = member.label.toLowerCase().includes(probandLabel.toLowerCase());
   const genotypeQuality = getGenotypeQuality(member);
-  const variantZygosity = getZygosity(member);
 
   return [
     member.label,
     member.sublabel,
-    variantZygosity && t('a11y.pedigree.variant_zygosity', { zygosity: variantZygosity }),
+    member.zygosity && t('a11y.pedigree.variant_zygosity', { zygosity: member.zygosity }),
     genotypeQuality !== undefined &&
       `${t('common.genotype_quality.label')} ${Math.round(genotypeQuality)} (${getGenotypeQualityTooltip(genotypeQuality, t)})`,
     // "ECT" is read as its outcome below
