@@ -2581,6 +2581,7 @@
         "title_other": "{{count}} pistes n'ont pas pu être chargées"
       },
       "public_tracks": {
+        "failed": "Les pistes publiques n'ont pas pu être chargées. Veuillez réessayer plus tard.",
         "menu": "Pistes",
         "clinvar": "ClinVar",
         "dgv": "DGV",
