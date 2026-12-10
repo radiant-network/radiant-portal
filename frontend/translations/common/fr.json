@@ -150,7 +150,8 @@
       "proband": "cas index",
       "termination": "interruption de grossesse",
       "unknown_sex": "sexe inconnu",
-      "unknown_zygosity": "zygotie inconnue"
+      "unknown_zygosity": "zygotie inconnue",
+      "variant_zygosity": "zygosité {{zygosity}}"
     },
     "pubmed_form_field": {
       "remove_citation": "Retirer la citation"
