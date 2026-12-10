@@ -399,14 +399,6 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
   const { tableColumns, newTabLinkColumns } = config;
   return {
     /**
-     * Click the specific button to change table paging
-     * @param buttonName The button name to click (first | last | previous | next | select)
-     */
-    clickPaginationButton(buttonName: string) {
-      cy.waitWhileLoad(60 * 1000);
-      cy.get(CommonSelectors.paginationButton(buttonName)).should('be.enabled').clickAndWait({ force: true });
-    },
-    /**
      * Clicks the link in a specific table cell for a given variant and column.
      * @param dataVariant The variant object.
      * @param columnID The ID of the column.
@@ -489,26 +481,6 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
      */
     showColumn(columnID: string) {
       cy.showColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/list', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
     },
     /**
      * Unpins a specific column in the table.
@@ -608,69 +580,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
           }
         })
       );
-    },
-    /**
-     * Validates the sent requests to api on page change functionality.
-     * @param dataCase The case object.
-     * @param cohort On a somatic case, the sub-tab to open. Omit for germline, which has no cohort.
-     */
-    shouldRequestOnPageChange(dataCase: any, cohort?: 'TN' | 'TO') {
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest1');
-      cy.visitCaseVariantsPage(dataCase.case, dataCase.seq.seq_id, 'SNV', { cohort });
-      cy.wait('@listRequest1');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest2');
-      actions.clickPaginationButton('next');
-      cy.wait('@listRequest2');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(2);
-        req.continue();
-      }).as('listRequest3');
-      actions.clickPaginationButton('next');
-      cy.wait('@listRequest3');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest4');
-      actions.clickPaginationButton('previous');
-      cy.wait('@listRequest4');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest5');
-      actions.clickPaginationButton('first');
-      cy.wait('@listRequest5');
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      actions.showAllColumns();
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'asc' });
-      }).as('sortRequest');
-      actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
     },
     /**
      * Checks the total results count displayed in the table index result.
@@ -773,19 +682,6 @@ export const CaseEntity_Variants_SNV_Table = {
         shouldHaveActiveCohort(cohort: 'TN' | 'TO') {
           cy.get(selectors.tab).shouldBeActiveTab();
           cy.get(cohortToggle(cohort)).shouldBeDataState('active');
-        },
-        /**
-         * Validates that every list request sent on page load targets the task of the given cohort.
-         * @param dataCase The case object.
-         * @param cohort The cohort to open.
-         */
-        shouldRequestOnCohortTask(dataCase: any, cohort: 'TN' | 'TO') {
-          const taskId = dataCase[`task_${cohort.toLowerCase()}`].task_id;
-          cy.intercept('POST', '**/list', req => {
-            expect(req.url).to.include(`/${dataCase.case}/${dataCase.seq.seq_id}/${taskId}/list`);
-          }).as('cohortListRequest');
-          cy.visitCaseVariantsPage(dataCase.case, dataCase.seq.seq_id, 'SNV', { cohort });
-          cy.wait('@cohortListRequest');
         },
       },
     };

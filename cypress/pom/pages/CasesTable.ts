@@ -1,5 +1,4 @@
 /// <reference types="cypress"/>
-import { data } from 'pom/shared/Data';
 import { CommonSelectors } from '../shared/Selectors';
 import { hasVisibleText } from '../shared/Utils';
 import { getColumnName, getColumnPosition } from '../shared/Utils';
@@ -147,14 +146,6 @@ const tableColumns = [
 export const CasesTable = {
   actions: {
     /**
-     * Click the specific button to change table paging
-     * @param buttonName The button name to click (first | last | previous | next | select)
-     */
-    clickPaginationButton(buttonName: string) {
-      cy.waitWhileLoad(60 * 1000);
-      cy.get(CommonSelectors.paginationButton(buttonName)).should('be.enabled').clickAndWait({ force: true });
-    },
-    /**
      * Clicks the link in a specific table cell for a given case and column.
      * @param dataCase The case object.
      * @param columnID The ID of the column.
@@ -206,14 +197,6 @@ export const CasesTable = {
       cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.menuItem(object)}`).clickAndWait({ force: true });
     },
     /**
-     * Select a suggestion in the list.
-     * @param field The field of the suggestion to select.
-     * @param value The value of the suggestion to select.
-     */
-    selectSuggestion(field: string, value: string) {
-      cy.get(CommonSelectors.suggestionItem(field, value)).clickAndWait({ force: true });
-    },
-    /**
      * Shows all columns in the table.
      */
     showAllColumns() {
@@ -229,26 +212,6 @@ export const CasesTable = {
      */
     showColumn(columnID: string) {
       cy.showColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/list', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
     },
     /**
      * Types in the search input.
@@ -322,84 +285,6 @@ export const CasesTable = {
           }
         })
       );
-    },
-    /**
-     * Validates the sent requests to api on page change functionality.
-     * @param enoughData  Is there more than one page (default: true).
-     */
-    shouldRequestOnPageChange(enoughData: boolean = true) {
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('searchRequest1');
-      cy.visitCasesPage();
-      cy.wait('@searchRequest1');
-      cy.waitWhileLoad(60 * 1000);
-
-      if (enoughData) {
-        cy.intercept('POST', '**/search', req => {
-          expect(req.body.limit).to.deep.equal(30);
-          expect(req.body.page_index).to.deep.equal(1);
-          req.continue();
-        }).as('searchRequest2');
-        CasesTable.actions.clickPaginationButton('next');
-        cy.wait('@searchRequest2');
-        cy.waitWhileLoad(60 * 1000);
-
-        cy.intercept('POST', '**/search', req => {
-          expect(req.body.limit).to.deep.equal(30);
-          expect(req.body.page_index).to.deep.equal(0);
-          req.continue();
-        }).as('searchRequest3');
-        CasesTable.actions.clickPaginationButton('previous');
-        cy.wait('@searchRequest3');
-        cy.waitWhileLoad(60 * 1000);
-
-        cy.intercept('POST', '**/search', req => {
-          expect(req.body.limit).to.deep.equal(30);
-          expect(req.body.page_index).to.deep.equal(1);
-          req.continue();
-        }).as('searchRequest4');
-        CasesTable.actions.clickPaginationButton('next');
-        cy.wait('@searchRequest4');
-        cy.waitWhileLoad(60 * 1000);
-
-        cy.intercept('POST', '**/search', req => {
-          expect(req.body.limit).to.deep.equal(30);
-          expect(req.body.page_index).to.deep.equal(0);
-          req.continue();
-        }).as('searchRequest5');
-        CasesTable.actions.clickPaginationButton('first');
-        cy.wait('@searchRequest5');
-      }
-    },
-    /**
-     * Validates the sent request to api on search selecting functionality.
-     */
-    shouldRequestOnSearchSelect() {
-      const caseField = tableColumns.find(col => col.id === 'case')?.apiField || '';
-      const caseValue = data.case.case;
-      CasesTable.actions.typeSearch(caseValue);
-      cy.intercept('POST', '**/cases/search', req => {
-        expect(req.body.search_criteria).to.have.length(1);
-        expect(req.body.search_criteria).to.deep.include({ field: caseField, value: [caseValue] });
-      }).as('searchRequest');
-      CasesTable.actions.selectSuggestion(caseField, caseValue);
-      cy.wait('@searchRequest');
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      CasesTable.actions.showAllColumns();
-      cy.intercept('POST', '**/cases/search', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'desc' });
-      }).as('sortRequest');
-      CasesTable.actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
     },
     /**
      * Validates the content of the suggestion list from mock api response.

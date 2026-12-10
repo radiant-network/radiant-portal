@@ -86,7 +86,6 @@ Shared POM utilities in `pom/shared/`:
 | `cy.visitAndIntercept(url, method, routeAlias)` | Navigate and set up API intercept. `url` is an app path without the tenant prefix (e.g. `/case`); the `api_tenant` segment is prepended automatically |
 | `cy.clickAndWait(selector)` | Click then wait for load spinner to disappear |
 | `cy.waitWhileLoad(ms)` | Poll for `.animate-pulse` disappearance |
-| `cy.sortTableAndIntercept(column, routeAlias)` | Click column header + wait for API |
 | `cy.pinColumn()` / `cy.unpinColumn()` | Pin/unpin table columns |
 | `cy.resetColumns()` | Reset column visibility and order |
 | `cy.hideColumn()` / `cy.showColumn()` | Toggle column visibility |
@@ -131,12 +130,6 @@ describe('Feature', () => {
 
   it('should display column data', () => {
     cy.validateTableFirstRowContent(colIdx, expectedData);
-  });
-
-  it('should sort by column', () => {
-    cy.sortTableAndIntercept('column_id', 'routeAlias');
-    cy.wait('@routeAlias');
-    // assert order
   });
 });
 ```
