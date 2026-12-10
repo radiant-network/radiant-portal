@@ -132,7 +132,7 @@ const tableGermlineSNVColumns = [
   {
     id: 'gnomad',
     name: 'gnomAD',
-    apiField: 'gnomad_v3_af',
+    apiField: 'gnomad_af',
     isVisibleByDefault: true,
     position: 16,
   },
@@ -310,7 +310,7 @@ const tableSomaticSNVColumns = [
   {
     id: 'gnomad',
     name: 'gnomAD',
-    apiField: 'gnomad_v3_af',
+    apiField: 'gnomad_af',
     isVisibleByDefault: true,
     position: 15,
   },

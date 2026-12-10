@@ -255,13 +255,11 @@ function getGermlineSNVOccurrenceColumns({
       minSize: 40,
     }),
     // gnomAD
-    columnHelper.accessor(row => row.gnomad_v3_af, {
-      id: 'gnomad_v3_af',
+    columnHelper.accessor(row => row.gnomad_af, {
+      id: 'gnomad_af',
       cell: info => <GnomadCell value={info.getValue()} />,
       header: () => (
-        <TooltipHeader tooltip={t('variant.headers.gnomad_v3_af_tooltip')}>
-          {t('variant.headers.gnomad_v3_af')}
-        </TooltipHeader>
+        <TooltipHeader tooltip={t('variant.headers.gnomad_af_tooltip')}>{t('variant.headers.gnomad_af')}</TooltipHeader>
       ),
       size: 124,
       minSize: 40,
@@ -450,9 +448,9 @@ const defaultGermlineSNVSettings = createColumnSettings([
     additionalFields: ['exomiser_acmg_classification'],
   },
   {
-    id: 'gnomad_v3_af',
+    id: 'gnomad_af',
     visible: true,
-    label: 'variant.headers.gnomad_v3_af',
+    label: 'variant.headers.gnomad_af',
   },
   {
     id: 'germline_pf_wgs',
