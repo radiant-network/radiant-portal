@@ -97,7 +97,7 @@ func main() {
 		target = *sub
 	}
 
-	ctx := context.Background()
+	ctx := types.ContextWithActor(context.Background(), "cmd:create-user")
 	provisioned, err := service.ProvisionUser(ctx, deps, in, grantedBy)
 	if err != nil {
 		log.Fatalf("create-user: provision %q: %v", target, err)

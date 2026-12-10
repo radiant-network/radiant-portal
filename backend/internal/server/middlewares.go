@@ -168,7 +168,8 @@ func RequireTenantAccess(auth utils.Auth, repo tenantAccessChecker) gin.HandlerF
 		}
 
 		c.Set(TenantContextKey, tenant)
-		c.Request = c.Request.WithContext(types.ContextWithTenant(c.Request.Context(), tenant))
+		ctx := types.ContextWithTenant(c.Request.Context(), tenant)
+		c.Request = c.Request.WithContext(types.ContextWithActor(ctx, "user:"+*userID))
 		c.Next()
 	}
 }

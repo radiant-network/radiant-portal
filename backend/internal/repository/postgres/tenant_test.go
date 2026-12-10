@@ -52,7 +52,9 @@ func Test_TenantRepository_SeedDefaultRoles_SeedsCatalogIdempotently(t *testing.
 		require.NoError(t, repo.EnsureTenant(t.Context(), code, "Seed Roles"))
 
 		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code))
+		start := lastAuditID(t, env.Postgres)
 		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code)) // idempotent — no duplicate rows
+		assert.Empty(t, auditEntries(t, env.Postgres, start, "tenant_code = ?", code), "a re-run with nothing to add writes no audit entry")
 
 		var wantActions int64
 		for _, r := range DefaultRoles {

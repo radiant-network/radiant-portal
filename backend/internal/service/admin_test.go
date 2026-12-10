@@ -74,19 +74,14 @@ type mockAuthStore struct {
 	err    error
 }
 
-func (m *mockAuthStore) UpsertUser(_ context.Context, userID, email, _, _ string) error {
+func (m *mockAuthStore) UpsertUserWithGrants(_ context.Context, userID, email, _, _ string, grants []types.Grant, grantedBy string) error {
 	if m.err != nil {
 		return m.err
 	}
 	m.users = append(m.users, [2]string{userID, email})
-	return nil
-}
-
-func (m *mockAuthStore) GrantRole(_ context.Context, _, tenantCode, orgCode, roleCode, grantedBy string) error {
-	if m.err != nil {
-		return m.err
+	for _, g := range grants {
+		m.grants = append(m.grants, [4]string{g.TenantCode, g.OrgCode, g.RoleCode, grantedBy})
 	}
-	m.grants = append(m.grants, [4]string{tenantCode, orgCode, roleCode, grantedBy})
 	return nil
 }
 
