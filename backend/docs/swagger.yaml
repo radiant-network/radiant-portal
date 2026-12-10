@@ -1,5 +1,132 @@
 components:
   schemas:
+    AccessLogActor:
+      description: Who made an operation. `value` is the raw actor, as the `actor`
+        criterion takes it. `kind` is `user` (an API caller, with `person`), `cmd`
+        (a toolbox command), `db` (a direct database change) or `migration`.
+      properties:
+        kind:
+          type: string
+        person:
+          $ref: '#/components/schemas/AccessLogPerson'
+        value:
+          type: string
+      required:
+      - kind
+      - value
+      type: object
+    AccessLogChange:
+      description: One changed row of an operation. An update lists only the fields
+        whose value changed.
+      properties:
+        action_code:
+          type: string
+        change_type:
+          $ref: '#/components/schemas/AccessLogChangeType'
+        fields:
+          items:
+            $ref: '#/components/schemas/AccessLogField'
+          type: array
+          uniqueItems: false
+        member:
+          $ref: '#/components/schemas/AccessLogPerson'
+        operation:
+          enum:
+          - insert
+          - update
+          - delete
+          - snapshot
+          type: string
+        org_code:
+          type: string
+        role_code:
+          type: string
+        table_name:
+          enum:
+          - organization
+          - role
+          - role_action
+          - user_role
+          type: string
+      required:
+      - change_type
+      - fields
+      - operation
+      - table_name
+      type: object
+    AccessLogChangeType:
+      enum:
+      - members
+      - role_grants
+      - role_definitions
+      - organizations
+      type: string
+      x-enum-varnames:
+      - AccessLogChangeMembers
+      - AccessLogChangeRoleGrants
+      - AccessLogChangeRoleDefinitions
+      - AccessLogChangeOrganizations
+    AccessLogField:
+      description: 'A field of a change: both values for an update, the new value
+        for an insert or a snapshot, the old value for a delete.'
+      properties:
+        name:
+          type: string
+        new_value: {}
+        old_value: {}
+      required:
+      - name
+      type: object
+    AccessLogOperation:
+      description: The changes written in one transaction, such as one API request
+        or one command run. With a criterion, it holds only the matching changes.
+      properties:
+        actor:
+          $ref: '#/components/schemas/AccessLogActor'
+        changed_at:
+          type: string
+        changes:
+          items:
+            $ref: '#/components/schemas/AccessLogChange'
+          type: array
+          uniqueItems: false
+        request_id:
+          type: string
+        transaction_id:
+          type: integer
+      required:
+      - actor
+      - changed_at
+      - changes
+      - transaction_id
+      type: object
+    AccessLogPerson:
+      description: A person named in the access log.
+      properties:
+        email:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        user_id:
+          type: string
+      required:
+      - user_id
+      type: object
+    AccessLogSearchResponse:
+      properties:
+        count:
+          type: integer
+        list:
+          items:
+            $ref: '#/components/schemas/AccessLogOperation'
+          type: array
+          uniqueItems: false
+      required:
+      - count
+      - list
+      type: object
     ActionResponse:
       description: Action from the authorization catalog.
       properties:
@@ -5874,6 +6001,111 @@ info:
   version: "1.0"
 openapi: 3.1.0
 paths:
+  /{tenant}/access_logs:
+    get:
+      description: |-
+        Returns the access changes of the tenant in the path (members, role grants, role
+        definitions, organizations), grouped into operations: the changes written in one
+        transaction, such as one request or one command run. Operations come from the most
+        recent to the oldest. With a criterion, an operation holds only its matching changes.
+        Requires the `can_see_auth_audit_log` action. `count` is the number of matching
+        operations, before pagination.
+      operationId: listAccessLogs
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Member's user id; keeps the grants of that member
+        in: query
+        name: user_id
+        schema:
+          type: string
+      - description: Role code; keeps the role, its actions and its grants
+        in: query
+        name: role
+        schema:
+          type: string
+      - description: Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)
+        in: query
+        name: actor
+        schema:
+          type: string
+      - description: Comma-separated types of change among members, role_grants, role_definitions
+          and organizations; keeps any of them
+        in: query
+        name: change_types
+        schema:
+          type: string
+      - description: RFC 3339 time; keeps the changes made at or after it
+        in: query
+        name: from
+        schema:
+          type: string
+      - description: RFC 3339 time; keeps the changes made before it
+        in: query
+        name: to
+        schema:
+          type: string
+      - description: Page size (default 25, capped at 200)
+        in: query
+        name: limit
+        schema:
+          type: integer
+      - description: Number of operations to skip
+        in: query
+        name: offset
+        schema:
+          type: integer
+      - description: Page to return, as an alternative to offset
+        in: query
+        name: page_index
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessLogSearchResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Search the tenant's access log
+      tags:
+      - access_logs
   /{tenant}/batches/{batchId}:
     get:
       description: Retrieve a batch by ID

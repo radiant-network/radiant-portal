@@ -75,15 +75,25 @@ configuration = radiant_python.Configuration(
 # Enter a context with an instance of the API client
 with radiant_python.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = radiant_python.ActionsApi(api_client)
+    api_instance = radiant_python.AccessLogsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    user_id = 'user_id_example' # str | Member's user id; keeps the grants of that member (optional)
+    role = 'role_example' # str | Role code; keeps the role, its actions and its grants (optional)
+    actor = 'actor_example' # str | Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`) (optional)
+    change_types = 'change_types_example' # str | Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them (optional)
+    var_from = 'var_from_example' # str | RFC 3339 time; keeps the changes made at or after it (optional)
+    to = 'to_example' # str | RFC 3339 time; keeps the changes made before it (optional)
+    limit = 56 # int | Page size (default 25, capped at 200) (optional)
+    offset = 56 # int | Number of operations to skip (optional)
+    page_index = 56 # int | Page to return, as an alternative to offset (optional)
 
     try:
-        # List the authorization action catalog
-        api_response = api_instance.list_actions()
-        print("The response of ActionsApi->list_actions:\n")
+        # Search the tenant's access log
+        api_response = api_instance.list_access_logs(tenant, user_id=user_id, role=role, actor=actor, change_types=change_types, var_from=var_from, to=to, limit=limit, offset=offset, page_index=page_index)
+        print("The response of AccessLogsApi->list_access_logs:\n")
         pprint(api_response)
     except ApiException as e:
-        print("Exception when calling ActionsApi->list_actions: %s\n" % e)
+        print("Exception when calling AccessLogsApi->list_access_logs: %s\n" % e)
 
 ```
 
@@ -93,6 +103,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccessLogsApi* | [**list_access_logs**](docs/AccessLogsApi.md#list_access_logs) | **GET** /{tenant}/access_logs | Search the tenant&#39;s access log
 *ActionsApi* | [**list_actions**](docs/ActionsApi.md#list_actions) | **GET** /actions | List the authorization action catalog
 *AuthApi* | [**get_me**](docs/AuthApi.md#get_me) | **GET** /auth/me | Get the caller&#39;s effective authorization
 *BatchesApi* | [**get_batch**](docs/BatchesApi.md#get_batch) | **GET** /{tenant}/batches/{batchId} | Retrieve a batch by ID
@@ -225,6 +236,13 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccessLogActor](docs/AccessLogActor.md)
+ - [AccessLogChange](docs/AccessLogChange.md)
+ - [AccessLogChangeType](docs/AccessLogChangeType.md)
+ - [AccessLogField](docs/AccessLogField.md)
+ - [AccessLogOperation](docs/AccessLogOperation.md)
+ - [AccessLogPerson](docs/AccessLogPerson.md)
+ - [AccessLogSearchResponse](docs/AccessLogSearchResponse.md)
  - [ActionResponse](docs/ActionResponse.md)
  - [Aggregation](docs/Aggregation.md)
  - [AggregationBodyWithSqon](docs/AggregationBodyWithSqon.md)
