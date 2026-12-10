@@ -23,6 +23,7 @@ const COLUMNS = [
 const GENE = {
   gene_id: 'ENSG00000228315',
   symbol: 'GUSBP11',
+  refseq_transcript_id: 'NR_027413.1',
   cytoband: ['q11.23'],
   gene_length: 57420,
   nb_overlap_bases: 7960,
@@ -52,6 +53,7 @@ afterEach(async () => {
 
 describe('Germline CNV overlapping gene table row', () => {
   it.each([
+    ['refseq_transcript_id', 'NR_027413.1'],
     ['cytoband', 'q11.23'],
     ['gene_length', '57.4 kb'],
     ['nb_overlap_bases', '8.0 kb'],

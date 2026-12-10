@@ -287,24 +287,6 @@ export const CasesTable = {
       );
     },
     /**
-     * Validates the content of the suggestion list from mock api response.
-     */
-    shouldShowSuggestionListFromMock() {
-      cy.fixture('ResponseBody/AutocompleteCase.json').then(mockResponseBody => {
-        cy.intercept('GET', `**/cases/autocomplete?prefix=1**`, req => {
-          req.alias = 'autocompleteResponse';
-          req.reply(mockResponseBody);
-        });
-
-        CasesTable.actions.typeSearch('1', false /*needIntercept*/);
-        cy.wait('@autocompleteResponse');
-
-        mockResponseBody.forEach((item: any) => {
-          cy.get(CommonSelectors.suggestionItem(item.type, item.value)).should('exist');
-        });
-      });
-    },
-    /**
      * Validates that a specific column is unpinned.
      * @param columnID The ID of the column to check.
      */
