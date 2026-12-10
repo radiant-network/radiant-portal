@@ -1,5 +1,13 @@
 .gitignore
 README.md
+docs/AccessLogActor.md
+docs/AccessLogChange.md
+docs/AccessLogChangeType.md
+docs/AccessLogField.md
+docs/AccessLogOperation.md
+docs/AccessLogPerson.md
+docs/AccessLogSearchResponse.md
+docs/AccessLogsApi.md
 docs/ActionResponse.md
 docs/ActionsApi.md
 docs/Aggregation.md
@@ -221,6 +229,7 @@ docs/VariantUninterpretedCasesSearchResponse.md
 docs/VepImpact.md
 radiant_python/__init__.py
 radiant_python/api/__init__.py
+radiant_python/api/access_logs_api.py
 radiant_python/api/actions_api.py
 radiant_python/api/auth_api.py
 radiant_python/api/batches_api.py
@@ -253,6 +262,13 @@ radiant_python/api_response.py
 radiant_python/configuration.py
 radiant_python/exceptions.py
 radiant_python/models/__init__.py
+radiant_python/models/access_log_actor.py
+radiant_python/models/access_log_change.py
+radiant_python/models/access_log_change_type.py
+radiant_python/models/access_log_field.py
+radiant_python/models/access_log_operation.py
+radiant_python/models/access_log_person.py
+radiant_python/models/access_log_search_response.py
 radiant_python/models/action_response.py
 radiant_python/models/aggregation.py
 radiant_python/models/aggregation_body_with_sqon.py
