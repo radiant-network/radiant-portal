@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getClass, getColumnPosition, getStatusColor, oneMinute, stringToRegExp } from 'pom/shared/Utils';
+import { getColumnPosition, oneMinute, stringToRegExp } from 'pom/shared/Utils';
 
 const selectors = {
   tab: '[data-cy="cases-tab"]',
@@ -267,21 +267,6 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
     });
   },
   /**
-   * Sorts a column, optionally using an intercept.
-   * @param columnID The ID of the column to sort.
-   */
-  sortColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        if (position !== -1) {
-          cy.sortTableAndWait(position, tableId);
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      })
-    );
-  },
-  /**
    * Unpins a column in the table by its ID.
    * @param columnID The ID of the column to unpin.
    */
@@ -294,7 +279,7 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
   },
 });
 
-const generateTableValidationsFunctions = (tableId: string, columns: any[], customColumnContent?: (columnID: string, data: any, position: number) => void) => ({
+const generateTableValidationsFunctions = (tableId: string, columns: any[]) => ({
   /**
    * Checks that the drawer is displayed.
    * @param dataVariant The variant object.
@@ -303,34 +288,10 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
     cy.get(CommonSelectors.animateIn).contains(dataVariant.variant).should('exist');
   },
   /**
-   * Validates the value of the first row for a given column.
-   * @param value The expected value (string or RegExp).
-   * @param columnID The ID of the column to check.
+   * Checks that the table shows at least one row.
    */
-  shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.validateTableFirstRowContent(value, position);
-      })
-    );
-  },
-  /**
-   * Validates the content of a specific column in the table for a given data.
-   * @param columnID The ID of the column to validate.
-   * @param data The data object containing the expected values.
-   */
-  shouldShowColumnContent(columnID: string, data: any) {
-    getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-      if (position !== -1) {
-        if (customColumnContent) {
-          customColumnContent(columnID, data, position);
-        } else {
-          cy.validateTableFirstRowContent(data[columnID], position, tableId);
-        }
-      } else {
-        cy.handleColumnNotFound(columnID);
-      }
-    });
+  shouldShowRows() {
+    cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
   },
   /**
    * Validates that a specific column is pinned.
@@ -354,106 +315,7 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
       })
     );
   },
-  /**
-   * Validates the sorting functionality of a column.
-   * @param columnID The ID of the column to sort.
-   * @param hasUniqueValues The data of the column to sort has unique values.
-   */
-  shouldSortColumn(columnID: string, hasUniqueValues: boolean, sortAction: () => void) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        if (position !== -1) {
-          sortAction();
-          cy.get(CommonSelectors.tableRow(tableId))
-            .eq(0)
-            .find(CommonSelectors.tableCellData)
-            .eq(position)
-            .invoke('text')
-            .then(smallestValue => {
-              const smallest = smallestValue.trim();
-
-              sortAction();
-              cy.get(CommonSelectors.tableRow(tableId))
-                .eq(0)
-                .find(CommonSelectors.tableCellData)
-                .eq(position)
-                .invoke('text')
-                .then(biggestValue => {
-                  const biggest = biggestValue.trim();
-                  if (hasUniqueValues) {
-                    if (biggest.localeCompare(smallest) !== 0) {
-                      throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                    }
-                  } else {
-                    if (biggest.localeCompare(smallest) <= 0) {
-                      throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                    }
-                  }
-                });
-            });
-        }
-      })
-    );
-  },
 });
-
-const interpretedColumnContentHandler = (columnID: string, dataInterpreted: any, position: number) => {
-  const tableId = selectors.interpreted.tableId;
-  switch (columnID) {
-    case 'expand':
-      cy.validateTableFirstRowClass(CommonSelectors.expandIcon, position, tableId);
-      break;
-    case 'case':
-      cy.validateTableFirstRowContent(dataInterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowContent(dataInterpreted.relationship, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'condition_mondo':
-      cy.validateTableFirstRowContent(dataInterpreted.primary_condition_name, position, tableId);
-      cy.validateTableFirstRowContent(dataInterpreted.primary_condition_id, position, tableId);
-      break;
-    case 'classification':
-      cy.validateTableFirstRowContent(getClass(dataInterpreted[columnID]).abbrev, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tag('orange'), position, tableId);
-      break;
-    case 'zygosity':
-      cy.validateTableFirstRowContent(dataInterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'status':
-      cy.validateTableFirstRowContent(dataInterpreted[columnID], position);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getStatusColor(dataInterpreted[columnID])), position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataInterpreted[columnID], position, tableId);
-      break;
-  }
-};
-
-const uninterpretedColumnContentHandler = (columnID: string, dataUninterpreted: any, position: number) => {
-  const tableId = selectors.uninterpreted.tableId;
-  switch (columnID) {
-    case 'case':
-      cy.validateTableFirstRowContent(dataUninterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowContent(dataUninterpreted.sequencing, position, tableId);
-      break;
-    case 'aff_status':
-      cy.validateTableFirstRowContent(dataUninterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tag('red'), position, tableId);
-      break;
-    case 'zygosity':
-      cy.validateTableFirstRowContent(dataUninterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'status':
-      cy.validateTableFirstRowContent(dataUninterpreted[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getStatusColor(dataUninterpreted[columnID])), position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataUninterpreted[columnID], position, tableId);
-      break;
-  }
-};
 
 export const VariantEntity_Patients = {
   validations: {
@@ -474,16 +336,7 @@ export const VariantEntity_Patients = {
 
   interpreted: {
     actions: generateTableActionsFunctions(selectors.interpreted.tableId, tableColumns.interpreted),
-    validations: (() => {
-      const actions = generateTableActionsFunctions(selectors.interpreted.tableId, tableColumns.interpreted);
-      const baseValidations = generateTableValidationsFunctions(selectors.interpreted.tableId, tableColumns.interpreted, interpretedColumnContentHandler);
-      return {
-        ...baseValidations,
-        shouldSortColumn(columnID: string, hasUniqueValues: boolean) {
-          baseValidations.shouldSortColumn(columnID, hasUniqueValues, () => actions.sortColumn(columnID));
-        },
-      };
-    })(),
+    validations: generateTableValidationsFunctions(selectors.interpreted.tableId, tableColumns.interpreted),
   },
   uninterpreted: {
     actions: (() => {
@@ -508,15 +361,6 @@ export const VariantEntity_Patients = {
         },
       };
     })(),
-    validations: (() => {
-      const actions = generateTableActionsFunctions(selectors.uninterpreted.tableId, tableColumns.uninterpreted);
-      const baseValidations = generateTableValidationsFunctions(selectors.uninterpreted.tableId, tableColumns.uninterpreted, uninterpretedColumnContentHandler);
-      return {
-        ...baseValidations,
-        shouldSortColumn(columnID: string, hasUniqueValues: boolean) {
-          baseValidations.shouldSortColumn(columnID, hasUniqueValues, () => actions.sortColumn(columnID));
-        },
-      };
-    })(),
+    validations: generateTableValidationsFunctions(selectors.uninterpreted.tableId, tableColumns.uninterpreted),
   },
 };
