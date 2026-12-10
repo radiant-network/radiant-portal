@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BooleanOperators, type ISyntheticSqon, type IValueFacet } from '../type';
+import { BooleanOperators, type ISyntheticSqon, type IValueFacet, TermOperators } from '../type';
 
 import { getDefaultQBContext, type IQBContext, QBActionType, qBReducer } from './use-query-builder';
 
@@ -174,4 +174,59 @@ describe('qBReducer REMOVE_QUERY with a combined query', () => {
 
     expect(next.sqons).toEqual([q4]);
   });
+});
+
+describe('qBReducer sqon', () => {
+  const oneQuery = (content: IValueFacet[]): IQBContext =>
+    ({
+      ...getDefaultQBContext(),
+      activeQueryId: 'q1',
+      sqons: [{ id: 'q1', op: BooleanOperators.And, content }],
+    }) as IQBContext;
+
+  it('adds a pill on another field to the active query, combined with and', () => {
+    const next = qBReducer(oneQuery([pill('chromosome')]), {
+      type: QBActionType.ADD_OR_UPDATE_FACET_PILL,
+      payload: pill('variant_class'),
+    });
+
+    expect(next.sqons).toEqual([
+      { id: 'q1', op: BooleanOperators.And, content: [pill('chromosome'), pill('variant_class')] },
+    ]);
+  });
+
+  it('keeps the not-in operator of a pill', () => {
+    const notIn: IValueFacet = { content: { field: 'chromosome', value: ['1'] }, op: TermOperators.NotIn };
+
+    const next = qBReducer(oneQuery([]), { type: QBActionType.ADD_OR_UPDATE_FACET_PILL, payload: notIn });
+
+    expect(next.sqons).toEqual([{ id: 'q1', op: BooleanOperators.And, content: [notIn] }]);
+  });
+
+  it('combines the pills of the active query with or', () => {
+    const next = qBReducer(oneQuery([pill('chromosome'), pill('variant_class')]), {
+      type: QBActionType.CHANGE_COMBINER_OPERATOR,
+      payload: { operator: BooleanOperators.Or },
+    } as never);
+
+    expect(next.sqons[0].op).toBe(BooleanOperators.Or);
+  });
+
+  it.each([BooleanOperators.And, BooleanOperators.Or])(
+    'combines the selected queries with %s into a new active query',
+    operator => {
+      const next = qBReducer(contextWithTwoSelectedQueries(), {
+        type: QBActionType.COMBINE_QUERIES,
+        payload: operator,
+      });
+      const combined = next.sqons.at(-1)!;
+
+      expect(next.activeQueryId).toBe(combined.id);
+      expect(combined).toEqual({
+        id: expect.any(String),
+        op: operator,
+        content: [query('q1', 'chromosome'), query('q2', 'variant_type')],
+      });
+    },
+  );
 });

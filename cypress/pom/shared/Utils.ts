@@ -275,35 +275,6 @@ export const isFerlease = (): boolean => {
 };
 
 /**
- * Recursively normalizes a SQON captured from a `/count` request so it can be
- * compared structurally, independently of the data (QB-3 SQON validation).
- * Every group/pill `id` is dropped (group ids are volatile uuids) and every leaf
- * `value` array is replaced with a single `['_VALUE']` placeholder, keeping only
- * the structure (`op`, nesting) and `field` under scrutiny.
- * @param sqon The SQON node to normalize.
- * @returns A new normalized SQON node (the input is left untouched).
- */
-export const normalizeSqon = (sqon: any): any => {
-  const clone = JSON.parse(JSON.stringify(sqon));
-  const walk = (node: any) => {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-    if (node && typeof node === 'object') {
-      delete node.id;
-      if (Array.isArray(node.content)) {
-        walk(node.content); // group node → recurse into nested queries/pills
-      } else if (node.content && typeof node.content === 'object' && 'value' in node.content) {
-        node.content.value = ['_VALUE']; // leaf pill → neutralize the selected value(s)
-      }
-    }
-  };
-  walk(clone);
-  return clone;
-};
-
-/**
  * Parses the total results count out of the table index result text (e.g. `1-20 of 1,234`).
  * @param text The raw text of the table element.
  * @returns The parsed total, or 0 when no `of N` segment is present (e.g. "No results").
