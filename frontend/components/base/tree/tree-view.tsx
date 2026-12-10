@@ -132,7 +132,7 @@ function TreeRow({ row, isExpanded, isFocusable, checkState, rowRef, onClick, on
       {/* One text, so a long label wraps with its description */}
       <span className={cn('min-w-0', checkState?.disabled ? 'text-muted-foreground' : 'text-foreground')}>
         {node.label}
-        {node.description && <span className="ms-1.5 text-muted-foreground">{node.description}</span>}
+        {node.description && <span className="ms-1 text-xs text-muted-foreground">{node.description}</span>}
       </span>
     </div>
   );
