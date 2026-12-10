@@ -310,6 +310,7 @@ var expectedTenantActions = map[string]string{
 	"PUT /:tenant/roles/:code":                                                         types.ActionManageRole,
 	"DELETE /:tenant/roles/:code":                                                      types.ActionManageRole,
 	"GET /:tenant/access_logs":                                                         types.ActionSeeAuthAuditLog,
+	"GET /:tenant/access_logs/export":                                                  types.ActionSeeAuthAuditLog,
 	"GET /:tenant/users":                                                               types.ActionManageUser,
 	"POST /:tenant/users":                                                              types.ActionManageUser,
 	"PUT /:tenant/users/:user_id":                                                      types.ActionManageUser,

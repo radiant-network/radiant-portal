@@ -83,17 +83,15 @@ with radiant_python.ApiClient(configuration) as api_client:
     change_types = 'change_types_example' # str | Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them (optional)
     var_from = 'var_from_example' # str | RFC 3339 time; keeps the changes made at or after it (optional)
     to = 'to_example' # str | RFC 3339 time; keeps the changes made before it (optional)
-    limit = 56 # int | Page size (default 25, capped at 200) (optional)
-    offset = 56 # int | Number of operations to skip (optional)
-    page_index = 56 # int | Page to return, as an alternative to offset (optional)
+    accept_language = 'accept_language_example' # str | Language of the role names: fr, otherwise en (optional)
 
     try:
-        # Search the tenant's access log
-        api_response = api_instance.list_access_logs(tenant, user_id=user_id, role=role, actor=actor, change_types=change_types, var_from=var_from, to=to, limit=limit, offset=offset, page_index=page_index)
-        print("The response of AccessLogsApi->list_access_logs:\n")
+        # Export the tenant's access log as CSV
+        api_response = api_instance.export_access_logs(tenant, user_id=user_id, role=role, actor=actor, change_types=change_types, var_from=var_from, to=to, accept_language=accept_language)
+        print("The response of AccessLogsApi->export_access_logs:\n")
         pprint(api_response)
     except ApiException as e:
-        print("Exception when calling AccessLogsApi->list_access_logs: %s\n" % e)
+        print("Exception when calling AccessLogsApi->export_access_logs: %s\n" % e)
 
 ```
 
@@ -103,6 +101,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccessLogsApi* | [**export_access_logs**](docs/AccessLogsApi.md#export_access_logs) | **GET** /{tenant}/access_logs/export | Export the tenant&#39;s access log as CSV
 *AccessLogsApi* | [**list_access_logs**](docs/AccessLogsApi.md#list_access_logs) | **GET** /{tenant}/access_logs | Search the tenant&#39;s access log
 *ActionsApi* | [**list_actions**](docs/ActionsApi.md#list_actions) | **GET** /actions | List the authorization action catalog
 *AuthApi* | [**get_me**](docs/AuthApi.md#get_me) | **GET** /auth/me | Get the caller&#39;s effective authorization

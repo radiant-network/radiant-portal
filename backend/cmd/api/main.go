@@ -305,6 +305,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	tenantUsersGroup.DELETE("/:user_id", requireAction(types.ActionManageUser), server.DeleteUserHandler(userAdmin, auth))
 
 	tenantRoutes.GET("/access_logs", requireAction(types.ActionSeeAuthAuditLog), server.ListAccessLogsHandler(repoAccessLogs))
+	tenantRoutes.GET("/access_logs/export", requireAction(types.ActionSeeAuthAuditLog), server.ExportAccessLogsHandler(repoAccessLogs))
 
 	usersGroup := privateRoutes.Group("/users")
 	usersGroup.POST("/saved_filters", server.PostSavedFilterHandler(repoSavedFilters, auth))
