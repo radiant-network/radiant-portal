@@ -87,7 +87,6 @@ export const data = {
     size: '1.43 GB',
     case: CASE_GERMLINE_VALUE,
     diag_lab: DIAGLAB_GERMLINE_VALUE,
-    relationship: 'Proband',
     relationship_code: REL_PROBAND_VALUE,
     patient: PATIENT_GERMLINE_VALUE,
     sample: 'S13224',
@@ -209,10 +208,6 @@ export const data = {
     },
     task_tn: {
       task_id: '1000060',
-      type: 'RADIANT Somatic Annotation',
-    },
-    task_to: {
-      task_id: '1000061',
       type: 'RADIANT Somatic Annotation',
     },
   },

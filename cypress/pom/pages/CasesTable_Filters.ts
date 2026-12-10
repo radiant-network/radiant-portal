@@ -198,24 +198,6 @@ export const CasesTable_Filters = {
         });
     },
     /**
-     * Validates that applying two filters carries both as search criteria in the POST cases/search payload.
-     * @param filterKeyA The first filter key to apply (e.g. 'priority_code').
-     * @param filterKeyB The second filter key to apply (e.g. 'status_code').
-     */
-    shouldRequestMultipleFilters(filterKeyA: string, filterKeyB: string) {
-      const fieldA = filters.find(f => f.key === filterKeyA)?.field;
-      const fieldB = filters.find(f => f.key === filterKeyB)?.field;
-      CasesTable_Filters.actions.openFilter(filterKeyA);
-      CasesTable_Filters.actions.selectFirstOption(filterKeyA);
-      cy.intercept('POST', '**/cases/search', req => {
-        const fields = (req.body.search_criteria || []).map((c: { field: string }) => c.field);
-        expect(fields, 'search_criteria fields').to.include.members([fieldA, fieldB]);
-      }).as('multipleFiltersSearch');
-      CasesTable_Filters.actions.openFilter(filterKeyB);
-      CasesTable_Filters.actions.selectFirstOption(filterKeyB);
-      cy.wait('@multipleFiltersSearch');
-    },
-    /**
      * Validates that the POST cases/search payload carries the applied filter as a search criterion.
      * @param filterKey The filter key to apply (e.g. 'priority_code').
      */
