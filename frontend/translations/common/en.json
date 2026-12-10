@@ -150,7 +150,8 @@
       "proband": "proband",
       "termination": "termination of pregnancy",
       "unknown_sex": "unknown sex",
-      "unknown_zygosity": "unknown zygosity"
+      "unknown_zygosity": "unknown zygosity",
+      "variant_zygosity": "zygosity {{zygosity}}"
     },
     "pubmed_form_field": {
       "remove_citation": "Remove citation"
