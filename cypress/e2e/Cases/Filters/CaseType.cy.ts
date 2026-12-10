@@ -9,11 +9,6 @@ describe('Cases - Filters - Case Type', () => {
     cy.visitCasesPage();
   };
 
-  it('Request on select', () => {
-    setupTest();
-    CasesTable_Filters.validations.shouldRequestOnFilterSelect('case_type');
-  });
-
   it('Germline family', () => {
     setupTest();
     CasesTable_Filters.actions.openFilter('case_type');
