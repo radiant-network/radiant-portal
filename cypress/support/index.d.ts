@@ -23,7 +23,7 @@ declare namespace Cypress {
     // commands
     clickAndWait(options?: Partial<ClickOptions>): Chainable<Element>;
     handleColumnNotFound(column: string): cy & CyEventEmitter;
-    hideColumn(column: string): cy & CyEventEmitter;
+    hideColumn(column: string | RegExp): cy & CyEventEmitter;
     login(): cy & CyEventEmitter;
     logout(): cy & CyEventEmitter;
     pinColumn(position: number, tableId: string = ''): cy & CyEventEmitter;
