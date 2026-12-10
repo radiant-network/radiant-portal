@@ -11,17 +11,20 @@ import { PROTECTED_LAYOUT_ROUTE_ID } from '../../components/case-assignment';
 
 import TableFilters, { ADDED_FILTERS_STORAGE_KEY } from './case-exploration-table-filters';
 
-function renderFilters() {
-  return renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
-    routeId: PROTECTED_LAYOUT_ROUTE_ID,
-    loaderData: { sub: 'test-user' },
-  });
-}
-
 function getFilterKeys(container: HTMLElement) {
   return Array.from(container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
     button.getAttribute('data-cy')?.replace('filter-button-', ''),
   );
+}
+
+/** Renders the filters and waits for the filter options to load: the filters only show once they have. */
+async function renderFilters() {
+  const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
+    routeId: PROTECTED_LAYOUT_ROUTE_ID,
+    loaderData: { sub: 'test-user' },
+  });
+  await expect.poll(() => getFilterKeys(screen.container)).toContain('more');
+  return screen;
 }
 
 describe('CaseExplorationTableFilters', () => {
@@ -71,10 +74,7 @@ describe('CaseExplorationTableFilters', () => {
     );
     await i18n.changeLanguage('fr');
 
-    const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
-      routeId: PROTECTED_LAYOUT_ROUTE_ID,
-      loaderData: { sub: 'test-user' },
-    });
+    const screen = await renderFilters();
     await userEvent.click(screen.container.querySelector('[data-cy="filter-button-case_category_code"]')!);
 
     try {

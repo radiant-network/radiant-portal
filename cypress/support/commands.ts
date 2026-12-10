@@ -228,39 +228,6 @@ Cypress.Commands.add('showColumn', (column: string | RegExp) => {
 });
 
 /**
- * Sorts a table column and intercepts API calls.
- * @param position The column position index to sort.
- * @param routeMatcher The route pattern to match for interception.
- * @param nbCalls The number of API calls to wait for.
- * @param tableId The table ID to sort (default: '').
- */
-Cypress.Commands.add('sortTableAndIntercept', (position: number, routeMatcher: string, nbCalls: number, tableId: string = '') => {
-  cy.intercept('POST', routeMatcher).as('routeMatcher');
-
-  cy.get(`${CommonSelectors.tableHeadCell(tableId)}`)
-    .eq(position)
-    .find(CommonSelectors.sortIcon)
-    .clickAndWait({ force: true });
-
-  for (let i = 0; i < nbCalls; i++) {
-    cy.wait('@routeMatcher', { timeout: oneMinute });
-  }
-
-  cy.waitWhileLoad(oneMinute);
-});
-
-/**
- * Sorts a table column and waits for a fixed duration.
- * @param position The column position index to sort.
- * @param tableId The table ID to sort (default: '').
- */
-Cypress.Commands.add('sortTableAndWait', (position: number, tableId: string = '') => {
-  const headCellSelector = CommonSelectors.tableHeadCell(tableId);
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.sortIcon).click({ force: true });
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.sortIcon).should('exist');
-});
-
-/**
  * Unpins a column in the table.
  * @param position The column position index to unpin.
  * @param tableId The table ID to unpin the column in (default: '').

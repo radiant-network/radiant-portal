@@ -3,7 +3,6 @@ export const CommonTexts = {
   en: {
     collapseAll: 'Collapse all',
     expandAll: 'Expand all',
-    format: 'Format',
     igvMaxZoom: /4\d{1} bp/,
     igvTitle: 'Alignment and variant',
     igvTrackBAF: (sample: string, relationship: string) => `BAF: ${sample} ${relationship}`,
@@ -31,7 +30,6 @@ export const CommonTexts = {
   fr: {
     collapseAll: 'Réduire tout',
     expandAll: 'Développer tout',
-    format: 'Format',
     igvMaxZoom: '40 bp',
     igvTitle: 'Alignement et variant',
     igvTrackBAF: (sample: string, relationship: string) => `BAF: ${sample} ${relationship}`,

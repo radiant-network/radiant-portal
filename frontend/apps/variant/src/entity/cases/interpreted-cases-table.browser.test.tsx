@@ -39,7 +39,7 @@ const caseRow = () => expect.element(page.getByRole('button', { name: '1225' }))
 
 async function renderTable() {
   await renderWithProviders(
-    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+    <SWRConfig value={{ dedupingInterval: 0 }}>
       <CasesFiltersProvider filters={undefined} isLoading={false}>
         <InterpretedCasesTable />
       </CasesFiltersProvider>

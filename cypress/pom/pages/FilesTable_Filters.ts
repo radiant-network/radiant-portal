@@ -128,39 +128,6 @@ export const FilesTable_Filters = {
         });
     },
     /**
-     * Validates that applying two filters carries both as search criteria in the POST documents/search payload.
-     * @param filterKeyA The first filter key to apply (e.g. 'project_code').
-     * @param filterKeyB The second filter key to apply (e.g. 'format_code').
-     */
-    shouldRequestMultipleFilters(filterKeyA: string, filterKeyB: string) {
-      const fieldA = filters.find(f => f.key === filterKeyA)?.field;
-      const fieldB = filters.find(f => f.key === filterKeyB)?.field;
-      FilesTable_Filters.actions.openFilter(filterKeyA);
-      FilesTable_Filters.actions.selectFirstOption(filterKeyA);
-      cy.intercept('POST', '**/documents/search', req => {
-        const fields = (req.body.search_criteria || []).map((c: { field: string }) => c.field);
-        expect(fields, 'search_criteria fields').to.include.members([fieldA, fieldB]);
-      }).as('multipleFiltersSearch');
-      FilesTable_Filters.actions.openFilter(filterKeyB);
-      FilesTable_Filters.actions.selectFirstOption(filterKeyB);
-      cy.wait('@multipleFiltersSearch');
-    },
-    /**
-     * Validates that the POST documents/search payload carries the applied filter as a search criterion.
-     * @param filterKey The filter key to apply (e.g. 'project_code').
-     */
-    shouldRequestOnFilterSelect(filterKey: string) {
-      const filter = filters.find(f => f.key === filterKey);
-      FilesTable_Filters.actions.openFilter(filterKey);
-      cy.intercept('POST', '**/documents/search', req => {
-        const criterion = req.body.search_criteria?.find((c: { field: string }) => c.field === filter?.field);
-        expect(criterion, `search_criteria for "${filter?.field}"`).to.exist;
-        expect(criterion.value).to.have.length.greaterThan(0);
-      }).as('filterSearchRequest');
-      FilesTable_Filters.actions.selectFirstOption(filterKey);
-      cy.wait('@filterSearchRequest');
-    },
-    /**
      * Validates that the filters visible by default are rendered as leading buttons, in weight order.
      */
     shouldShowDefaultFilters() {

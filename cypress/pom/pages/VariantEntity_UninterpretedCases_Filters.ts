@@ -126,24 +126,6 @@ export const VariantEntity_UninterpretedCases_Filters = {
       });
     },
     /**
-     * Validates that applying two filters carries both as search criteria in the POST cases/uninterpreted payload.
-     * @param filterKeyA The first filter key to apply (e.g. 'diagnosis_lab_code').
-     * @param filterKeyB The second filter key to apply (e.g. 'zygosity').
-     */
-    shouldRequestMultipleFilters(filterKeyA: string, filterKeyB: string) {
-      const fieldA = filters.find(f => f.key === filterKeyA)?.field;
-      const fieldB = filters.find(f => f.key === filterKeyB)?.field;
-      VariantEntity_UninterpretedCases_Filters.actions.openFilter(filterKeyA);
-      VariantEntity_UninterpretedCases_Filters.actions.selectFirstOption(filterKeyA);
-      cy.intercept('POST', '**/cases/uninterpreted', req => {
-        const fields = (req.body.search_criteria || []).map((c: { field: string }) => c.field);
-        expect(fields, 'search_criteria fields').to.include.members([fieldA, fieldB]);
-      }).as('multipleFiltersSearch');
-      VariantEntity_UninterpretedCases_Filters.actions.openFilter(filterKeyB);
-      VariantEntity_UninterpretedCases_Filters.actions.selectFirstOption(filterKeyB);
-      cy.wait('@multipleFiltersSearch');
-    },
-    /**
      * Validates that the POST cases/uninterpreted payload carries the applied filter as a search criterion.
      * @param filterKey The filter key to apply (e.g. 'diagnosis_lab_code').
      */

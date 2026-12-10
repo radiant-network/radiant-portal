@@ -1,5 +1,4 @@
 import { http, HttpResponse } from 'msw';
-import { SWRConfig } from 'swr';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -57,12 +56,10 @@ afterEach(async () => {
 });
 
 async function renderCard() {
-  const screen = await renderWithProviders(
-    <SWRConfig value={{ provider: () => new Map() }}>
-      <MyNetworkCard />
-    </SWRConfig>,
-    { path: '/variants/entity/:locusId', initialEntry: '/variants/entity/-7757831234369093632' },
-  );
+  const screen = await renderWithProviders(<MyNetworkCard />, {
+    path: '/variants/entity/:locusId',
+    initialEntry: '/variants/entity/-7757831234369093632',
+  });
   await expect.element(page.getByText('Ccc', { exact: true })).toBeInTheDocument();
   return screen;
 }
