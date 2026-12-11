@@ -68,7 +68,6 @@ export const CommonSelectors = {
   modal: '[data-cy="modal"]',
   myFiltersButton: '[data-cy="my-filters-button"]',
   newQueryButton: '[data-cy="new-query-button"]',
-  phenotypeCasesFilter: '[data-cy="phenotype-cases-filter"]',
   pinIcon: '[class*="lucide-pin"]',
   pinLeftIcon: '[class*="lucide-pin rotate-90"]',
   pinned: (position: string) => `[data-cy="pinned-${position}"]`,
