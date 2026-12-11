@@ -4,7 +4,7 @@ export const CUTOFFS = [100, 98, 95, 90] as const;
 export const DEFAULT_DEPTH = 30;
 export const DEFAULT_CUTOFF = 98;
 
-const WARNING_FLOOR = 95;
+export const WARNING_FLOOR = 95;
 const UNMAPPABLE_MEAN = 5;
 const UNMAPPABLE_PCT_AT_FIRST_DEPTH = 10;
 

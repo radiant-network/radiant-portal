@@ -53,6 +53,7 @@ import {
   isUnmappable,
   pctAt,
   sortWorstFirst,
+  WARNING_FLOOR,
 } from './qc-gene-coverage-rules';
 import { useQcCopy } from './qc-hifi-copy';
 import UploadDialog, { type UploadedList, type UploadTab } from './qc-hifi-upload-dialog';
@@ -141,7 +142,14 @@ function filterGenes(
   );
 }
 
-function Field({ label, info, children }: { label: string; info?: string; children: ReactNode }) {
+type FieldProps = {
+  label: string;
+  /** Tooltip lines, one per line; also read out as the info button's label */
+  info?: string[];
+  children: ReactNode;
+};
+
+function Field({ label, info, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-1.5 text-sm font-medium leading-none">
@@ -149,11 +157,17 @@ function Field({ label, info, children }: { label: string; info?: string; childr
         {info && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label={info} className="text-muted-foreground">
+              <button type="button" aria-label={info.join('. ')} className="text-muted-foreground">
                 <InfoIcon className="size-3.5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent className="max-w-xs">{info}</TooltipContent>
+            <TooltipContent className="max-w-xs">
+              <span className="flex flex-col gap-0.5">
+                {info.map(line => (
+                  <span key={line}>{line}</span>
+                ))}
+              </span>
+            </TooltipContent>
           </Tooltip>
         )}
       </span>
@@ -263,6 +277,18 @@ function UploadControl({ uploaded, onOpen, onRemove, copy }: UploadControlProps)
   );
 }
 
+// Status legend for the chosen criteria. At a cutoff of 95% or below, no gene can be Warning.
+function getCriteriaLegend(depth: number, cutoff: number, copy: Copy) {
+  const { c, percent } = copy;
+  const hasWarning = cutoff > WARNING_FLOOR;
+  return [
+    c('criteria_help.pass', { cutoff: cutoffLabel(cutoff, copy), depth }),
+    hasWarning && c('criteria_help.warning', { floor: WARNING_FLOOR, cutoff: percent(cutoff) }),
+    c('criteria_help.fail', { limit: percent(Math.min(cutoff, WARNING_FLOOR)) }),
+    c('criteria_help.tints'),
+  ].filter((line): line is string => Boolean(line));
+}
+
 type CriteriaControlProps = {
   depth: number;
   cutoff: number;
@@ -276,7 +302,7 @@ function CriteriaControl({ depth, cutoff, onDepthChange, onCutoffChange, copy }:
   const isDefault = depth === DEFAULT_DEPTH && cutoff === DEFAULT_CUTOFF;
 
   return (
-    <Field label={c('filters.criteria')} info={c('filters.criteria_help')}>
+    <Field label={c('filters.criteria')} info={getCriteriaLegend(depth, cutoff, copy)}>
       <div className="flex items-center gap-2">
         <Select value={String(depth)} onValueChange={value => onDepthChange(Number(value))}>
           <SelectTrigger size="sm" className="w-auto gap-1.5" aria-label={c('filters.depth')}>
