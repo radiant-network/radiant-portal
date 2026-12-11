@@ -872,6 +872,22 @@ func Test_Germline_SNV_GetExpandedOccurrence(t *testing.T) {
 		assert.Equal(t, "T001", expandedOccurrence.TranscriptId)
 		assert.Equal(t, "BRAF", expandedOccurrence.Symbol)
 		assert.Equal(t, "ENSG00000157764", expandedOccurrence.EnsemblGeneId)
+		assert.Equal(t, "WT", expandedOccurrence.FatherZygosity)
+		assert.Equal(t, "HET", expandedOccurrence.MotherZygosity)
+		assert.Equal(t, int32(0), *expandedOccurrence.FatherGq)
+		assert.Equal(t, int32(35), *expandedOccurrence.MotherGq)
+	})
+}
+
+func Test_Germline_SNV_GetExpandedOccurrence_NoParentSequenced(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		expandedOccurrence, err := repo.GetExpandedOccurrence(t.Context(), 1, 2, 5, 1000)
+		assert.NoError(t, err)
+		assert.Empty(t, expandedOccurrence.FatherZygosity)
+		assert.Empty(t, expandedOccurrence.MotherZygosity)
+		assert.Nil(t, expandedOccurrence.FatherGq)
+		assert.Nil(t, expandedOccurrence.MotherGq)
 	})
 }
 
