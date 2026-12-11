@@ -52,7 +52,6 @@ const GENE_NAMES = [
   'SYNGAP1',
   'STXBP1',
   'SHOX',
-  'SHOX',
   'ENSG00000288723',
 ];
 
@@ -84,7 +83,6 @@ const PROFILES: Profile[] = [
 
 function buildGenes(seed: number, profileOffset: number): GeneCoverage[] {
   const random = createRandom(seed);
-  const seen = new Set<string>();
   return GENE_NAMES.map((gene, index) => {
     const profile = PROFILES[(index + profileOffset) % PROFILES.length];
     const size = Math.round(250 + random() * 9000);
@@ -93,9 +91,7 @@ function buildGenes(seed: number, profileOffset: number): GeneCoverage[] {
     const pct = DEPTHS.map(depth =>
       round1(Math.max(0, Math.min(100, start * Math.exp(-profile.decay * depth * (150 / Math.max(mean, 1)))))),
     );
-    const parChromosome = seen.has(gene) ? 'Y' : 'X';
-    const chromosome = gene === 'SHOX' ? parChromosome : String(1 + Math.floor(random() * 22));
-    seen.add(gene);
+    const chromosome = gene === 'SHOX' ? 'X' : String(1 + Math.floor(random() * 22));
     return { gene, chromosome, size, mean, pct };
   });
 }

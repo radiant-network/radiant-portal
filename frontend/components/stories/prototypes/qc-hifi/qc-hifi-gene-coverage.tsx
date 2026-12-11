@@ -138,7 +138,7 @@ function filterGenes(
     gene =>
       (!panel || panel.genes.includes(gene.gene)) &&
       (!uploaded || uploaded.matched.includes(gene.gene)) &&
-      gene.gene.toLowerCase().includes(query),
+      gene.gene.toLowerCase().startsWith(query),
   );
 }
 
@@ -176,17 +176,8 @@ function Field({ label, info, children }: FieldProps) {
   );
 }
 
-function GeneCell({ gene, showChromosome, copy }: { gene: GeneCoverage; showChromosome: boolean; copy: Copy }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5">
-      <span className={gene.gene.startsWith('ENSG') ? 'font-mono text-xs' : 'font-semibold'}>{gene.gene}</span>
-      {showChromosome && (
-        <span className="text-xs text-muted-foreground">
-          {copy.c('table.chromosome', { chromosome: gene.chromosome })}
-        </span>
-      )}
-    </span>
-  );
+function GeneCell({ gene }: { gene: GeneCoverage }) {
+  return <span className={gene.gene.startsWith('ENSG') ? 'font-mono text-xs' : 'font-semibold'}>{gene.gene}</span>;
 }
 
 const TOOLTIP_NAME_LIMIT = 5;
@@ -357,14 +348,14 @@ function CriteriaControl({ depth, cutoff, onDepthChange, onCutoffChange, copy }:
 
 const columnHelper = createAppColumnHelper<GeneCoverage>();
 
-function getColumns(criteria: CoverageCriteria, showAllDepths: boolean, duplicated: Set<string>, copy: Copy) {
+function getColumns(criteria: CoverageCriteria, showAllDepths: boolean, copy: Copy) {
   const shownDepths: readonly number[] = showAllDepths ? DEPTHS : [criteria.depth];
 
   return [
     columnHelper.accessor(row => row.gene, {
       id: 'gene',
       header: copy.c('table.gene'),
-      cell: info => <GeneCell gene={info.row.original} showChromosome={duplicated.has(info.getValue())} copy={copy} />,
+      cell: info => <GeneCell gene={info.row.original} />,
     }),
     columnHelper.accessor(row => STATUS_SEVERITY.indexOf(getStatus(row, criteria)), {
       id: 'status',
@@ -502,14 +493,7 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
   const panel = PANELS.find(({ id }) => id === panelId);
   const criteria = useMemo(() => ({ depth, cutoff }), [depth, cutoff]);
   const analysisGenes = useMemo(() => sample.genes.map(gene => gene.gene), [sample]);
-  const duplicated = useMemo(
-    () => new Set(analysisGenes.filter((gene, index) => analysisGenes.indexOf(gene) !== index)),
-    [analysisGenes],
-  );
-  const columns = useMemo(
-    () => getColumns(criteria, showAllDepths, duplicated, copy),
-    [criteria, showAllDepths, duplicated, copy.isFrench],
-  );
+  const columns = useMemo(() => getColumns(criteria, showAllDepths, copy), [criteria, showAllDepths, copy.isFrench]);
   const columnSettings = useMemo(() => getColumnSettings(copy), [copy.isFrench]);
   // The distribution follows every filter except the status pills, which only filter the table
   const scopedGenes = useMemo(
