@@ -97,7 +97,10 @@ SELECT id,
                      AND l.tenant_code = 'tenant_a'
                      AND l.patient_id = patient.id)) AS can_read_pii
 FROM radiant_jdbc.public.patient
-WHERE tenant_code = 'tenant_a';
+JOIN (SELECT id AS person_ref, jhn, first_name, last_name, sex_code, date_of_birth
+      FROM radiant_jdbc.public.person
+      WHERE tenant_code = 'tenant_a') person ON person.person_ref = patient.person_id
+WHERE patient.tenant_code = 'tenant_a';
 
 CREATE DATABASE IF NOT EXISTS tenant_b;
 DROP VIEW IF EXISTS tenant_b.patient;
@@ -122,7 +125,10 @@ SELECT id,
                      AND l.tenant_code = 'tenant_b'
                      AND l.patient_id = patient.id)) AS can_read_pii
 FROM radiant_jdbc.public.patient
-WHERE tenant_code = 'tenant_b';
+JOIN (SELECT id AS person_ref, jhn, first_name, last_name, sex_code, date_of_birth
+      FROM radiant_jdbc.public.person
+      WHERE tenant_code = 'tenant_b') person ON person.person_ref = patient.person_id
+WHERE patient.tenant_code = 'tenant_b';
 
 /* --- Sanity (as root) ---------------------------------------------------- */
 SELECT '--- auth.pii_grant ---' AS section;

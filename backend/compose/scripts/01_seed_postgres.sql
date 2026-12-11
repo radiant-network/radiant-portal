@@ -30,10 +30,8 @@ INSERT INTO public.organization (code, tenant_code, name, category_code) VALUES
 ON CONFLICT (code, tenant_code) DO NOTHING;
 
 -- --- Patients (ids >= 1001 to avoid colliding with existing seed 1..3) -------
-INSERT INTO public.patient
-    (id, submitter_patient_id, submitter_patient_id_type, organization_code,
-     tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn)
-VALUES
+WITH seed (id, submitter_patient_id, submitter_patient_id_type, organization_code,
+           tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn) AS (VALUES
     -- tenant_a / ORG_A1
     (1001, 'MRN-A1-0001', 'mrn', 'ORG_A1', 'tenant_a', 'female', '2011-04-12', 'alive', 'Alice', 'Martin',   'MAR1104120011'),
     (1002, 'MRN-A1-0002', 'mrn', 'ORG_A1', 'tenant_a', 'male',   '1989-09-30', 'alive', 'Bob',   'Tremblay', 'TRE8909300022'),
@@ -43,6 +41,14 @@ VALUES
     (2001, 'MRN-B1-0001', 'mrn', 'ORG_B1', 'tenant_b', 'male',   '1995-12-19', 'alive', 'David', 'Smith',    'SMI9512190044'),
     -- tenant_b / ORG_B2
     (2002, 'MRN-B2-0001', 'mrn', 'ORG_B2', 'tenant_b', 'female', '2018-06-25', 'alive', 'Eve',   'Johnson',  'JOH1806250055')
+), persons AS (
+    INSERT INTO public.person (id, tenant_code, sex_code, date_of_birth, first_name, last_name, jhn)
+    SELECT id, tenant_code, sex_code, date_of_birth::date, first_name, last_name, jhn FROM seed
+    ON CONFLICT (id) DO NOTHING
+)
+INSERT INTO public.patient
+    (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, person_id)
+SELECT id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, id FROM seed
 ON CONFLICT (id) DO NOTHING;
 
 -- --- Roles (one per tenant; each grants can_read_pii) ------------------------
@@ -76,8 +82,8 @@ COMMIT;
 \echo '--- tenants ---'
 SELECT code, name FROM public.tenant WHERE code IN ('tenant_a','tenant_b');
 \echo '--- patients ---'
-SELECT id, submitter_patient_id, first_name, last_name, organization_code, tenant_code
-FROM public.patient WHERE id >= 1001 ORDER BY id;
+SELECT p.id, p.submitter_patient_id, person.first_name, person.last_name, p.organization_code, p.tenant_code
+FROM public.patient p JOIN public.person ON person.id = p.person_id WHERE p.id >= 1001 ORDER BY p.id;
 \echo '--- effective can_read_pii grants ---'
 SELECT ur.user_id, u.email, ur.tenant_code, ur.org_code, ur.role_code
 FROM public.user_role ur

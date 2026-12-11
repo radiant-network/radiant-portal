@@ -113,8 +113,12 @@ def organization_rows(providers):
 
 def portal_rows(pg):
     """Postgres inserts of what genomics.build made: patients, samples, sequencing, cases, tasks, interpretations."""
-    out = [insert("patient", ["id", "submitter_patient_id", "submitter_patient_id_type", "organization_code", "sex_code", "date_of_birth",
-                              "life_status_code", "first_name", "last_name", "tenant_code"], [r + [TENANT] for r in pg["patient"]], pg_q),
+    # Each portal patient gets its own person, under the patient's id.
+    out = [insert("person", ["id", "sex_code", "date_of_birth", "first_name", "last_name", "tenant_code"],
+                  [[pid, sex, dob, first, last, TENANT] for pid, _, _, _, sex, dob, _, first, last in pg["patient"]], pg_q),
+           insert("patient", ["id", "submitter_patient_id", "submitter_patient_id_type", "organization_code", "life_status_code",
+                              "person_id", "tenant_code"],
+                  [[pid, mrn, id_type, org, life, pid, TENANT] for pid, mrn, id_type, org, _, _, life, _, _ in pg["patient"]], pg_q),
            insert("fetus", ["id", "submitter_fetus_id", "mother_id", "organization_code", "life_status_code", "sex_code",
                             "last_menstrual_period", "estimated_due_date", "tenant_code"], [r + [TENANT] for r in pg["fetus"]], pg_q),
            insert("sample", ["id", "type_code", "parent_sample_id", "tissue_site", "histology_code", "submitter_sample_id", "patient_id",
@@ -169,7 +173,7 @@ def portal_rows(pg):
 
 def sequence_resets():
     return [f"SELECT setval('{seq}', GREATEST((SELECT COALESCE(MAX(id), 1) FROM {table}), 1));"
-            for seq, table in [("patient_id_seq", "patient"), ("fetus_id_seq", "fetus"), ("sample_id_seq", "sample"), ("sequencing_experiment_id_seq", "sequencing_experiment"),
+            for seq, table in [("patient_id_seq", "patient"), ("person_id_seq", "person"), ("fetus_id_seq", "fetus"), ("sample_id_seq", "sample"), ("sequencing_experiment_id_seq", "sequencing_experiment"),
                                ("case_id_seq", "cases"), ("family_id_seq", "family"), ("task_id_seq", "task"), ("document_id_seq", "document"),
                                ("observation_coding_id_seq", "obs_categorical"), ("obs_string_id_seq", "obs_string"),
                                ("family_history_id_seq", "family_history"), ("project_id_seq", "project")]]
@@ -428,10 +432,13 @@ END $$;""", organization_rows(providers), "-- Portal patients removed from the r
          f"DELETE FROM document WHERE {t} AND id IN ({ids(documents)});",
          f"DELETE FROM sequencing_experiment WHERE {t} AND id IN ({ids(seqs)});",
          f"DELETE FROM sample WHERE {t} AND id IN ({ids(samples)});",
-         f"DELETE FROM patient WHERE {t} AND id IN ({ids(pids)});"]
-    P += [f"UPDATE patient SET submitter_patient_id = {pg_q(mrn)}, organization_code = {pg_q(org)}, sex_code = {pg_q(sex)}, "
-          f"date_of_birth = {pg_q(dob)}, life_status_code = {pg_q(life)}, first_name = {pg_q(first)}, last_name = {pg_q(last)} "
-          f"WHERE {t} AND id = {pid};" for _, pid, (mrn, _, org, sex, dob, life, first, last) in updated]
+         f"DELETE FROM patient WHERE {t} AND id IN ({ids(pids)});",
+         f"DELETE FROM person WHERE {t} AND id IN ({ids(pids)});"]
+    for _, pid, (mrn, _, org, sex, dob, life, first, last) in updated:
+        P += [f"UPDATE patient SET submitter_patient_id = {pg_q(mrn)}, organization_code = {pg_q(org)}, life_status_code = {pg_q(life)} "
+              f"WHERE {t} AND id = {pid};",
+              f"UPDATE person SET sex_code = {pg_q(sex)}, date_of_birth = {pg_q(dob)}, first_name = {pg_q(first)}, last_name = {pg_q(last)} "
+              f"WHERE {t} AND id = (SELECT person_id FROM patient WHERE {t} AND id = {pid});"]
     P += ["-- Portal patients added to the release, or replaced: " + (", ".join(added + replaced) or "none") + "."]
     P += portal_rows(pg) + sequence_resets() + ["COMMIT;"]
 
@@ -511,7 +518,8 @@ BEGIN;"""]
 # In QA the tenant's roles and grants are managed by hand (create-tenant, admin UI): never delete them.
 tenant_tables = ["occurrence_note", "occurrence_flag", "interpretation_germline", "interpretation_somatic", "obs_categorical",
                  "obs_string", "task_has_document", "task_context", "case_has_sequencing_experiment", "family_history", "family",
-                 "cases", "task", "document", "sequencing_experiment", "sample", "fetus", "patient", "analysis_catalog", "project"]
+                 "cases", "task", "document", "sequencing_experiment", "sample", "fetus", "patient", "person", "analysis_catalog",
+                 "project"]
 for table in tenant_tables + ([] if QA else ["user_role", "role_action", "role", "organization"]):
     if table == "task_has_document":
         P.append(f"DELETE FROM task_has_document WHERE task_id IN (SELECT id FROM task WHERE tenant_code = '{TENANT}');")
