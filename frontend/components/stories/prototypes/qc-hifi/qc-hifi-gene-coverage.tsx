@@ -61,18 +61,31 @@ type Copy = ReturnType<typeof useQcCopy>;
 
 export type GeneCoverageState = 'ready' | 'loading' | 'no_coverage';
 
-// Classes already used by the Badge, so Tailwind generates them (stories are not scanned).
+// Text colours come from Badge classes, so Tailwind generates them (stories are not scanned).
+// The tint is a background layer, not a background colour: the row's hover and selected colours
+// show under it, instead of the cell's `group-hover` colour replacing it.
 const TONE_CLASSES: Record<CoverageStatus, string> = {
-  pass: 'bg-badge-green text-badge-green-foreground',
-  warning: 'bg-badge-amber text-badge-amber-foreground',
-  fail: 'bg-badge-red text-badge-red-foreground',
+  pass: '',
+  warning: 'qc-tone-amber text-badge-amber-foreground',
+  fail: 'qc-tone-red text-badge-red-foreground',
   unmappable: '',
 };
 
-// Plain CSS: stories are not scanned by Tailwind, and `border-primary` would recolour the row separators too.
+// Borders take the tone's text colour, mixed like the coloured buttons (`border-red-foreground/30`).
+// Every tinted cell: its row line (its own bottom border) at 10%. Chosen depth column: side borders
+// at 30% on tinted cells, the neutral button border on plain cells and the header.
 const SELECTED_DEPTH_FRAME = 'border-l border-r qc-selected-depth';
-const SELECTED_DEPTH_FRAME_CSS =
-  '.qc-selected-depth { border-left-color: var(--primary); border-right-color: var(--primary); }';
+const mix = (color: string, amount: number) => `color-mix(in oklab, ${color} ${amount}%, transparent)`;
+const sides = (color: string) => `border-left-color: ${mix(color, 30)}; border-right-color: ${mix(color, 30)};`;
+const AMBER = 'var(--radiant-amber-800)';
+const RED = 'var(--radiant-red-700)';
+const TONE_CSS = `
+.qc-tone-amber { background-image: linear-gradient(var(--color-badge-amber), var(--color-badge-amber)); border-bottom-color: ${mix(AMBER, 10)}; }
+.qc-tone-red { background-image: linear-gradient(var(--color-badge-red), var(--color-badge-red)); border-bottom-color: ${mix(RED, 10)}; }
+.qc-selected-depth { ${sides('var(--neutral-foreground)')} }
+.qc-selected-depth.qc-tone-amber { ${sides(AMBER)} }
+.qc-selected-depth.qc-tone-red { ${sides(RED)} }
+`;
 
 export const STATUS_VARIANTS: Record<CoverageStatus, 'green' | 'amber' | 'red' | 'neutral'> = {
   pass: 'green',
@@ -356,7 +369,7 @@ function getColumns(criteria: CoverageCriteria, showAllDepths: boolean, duplicat
           headerClassName: frameClassName,
           getCellClassName: (gene: GeneCoverage) => {
             const tone = getCellTone(gene, depth, criteria);
-            return cn(tone && tone !== 'pass' && TONE_CLASSES[tone], frameClassName);
+            return cn(tone && TONE_CLASSES[tone], frameClassName);
           },
         },
       });
@@ -562,7 +575,7 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
 
   return (
     <Card>
-      <style>{SELECTED_DEPTH_FRAME_CSS}</style>
+      <style>{TONE_CSS}</style>
       <CardContent className="flex flex-col gap-6">
         <section className="flex flex-col gap-4" aria-label={c('sections.gene_coverage')}>
           {header}
