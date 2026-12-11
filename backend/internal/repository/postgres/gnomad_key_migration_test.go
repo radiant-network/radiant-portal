@@ -12,7 +12,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func Test_GnomadKeyMigration_RenamesKeyInSavedFiltersAndPreferences(t *testing.T) {
+func Test_GnomadKeyMigration_RenamesWholeStringInSavedFiltersAndPreferences(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		migration, err := os.ReadFile(filepath.Join(testutils.ModuleRoot(), "scripts", "init-sql", "migrations", "000052_rename_gnomad_v3_af_in_saved_filters_and_preferences.up.sql"))
 		require.NoError(t, err)
