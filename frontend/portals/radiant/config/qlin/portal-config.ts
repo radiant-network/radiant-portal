@@ -333,12 +333,7 @@ const cnvAggregations = {
   variant: {
     items: [
       { key: 'type', translation_key: 'type', type: FilterTypes.MULTIPLE, withDictionary: true },
-      {
-        key: 'cn',
-        translation_key: 'cn',
-        type: FilterTypes.NUMERICAL,
-        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
-      },
+      { key: 'cn', translation_key: 'cn', type: FilterTypes.MULTIPLE, withDictionary: true },
       {
         key: 'length',
         translation_key: 'cnv_length',

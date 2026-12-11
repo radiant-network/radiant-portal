@@ -33,7 +33,7 @@ Cypress.Commands.add('handleColumnNotFound', (column: string) => {
  * Hides a column in the table by unchecking it in the column selector.
  * @param column The column name to hide.
  */
-Cypress.Commands.add('hideColumn', (column: string) => {
+Cypress.Commands.add('hideColumn', (column: string | RegExp) => {
   cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
   getSettingsCheckbox(column).click({ force: true });
   cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
@@ -113,10 +113,9 @@ Cypress.Commands.add('logout', () => {
  * Pins a column in the table to the left side.
  * @param position The column position index to pin.
  * @param tableId The table ID to pin the column in (default: '').
- * @param headRowSelector Optional selector to scope the lookup to a specific header row (e.g. `'tr:eq(1)'`) for tables with multi-level headers.
  */
-Cypress.Commands.add('pinColumn', (position: number, tableId: string = '', headRowSelector?: string) => {
-  const headCellSelector = headRowSelector ? `${CommonSelectors.tableHead(tableId)} ${headRowSelector} ${CommonSelectors.tableCellHead}` : CommonSelectors.tableHeadCell(tableId);
+Cypress.Commands.add('pinColumn', (position: number, tableId: string = '') => {
+  const headCellSelector = CommonSelectors.tableHeadCell(tableId);
   cy.get(headCellSelector).eq(position).find(CommonSelectors.pinIcon).click({ force: true });
   cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.pinLeftIcon}`).click({ force: true });
   cy.get(CommonSelectors.menuPopper).should('not.exist');
@@ -229,47 +228,12 @@ Cypress.Commands.add('showColumn', (column: string | RegExp) => {
 });
 
 /**
- * Sorts a table column and intercepts API calls.
- * @param position The column position index to sort.
- * @param routeMatcher The route pattern to match for interception.
- * @param nbCalls The number of API calls to wait for.
- * @param tableId The table ID to sort (default: '').
- */
-Cypress.Commands.add('sortTableAndIntercept', (position: number, routeMatcher: string, nbCalls: number, tableId: string = '') => {
-  cy.intercept('POST', routeMatcher).as('routeMatcher');
-
-  cy.get(`${CommonSelectors.tableHeadCell(tableId)}`)
-    .eq(position)
-    .find(CommonSelectors.sortIcon)
-    .clickAndWait({ force: true });
-
-  for (let i = 0; i < nbCalls; i++) {
-    cy.wait('@routeMatcher', { timeout: oneMinute });
-  }
-
-  cy.waitWhileLoad(oneMinute);
-});
-
-/**
- * Sorts a table column and waits for a fixed duration.
- * @param position The column position index to sort.
- * @param tableId The table ID to sort (default: '').
- * @param headRowSelector Optional selector to scope the lookup to a specific header row (e.g. `'tr:eq(1)'`) for tables with multi-level headers.
- */
-Cypress.Commands.add('sortTableAndWait', (position: number, tableId: string = '', headRowSelector?: string) => {
-  const headCellSelector = headRowSelector ? `${CommonSelectors.tableHead(tableId)} ${headRowSelector} ${CommonSelectors.tableCellHead}` : CommonSelectors.tableHeadCell(tableId);
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.sortIcon).click({ force: true });
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.sortIcon).should('exist');
-});
-
-/**
  * Unpins a column in the table.
  * @param position The column position index to unpin.
  * @param tableId The table ID to unpin the column in (default: '').
- * @param headRowSelector Optional selector to scope the lookup to a specific header row (e.g. `'tr:eq(1)'`) for tables with multi-level headers.
  */
-Cypress.Commands.add('unpinColumn', (position: number, tableId: string = '', headRowSelector?: string) => {
-  const headCellSelector = headRowSelector ? `${CommonSelectors.tableHead(tableId)} ${headRowSelector} ${CommonSelectors.tableCellHead}` : CommonSelectors.tableHeadCell(tableId);
+Cypress.Commands.add('unpinColumn', (position: number, tableId: string = '') => {
+  const headCellSelector = CommonSelectors.tableHeadCell(tableId);
   cy.get(headCellSelector).eq(position).find(CommonSelectors.pinIcon).click({ force: true });
   cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.unpinIcon}`).click({ force: true });
   cy.get(CommonSelectors.menuPopper).should('not.exist');
@@ -309,17 +273,6 @@ Cypress.Commands.add('validateTableFirstRowAttr', (expectedAttr: string, expecte
     .eq(columnIndex)
     .find('[' + expectedAttr + '="' + expectedValue + '"]')
     .should('exist');
-});
-
-/**
- * Validates that the first table row has a specific CSS class.
- * @param expectedClass The CSS class name to check for.
- * @param columnIndex The column index to check.
- * @param tableId The table ID to check (default: '').
- */
-Cypress.Commands.add('validateTableFirstRowClass', (expectedClass: string, columnIndex: number, tableId: string = '') => {
-  cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
-  cy.get(CommonSelectors.tableRow(tableId)).eq(0).find(CommonSelectors.tableCellData).eq(columnIndex).find(expectedClass).should('exist');
 });
 
 /**
@@ -484,15 +437,6 @@ Cypress.Commands.add('visitCaseVariantsPage', (caseId: string, seqId: string, ty
  */
 Cypress.Commands.add('visitVariantEvidCondPage', (locusID: string) => {
   cy.visitAndIntercept(`/variants/entity/${locusID}?tab=evidenceAndConditions`, 'GET', `**/conditions/omim`, 1);
-  cy.setLang('EN');
-});
-
-/**
- * Visits the variant frequency page for a specific variant.
- * @param locusID The locus ID to visit.
- */
-Cypress.Commands.add('visitVariantFrequencyPage', (locusID: string) => {
-  cy.visitAndIntercept(`/variants/entity/${locusID}?tab=frequency`, 'GET', `**/external_frequencies`, 1);
   cy.setLang('EN');
 });
 

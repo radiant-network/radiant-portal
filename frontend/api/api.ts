@@ -24,6 +24,232 @@ import type { RequestArgs } from './base';
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
 /**
+ * Who made an operation. `value` is the raw actor, as the `actor` criterion takes it. `kind` is `user` (an API caller, with `person`), `cmd` (a toolbox command), `db` (a direct database change) or `migration`.
+ * @export
+ * @interface AccessLogActor
+ */
+export interface AccessLogActor {
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogActor
+     */
+    'kind': string;
+    /**
+     * 
+     * @type {AccessLogPerson}
+     * @memberof AccessLogActor
+     */
+    'person'?: AccessLogPerson;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogActor
+     */
+    'value': string;
+}
+/**
+ * One changed row of an operation. An update lists only the fields whose value changed.
+ * @export
+ * @interface AccessLogChange
+ */
+export interface AccessLogChange {
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogChange
+     */
+    'action_code'?: string;
+    /**
+     * 
+     * @type {AccessLogChangeType}
+     * @memberof AccessLogChange
+     */
+    'change_type': AccessLogChangeType;
+    /**
+     * 
+     * @type {Array<AccessLogField>}
+     * @memberof AccessLogChange
+     */
+    'fields': Array<AccessLogField>;
+    /**
+     * 
+     * @type {AccessLogPerson}
+     * @memberof AccessLogChange
+     */
+    'member'?: AccessLogPerson;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogChange
+     */
+    'operation': AccessLogChangeOperationEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogChange
+     */
+    'org_code'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogChange
+     */
+    'role_code'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogChange
+     */
+    'table_name': AccessLogChangeTableNameEnum;
+}
+
+export const AccessLogChangeOperationEnum = {
+    Insert: 'insert',
+    Update: 'update',
+    Delete: 'delete',
+    Snapshot: 'snapshot'
+} as const;
+
+export type AccessLogChangeOperationEnum = typeof AccessLogChangeOperationEnum[keyof typeof AccessLogChangeOperationEnum];
+export const AccessLogChangeTableNameEnum = {
+    Organization: 'organization',
+    Role: 'role',
+    RoleAction: 'role_action',
+    UserRole: 'user_role'
+} as const;
+
+export type AccessLogChangeTableNameEnum = typeof AccessLogChangeTableNameEnum[keyof typeof AccessLogChangeTableNameEnum];
+
+/**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const AccessLogChangeType = {
+    AccessLogChangeMembers: 'members',
+    AccessLogChangeRoleGrants: 'role_grants',
+    AccessLogChangeRoleDefinitions: 'role_definitions',
+    AccessLogChangeOrganizations: 'organizations'
+} as const;
+
+export type AccessLogChangeType = typeof AccessLogChangeType[keyof typeof AccessLogChangeType];
+
+
+/**
+ * A field of a change: both values for an update, the new value for an insert or a snapshot, the old value for a delete.
+ * @export
+ * @interface AccessLogField
+ */
+export interface AccessLogField {
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogField
+     */
+    'name': string;
+    /**
+     * 
+     * @type {any}
+     * @memberof AccessLogField
+     */
+    'new_value'?: any;
+    /**
+     * 
+     * @type {any}
+     * @memberof AccessLogField
+     */
+    'old_value'?: any;
+}
+/**
+ * The changes written in one transaction, such as one API request or one command run. With a criterion, it holds only the matching changes.
+ * @export
+ * @interface AccessLogOperation
+ */
+export interface AccessLogOperation {
+    /**
+     * 
+     * @type {AccessLogActor}
+     * @memberof AccessLogOperation
+     */
+    'actor': AccessLogActor;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogOperation
+     */
+    'changed_at': string;
+    /**
+     * 
+     * @type {Array<AccessLogChange>}
+     * @memberof AccessLogOperation
+     */
+    'changes': Array<AccessLogChange>;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogOperation
+     */
+    'request_id'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof AccessLogOperation
+     */
+    'transaction_id': number;
+}
+/**
+ * A person named in the access log.
+ * @export
+ * @interface AccessLogPerson
+ */
+export interface AccessLogPerson {
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogPerson
+     */
+    'email'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogPerson
+     */
+    'first_name'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogPerson
+     */
+    'last_name'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AccessLogPerson
+     */
+    'user_id': string;
+}
+/**
+ * 
+ * @export
+ * @interface AccessLogSearchResponse
+ */
+export interface AccessLogSearchResponse {
+    /**
+     * 
+     * @type {number}
+     * @memberof AccessLogSearchResponse
+     */
+    'count': number;
+    /**
+     * 
+     * @type {Array<AccessLogOperation>}
+     * @memberof AccessLogSearchResponse
+     */
+    'list': Array<AccessLogOperation>;
+}
+/**
  * Action from the authorization catalog.
  * @export
  * @interface ActionResponse
@@ -11333,6 +11559,318 @@ export const VepImpact = {
 } as const;
 
 export type VepImpact = typeof VepImpact[keyof typeof VepImpact];
+
+
+
+/**
+ * AccessLogsApi - axios parameter creator
+ * @export
+ */
+export const AccessLogsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportAccessLogs: async (tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('exportAccessLogs', 'tenant', tenant)
+            const localVarPath = `/{tenant}/access_logs/export`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
+            }
+
+            if (role !== undefined) {
+                localVarQueryParameter['role'] = role;
+            }
+
+            if (actor !== undefined) {
+                localVarQueryParameter['actor'] = actor;
+            }
+
+            if (changeTypes !== undefined) {
+                localVarQueryParameter['change_types'] = changeTypes;
+            }
+
+            if (from !== undefined) {
+                localVarQueryParameter['from'] = from;
+            }
+
+            if (to !== undefined) {
+                localVarQueryParameter['to'] = to;
+            }
+
+
+    
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
+         * @summary Search the tenant\'s access log
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {number} [limit] Page size (default 25, capped at 200)
+         * @param {number} [offset] Number of operations to skip
+         * @param {number} [pageIndex] Page to return, as an alternative to offset
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAccessLogs: async (tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, limit?: number, offset?: number, pageIndex?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listAccessLogs', 'tenant', tenant)
+            const localVarPath = `/{tenant}/access_logs`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
+            }
+
+            if (role !== undefined) {
+                localVarQueryParameter['role'] = role;
+            }
+
+            if (actor !== undefined) {
+                localVarQueryParameter['actor'] = actor;
+            }
+
+            if (changeTypes !== undefined) {
+                localVarQueryParameter['change_types'] = changeTypes;
+            }
+
+            if (from !== undefined) {
+                localVarQueryParameter['from'] = from;
+            }
+
+            if (to !== undefined) {
+                localVarQueryParameter['to'] = to;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (offset !== undefined) {
+                localVarQueryParameter['offset'] = offset;
+            }
+
+            if (pageIndex !== undefined) {
+                localVarQueryParameter['page_index'] = pageIndex;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AccessLogsApi - functional programming interface
+ * @export
+ */
+export const AccessLogsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AccessLogsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AccessLogsApi.exportAccessLogs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
+         * @summary Search the tenant\'s access log
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {number} [limit] Page size (default 25, capped at 200)
+         * @param {number} [offset] Number of operations to skip
+         * @param {number} [pageIndex] Page to return, as an alternative to offset
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, limit?: number, offset?: number, pageIndex?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AccessLogSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listAccessLogs(tenant, userId, role, actor, changeTypes, from, to, limit, offset, pageIndex, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AccessLogsApi.listAccessLogs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AccessLogsApi - factory interface
+ * @export
+ */
+export const AccessLogsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AccessLogsApiFp(configuration)
+    return {
+        /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
+         * @summary Search the tenant\'s access log
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {number} [limit] Page size (default 25, capped at 200)
+         * @param {number} [offset] Number of operations to skip
+         * @param {number} [pageIndex] Page to return, as an alternative to offset
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, limit?: number, offset?: number, pageIndex?: number, options?: RawAxiosRequestConfig): AxiosPromise<AccessLogSearchResponse> {
+            return localVarFp.listAccessLogs(tenant, userId, role, actor, changeTypes, from, to, limit, offset, pageIndex, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AccessLogsApi - object-oriented interface
+ * @export
+ * @class AccessLogsApi
+ * @extends {BaseAPI}
+ */
+export class AccessLogsApi extends BaseAPI {
+    /**
+     * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+     * @summary Export the tenant\'s access log as CSV
+     * @param {string} tenant Tenant code
+     * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+     * @param {string} [role] Role code; keeps the role, its actions and its grants
+     * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+     * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+     * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+     * @param {string} [to] RFC 3339 time; keeps the changes made before it
+     * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AccessLogsApi
+     */
+    public exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return AccessLogsApiFp(this.configuration).exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
+     * @summary Search the tenant\'s access log
+     * @param {string} tenant Tenant code
+     * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+     * @param {string} [role] Role code; keeps the role, its actions and its grants
+     * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+     * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+     * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+     * @param {string} [to] RFC 3339 time; keeps the changes made before it
+     * @param {number} [limit] Page size (default 25, capped at 200)
+     * @param {number} [offset] Number of operations to skip
+     * @param {number} [pageIndex] Page to return, as an alternative to offset
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AccessLogsApi
+     */
+    public listAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, limit?: number, offset?: number, pageIndex?: number, options?: RawAxiosRequestConfig) {
+        return AccessLogsApiFp(this.configuration).listAccessLogs(tenant, userId, role, actor, changeTypes, from, to, limit, offset, pageIndex, options).then((request) => request(this.axios, this.basePath));
+    }
+}
 
 
 

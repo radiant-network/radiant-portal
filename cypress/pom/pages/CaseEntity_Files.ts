@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { CommonTexts } from 'pom/shared/Texts';
-import { getUrlLink, sizeToBytes, hasVisibleText } from 'pom/shared/Utils';
+import { getUrlLink, hasVisibleText } from 'pom/shared/Utils';
 import { getColumnName, getColumnPosition } from 'pom/shared/Utils';
 
 const selectors = {
@@ -126,14 +125,6 @@ export const CaseEntity_Files = {
       );
     },
     /**
-     * Filters the table. This function is added temporary to solve a sorting issue. It will be better integrated later.
-     * @param dataValue The data value to filter.
-     */
-    filterFormat(dataValue: string) {
-      cy.get(`button:has(${CommonSelectors.circlePlusIcon}):contains("${CommonTexts.en.format}")`).clickAndWait({ force: true });
-      cy.get(`[data-value="${dataValue}"] button[role="checkbox"]`).click({ force: true });
-    },
-    /**
      * Hides a specific column in the table.
      * @param columnID The ID of the column to hide.
      */
@@ -182,26 +173,6 @@ export const CaseEntity_Files = {
       cy.showColumn(getColumnName(tableColumns, columnID));
     },
     /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/documents/search', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
      * Unpins a specific column in the table.
      * @param columnID The ID of the column to unpin.
      */
@@ -227,30 +198,6 @@ export const CaseEntity_Files = {
      */
     shouldHaveActiveTab() {
       cy.get(selectors.tab).shouldBeActiveTab();
-    },
-    /**
-     * Validates the value of the first row for a given column.
-     * @param value The expected value (string or RegExp).
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.validateTableFirstRowContent(value, position);
-        })
-      );
-    },
-    /**
-     * Validates that the first row does not hold a value for a given column.
-     * @param value The value that must not be there.
-     * @param columnID The ID of the column to check.
-     */
-    shouldNotHaveFirstRowValue(value: string, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.get(CommonSelectors.tableRow()).eq(0).find(CommonSelectors.tableCellData).eq(position).should('not.contain', value);
-        })
-      );
     },
     /**
      * Validates the link in a specific table cell for a given file and column.
@@ -293,87 +240,6 @@ export const CaseEntity_Files = {
             cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned('left');
           } else {
             cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      CaseEntity_Files.actions.showAllColumns();
-      cy.intercept('POST', '**/documents/search', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'asc' });
-      }).as('sortRequest');
-      CaseEntity_Files.actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
-    },
-    /**
-     * Validates the content of a specific column in the table for a given file.
-     * @param columnID The ID of the column to validate.
-     * @param dataFile The file object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataFile: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          switch (columnID) {
-            case 'format':
-            case 'type':
-            case 'relationship':
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-              break;
-            default:
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              break;
-          }
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
-     * Validates the sorting functionality of a column with mocked request.
-     * @param columnID The ID of the column to sort.
-     * @param hasUniqueValues The data of the column to sort has unique values.
-     * @param isReverseSorting The first sort of the column is Ascending (compare to Descending by default).
-     */
-    shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-      CaseEntity_Files.actions.showAllColumns();
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            CaseEntity_Files.actions.sortColumn(columnID);
-            cy.get(CommonSelectors.tableRow())
-              .eq(0)
-              .find(CommonSelectors.tableCellData)
-              .eq(position)
-              .invoke('text')
-              .then(biggestValue => {
-                const biggest = biggestValue.trim();
-
-                CaseEntity_Files.actions.sortColumn(columnID);
-                cy.get(CommonSelectors.tableRow())
-                  .eq(0)
-                  .find(CommonSelectors.tableCellData)
-                  .eq(position)
-                  .invoke('text')
-                  .then(smallestValue => {
-                    const smallest = smallestValue.trim();
-                    const comparison = columnID === 'size' ? sizeToBytes(biggest) - sizeToBytes(smallest) : biggest.localeCompare(smallest);
-                    if (hasUniqueValues) {
-                      if (comparison !== 0) {
-                        throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                      }
-                    } else if (!isReverseSorting && comparison <= 0) {
-                      throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                    } else if (isReverseSorting && comparison >= 0) {
-                      throw new Error(`Error: "${biggest}" should be < "${smallest}"`);
-                    }
-                  });
-              });
           }
         })
       );

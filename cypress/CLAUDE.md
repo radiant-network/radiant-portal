@@ -86,7 +86,6 @@ Shared POM utilities in `pom/shared/`:
 | `cy.visitAndIntercept(url, method, routeAlias)` | Navigate and set up API intercept. `url` is an app path without the tenant prefix (e.g. `/case`); the `api_tenant` segment is prepended automatically |
 | `cy.clickAndWait(selector)` | Click then wait for load spinner to disappear |
 | `cy.waitWhileLoad(ms)` | Poll for `.animate-pulse` disappearance |
-| `cy.sortTableAndIntercept(column, routeAlias)` | Click column header + wait for API |
 | `cy.pinColumn()` / `cy.unpinColumn()` | Pin/unpin table columns |
 | `cy.resetColumns()` | Reset column visibility and order |
 | `cy.hideColumn()` / `cy.showColumn()` | Toggle column visibility |
@@ -131,12 +130,6 @@ describe('Feature', () => {
 
   it('should display column data', () => {
     cy.validateTableFirstRowContent(colIdx, expectedData);
-  });
-
-  it('should sort by column', () => {
-    cy.sortTableAndIntercept('column_id', 'routeAlias');
-    cy.wait('@routeAlias');
-    // assert order
   });
 });
 ```
@@ -263,4 +256,7 @@ Wrapping with an extra `<span>` (or any layout-irrelevant element) pollutes the 
 - **Bilingual tests**: Use `buildBilingualRegExp()` from Utils when validating text that could be EN or FR.
 - **Column testing**: Define column metadata in the POM (`tableColumns[]`), use `getColumnPosition()` to find columns dynamically rather than hardcoding indices.
 - **Column settings**: default visibility, order, pinnable and pinned-by-default columns, sortable columns, labels and tooltips are tested in the `*-table-settings.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/column-headers.tsx`). Cypress only keeps the "Hide and show column" and "Pin and unpin column" interactions.
+- **Information displayed**: what each cell shows (text, badge, color, external link, empty value) is tested in the `*-table-row.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/table-row.tsx`).
+- **Sort**: clicking a header and checking the order against QA is not tested. In Vitest: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW; a client-sorted table checks the row order of each sortable column (helper `frontend/components/tests/table-sort.ts`).
+- **Smoke tests**: one `Smoke.cy.ts` per domain (e.g. `e2e/CaseEntity/Variants/Smoke.cy.ts`), one `it` per page: open the page against QA and check that at least one real row shows. Keep them fast: open the page by its URL, tab included (`?tab=files`), and assert once. No click, no `setLang`, no `showAllColumns`; the only interaction allowed is opening a modal that has no URL.
 - **API retries**: `cy.apiCall()` auto-retries 500 errors (3 attempts). For async batch operations, poll until processed.

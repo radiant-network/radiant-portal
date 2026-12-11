@@ -14,6 +14,13 @@
 
 
 # import models into model package
+from radiant_python.models.access_log_actor import AccessLogActor
+from radiant_python.models.access_log_change import AccessLogChange
+from radiant_python.models.access_log_change_type import AccessLogChangeType
+from radiant_python.models.access_log_field import AccessLogField
+from radiant_python.models.access_log_operation import AccessLogOperation
+from radiant_python.models.access_log_person import AccessLogPerson
+from radiant_python.models.access_log_search_response import AccessLogSearchResponse
 from radiant_python.models.action_response import ActionResponse
 from radiant_python.models.aggregation import Aggregation
 from radiant_python.models.aggregation_body_with_sqon import AggregationBodyWithSqon

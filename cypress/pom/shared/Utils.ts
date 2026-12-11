@@ -69,57 +69,6 @@ export const findSectionData = <T extends { section: string; facets: unknown[] }
 };
 
 /**
- * Gets the color, display string and abbreviation associated with a classification.
- * @param classification The classification key (e.g., 'Benign', 'Likely_pathogenic', etc.).
- * @returns An object containing { color, display, abbrev } for the classification.
- */
-export const getClass = (classification: string) => {
-  const mapping: Record<string, { color: string; display: string; abbrev: string }> = {
-    association: { color: 'neutral', display: 'Association', abbrev: 'AS' },
-    association_not_found: { color: 'neutral', display: 'Association Not Found', abbrev: 'ANF' },
-    Benign: { color: 'green', display: 'Benign', abbrev: 'B' },
-    confers_sensitivity: { color: 'neutral', display: 'Confers Sensitivity', abbrev: 'CS' },
-    Conflicting_classifications_of_pathogenicity: { color: 'orange', display: 'Conflict. Class. of Patho.', abbrev: 'CC' },
-    Conflicting_interpretations_of_pathogenicity: { color: 'yellow', display: 'Conflict. Interpretat. of Patho.', abbrev: 'CI' },
-    drug_response: { color: 'neutral', display: 'Drug Response', abbrev: 'DR' },
-    established_risk_allele: { color: 'neutral', display: 'Established Risk Allele', abbrev: 'ERA' },
-    Likely_benign: { color: 'lime', display: 'Likely Benign', abbrev: 'LB' },
-    likely_oncogenic: { color: 'violet', display: 'Likely Oncogenic', abbrev: 'LO' },
-    Likely_pathogenic: { color: 'orange', display: 'Likely Patho.', abbrev: 'LP' },
-    Likely_risk_allele: { color: 'neutral', display: 'Likely Risk Allele', abbrev: 'LRA' },
-    low_penetrance: { color: 'neutral', display: 'Low Penetrance', abbrev: 'LPN' },
-    no_data: { color: 'neutral', display: 'No Data', abbrev: 'ND' },
-    not_provided: { color: 'neutral', display: 'Not Provided', abbrev: 'NP' },
-    oncogenic: { color: 'red', display: 'Oncogenic', abbrev: 'O' },
-    other: { color: 'neutral', display: 'Other', abbrev: 'O' },
-    Pathogenic: { color: 'red', display: 'Pathogenic', abbrev: 'P' },
-    protective: { color: 'neutral', display: 'Protective', abbrev: 'PV' },
-    risk_factor: { color: 'neutral', display: 'Risk Factor', abbrev: 'RF' },
-    Uncertain_risk_allele: { color: 'neutral', display: 'Uncertain Risk Allele', abbrev: 'URA' },
-    Uncertain_significance: { color: 'yellow', display: 'VUS', abbrev: 'VUS' },
-  };
-
-  return mapping[classification];
-};
-
-/**
- * Returns the color and display text for a given CMC tier.
- * @param tier The CMC tier key (e.g., '1', '2', '3', 'Other', 'no_data').
- * @returns An object containing { color, display } for the tier.
- */
-export const getTier = (tier: string) => {
-  const mapping: Record<string, { color: string; display: string }> = {
-    '1': { color: 'red', display: 'Tier 1' },
-    '2': { color: 'orange', display: 'Tier 2' },
-    '3': { color: 'amber', display: 'Tier 3' },
-    Other: { color: 'neutral', display: 'Other' },
-    no_data: { color: 'neutral', display: 'ND' },
-  };
-
-  return mapping[tier];
-};
-
-/**
  * Gets the column name from a columns array by column ID.
  * @param columns The array of column objects.
  * @param columnID The ID of the column.
@@ -135,13 +84,11 @@ export const getColumnName = (columns: any, columnID: string) => {
  * @param tableHead The table head.
  * @param columns The array of column objects.
  * @param columnID The ID of the column.
- * @param headRowSelector Optional selector to scope the lookup to a specific header row (e.g. `'tr:eq(1)'`) for tables with multi-level headers.
  * @returns A Cypress chain containing the column position (0-based) or -1 if not found
  */
-export const getColumnPosition = (tableHead: string, columns: any, columnID: string, headRowSelector?: string) => {
+export const getColumnPosition = (tableHead: string, columns: any, columnID: string) => {
   const columnName = getColumnName(columns, columnID);
-  const baseSelector = headRowSelector ? `${tableHead} ${headRowSelector} ${CommonSelectors.tableCellHead}` : `${tableHead} ${CommonSelectors.tableCellHead}`;
-  return cy.get(baseSelector).then($cells => {
+  return cy.get(`${tableHead} ${CommonSelectors.tableCellHead}`).then($cells => {
     $cells.css('width', '125px'); // Widen columns for full name access
     let position;
     if (columnName.startsWith('[')) {
@@ -205,21 +152,6 @@ export const getDateTime = () => {
 };
 
 /**
- * Gets the display label associated with an external reference link.
- * @param ref The external reference key (e.g., 'clinvar', 'gnomad', 'dbsnp').
- * @returns The display label.
- */
-export const getExternalRefDisplay = (ref: string) => {
-  const mapping: Record<string, string> = {
-    clinvar: 'ClinVar',
-    dbsnp: 'dbSNP',
-    gnomad: 'gnomAD',
-  };
-
-  return mapping[ref];
-};
-
-/**
  * Resolves a saved filter name to its UUID by reading the matching list item's
  * `data-cy` attribute in the manage-filters modal. The modal must be open.
  * @param name The saved filter name to look up.
@@ -258,22 +190,6 @@ export const getPredictionDisplay = (prediction: string) => {
 };
 
 /**
- * Gets the color associated with a priority.
- * @param priority The priority (e.g., 'Routine', 'ASAP', etc.).
- * @returns The color string.
- */
-export const getPriorityColor = (priority: string) => {
-  const mapping: Record<string, string> = {
-    Routine: 'grey',
-    Urgent: 'blue',
-    ASAP: 'amber',
-    STAT: 'red',
-  };
-
-  return mapping[priority];
-};
-
-/**
  * Returns a settings checkbox by matching its label with a string or RegExp.
  * @param value Text or RegExp to match in the label.
  * @returns Cypress chainable for the matching checkbox(es).
@@ -287,29 +203,6 @@ export function getSettingsCheckbox(value: string | RegExp) {
     return value.test(text);
   });
 }
-
-/**
- * Gets the color associated with a status.
- * @param priority The status (e.g., 'Completed', 'In Progress', etc.).
- * @returns The color string.
- */
-export const getStatusColor = (status: string) => {
-  const concatenatedStatus = status.replace(/\s+/g, '');
-  const mapping: Record<string, string> = {
-    Cancelled: 'neutral',
-    Closed: 'green',
-    Inconclusive: 'lime',
-    InProgress: 'blue',
-    InReview: 'cyan',
-    Pending: 'outline',
-    Processing: 'yellow',
-    Reopened: 'violet',
-    Resolved: 'green',
-    Unresolved: 'lime',
-  };
-
-  return mapping[concatenatedStatus];
-};
 
 /**
  * Reads the total results count displayed by the results table.
@@ -382,35 +275,6 @@ export const isFerlease = (): boolean => {
 };
 
 /**
- * Recursively normalizes a SQON captured from a `/count` request so it can be
- * compared structurally, independently of the data (QB-3 SQON validation).
- * Every group/pill `id` is dropped (group ids are volatile uuids) and every leaf
- * `value` array is replaced with a single `['_VALUE']` placeholder, keeping only
- * the structure (`op`, nesting) and `field` under scrutiny.
- * @param sqon The SQON node to normalize.
- * @returns A new normalized SQON node (the input is left untouched).
- */
-export const normalizeSqon = (sqon: any): any => {
-  const clone = JSON.parse(JSON.stringify(sqon));
-  const walk = (node: any) => {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-    if (node && typeof node === 'object') {
-      delete node.id;
-      if (Array.isArray(node.content)) {
-        walk(node.content); // group node → recurse into nested queries/pills
-      } else if (node.content && typeof node.content === 'object' && 'value' in node.content) {
-        node.content.value = ['_VALUE']; // leaf pill → neutralize the selected value(s)
-      }
-    }
-  };
-  walk(clone);
-  return clone;
-};
-
-/**
  * Parses the total results count out of the table index result text (e.g. `1-20 of 1,234`).
  * @param text The raw text of the table element.
  * @returns The parsed total, or 0 when no `of N` segment is present (e.g. "No results").
@@ -444,17 +308,6 @@ export const shouldHaveTableResultsCount = (count: number | Cypress.Chainable<nu
   } else {
     count.then(compare);
   }
-};
-
-/**
- * Converts a displayed file size (e.g. '54.08 KB', '1.4 GB') to bytes, so sizes in different units can be compared.
- * @param size The displayed size.
- * @returns The size in bytes, or NaN if the format is not recognized.
- */
-export const sizeToBytes = (size: string): number => {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const match = size.trim().match(/^([\d.,]+)\s*([KMGT]?B)$/i);
-  return match ? parseFloat(match[1].replace(',', '')) * 1024 ** units.indexOf(match[2].toUpperCase()) : NaN;
 };
 
 /**

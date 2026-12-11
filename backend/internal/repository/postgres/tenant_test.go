@@ -52,7 +52,9 @@ func Test_TenantRepository_SeedDefaultRoles_SeedsCatalogIdempotently(t *testing.
 		require.NoError(t, repo.EnsureTenant(t.Context(), code, "Seed Roles"))
 
 		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code))
+		start := lastAuditID(t, env.Postgres)
 		require.NoError(t, repo.SeedDefaultRoles(t.Context(), code)) // idempotent — no duplicate rows
+		assert.Empty(t, auditEntries(t, env.Postgres, start, "tenant_code = ?", code), "a re-run with nothing to add writes no audit entry")
 
 		var wantActions int64
 		for _, r := range DefaultRoles {
@@ -89,6 +91,20 @@ func Test_TenantRepository_SeedDefaultRoles_GeneticistHoldsEditCase(t *testing.T
 			"SELECT action_code FROM role_action WHERE tenant_code = ? AND role_code = 'geneticist'", code).
 			Scan(&actions).Error)
 		assert.Contains(t, actions, types.ActionEditCase)
+	})
+}
+
+func Test_TenantRepository_SeedDefaultRoles_TenantAdminHoldsSeeAuthAuditLog(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		const code = "zz_seed_audit_log"
+		scratchTenant(t, env.Postgres, code)
+		require.NoError(t, NewTenantRepository(database.PostgresDB{DB: env.Postgres}).SeedDefaultRoles(t.Context(), code))
+
+		var actions []string
+		require.NoError(t, env.Postgres.Raw(
+			"SELECT action_code FROM role_action WHERE tenant_code = ? AND role_code = 'tenant_admin'", code).
+			Scan(&actions).Error)
+		assert.Contains(t, actions, types.ActionSeeAuthAuditLog)
 	})
 }
 

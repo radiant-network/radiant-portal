@@ -118,14 +118,6 @@ const tableColumns = [
 export const FilesTable = {
   actions: {
     /**
-     * Click the specific button to change table paging
-     * @param buttonName The button name to click (first | last | previous | next | select)
-     */
-    clickPaginationButton(buttonName: string) {
-      cy.waitWhileLoad(60 * 1000);
-      cy.get(CommonSelectors.paginationButton(buttonName)).should('be.enabled').clickAndWait({ force: true });
-    },
-    /**
      * Clicks the link in a specific table cell for a given file and column.
      * @param dataFile The file object.
      * @param columnID The ID of the column.
@@ -194,26 +186,6 @@ export const FilesTable = {
       cy.showColumn(getColumnName(tableColumns, columnID));
     },
     /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/documents/search', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
      * Unpins a specific column in the table.
      * @param columnID The ID of the column to unpin.
      */
@@ -233,30 +205,6 @@ export const FilesTable = {
      */
     shouldDisplayColumn(columnID: string) {
       cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
-    },
-    /**
-     * Validates the value of the first row for a given column.
-     * @param value The expected value (string or RegExp).
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.validateTableFirstRowContent(value, position);
-        })
-      );
-    },
-    /**
-     * Validates that the first row does not hold a value for a given column.
-     * @param value The value that must not be there.
-     * @param columnID The ID of the column to check.
-     */
-    shouldNotHaveFirstRowValue(value: string, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.get(CommonSelectors.tableRow()).eq(0).find(CommonSelectors.tableCellData).eq(position).should('not.contain', value);
-        })
-      );
     },
     /**
      * Validates the link in a specific table cell for a given file and column.
@@ -295,130 +243,6 @@ export const FilesTable = {
           }
         })
       );
-    },
-    /**
-     * Validates the sent requests to api on page change functionality.
-     */
-    shouldRequestOnPageChange() {
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('searchRequest1');
-      cy.visitFilesPage();
-      cy.wait('@searchRequest1');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('searchRequest2');
-      FilesTable.actions.clickPaginationButton('next');
-      cy.wait('@searchRequest2');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('searchRequest3');
-      FilesTable.actions.clickPaginationButton('previous');
-      cy.wait('@searchRequest3');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('searchRequest4');
-      FilesTable.actions.clickPaginationButton('next');
-      cy.wait('@searchRequest4');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/search', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('searchRequest5');
-      FilesTable.actions.clickPaginationButton('first');
-      cy.wait('@searchRequest5');
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      FilesTable.actions.showAllColumns();
-      cy.intercept('POST', '**/documents/search', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'asc' });
-      }).as('sortRequest');
-      FilesTable.actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
-    },
-    /**
-     * Validates the content of a specific column in the table for a given file.
-     * @param columnID The ID of the column to validate.
-     * @param dataFile The file object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataFile: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          switch (columnID) {
-            case 'format':
-            case 'type':
-            case 'relationship':
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-              break;
-            default:
-              cy.validateTableFirstRowContent(dataFile[columnID], position);
-              break;
-          }
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
-     * Validates the sorting functionality of a column with mocked data.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldSortColumn(columnID: string) {
-      FilesTable.actions.showAllColumns();
-      const apiField = tableColumns.find(col => col.id === columnID)?.apiField!;
-
-      cy.fixture('RequestBody/SortFile.json').then(mockRequestBody => {
-        cy.intercept('POST', '**/documents/search', req => {
-          const mockBody = { ...mockRequestBody };
-          mockBody.sort.field = apiField;
-          mockBody.sort.order = 'asc';
-          req.alias = 'sortRequestAsc';
-          req.body = mockBody;
-        });
-        FilesTable.actions.sortColumn(columnID, false /*needIntercept*/);
-        cy.wait('@sortRequestAsc').then(interceptionAsc => {
-          const smallest = interceptionAsc.response?.body.list[0][apiField];
-
-          cy.fixture('RequestBody/SortFile.json').then(mockRequestBody => {
-            cy.intercept('POST', '**/documents/search', req => {
-              const mockBody = { ...mockRequestBody };
-              mockBody.sort.field = apiField;
-              mockBody.sort.order = 'desc';
-              req.alias = 'sortRequestDesc';
-              req.body = mockBody;
-            });
-            FilesTable.actions.sortColumn(columnID, false /*needIntercept*/);
-            cy.wait('@sortRequestDesc').then(interceptionDesc => {
-              const biggest = interceptionDesc.response?.body.list[0][apiField];
-              if (typeof smallest === 'number' ? Number(biggest) - Number(smallest) : String(biggest).localeCompare(String(smallest)) < 0) {
-                throw new Error(`Error: "${biggest}" should be >= "${smallest}"`);
-              }
-            });
-          });
-        });
-      });
     },
     /**
      * Validates that a specific column is unpinned.

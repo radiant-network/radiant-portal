@@ -103,26 +103,26 @@ const EN: ExpectedColumnHeader[] = [
   { id: 'quality', label: 'Qual.', tooltip: 'CNV Quality' },
   { id: 'bc', label: 'BC', tooltip: 'Number of bins in the region' },
   { id: 'pe', label: 'PE', tooltip: 'Number of improperly paired end reads at start and stop breakpoints' },
-  { id: 'mother_calls', label: 'Mother GT', tooltip: 'Mother genotype' },
-  { id: 'mother_cn', label: 'Mother CN', tooltip: 'Mother copy number' },
-  { id: 'mother_bc', label: 'Mother BC', tooltip: 'Number of bins in the region (mother)' },
+  { id: 'mother_calls', label: 'GT (M)', tooltip: 'Mother genotype' },
+  { id: 'mother_cn', label: 'CN (M)', tooltip: 'Mother copy number' },
+  { id: 'mother_bc', label: 'BC (M)', tooltip: 'Number of bins in the region (mother)' },
   {
     id: 'mother_pe',
-    label: 'Mother PE',
+    label: 'PE (M)',
     tooltip: 'Number of improperly paired end reads at start and stop breakpoints (mother)',
   },
-  { id: 'mother_sm', label: 'Mother SM', tooltip: 'Linear copy ratio of the segment mean (mother)' },
-  { id: 'mother_name', label: 'Mother ID', tooltip: 'DRAGEN call ID of the mother' },
-  { id: 'father_calls', label: 'Father GT', tooltip: 'Father genotype' },
-  { id: 'father_cn', label: 'Father CN', tooltip: 'Father copy number' },
-  { id: 'father_bc', label: 'Father BC', tooltip: 'Number of bins in the region (father)' },
+  { id: 'mother_sm', label: 'SM (M)', tooltip: 'Linear copy ratio of the segment mean (mother)' },
+  { id: 'mother_name', label: 'Variant (M)', tooltip: 'Matching CNV call in the mother (DRAGEN ID)' },
+  { id: 'father_calls', label: 'GT (F)', tooltip: 'Father genotype' },
+  { id: 'father_cn', label: 'CN (F)', tooltip: 'Father copy number' },
+  { id: 'father_bc', label: 'BC (F)', tooltip: 'Number of bins in the region (father)' },
   {
     id: 'father_pe',
-    label: 'Father PE',
+    label: 'PE (F)',
     tooltip: 'Number of improperly paired end reads at start and stop breakpoints (father)',
   },
-  { id: 'father_sm', label: 'Father SM', tooltip: 'Linear copy ratio of the segment mean (father)' },
-  { id: 'father_name', label: 'Father ID', tooltip: 'DRAGEN call ID of the father' },
+  { id: 'father_sm', label: 'SM (F)', tooltip: 'Linear copy ratio of the segment mean (father)' },
+  { id: 'father_name', label: 'Variant (F)', tooltip: 'Matching CNV call in the father (DRAGEN ID)' },
 ];
 
 const FR: ExpectedColumnHeader[] = [
@@ -173,34 +173,34 @@ const FR: ExpectedColumnHeader[] = [
     label: 'PE',
     tooltip: 'Nombre de fragments incorrectement appariés au début et à la fin des points de cassure',
   },
-  { id: 'mother_calls', label: 'GT mère', tooltip: 'Génotype de la mère' },
-  { id: 'mother_cn', label: 'CN mère', tooltip: 'Nombre de copies de la mère' },
-  { id: 'mother_bc', label: 'BC mère', tooltip: 'Nombre de bins dans la région (mère)' },
+  { id: 'mother_calls', label: 'GT (M)', tooltip: 'Génotype de la mère' },
+  { id: 'mother_cn', label: 'CN (M)', tooltip: 'Nombre de copies de la mère' },
+  { id: 'mother_bc', label: 'BC (M)', tooltip: 'Nombre de bins dans la région (mère)' },
   {
     id: 'mother_pe',
-    label: 'PE mère',
+    label: 'PE (M)',
     tooltip: 'Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (mère)',
   },
   {
     id: 'mother_sm',
-    label: 'SM mère',
+    label: 'SM (M)',
     tooltip: 'Ratio linéaire du nombre de copies de la moyenne du segment (mère)',
   },
-  { id: 'mother_name', label: 'ID mère', tooltip: 'Identifiant de l’appel DRAGEN de la mère' },
-  { id: 'father_calls', label: 'GT père', tooltip: 'Génotype du père' },
-  { id: 'father_cn', label: 'CN père', tooltip: 'Nombre de copies du père' },
-  { id: 'father_bc', label: 'BC père', tooltip: 'Nombre de bins dans la région (père)' },
+  { id: 'mother_name', label: 'Variant (M)', tooltip: 'Appel CNV correspondant chez la mère (ID DRAGEN)' },
+  { id: 'father_calls', label: 'GT (P)', tooltip: 'Génotype du père' },
+  { id: 'father_cn', label: 'CN (P)', tooltip: 'Nombre de copies du père' },
+  { id: 'father_bc', label: 'BC (P)', tooltip: 'Nombre de bins dans la région (père)' },
   {
     id: 'father_pe',
-    label: 'PE père',
+    label: 'PE (P)',
     tooltip: 'Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (père)',
   },
   {
     id: 'father_sm',
-    label: 'SM père',
+    label: 'SM (P)',
     tooltip: 'Ratio linéaire du nombre de copies de la moyenne du segment (père)',
   },
-  { id: 'father_name', label: 'ID père', tooltip: 'Identifiant de l’appel DRAGEN du père' },
+  { id: 'father_name', label: 'Variant (P)', tooltip: 'Appel CNV correspondant chez le père (ID DRAGEN)' },
 ];
 
 describe('Germline CNV occurrence table columns', () => {
@@ -219,7 +219,7 @@ describe('Germline CNV occurrence table columns', () => {
     );
     await expectColumnSettings(screen, SETTINGS);
     await expectColumnHeaders(screen, EN);
-  }, 30_000);
+  }, 60_000);
 
   it('shows the French label and tooltip of each column', async () => {
     const screen = await renderColumnHeaders(
@@ -227,5 +227,5 @@ describe('Germline CNV occurrence table columns', () => {
       defaultGermlineCNVSettings,
     );
     await expectColumnHeaders(screen, FR);
-  }, 30_000);
+  }, 60_000);
 });

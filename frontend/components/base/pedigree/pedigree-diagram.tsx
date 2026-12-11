@@ -45,6 +45,7 @@ import type { IconType } from '@/components/base/icons/types';
 import GenotypeQualityIndicator, {
   getGenotypeQualityTooltip,
 } from '@/components/base/indicators/genotype-quality-indicator';
+import { Badge } from '@/components/base/shadcn/badge';
 import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/components/lib/utils';
 
@@ -77,6 +78,8 @@ export type PedigreeMember = {
   status?: 'error';
   /** Shown after the sublabel, never for a member that is not sequenced */
   genotypeQuality?: number;
+  /** Zygosity of the variant (e.g. HET), shown as a badge under the symbol */
+  zygosity?: string;
   /** Drawn as a pregnancy instead of a born person */
   pregnancy?: PedigreePregnancy;
 };
@@ -175,10 +178,21 @@ const LABEL_FIRST_LINE = ICON_SIZE / 2 + 18;
 const LABELS_HEIGHT = LABEL_FIRST_LINE + LABEL_LINE_HEIGHT + 8;
 // Distance from the top of a 12px text line to its baseline
 const TEXT_XS_ASCENT = 13;
+const BADGE_GAP = 4;
+const BADGE_HEIGHT = 22;
+// Space taken under the symbol by the zygosity badge
+const BADGE_SLOT = BADGE_GAP + BADGE_HEIGHT;
 const LINE_CLASS = 'stroke-muted-foreground';
 
 function getGenotypeQuality(member: PedigreeMember) {
   return member.isSequenced === false ? undefined : member.genotypeQuality;
+}
+
+/**
+ * Space a row needs under its symbols when one of its members shows a badge.
+ */
+function getRowBadgeSlot(row: (PedigreeMember | undefined)[]) {
+  return row.some(member => member?.zygosity) ? BADGE_SLOT : 0;
 }
 
 /**
@@ -242,7 +256,9 @@ function PedigreeSymbol({ member, note, x, y }: PedigreeSymbolProps) {
   const isError = member.status === 'error';
   const Icon = getIcon(member);
   const genotypeQuality = getGenotypeQuality(member);
-  const sublabelY = y + LABEL_FIRST_LINE + LABEL_LINE_HEIGHT;
+  const { zygosity } = member;
+  const labelY = y + LABEL_FIRST_LINE + (zygosity ? BADGE_SLOT : 0);
+  const sublabelY = labelY + LABEL_LINE_HEIGHT;
 
   return (
     <g>
@@ -253,9 +269,25 @@ function PedigreeSymbol({ member, note, x, y }: PedigreeSymbolProps) {
         className={isError ? 'text-destructive' : 'text-foreground'}
       />
 
+      {zygosity && (
+        <foreignObject
+          x={x - LABEL_SLOT / 2}
+          y={y + ICON_SIZE / 2 + BADGE_GAP}
+          width={LABEL_SLOT}
+          height={BADGE_HEIGHT}
+          className="overflow-visible"
+        >
+          <div className="flex justify-center">
+            <Badge variant="outline" data-slot="pedigree-zygosity">
+              {zygosity}
+            </Badge>
+          </div>
+        </foreignObject>
+      )}
+
       <text
         x={x}
-        y={y + LABEL_FIRST_LINE}
+        y={labelY}
         textAnchor="middle"
         className={cn('text-sm', {
           'fill-destructive font-semibold': isError,
@@ -329,6 +361,7 @@ function getMemberDescription(member: PedigreeMember, t: TFunction<string, undef
   return [
     member.label,
     member.sublabel,
+    member.zygosity && t('a11y.pedigree.variant_zygosity', { zygosity: member.zygosity }),
     genotypeQuality !== undefined &&
       `${t('common.genotype_quality.label')} ${Math.round(genotypeQuality)} (${getGenotypeQualityTooltip(genotypeQuality, t)})`,
     // "ECT" is read as its outcome below
@@ -358,6 +391,8 @@ type PedigreeLinesProps = {
   childrenEndY: number[];
   isMultiplePregnancy: boolean;
   zygosity?: Zygosity;
+  /** The parents' badges push the children's lines down */
+  rowShift: number;
 };
 
 function PedigreeLines({
@@ -371,10 +406,13 @@ function PedigreeLines({
   childrenEndY,
   isMultiplePregnancy,
   zygosity,
+  rowShift,
 }: PedigreeLinesProps) {
+  const sibshipY = SIBSHIP_Y + rowShift;
+  const zygosityMarkY = ZYGOSITY_MARK_Y + rowShift;
   // Where a fetus line crosses the height of the zygosity marks
   const fetusLineX = (index: number) =>
-    middle + ((childrenX[index] - middle) * (ZYGOSITY_MARK_Y - SIBSHIP_Y)) / (childrenEndY[index] - SIBSHIP_Y);
+    middle + ((childrenX[index] - middle) * (zygosityMarkY - sibshipY)) / (childrenEndY[index] - sibshipY);
 
   return (
     <>
@@ -386,15 +424,15 @@ function PedigreeLines({
           y2={TOP_ROW_Y}
         />
         {offspring.length === 1 && <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={childrenEndY[0]} />}
-        {offspring.length > 1 && <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={SIBSHIP_Y} />}
+        {offspring.length > 1 && <line x1={middle} y1={TOP_ROW_Y} x2={middle} y2={sibshipY} />}
         {offspring.length > 1 && !isMultiplePregnancy && (
           <>
-            <line x1={childrenX[0]} y1={SIBSHIP_Y} x2={childrenX[childrenX.length - 1]} y2={SIBSHIP_Y} />
+            <line x1={childrenX[0]} y1={sibshipY} x2={childrenX[childrenX.length - 1]} y2={sibshipY} />
             {offspring.map((child, index) => (
               <line
                 key={child.key}
                 x1={childrenX[index]}
-                y1={SIBSHIP_Y}
+                y1={sibshipY}
                 x2={childrenX[index]}
                 y2={childrenEndY[index]}
               />
@@ -403,15 +441,15 @@ function PedigreeLines({
         )}
         {isMultiplePregnancy &&
           offspring.map((child, index) => (
-            <line key={child.key} x1={middle} y1={SIBSHIP_Y} x2={childrenX[index]} y2={childrenEndY[index]} />
+            <line key={child.key} x1={middle} y1={sibshipY} x2={childrenX[index]} y2={childrenEndY[index]} />
           ))}
         {zygosity === 'monozygotic' && (
           <line
             data-slot="pedigree-monozygotic-bar"
             x1={fetusLineX(0)}
-            y1={ZYGOSITY_MARK_Y}
+            y1={zygosityMarkY}
             x2={fetusLineX(offspring.length - 1)}
-            y2={ZYGOSITY_MARK_Y}
+            y2={zygosityMarkY}
           />
         )}
       </g>
@@ -421,7 +459,7 @@ function PedigreeLines({
             key={child.key}
             data-slot="pedigree-unknown-zygosity"
             x={(fetusLineX(index) + fetusLineX(index + 1)) / 2}
-            y={ZYGOSITY_MARK_Y}
+            y={zygosityMarkY}
             textAnchor="middle"
             dominantBaseline="central"
             className="fill-foreground text-sm font-semibold"
@@ -433,9 +471,9 @@ function PedigreeLines({
   );
 }
 
-function getChildrenY(hasParents: boolean, isMultiplePregnancy: boolean) {
+function getChildrenY(hasParents: boolean, isMultiplePregnancy: boolean, rowShift: number) {
   if (!hasParents) return TOP_ROW_Y;
-  return isMultiplePregnancy ? MULTIPLE_PREGNANCY_ROW_Y : BOTTOM_ROW_Y;
+  return (isMultiplePregnancy ? MULTIPLE_PREGNANCY_ROW_Y : BOTTOM_ROW_Y) + rowShift;
 }
 
 function PedigreeDiagram({ father, mother, offspring, multiplePregnancy, className }: PedigreeDiagramProps) {
@@ -448,11 +486,13 @@ function PedigreeDiagram({ father, mother, offspring, multiplePregnancy, classNa
   const middle = width / 2;
   const fatherX = middle - COUPLE_GAP / 2;
   const motherX = middle + COUPLE_GAP / 2;
-  const childrenY = getChildrenY(hasParents, isMultiplePregnancy);
+  const parentsBadgeSlot = getRowBadgeSlot([father, mother]);
+  const childrenBadgeSlot = getRowBadgeSlot(offspring);
+  const childrenY = getChildrenY(hasParents, isMultiplePregnancy, parentsBadgeSlot);
   const childrenX = offspring.map((_, index) => middle - childrenSpan / 2 + index * CHILD_GAP);
   const childrenEndY = offspring.map(child => childrenY - getShapeHalf(child));
   const notes = offspring.map(child => getNote(child, t));
-  const height = childrenY + LABELS_HEIGHT + (notes.some(Boolean) ? LABEL_LINE_HEIGHT : 0);
+  const height = childrenY + LABELS_HEIGHT + childrenBadgeSlot + (notes.some(Boolean) ? LABEL_LINE_HEIGHT : 0);
   const members = [father, mother, ...offspring].filter((member): member is PedigreeMember => Boolean(member));
 
   return (
@@ -476,6 +516,7 @@ function PedigreeDiagram({ father, mother, offspring, multiplePregnancy, classNa
             childrenEndY={childrenEndY}
             isMultiplePregnancy={isMultiplePregnancy}
             zygosity={zygosity}
+            rowShift={parentsBadgeSlot}
           />
         )}
 

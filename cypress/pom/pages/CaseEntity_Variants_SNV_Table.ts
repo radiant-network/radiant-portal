@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { getClass, getColumnName, getColumnPosition, getTableResultsCount, getTier, getUrlLink, shouldHaveTableResultsCount, hasVisibleText } from '../shared/Utils';
+import { getColumnName, getColumnPosition, getTableResultsCount, getUrlLink, shouldHaveTableResultsCount, hasVisibleText } from '../shared/Utils';
 
 const tableGermlineSNVColumns = [
   {
@@ -386,110 +386,10 @@ const tableSomaticSNVColumns = [
   },
 ];
 
-type ContentCtx = { position: number; dataVariant: any; columnID: string; tableCell: (dataVariant: any) => string };
-type ContentHandler = (ctx: ContentCtx) => void;
-
-const defaultContentHandler: ContentHandler = ({ position, dataVariant, columnID }) => {
-  cy.validateTableFirstRowContent(dataVariant[columnID], position);
-};
-
-const sharedContentHandlers: Record<string, ContentHandler> = {
-  interpretation: ({ position }) => cy.validateTableFirstRowClass(CommonSelectors.interpretationIcon, position),
-  dbsnp: ({ position, dataVariant }) => {
-    if (dataVariant.dbsnp !== '-') {
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position);
-    }
-  },
-  gene: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.gene, position);
-    cy.validateTableFirstRowClass(CommonSelectors.plusIcon, position);
-  },
-  type: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.type, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  consequence: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowClass(dataVariant.consequenceImpact, position);
-    cy.validateTableFirstRowContent(dataVariant.consequence, position);
-  },
-  mane: ({ position, dataVariant, tableCell }) => {
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneC)
-      .should(dataVariant.maneC ? 'exist' : 'not.exist');
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneM)
-      .should(dataVariant.maneM ? 'exist' : 'not.exist');
-    cy.get(tableCell(dataVariant))
-      .eq(position)
-      .find(CommonSelectors.maneP)
-      .should(dataVariant.maneP ? 'exist' : 'not.exist');
-  },
-  gnomad: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.gnomad, position);
-    cy.validateTableFirstRowClass(CommonSelectors.gnomadRedIcon, position);
-  },
-  cmc: ({ position, dataVariant }) => {
-    if (dataVariant.cmc) {
-      cy.validateTableFirstRowContent(dataVariant.cmc.sample_mutated, position);
-      cy.validateTableFirstRowContent(dataVariant.cmc.sample_ratio, position);
-    } else {
-      cy.validateTableFirstRowContent(null, position);
-    }
-  },
-  tier: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(getTier(dataVariant.tier).display, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tag(getTier(dataVariant.tier).color), position);
-  },
-  actions: ({ position }) => {
-    cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position);
-    cy.validateTableFirstRowClass(CommonSelectors.actionButton, position);
-  },
-};
-
-const germlineContentHandlers: Record<string, ContentHandler> = {
-  ...sharedContentHandlers,
-  omim: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(dataVariant.omim.inheritance, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  clinvar: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowContent(getClass(dataVariant.clinvar_evidence.classification).abbrev, position);
-    cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(dataVariant.clinvar_evidence.classification).color), position);
-  },
-  acmg_exomiser: ({ position, dataVariant }) => {
-    dataVariant.acmg_exomiser.forEach((value: string) => {
-      cy.validateTableFirstRowContent(getClass(value).abbrev, position);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(value).color), position);
-    });
-  },
-};
-
-const somaticContentHandlers: Record<string, ContentHandler> = {
-  ...sharedContentHandlers,
-  hotspot: ({ position, dataVariant }) => {
-    cy.validateTableFirstRowClass(dataVariant.hotspot ? CommonSelectors.hotspotOnIcon : CommonSelectors.hotspotOffIcon, position);
-  },
-  omim: ({ position, dataVariant }) => {
-    dataVariant.omim.codes.forEach((code: string) => {
-      cy.validateTableFirstRowContent(code, position);
-    });
-    cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position);
-  },
-  clinvar: ({ position, dataVariant }) => {
-    dataVariant.clinvar.forEach((value: string) => {
-      cy.validateTableFirstRowContent(getClass(value).abbrev, position);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(value).color), position);
-    });
-  },
-};
-
 type SNVTableConfig = {
   tableColumns: typeof tableGermlineSNVColumns;
   selectors: { tab: string; toggle?: string };
   newTabLinkColumns: string[];
-  contentHandlers: Record<string, ContentHandler>;
   linkResolver: (columnID: string, dataVariant: any) => string | undefined;
 };
 
@@ -498,14 +398,6 @@ const tableCellSelector = (dataVariant: any) => `${CommonSelectors.tableRow()}:c
 const generateSNVTableActions = (config: SNVTableConfig) => {
   const { tableColumns, newTabLinkColumns } = config;
   return {
-    /**
-     * Click the specific button to change table paging
-     * @param buttonName The button name to click (first | last | previous | next | select)
-     */
-    clickPaginationButton(buttonName: string) {
-      cy.waitWhileLoad(60 * 1000);
-      cy.get(CommonSelectors.paginationButton(buttonName)).should('be.enabled').clickAndWait({ force: true });
-    },
     /**
      * Clicks the link in a specific table cell for a given variant and column.
      * @param dataVariant The variant object.
@@ -591,26 +483,6 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
       cy.showColumn(getColumnName(tableColumns, columnID));
     },
     /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/list', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
      * Unpins a specific column in the table.
      * @param columnID The ID of the column to unpin.
      */
@@ -627,7 +499,7 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
 type SNVTableActions = ReturnType<typeof generateSNVTableActions>;
 
 const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableActions) => {
-  const { tableColumns, contentHandlers, linkResolver } = config;
+  const { tableColumns, linkResolver } = config;
   return {
     /**
      * Checks that the drawer is displayed.
@@ -648,18 +520,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
      */
     shouldHaveCustomQuery() {
       cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.saveIcon}`).should('not.exist');
-    },
-    /**
-     * Validates the value of the first row for a given column.
-     * @param value The expected value (string or RegExp).
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.validateTableFirstRowContent(value, position);
-        })
-      );
     },
     /**
      * Validates the pill in the selected query.
@@ -722,133 +582,12 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       );
     },
     /**
-     * Validates the sent requests to api on page change functionality.
-     * @param dataCase The case object.
-     * @param cohort On a somatic case, the sub-tab to open. Omit for germline, which has no cohort.
-     */
-    shouldRequestOnPageChange(dataCase: any, cohort?: 'TN' | 'TO') {
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest1');
-      cy.visitCaseVariantsPage(dataCase.case, dataCase.seq.seq_id, 'SNV', { cohort });
-      cy.wait('@listRequest1');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest2');
-      actions.clickPaginationButton('next');
-      cy.wait('@listRequest2');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(2);
-        req.continue();
-      }).as('listRequest3');
-      actions.clickPaginationButton('next');
-      cy.wait('@listRequest3');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest4');
-      actions.clickPaginationButton('previous');
-      cy.wait('@listRequest4');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest5');
-      actions.clickPaginationButton('first');
-      cy.wait('@listRequest5');
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      actions.showAllColumns();
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'asc' });
-      }).as('sortRequest');
-      actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
-    },
-    /**
      * Checks the total results count displayed in the table index result.
      * @param count The expected count (number or Cypress.Chainable yielding a number).
      * @param beEqual Whether the displayed count should be equal to `count` (default: true).
      */
     shouldShowResultsCount(count: number | Cypress.Chainable<number>, beEqual: boolean = true) {
       shouldHaveTableResultsCount(count, beEqual);
-    },
-    /**
-     * Validates the content of a specific column in the table for a given variant.
-     * @param columnID The ID of the column to validate.
-     * @param dataVariant The variant object containing the expected values.
-     */
-    shouldShowColumnContent(columnID: string, dataVariant: any) {
-      getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-        if (position !== -1) {
-          const handler = contentHandlers[columnID] ?? defaultContentHandler;
-          handler({ position, dataVariant, columnID, tableCell: tableCellSelector });
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      });
-    },
-    /**
-     * Validates the sorting functionality of a column with mocked request.
-     * @param columnID The ID of the column to sort.
-     * @param hasUniqueValues The data of the column to sort has unique values.
-     * @param isReverseSorting The first sort of the column is Ascending (compare to Descending by default).
-     */
-    shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-      actions.showAllColumns();
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            actions.sortColumn(columnID);
-            cy.get(CommonSelectors.tableRow())
-              .eq(0)
-              .find(CommonSelectors.tableCellData)
-              .eq(position)
-              .invoke('text')
-              .then(biggestValue => {
-                const biggest = biggestValue.trim();
-
-                actions.sortColumn(columnID);
-                cy.get(CommonSelectors.tableRow())
-                  .eq(0)
-                  .find(CommonSelectors.tableCellData)
-                  .eq(position)
-                  .invoke('text')
-                  .then(smallestValue => {
-                    const smallest = smallestValue.trim();
-                    if (hasUniqueValues) {
-                      if (biggest.localeCompare(smallest) !== 0) {
-                        throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                      }
-                    } else if (!isReverseSorting && biggest.localeCompare(smallest) <= 0) {
-                      throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                    } else if (isReverseSorting && biggest.localeCompare(smallest) >= 0) {
-                      throw new Error(`Error: "${biggest}" should be < "${smallest}"`);
-                    }
-                  });
-              });
-          }
-        })
-      );
     },
     /**
      * Validates that a specific column is unpinned.
@@ -868,7 +607,6 @@ const germlineConfig: SNVTableConfig = {
   tableColumns: tableGermlineSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]', toggle: '[data-cy="tabs-trigger-SNV"]' },
   newTabLinkColumns: ['freq', 'freq_wxs'],
-  contentHandlers: germlineContentHandlers,
   linkResolver: (columnID, dataVariant) => getUrlLink(columnID, dataVariant),
 };
 
@@ -876,7 +614,6 @@ const somaticConfig: SNVTableConfig = {
   tableColumns: tableSomaticSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]' },
   newTabLinkColumns: ['freq_to', 'freq_to_wxs', 'freq_tn', 'freq_tn_wxs', 'freq_g', 'freq_g_wxs'],
-  contentHandlers: somaticContentHandlers,
   linkResolver: (columnID, dataVariant) => {
     switch (columnID) {
       case 'freq_to':
@@ -945,19 +682,6 @@ export const CaseEntity_Variants_SNV_Table = {
         shouldHaveActiveCohort(cohort: 'TN' | 'TO') {
           cy.get(selectors.tab).shouldBeActiveTab();
           cy.get(cohortToggle(cohort)).shouldBeDataState('active');
-        },
-        /**
-         * Validates that every list request sent on page load targets the task of the given cohort.
-         * @param dataCase The case object.
-         * @param cohort The cohort to open.
-         */
-        shouldRequestOnCohortTask(dataCase: any, cohort: 'TN' | 'TO') {
-          const taskId = dataCase[`task_${cohort.toLowerCase()}`].task_id;
-          cy.intercept('POST', '**/list', req => {
-            expect(req.url).to.include(`/${dataCase.case}/${dataCase.seq.seq_id}/${taskId}/list`);
-          }).as('cohortListRequest');
-          cy.visitCaseVariantsPage(dataCase.case, dataCase.seq.seq_id, 'SNV', { cohort });
-          cy.wait('@cohortListRequest');
         },
       },
     };

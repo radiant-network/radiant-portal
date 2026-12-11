@@ -48,7 +48,7 @@ func main() {
 	views := starrocks.NewStarrocksTenantRepository(database.StarrocksDB{DB: sr})
 	ranger := client.NewRangerAdminClient(client.RangerConfigFromEnv()).WithRoleLocker(postgres.NewRangerRoleLocker(database.PostgresDB{DB: pg}))
 
-	ctx := context.Background()
+	ctx := types.ContextWithActor(context.Background(), "cmd:refresh-tenants")
 
 	codes := []string{*code}
 	if *code != "" {

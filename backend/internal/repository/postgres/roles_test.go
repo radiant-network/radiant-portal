@@ -84,7 +84,7 @@ func Test_RolesRepository_ListTenantRoles_ReturnsActionsWithTheirLabels(t *testi
 		admin := roleByCodeIn(roles, "tenant_admin")
 		require.NotNil(t, admin)
 		assert.ElementsMatch(t,
-			[]string{types.ActionManageUser, types.ActionManageOrg, types.ActionManageRole, types.ActionManageAnalysisCatalog},
+			[]string{types.ActionManageUser, types.ActionManageOrg, types.ActionManageRole, types.ActionManageAnalysisCatalog, types.ActionSeeAuthAuditLog},
 			actionCodes(admin))
 		for _, action := range admin.Actions {
 			assert.Equal(t, types.ActionScopeTenant, action.Scope)

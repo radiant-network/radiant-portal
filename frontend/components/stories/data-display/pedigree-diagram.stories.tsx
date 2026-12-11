@@ -332,6 +332,90 @@ export const AllVariants: Story = {
   ),
 };
 
+export const VariantZygosity: Story = {
+  tags: ['vitest'],
+  parameters: TALL_SCREENSHOT,
+  render: () => (
+    <StoryShowcase>
+      <div className="grid gap-8 md:grid-cols-2">
+        <StorySection title="Zygosity and GQ" description="A badge under each symbol.">
+          <div data-example="Trio">
+            <PedigreeDiagram
+              father={{ ...father, zygosity: 'WT', genotypeQuality: 92 }}
+              mother={{ ...mother, zygosity: 'WT', genotypeQuality: 15 }}
+              offspring={[{ ...proband, zygosity: 'HET', genotypeQuality: 99 }]}
+            />
+          </div>
+        </StorySection>
+
+        <StorySection title="Not sequenced" description="A member not sequenced shows its badge too.">
+          <div data-example="Not sequenced">
+            <PedigreeDiagram
+              father={{ ...father, sublabel: 'Not sequenced', isSequenced: false, zygosity: 'UNK' }}
+              mother={{ ...mother, zygosity: 'HOM' }}
+              offspring={[
+                { ...proband, zygosity: 'HEM' },
+                { ...sister, zygosity: 'HET' },
+                { ...brother, zygosity: 'WT' },
+              ]}
+            />
+          </div>
+        </StorySection>
+
+        <StorySection title="Children only" description="The parents' row keeps its usual height.">
+          <div data-example="Children only">
+            <PedigreeDiagram
+              father={father}
+              mother={mother}
+              offspring={[
+                { ...proband, zygosity: 'HET' },
+                { ...sister, zygosity: 'WT' },
+              ]}
+            />
+          </div>
+        </StorySection>
+
+        <StorySection
+          title="Multiple pregnancy"
+          description="The mother has no badge: her labels stay under her symbol."
+        >
+          <div data-example="Multiple pregnancy">
+            <PedigreeDiagram
+              father={{ ...father, zygosity: 'HET' }}
+              mother={mother}
+              offspring={[
+                { ...proband, sex: 'unknown', pregnancy: ONGOING, zygosity: 'HET' },
+                { ...sister, sex: 'unknown', pregnancy: ONGOING, zygosity: 'HET' },
+              ]}
+              multiplePregnancy={{ zygosity: 'monozygotic' }}
+            />
+          </div>
+        </StorySection>
+      </div>
+    </StoryShowcase>
+  ),
+  play: async ({ canvasElement }) => {
+    const badgesOf = (title: string) =>
+      Array.from(exampleOf(canvasElement, title).querySelectorAll('[data-slot="pedigree-zygosity"]')).map(
+        badge => badge.textContent,
+      );
+
+    await expect(badgesOf('Trio')).toEqual(['WT', 'WT', 'HET']);
+    await expect(within(exampleOf(canvasElement, 'Trio')).getByText(/DM189234, zygosity HET/)).toBeInTheDocument();
+    await expect(badgesOf('Not sequenced')).toEqual(['UNK', 'HOM', 'HEM', 'HET', 'WT']);
+    await expect(badgesOf('Multiple pregnancy')).toEqual(['HET', 'HET', 'HET']);
+
+    // The parents' badges push the children down by 26 px: the line stops at the square (15 px) below 158
+    await expect(lastLineEndOf(exampleOf(canvasElement, 'Trio'))).toBe('143');
+    const sibship = exampleOf(canvasElement, 'Not sequenced').querySelectorAll('line')[2];
+    await expect(sibship.getAttribute('y1')).toBe('122');
+
+    // Without parent badges, the children stay at their usual place
+    const childrenOnlyLines = exampleOf(canvasElement, 'Children only').querySelectorAll('line');
+    await expect(childrenOnlyLines[2].getAttribute('y1')).toBe('96');
+  },
+};
+
 export const Pregnancy: Story = {
   tags: ['vitest'],
   parameters: TALL_SCREENSHOT,

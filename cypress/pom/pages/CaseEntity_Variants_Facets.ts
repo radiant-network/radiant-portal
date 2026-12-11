@@ -529,8 +529,8 @@ export const tableCNVFacets = [
         apiField: 'cn',
         position: 1,
         tooltip: null,
-        defaultOperator: '>',
-        hasDictionary: false,
+        defaultOperator: null,
+        hasDictionary: true,
       },
       {
         id: 'size',
@@ -1522,43 +1522,6 @@ const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSect
       cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.collapseAll)).clickAndWait({ force: true });
       cy.get(`${CommonSelectors.facetState('closed')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('exist');
       cy.get(`${CommonSelectors.facetState('open')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('not.exist');
-    });
-  },
-  /**
-   * Validates the request body sent to the API when applying a facet filter.
-   * Compares the intercepted request with the expected fixture data.
-   * @param section - The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet - The facet ID to test (e.g., 'variant_type', 'consequence').
-   * @throws Error if the section or facet is not found in tableFacets configuration.
-   */
-  shouldRequestOnApply(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-
-    let opWithData = facetData.defaultOperator ? facetData.defaultOperator : '';
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    if (!facetData.defaultOperator) {
-      cy.get(CommonSelectors.facetCheckbox(facetData.apiField, /*any value*/ '')).eq(0).click({ force: true });
-      opWithData = 'in';
-    } else if (facetData.defaultOperator === 'between') {
-      cy.get(CommonSelectors.facetMinInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-      cy.get(CommonSelectors.facetMaxInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-    } else {
-      cy.get(CommonSelectors.facetValueInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-    }
-
-    cy.intercept('POST', '**/count').as('postCount');
-    cy.get(CommonSelectors.facetApplyButton(facetData.apiField)).click({ force: true });
-
-    cy.wait('@postCount').then(interception => {
-      cy.fixture('RequestBody/ApplyFacet.json').then(fixture => {
-        const fixtureWithData = JSON.parse(JSON.stringify(fixture).replace('_FIELD', facetData.apiField).replace('_OP', opWithData));
-        const interceptionWithData = { ...interception.request.body };
-        interceptionWithData.sqon.content[0].content.value = ['_VALUE'];
-
-        expect(interceptionWithData).to.deep.equal(fixtureWithData);
-      });
     });
   },
   /**

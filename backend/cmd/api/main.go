@@ -108,6 +108,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoCasesWrite := postgres.NewCasesRepository(postgresDB)
 	repoAuth := postgres.NewAuthRepository(postgresDB)
 	repoUsers := postgres.NewUsersRepository(postgresDB)
+	repoAccessLogs := postgres.NewAccessLogRepository(postgresDB)
 	repoRoles := postgres.NewRolesRepository(postgresDB)
 	repoCaseGroups := postgres.NewCaseGroupsRepository(postgresDB)
 	repoGenePanelPG := postgres.NewGenePanelsRepository(postgresDB) // We need PG because we write the panels in PG
@@ -302,6 +303,9 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	tenantUsersGroup.POST("", requireAction(types.ActionManageUser), server.PostUserHandler(userAdmin, auth))
 	tenantUsersGroup.PUT("/:user_id", requireAction(types.ActionManageUser), server.PutUserHandler(userAdmin, auth))
 	tenantUsersGroup.DELETE("/:user_id", requireAction(types.ActionManageUser), server.DeleteUserHandler(userAdmin, auth))
+
+	tenantRoutes.GET("/access_logs", requireAction(types.ActionSeeAuthAuditLog), server.ListAccessLogsHandler(repoAccessLogs))
+	tenantRoutes.GET("/access_logs/export", requireAction(types.ActionSeeAuthAuditLog), server.ExportAccessLogsHandler(repoAccessLogs))
 
 	usersGroup := privateRoutes.Group("/users")
 	usersGroup.POST("/saved_filters", server.PostSavedFilterHandler(repoSavedFilters, auth))

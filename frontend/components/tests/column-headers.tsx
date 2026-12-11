@@ -37,7 +37,7 @@ const nextTableId = () => `column-headers-test-${++renderedTables}`;
 
 const tooltipText = () => document.querySelector('[role="tooltip"]')?.textContent ?? null;
 
-const columnId = (column: TableColumnDef<any, any>) =>
+export const columnId = (column: TableColumnDef<any, any>) =>
   column.id ?? ((column as { accessorKey?: string }).accessorKey as string);
 
 /**

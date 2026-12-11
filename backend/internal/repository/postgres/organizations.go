@@ -39,7 +39,10 @@ func (r *OrganizationRepository) GetOrganizationByCode(ctx context.Context, orga
 // to types.ErrOrganizationUnknownCategory, so the handler can answer 409 / 400 without knowing
 // the DB driver.
 func (r *OrganizationRepository) CreateOrganization(ctx context.Context, org types.Organization) error {
-	if err := r.db.WithContext(ctx).Omit("Category").Create(&org).Error; err != nil {
+	err := auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
+		return tx.Omit("Category").Create(&org).Error
+	})
+	if err != nil {
 		switch {
 		case isUniqueViolation(err):
 			return types.ErrOrganizationCodeExists
@@ -73,17 +76,21 @@ func (r *OrganizationRepository) ExistingOrgCodes(ctx context.Context, tenantCod
 // category are immutable). A code that does not exist in the tenant (or belongs to another tenant)
 // affects no rows and maps to types.ErrOrganizationNotFound → 404.
 func (r *OrganizationRepository) UpdateOrganization(ctx context.Context, tenantCode, code string, req types.UpdateOrganizationRequest) error {
-	tx := r.db.WithContext(ctx).
-		Table(types.OrganizationTable.Name).
-		Where("code = ? AND tenant_code = ?", code, tenantCode).
-		Updates(map[string]any{
-			"name":                req.Name,
-			"notification_emails": types.NotificationEmailsColumn(req.NotificationEmails),
-		})
-	if tx.Error != nil {
-		return fmt.Errorf("error updating organization %q: %w", code, tx.Error)
+	var updated int64
+	err := auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
+		res := tx.Table(types.OrganizationTable.Name).
+			Where("code = ? AND tenant_code = ?", code, tenantCode).
+			Updates(map[string]any{
+				"name":                req.Name,
+				"notification_emails": types.NotificationEmailsColumn(req.NotificationEmails),
+			})
+		updated = res.RowsAffected
+		return res.Error
+	})
+	if err != nil {
+		return fmt.Errorf("error updating organization %q: %w", code, err)
 	}
-	if tx.RowsAffected == 0 {
+	if updated == 0 {
 		return types.ErrOrganizationNotFound
 	}
 	return nil
