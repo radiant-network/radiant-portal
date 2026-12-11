@@ -16,7 +16,7 @@ La barre en haut de l'écran donne accès à toutes les sections du portail et �
 | | **Admin** | La gestion des utilisateurs, des rôles et des organisations. Visible seulement pour les administrateurs. |
 | À droite | Votre avatar | Votre nom, votre courriel et **Se déconnecter**. |
 | | **EN** ou **FR** | La langue de l'interface. Voir [Changer la langue et le thème](./language-and-theme.md). |
-| | Soleil ou lune | Le thème clair ou sombre. |
+| | Lune ou soleil | Le thème clair ou sombre. |
 
 Sur un écran étroit, comme un téléphone, les sections sont regroupées dans un menu. Touchez l'icône de menu en haut à gauche pour l'ouvrir.
 

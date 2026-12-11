@@ -4,10 +4,10 @@ sidebar_position: 1
 
 # Verbe à l'infinitif + objet
 
-{/* Facultatif : rôle ou contexte. Supprimer si la page s'applique à tous. */}
+{/* Facultatif : rôle ou contexte. Supprimer si la page s'applique à tous. */}
 <span className="badge badge--primary">Admin</span>
 
-Une ou deux phrases : ce que l'utilisateur obtient.
+Une ou deux phrases : ce que l'utilisateur obtient.
 
 :::info[Avant de commencer]
 Rôle requis, page de départ, données nécessaires. Supprimer s'il n'y a pas de prérequis.
@@ -19,7 +19,7 @@ Rôle requis, page de départ, données nécessaires. Supprimer s'il n'y a pas d
 
 ![Ce que montre la capture.](./img/page-name-01.png)
 
-Résultat : le message « Texte exact » s'affiche, ou l'élément visible qui confirme la réussite.
+Résultat : le message « Texte exact » s'affiche, ou l'élément visible qui confirme la réussite.
 
 ## Voir aussi {/* #see-also */}
 

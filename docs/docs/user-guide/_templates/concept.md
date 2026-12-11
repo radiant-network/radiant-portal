@@ -10,7 +10,7 @@ Définition en une ou deux phrases, avec les mots de l'interface.
 
 Les situations où l'utilisateur s'en sert, du point de vue de son travail.
 
-{/* Facultatif : vue d'ensemble d'un enchaînement d'écrans. */}
+{/* Facultatif : vue d'ensemble d'un enchaînement d'écrans. */}
 ```mermaid
 flowchart LR
   A[Écran 1] --> B[Écran 2] --> C[Écran 3]

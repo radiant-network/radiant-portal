@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Nom précis de l'élément de référence
 
-Une phrase : où se trouvent ces éléments dans le portail.
+Une phrase : où se trouvent ces éléments dans le portail.
 
 | Élément | Description | Valeurs possibles |
 |---|---|---|

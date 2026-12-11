@@ -18,7 +18,7 @@ Vous avez l'adresse du portail et un compte Radiant actif. Sinon, communiquez av
 
 La page **Cas** s'affiche.
 
-Si votre session expire pendant que vous travaillez, le portail vous renvoie à la page de connexion. Une fois reconnecté, vous revenez à la page où vous étiez.
+Si votre session expire pendant que vous travaillez, le portail vous renvoie à la page de connexion. Après une nouvelle connexion, vous revenez à la page où vous étiez.
 
 ## Se déconnecter {/* #sign-out */}
 
