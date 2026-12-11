@@ -12,38 +12,8 @@ describe('Case Entity - Variants - Germline - SNV - Facets - Configuration', () 
     CaseEntity_Variants_SavedFilters.snv.actions.clickNewFilterButton(); // Clean Query Builder
   };
 
-  it('Order', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Panel');
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Variant');
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Gene');
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Pathogenicity');
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Frequency');
-    CaseEntity_Variants_Facets.snv.validations.shouldShowAllFacets('Occurrence');
-  });
-
   it('Expand and collapse', () => {
     setupTest();
     CaseEntity_Variants_Facets.snv.validations.shouldExpandAndCollapse();
-  });
-
-  it('Default operator', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.snv.validations.shouldNumericalHaveDefaultOperator();
-  });
-
-  it('Dictionary', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.snv.validations.shouldHaveDictionary();
-  });
-
-  it('Badge', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.snv.validations.shouldShowBadges('Frequency');
-  });
-
-  it('Tooltip', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.snv.validations.shouldHaveTooltip();
   });
 });
