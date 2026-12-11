@@ -10,7 +10,7 @@ const COLUMNS = ['cohort', 'ac', 'an', 'hom', 'af'];
 const LOCUS = '1-1000-A-G';
 
 const TOPMED: ExternalFrequencies = { cohort: 'topmed_bravo', ac: 3, an: 264690, hom: 0, af: 0.0000113342 };
-const GNOMAD: ExternalFrequencies = { cohort: 'gnomad_genomes_v3', ac: 1, an: 152312, hom: 0, af: 0.0000065654 };
+const GNOMAD: ExternalFrequencies = { cohort: 'gnomad_joint', ac: 1, an: 152312, hom: 0, af: 0.0000065654 };
 const THOUSAND_GENOMES: ExternalFrequencies = { cohort: '1000_genomes' };
 const EMPTY = {} as ExternalFrequencies;
 
