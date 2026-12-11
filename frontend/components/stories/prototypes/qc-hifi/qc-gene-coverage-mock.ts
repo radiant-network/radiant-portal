@@ -149,15 +149,3 @@ export const PANELS: MockPanel[] = [
   { id: 'epilepsy', name: 'Epilepsy', genes: ['SCN1A', 'STXBP1', 'SYNGAP1', 'ARID1B', 'KCNQ2', 'CDKL5'] },
   { id: 'hearing-loss', name: 'Hearing loss', genes: ['GJB2', 'OTOF', 'MYO7A'] },
 ];
-
-// Stands for the gene search API: tells a real gene missing from the analysis from an unknown symbol.
-export const KNOWN_GENES = new Set([
-  ...GENE_NAMES,
-  ...PANELS.flatMap(panel => panel.genes),
-  'ATM',
-  'CFTR',
-  'DMD',
-  'FBN1',
-  'MLH1',
-  'MSH2',
-]);

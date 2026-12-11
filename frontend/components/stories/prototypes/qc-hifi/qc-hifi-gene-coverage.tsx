@@ -38,7 +38,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadc
 import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/components/lib/utils';
 
-import { KNOWN_GENES, type MockPanel, type MockSample, PANELS } from './qc-gene-coverage-mock';
+import { type MockPanel, type MockSample, PANELS } from './qc-gene-coverage-mock';
 import {
   type CoverageCriteria,
   type CoverageStatus,
@@ -137,7 +137,7 @@ function filterGenes(
   return genes.filter(
     gene =>
       (!panel || panel.genes.includes(gene.gene)) &&
-      (!uploaded || uploaded.inAnalysis.includes(gene.gene)) &&
+      (!uploaded || uploaded.matched.includes(gene.gene)) &&
       gene.gene.toLowerCase().includes(query),
   );
 }
@@ -216,7 +216,7 @@ function UploadControl({ uploaded, onOpen, onRemove, copy }: UploadControlProps)
     );
   }
 
-  const missing = uploaded.notInAnalysis;
+  const missing = uploaded.unmatched;
   const hiddenCount = missing.length - TOOLTIP_NAME_LIMIT;
 
   return (
@@ -227,12 +227,12 @@ function UploadControl({ uploaded, onOpen, onRemove, copy }: UploadControlProps)
           variant="outline"
           size="sm"
           className={cn('rounded-r-none', missing.length > 0 && 'border-r-0 pr-1.5')}
-          aria-label={`${c('filters.uploaded_list')}, ${plural('upload.matched', uploaded.inAnalysis.length)}`}
+          aria-label={`${c('filters.uploaded_list')}, ${plural('upload.matched', uploaded.matched.length)}`}
           onClick={() => onOpen()}
         >
           <SheetIcon />
           {c('filters.uploaded_list')}
-          <Badge>{uploaded.inAnalysis.length}</Badge>
+          <Badge>{uploaded.matched.length}</Badge>
         </Button>
         {missing.length > 0 && (
           <Tooltip>
@@ -242,7 +242,7 @@ function UploadControl({ uploaded, onOpen, onRemove, copy }: UploadControlProps)
                 size="sm"
                 className="rounded-none border-l-0 pl-0 pr-2"
                 aria-label={plural('upload.not_in_analysis', missing.length)}
-                onClick={() => onOpen('out')}
+                onClick={() => onOpen('unmatched')}
               >
                 <Badge variant="neutral">
                   <TriangleAlertIcon />
@@ -530,7 +530,7 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
   const selectedGenes = data.filter(gene => rowSelection[geneKey(gene)]);
   const scopeParts = [
     panel ? panel.name : c('summary.all_genes'),
-    uploaded && c('summary.uploaded_list', { count: uploaded.inAnalysis.length }),
+    uploaded && c('summary.uploaded_list', { count: uploaded.matched.length }),
     c('summary.criteria', { depth, cutoff: cutoffLabel(cutoff, copy) }),
   ].filter(Boolean);
 
@@ -678,7 +678,7 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
             </Field>
             <UploadControl
               uploaded={uploaded}
-              onOpen={tab => setUploadTab(tab ?? 'in')}
+              onOpen={tab => setUploadTab(tab ?? 'matched')}
               onRemove={() => setUploaded(undefined)}
               copy={copy}
             />
@@ -736,7 +736,6 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
           open
           onOpenChange={open => !open && setUploadTab(null)}
           analysisGenes={analysisGenes}
-          knownGenes={KNOWN_GENES}
           initialValue={uploaded?.entries.join('\n') ?? ''}
           initialTab={uploaded ? uploadTab : undefined}
           onApply={setUploaded}

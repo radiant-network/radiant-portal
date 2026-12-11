@@ -18,11 +18,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/base/shad
 import { Textarea } from '@/components/base/shadcn/textarea';
 import { useI18n } from '@/components/hooks/i18n';
 
-import { useQcCopy } from './qc-hifi-copy';
+/** Matched: in this analysis. Unmatched: anything else, typos included, as in the shared Upload ID dialog. */
+export type UploadedList = { entries: string[]; matched: string[]; unmatched: string[] };
 
-export type UploadedList = { entries: string[]; inAnalysis: string[]; notInAnalysis: string[]; unknown: string[] };
-
-export type UploadTab = 'in' | 'out' | 'unknown';
+export type UploadTab = 'matched' | 'unmatched';
 
 type Entry = { entry: string };
 
@@ -32,40 +31,28 @@ type UploadDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   analysisGenes: string[];
-  knownGenes: Set<string>;
   initialValue: string;
   initialTab?: UploadTab;
   onApply: (list: UploadedList) => void;
 };
 
-function matchEntries(value: string, analysisGenes: string[], knownGenes: Set<string>): UploadedList {
+function matchEntries(value: string, analysisGenes: string[]): UploadedList {
   const inSample = new Map(analysisGenes.map(gene => [gene.toLowerCase(), gene]));
-  const known = new Set([...knownGenes].map(gene => gene.toLowerCase()));
   const entries = [...new Set(value.split(/[\n,\r ]/).filter(Boolean))];
-  const inAnalysis = entries.flatMap(entry => inSample.get(entry.toLowerCase()) ?? []);
-  const missing = entries.filter(entry => !inSample.has(entry.toLowerCase()));
+  const matched = entries.flatMap(entry => inSample.get(entry.toLowerCase()) ?? []);
   return {
     entries,
-    inAnalysis: [...new Set(inAnalysis)],
-    notInAnalysis: missing.filter(entry => known.has(entry.toLowerCase())),
-    unknown: missing.filter(entry => !known.has(entry.toLowerCase())),
+    matched: [...new Set(matched)],
+    unmatched: entries.filter(entry => !inSample.has(entry.toLowerCase())),
   };
 }
 
-// TODO: stand-in for the Upload ID facet dialog, which is bound to the gene search API and the query builder
-function UploadDialog({
-  open,
-  onOpenChange,
-  analysisGenes,
-  knownGenes,
-  initialValue,
-  initialTab,
-  onApply,
-}: UploadDialogProps) {
+// TODO: stand-in for the Upload ID facet dialog. The shared dialog matches against every known gene (gene search
+// API); QC needs it to match against the sample's genes instead.
+function UploadDialog({ open, onOpenChange, analysisGenes, initialValue, initialTab, onApply }: UploadDialogProps) {
   const { t } = useI18n();
-  const { c } = useQcCopy();
   const [value, setValue] = useState(initialValue);
-  const result = useMemo(() => matchEntries(value, analysisGenes, knownGenes), [value, analysisGenes, knownGenes]);
+  const result = useMemo(() => matchEntries(value, analysisGenes), [value, analysisGenes]);
   const columns = useMemo(
     () =>
       [
@@ -108,29 +95,27 @@ function UploadDialog({
             <div className="mt-6">
               <CollapsibleCard
                 title={t('common.upload_id.summary_table', {
-                  matched: result.inAnalysis.length,
-                  unmatched: result.notInAnalysis.length + result.unknown.length,
+                  matched: result.matched.length,
+                  unmatched: result.unmatched.length,
                 })}
                 defaultOpen={initialTab !== undefined}
                 cardClassName="py-4"
                 cardHeaderClassName="px-4 !gap-0"
               >
-                <Tabs defaultValue={initialTab ?? 'in'} className="mt-3">
+                <Tabs defaultValue={initialTab ?? 'matched'} className="mt-3">
                   <TabsList>
-                    <TabsTrigger value="in">{c('upload.in_analysis', { total: result.inAnalysis.length })}</TabsTrigger>
-                    <TabsTrigger value="out">
-                      {c('upload.not_in_analysis', { total: result.notInAnalysis.length })}
+                    <TabsTrigger value="matched">
+                      {t('common.upload_id.matched', { total: result.matched.length })}
                     </TabsTrigger>
-                    <TabsTrigger value="unknown">{c('upload.unknown', { total: result.unknown.length })}</TabsTrigger>
+                    <TabsTrigger value="unmatched">
+                      {t('common.upload_id.unmatched', { total: result.unmatched.length })}
+                    </TabsTrigger>
                   </TabsList>
-                  <TabsContent value="in">
-                    <DisplayTable data={result.inAnalysis.map(entry => ({ entry }))} columns={columns} />
+                  <TabsContent value="matched">
+                    <DisplayTable data={result.matched.map(entry => ({ entry }))} columns={columns} />
                   </TabsContent>
-                  <TabsContent value="out">
-                    <DisplayTable data={result.notInAnalysis.map(entry => ({ entry }))} columns={columns} />
-                  </TabsContent>
-                  <TabsContent value="unknown">
-                    <DisplayTable data={result.unknown.map(entry => ({ entry }))} columns={columns} />
+                  <TabsContent value="unmatched">
+                    <DisplayTable data={result.unmatched.map(entry => ({ entry }))} columns={columns} />
                   </TabsContent>
                 </Tabs>
               </CollapsibleCard>
@@ -142,7 +127,7 @@ function UploadDialog({
             <Button variant="outline">{t('common.actions.cancel')}</Button>
           </DialogClose>
           <Button
-            disabled={result.inAnalysis.length === 0}
+            disabled={result.matched.length === 0}
             onClick={() => {
               onApply(result);
               onOpenChange(false);
