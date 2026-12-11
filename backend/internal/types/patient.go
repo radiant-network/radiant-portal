@@ -20,16 +20,22 @@ type Patient struct {
 	DateOfBirth            time.Time `gorm:"type:DATE;->"`
 }
 
+// patientWithPerson has the columns of the tenant view patient, for the reads that bind no tenant.
+const patientWithPerson = "(SELECT patient.*, person.jhn, person.first_name, person.last_name, person.sex_code, person.date_of_birth " +
+	"FROM radiant_jdbc.public.patient patient JOIN radiant_jdbc.public.person person ON person.id = patient.person_id)"
+
 var PatientTable = Table{
-	Name:           "patient",
-	FederationName: "radiant_jdbc.public.patient",
-	Alias:          "p",
+	Name:             "patient",
+	FederationName:   "radiant_jdbc.public.patient",
+	FederationSource: patientWithPerson,
+	Alias:            "p",
 }
 
 var ProbandTable = Table{
-	Name:           "patient",
-	FederationName: "radiant_jdbc.public.patient",
-	Alias:          "pro",
+	Name:             "patient",
+	FederationName:   "radiant_jdbc.public.patient",
+	FederationSource: patientWithPerson,
+	Alias:            "pro",
 }
 
 func (Patient) TableName() string {
