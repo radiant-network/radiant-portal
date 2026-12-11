@@ -2,6 +2,8 @@ package types
 
 import "time"
 
+// Patient is a patient record of an organization. Its identity fields are read from its person:
+// writing them goes through PatientsRepository.
 type Patient struct {
 	ID                     int `gorm:"unique;primaryKey;autoIncrement"`
 	SubmitterPatientId     string
@@ -9,13 +11,13 @@ type Patient struct {
 	OrganizationCode       string
 	TenantCode             string
 	Organization           Organization `gorm:"foreignKey:OrganizationCode,TenantCode;references:Code,TenantCode"`
-	SexCode                string
+	PersonID               int          `json:"-"`
+	SexCode                string       `gorm:"->"`
 	LifeStatusCode         string
-	FirstName              string    `json:"first_name,omitempty"`
-	LastName               string    `json:"last_name,omitempty"`
-	Jhn                    string    `json:"jhn,omitempty"`
-	Sex                    Sex       `gorm:"foreignKey:Code;references:SexCode"`
-	DateOfBirth            time.Time `gorm:"type:DATE"`
+	FirstName              string    `json:"first_name,omitempty" gorm:"->"`
+	LastName               string    `json:"last_name,omitempty" gorm:"->"`
+	Jhn                    string    `json:"jhn,omitempty" gorm:"->"`
+	DateOfBirth            time.Time `gorm:"type:DATE;->"`
 }
 
 var PatientTable = Table{
