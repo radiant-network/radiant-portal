@@ -343,9 +343,15 @@ func Test_ValidateExistingPatient_DifferentValues(t *testing.T) {
 	assert.Len(t, rec.Infos, 0)
 	// All 6 differing fields should produce 6 warnings
 	assert.Len(t, rec.Warnings, 6)
+	messages := map[string]string{}
 	for _, w := range rec.Warnings {
 		assert.Equal(t, PatientExistingPatientDifferentFieldCode, w.Code)
+		messages[w.Path] = w.Message
 	}
+	assert.Equal(t, "A patient with same ids (CHUSJ / id3) has been found but with a different life_status_code (alive <> deceased).",
+		messages["patient[0].life_status_code"])
+	assert.Equal(t, "A patient with same ids (CHUSJ / id3) has been found but with a different first_name.",
+		messages["patient[0].first_name"], "the stored identity may be another organization's")
 }
 
 func Test_Persist_Batch_And_Patient_Records_Rollback_On_Error(t *testing.T) {

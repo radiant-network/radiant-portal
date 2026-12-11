@@ -35,6 +35,8 @@ const (
 
 const patientResourceLabel = "patient"
 
+var patientIdentityFields = []string{"sex_code", "date_of_birth", "last_name", "first_name", "jhn"}
+
 type PatientValidationRecord struct {
 	batchval.BaseValidationRecord
 	Patient          types.PatientBatch
@@ -174,12 +176,16 @@ func validateIsDifferentExistingPatientField[T comparable](
 ) bool {
 	if existingPatientValue != recordValue {
 		path := r.getFormattedPath(fieldName)
-		message := fmt.Sprintf("A patient with same ids (%s / %s) has been found but with a different %s (%v <> %v).",
+		values := fmt.Sprintf(" (%v <> %v)", existingPatientValue, recordValue)
+		if slices.Contains(patientIdentityFields, fieldName) {
+			// The stored identity may be another organization's: a new patient is linked to the person with the same JHN and date of birth.
+			values = ""
+		}
+		message := fmt.Sprintf("A patient with same ids (%s / %s) has been found but with a different %s%s.",
 			r.Patient.PatientOrganizationCode,
 			r.Patient.SubmitterPatientId,
 			fieldName,
-			existingPatientValue,
-			recordValue,
+			values,
 		)
 		r.AddWarnings(message, PatientExistingPatientDifferentFieldCode, path)
 		return true

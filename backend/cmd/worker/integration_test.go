@@ -214,12 +214,12 @@ func Test_ProcessBatch_Patient_All_Codes(t *testing.T) {
 		warnings := []types.BatchMessage{
 			{
 				Code:    "PATIENT-002",
-				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different sex_code (male <> female).",
+				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different sex_code.",
 				Path:    "patient[2].sex_code",
 			},
 			{
 				Code:    "PATIENT-002",
-				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different date_of_birth (1970-01-30 00:00:00 +0000 UTC <> 2025-01-30 00:00:00 +0000 UTC).",
+				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different date_of_birth.",
 				Path:    "patient[2].date_of_birth",
 			},
 		}
