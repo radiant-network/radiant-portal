@@ -1,6 +1,6 @@
 # User guide style guide
 
-Rules for the pages of the user guide (`docs/user-guide/`, French in `i18n/fr/`). They apply to both languages. French is the writing language; English is translated from it.
+Rules for the pages of the user guide (`docs/user-guide/`, French in `i18n/fr/`). They apply to both languages. French is the writing language; English is translated from it. `npm run check-guide` checks the rules that a script can check.
 
 ## Principles
 
