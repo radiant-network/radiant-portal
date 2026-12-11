@@ -177,6 +177,11 @@ function GeneCell({ gene, showChromosome, copy }: { gene: GeneCoverage; showChro
 
 const TOOLTIP_NAME_LIMIT = 5;
 
+// "Uploaded list" and "⚠ N" read as one control: hovering either gives both the outline button's hover.
+// Plain CSS: stories are not scanned by Tailwind, so `group-hover:*` classes may not exist.
+const UPLOAD_PAIR_CSS =
+  '.qc-upload-pair:hover > button { background-color: var(--accent); color: var(--accent-foreground); }';
+
 type UploadControlProps = {
   uploaded?: UploadedList;
   onOpen: (tab?: UploadTab) => void;
@@ -202,45 +207,48 @@ function UploadControl({ uploaded, onOpen, onRemove, copy }: UploadControlProps)
 
   return (
     <div className="flex items-center">
-      <Button
-        variant="outline"
-        size="sm"
-        className={cn('rounded-r-none', missing.length > 0 && 'border-r-0 pr-1.5')}
-        aria-label={`${c('filters.uploaded_list')}, ${plural('upload.matched', uploaded.inAnalysis.length)}`}
-        onClick={() => onOpen()}
-      >
-        <SheetIcon />
-        {c('filters.uploaded_list')}
-        <Badge>{uploaded.inAnalysis.length}</Badge>
-      </Button>
-      {missing.length > 0 && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-none border-l-0 pl-0 pr-2"
-              aria-label={plural('upload.not_in_analysis', missing.length)}
-              onClick={() => onOpen('out')}
-            >
-              <Badge variant="neutral">
-                <TriangleAlertIcon />
-                {missing.length}
-              </Badge>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-xs">
-            <span className="flex flex-col gap-1">
-              <span className="font-semibold">{plural('upload.not_in_analysis', missing.length)}</span>
-              <span>
-                {missing.slice(0, TOOLTIP_NAME_LIMIT).join(', ')}
-                {hiddenCount > 0 && ` ${c('upload.more', { count: hiddenCount })}`}
+      <style>{UPLOAD_PAIR_CSS}</style>
+      <div className="qc-upload-pair flex items-center">
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn('rounded-r-none', missing.length > 0 && 'border-r-0 pr-1.5')}
+          aria-label={`${c('filters.uploaded_list')}, ${plural('upload.matched', uploaded.inAnalysis.length)}`}
+          onClick={() => onOpen()}
+        >
+          <SheetIcon />
+          {c('filters.uploaded_list')}
+          <Badge>{uploaded.inAnalysis.length}</Badge>
+        </Button>
+        {missing.length > 0 && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-none border-l-0 pl-0 pr-2"
+                aria-label={plural('upload.not_in_analysis', missing.length)}
+                onClick={() => onOpen('out')}
+              >
+                <Badge variant="neutral">
+                  <TriangleAlertIcon />
+                  {missing.length}
+                </Badge>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              <span className="flex flex-col gap-1">
+                <span className="font-semibold">{plural('upload.not_in_analysis', missing.length)}</span>
+                <span>
+                  {missing.slice(0, TOOLTIP_NAME_LIMIT).join(', ')}
+                  {hiddenCount > 0 && ` ${c('upload.more', { count: hiddenCount })}`}
+                </span>
+                <span>{c('upload.see_details')}</span>
               </span>
-              <span>{c('upload.see_details')}</span>
-            </span>
-          </TooltipContent>
-        </Tooltip>
-      )}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
       <Button
         variant="outline"
         size="sm"
