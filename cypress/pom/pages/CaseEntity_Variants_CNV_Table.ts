@@ -430,7 +430,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to check.
      */
     shouldDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
+      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.true);
     },
     /**
      * Checks that the tab and toggle are active.
@@ -480,7 +480,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to check.
      */
     shouldNotDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.false);
+      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.false);
     },
     /**
      * Checks that the CNV profile dialog is displayed, without waiting for the profile to load.
