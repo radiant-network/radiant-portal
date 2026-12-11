@@ -20346,7 +20346,7 @@ export const PatientsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Create a new patient batch
+         * Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
          * @summary Create a new patient batch
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Create Body
@@ -20395,7 +20395,7 @@ export const PatientsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
          * @summary Update existing patients (batch)
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Update Body
@@ -20682,7 +20682,7 @@ export const PatientsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Create a new patient batch
+         * Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
          * @summary Create a new patient batch
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Create Body
@@ -20697,7 +20697,7 @@ export const PatientsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
          * @summary Update existing patients (batch)
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Update Body
@@ -20881,7 +20881,7 @@ export const PatientsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.patientsFilters(tenant, options).then((request) => request(axios, basePath));
         },
         /**
-         * Create a new patient batch
+         * Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
          * @summary Create a new patient batch
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Create Body
@@ -20893,7 +20893,7 @@ export const PatientsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.postPatientBatch(tenant, createPatientBatchBody, dryRun, options).then((request) => request(axios, basePath));
         },
         /**
-         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+         * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
          * @summary Update existing patients (batch)
          * @param {string} tenant Tenant code
          * @param {CreatePatientBatchBody} createPatientBatchBody Update Body
@@ -21097,7 +21097,7 @@ export class PatientsApi extends BaseAPI {
     }
 
     /**
-     * Create a new patient batch
+     * Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
      * @summary Create a new patient batch
      * @param {string} tenant Tenant code
      * @param {CreatePatientBatchBody} createPatientBatchBody Create Body
@@ -21111,7 +21111,7 @@ export class PatientsApi extends BaseAPI {
     }
 
     /**
-     * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+     * Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
      * @summary Update existing patients (batch)
      * @param {string} tenant Tenant code
      * @param {CreatePatientBatchBody} createPatientBatchBody Update Body
