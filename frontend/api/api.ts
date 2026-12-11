@@ -3129,6 +3129,18 @@ export interface ExpandedGermlineSNVOccurrence {
     'father_calls'?: Array<number>;
     /**
      * 
+     * @type {number}
+     * @memberof ExpandedGermlineSNVOccurrence
+     */
+    'father_gq'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ExpandedGermlineSNVOccurrence
+     */
+    'father_zygosity'?: string;
+    /**
+     * 
      * @type {string}
      * @memberof ExpandedGermlineSNVOccurrence
      */
@@ -3415,6 +3427,18 @@ export interface ExpandedGermlineSNVOccurrence {
      * @memberof ExpandedGermlineSNVOccurrence
      */
     'mother_calls'?: Array<number>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ExpandedGermlineSNVOccurrence
+     */
+    'mother_gq'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ExpandedGermlineSNVOccurrence
+     */
+    'mother_zygosity'?: string;
     /**
      * 
      * @type {Array<OmimGenePanel>}
