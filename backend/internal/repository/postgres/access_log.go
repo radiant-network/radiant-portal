@@ -47,6 +47,8 @@ type accessLogRow struct {
 	ActorEmail      string
 	ActorFirstName  string
 	ActorLastName   string
+	RoleName        string
+	OrgName         string
 }
 
 // An operation is one transaction, keyed by its id and its time: txid_current() restarts on a new
@@ -72,18 +74,8 @@ func (r *AccessLogRepository) SearchAccessLogs(ctx context.Context, tenantCode s
 	utils.AddPagination(page, query.Pagination)
 
 	var rows []accessLogRow
-	err := r.matching(ctx, tenantCode, query).
-		Select(`l.id, l.transaction_id, l.changed_at, l.table_name, l.operation, `+changeTypeSQL+` AS change_type,
-			l.row_key::text AS row_key, l.actor, COALESCE(l.request_id, '') AS request_id,
-			l.old_row::text AS old_row, l.new_row::text AS new_row,
-			COALESCE(mu.email, '') AS member_email, COALESCE(mu.first_name, '') AS member_first_name,
-			COALESCE(mu.last_name, '') AS member_last_name,
-			COALESCE(au.email, '') AS actor_email, COALESCE(au.first_name, '') AS actor_first_name,
-			COALESCE(au.last_name, '') AS actor_last_name`).
+	err := r.entries(ctx, tenantCode, query).
 		Joins("JOIN (?) p ON p.transaction_id = l.transaction_id AND p.changed_at = l.changed_at", page).
-		Joins("LEFT JOIN users mu ON l.table_name = 'user_role' AND mu.user_id = l.row_key ->> 'user_id'").
-		Joins("LEFT JOIN users au ON l.actor LIKE 'user:%' AND au.user_id = substr(l.actor, 6)").
-		Order("l.changed_at DESC, l.transaction_id DESC, l.id").
 		Scan(&rows).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error listing access operations of tenant %q: %w", tenantCode, err)
@@ -101,6 +93,55 @@ func (r *AccessLogRepository) SearchAccessLogs(ctx context.Context, tenantCode s
 		last.Changes = append(last.Changes, change)
 	}
 	return operations, count, nil
+}
+
+// ExportAccessLogs hands every change matching the query to each, in the search's order, reading
+// them from one query: the export is one consistent view of the log, and it holds exactly the
+// changes the search returns over all its pages.
+func (r *AccessLogRepository) ExportAccessLogs(ctx context.Context, tenantCode string, query types.AccessLogQuery, each func(types.AccessLogExportRow) error) error {
+	rows, err := r.entries(ctx, tenantCode, query).Rows()
+	if err != nil {
+		return fmt.Errorf("error exporting access log of tenant %q: %w", tenantCode, err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var row accessLogRow
+		if err := r.db.ScanRows(rows, &row); err != nil {
+			return fmt.Errorf("error reading access log of tenant %q: %w", tenantCode, err)
+		}
+		change, err := newAccessLogChange(row)
+		if err != nil {
+			return err
+		}
+		if err := each(types.AccessLogExportRow{Operation: newAccessLogOperation(row), Change: change, RoleName: row.RoleName, OrgName: row.OrgName}); err != nil {
+			return err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("error reading access log of tenant %q: %w", tenantCode, err)
+	}
+	return nil
+}
+
+// entries selects the matching entries with the people, role and organization they name (current
+// names, the role's in the request's language), most recent first.
+func (r *AccessLogRepository) entries(ctx context.Context, tenantCode string, query types.AccessLogQuery) *gorm.DB {
+	return r.matching(ctx, tenantCode, query).
+		Select(`l.id, l.transaction_id, l.changed_at, l.table_name, l.operation, ` + changeTypeSQL + ` AS change_type,
+			l.row_key::text AS row_key, l.actor, COALESCE(l.request_id, '') AS request_id,
+			l.old_row::text AS old_row, l.new_row::text AS new_row,
+			COALESCE(mu.email, '') AS member_email, COALESCE(mu.first_name, '') AS member_first_name,
+			COALESCE(mu.last_name, '') AS member_last_name,
+			COALESCE(au.email, '') AS actor_email, COALESCE(au.first_name, '') AS actor_first_name,
+			COALESCE(au.last_name, '') AS actor_last_name,
+			COALESCE(` + types.LocalizedName(ctx, "ro") + `, '') AS role_name, COALESCE(og.name, '') AS org_name`).
+		Joins("LEFT JOIN users mu ON l.table_name = 'user_role' AND mu.user_id = l.row_key ->> 'user_id'").
+		Joins("LEFT JOIN users au ON l.actor LIKE 'user:%' AND au.user_id = substr(l.actor, 6)").
+		Joins(`LEFT JOIN role ro ON ro.tenant_code = l.tenant_code
+			AND ro.code = CASE l.table_name WHEN 'role' THEN l.row_key ->> 'code' ELSE l.row_key ->> 'role_code' END`).
+		Joins(`LEFT JOIN organization og ON og.tenant_code = l.tenant_code
+			AND og.code = CASE l.table_name WHEN 'organization' THEN l.row_key ->> 'code' ELSE l.row_key ->> 'org_code' END`).
+		Order("l.changed_at DESC, l.transaction_id DESC, l.id")
 }
 
 // matching selects the tenant's entries that the query keeps. Entries on users and tenant are never

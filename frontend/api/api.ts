@@ -11539,6 +11539,78 @@ export type VepImpact = typeof VepImpact[keyof typeof VepImpact];
 export const AccessLogsApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportAccessLogs: async (tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('exportAccessLogs', 'tenant', tenant)
+            const localVarPath = `/{tenant}/access_logs/export`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
+            }
+
+            if (role !== undefined) {
+                localVarQueryParameter['role'] = role;
+            }
+
+            if (actor !== undefined) {
+                localVarQueryParameter['actor'] = actor;
+            }
+
+            if (changeTypes !== undefined) {
+                localVarQueryParameter['change_types'] = changeTypes;
+            }
+
+            if (from !== undefined) {
+                localVarQueryParameter['from'] = from;
+            }
+
+            if (to !== undefined) {
+                localVarQueryParameter['to'] = to;
+            }
+
+
+    
+            if (acceptLanguage != null) {
+                localVarHeaderParameter['Accept-Language'] = String(acceptLanguage);
+            }
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
          * @summary Search the tenant\'s access log
          * @param {string} tenant Tenant code
@@ -11632,6 +11704,26 @@ export const AccessLogsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AccessLogsApiAxiosParamCreator(configuration)
     return {
         /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AccessLogsApi.exportAccessLogs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
          * @summary Search the tenant\'s access log
          * @param {string} tenant Tenant code
@@ -11664,6 +11756,23 @@ export const AccessLogsApiFactory = function (configuration?: Configuration, bas
     const localVarFp = AccessLogsApiFp(configuration)
     return {
         /**
+         * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+         * @summary Export the tenant\'s access log as CSV
+         * @param {string} tenant Tenant code
+         * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+         * @param {string} [role] Role code; keeps the role, its actions and its grants
+         * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+         * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+         * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+         * @param {string} [to] RFC 3339 time; keeps the changes made before it
+         * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
          * @summary Search the tenant\'s access log
          * @param {string} tenant Tenant code
@@ -11692,6 +11801,25 @@ export const AccessLogsApiFactory = function (configuration?: Configuration, bas
  * @extends {BaseAPI}
  */
 export class AccessLogsApi extends BaseAPI {
+    /**
+     * Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `\'`. Requires the `can_see_auth_audit_log` action.
+     * @summary Export the tenant\'s access log as CSV
+     * @param {string} tenant Tenant code
+     * @param {string} [userId] Member\&#39;s user id; keeps the grants of that member
+     * @param {string} [role] Role code; keeps the role, its actions and its grants
+     * @param {string} [actor] Actor, as returned in &#x60;actor.value&#x60; (e.g. &#x60;user:&lt;user id&gt;&#x60;, &#x60;cmd:create-user&#x60;)
+     * @param {string} [changeTypes] Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+     * @param {string} [from] RFC 3339 time; keeps the changes made at or after it
+     * @param {string} [to] RFC 3339 time; keeps the changes made before it
+     * @param {string} [acceptLanguage] Language of the role names: fr, otherwise en
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AccessLogsApi
+     */
+    public exportAccessLogs(tenant: string, userId?: string, role?: string, actor?: string, changeTypes?: string, from?: string, to?: string, acceptLanguage?: string, options?: RawAxiosRequestConfig) {
+        return AccessLogsApiFp(this.configuration).exportAccessLogs(tenant, userId, role, actor, changeTypes, from, to, acceptLanguage, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Returns the access changes of the tenant in the path (members, role grants, role definitions, organizations), grouped into operations: the changes written in one transaction, such as one request or one command run. Operations come from the most recent to the oldest. With a criterion, an operation holds only its matching changes. Requires the `can_see_auth_audit_log` action. `count` is the number of matching operations, before pagination.
      * @summary Search the tenant\'s access log

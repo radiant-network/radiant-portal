@@ -54,6 +54,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/roles/geneticist",
 			"radiant/users",
 			"radiant/access_logs",
+			"radiant/access_logs/export",
 			"radiant/cases/1",
 			"radiant/cases/filters",
 			"radiant/cases/autocomplete",

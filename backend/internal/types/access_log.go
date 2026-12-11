@@ -147,3 +147,12 @@ type AccessLogOperation struct {
 } // @Name AccessLogOperation
 
 type AccessLogSearchResponse = SearchResponse[AccessLogOperation]
+
+// AccessLogExportRow is one change of the export, with its operation (whose Changes is empty) and
+// the current names of the role and organization it names, empty when they no longer exist.
+type AccessLogExportRow struct {
+	Operation AccessLogOperation
+	Change    AccessLogChange
+	RoleName  string
+	OrgName   string
+}

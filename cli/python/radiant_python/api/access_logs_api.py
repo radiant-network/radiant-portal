@@ -40,6 +40,397 @@ class AccessLogsApi:
 
 
     @validate_call
+    def export_access_logs(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        user_id: Annotated[Optional[StrictStr], Field(description="Member's user id; keeps the grants of that member")] = None,
+        role: Annotated[Optional[StrictStr], Field(description="Role code; keeps the role, its actions and its grants")] = None,
+        actor: Annotated[Optional[StrictStr], Field(description="Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)")] = None,
+        change_types: Annotated[Optional[StrictStr], Field(description="Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made at or after it")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made before it")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the role names: fr, otherwise en")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> str:
+        """Export the tenant's access log as CSV
+
+        Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `'`. Requires the `can_see_auth_audit_log` action.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param user_id: Member's user id; keeps the grants of that member
+        :type user_id: str
+        :param role: Role code; keeps the role, its actions and its grants
+        :type role: str
+        :param actor: Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)
+        :type actor: str
+        :param change_types: Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+        :type change_types: str
+        :param var_from: RFC 3339 time; keeps the changes made at or after it
+        :type var_from: str
+        :param to: RFC 3339 time; keeps the changes made before it
+        :type to: str
+        :param accept_language: Language of the role names: fr, otherwise en
+        :type accept_language: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_access_logs_serialize(
+            tenant=tenant,
+            user_id=user_id,
+            role=role,
+            actor=actor,
+            change_types=change_types,
+            var_from=var_from,
+            to=to,
+            accept_language=accept_language,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def export_access_logs_with_http_info(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        user_id: Annotated[Optional[StrictStr], Field(description="Member's user id; keeps the grants of that member")] = None,
+        role: Annotated[Optional[StrictStr], Field(description="Role code; keeps the role, its actions and its grants")] = None,
+        actor: Annotated[Optional[StrictStr], Field(description="Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)")] = None,
+        change_types: Annotated[Optional[StrictStr], Field(description="Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made at or after it")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made before it")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the role names: fr, otherwise en")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[str]:
+        """Export the tenant's access log as CSV
+
+        Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `'`. Requires the `can_see_auth_audit_log` action.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param user_id: Member's user id; keeps the grants of that member
+        :type user_id: str
+        :param role: Role code; keeps the role, its actions and its grants
+        :type role: str
+        :param actor: Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)
+        :type actor: str
+        :param change_types: Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+        :type change_types: str
+        :param var_from: RFC 3339 time; keeps the changes made at or after it
+        :type var_from: str
+        :param to: RFC 3339 time; keeps the changes made before it
+        :type to: str
+        :param accept_language: Language of the role names: fr, otherwise en
+        :type accept_language: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_access_logs_serialize(
+            tenant=tenant,
+            user_id=user_id,
+            role=role,
+            actor=actor,
+            change_types=change_types,
+            var_from=var_from,
+            to=to,
+            accept_language=accept_language,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def export_access_logs_without_preload_content(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        user_id: Annotated[Optional[StrictStr], Field(description="Member's user id; keeps the grants of that member")] = None,
+        role: Annotated[Optional[StrictStr], Field(description="Role code; keeps the role, its actions and its grants")] = None,
+        actor: Annotated[Optional[StrictStr], Field(description="Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)")] = None,
+        change_types: Annotated[Optional[StrictStr], Field(description="Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made at or after it")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="RFC 3339 time; keeps the changes made before it")] = None,
+        accept_language: Annotated[Optional[StrictStr], Field(description="Language of the role names: fr, otherwise en")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Export the tenant's access log as CSV
+
+        Returns, as a CSV file, every access change of the tenant in the path that the search returns for the same criteria, over all its pages, from the most recent to the oldest: one row per change, one per changed field of an update. UTF-8 with a byte order mark; a cell that a spreadsheet would run as a formula starts with `'`. Requires the `can_see_auth_audit_log` action.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param user_id: Member's user id; keeps the grants of that member
+        :type user_id: str
+        :param role: Role code; keeps the role, its actions and its grants
+        :type role: str
+        :param actor: Actor, as returned in `actor.value` (e.g. `user:<user id>`, `cmd:create-user`)
+        :type actor: str
+        :param change_types: Comma-separated types of change among members, role_grants, role_definitions and organizations; keeps any of them
+        :type change_types: str
+        :param var_from: RFC 3339 time; keeps the changes made at or after it
+        :type var_from: str
+        :param to: RFC 3339 time; keeps the changes made before it
+        :type to: str
+        :param accept_language: Language of the role names: fr, otherwise en
+        :type accept_language: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_access_logs_serialize(
+            tenant=tenant,
+            user_id=user_id,
+            role=role,
+            actor=actor,
+            change_types=change_types,
+            var_from=var_from,
+            to=to,
+            accept_language=accept_language,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _export_access_logs_serialize(
+        self,
+        tenant,
+        user_id,
+        role,
+        actor,
+        change_types,
+        var_from,
+        to,
+        accept_language,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if tenant is not None:
+            _path_params['tenant'] = tenant
+        # process the query parameters
+        if user_id is not None:
+            
+            _query_params.append(('user_id', user_id))
+            
+        if role is not None:
+            
+            _query_params.append(('role', role))
+            
+        if actor is not None:
+            
+            _query_params.append(('actor', actor))
+            
+        if change_types is not None:
+            
+            _query_params.append(('change_types', change_types))
+            
+        if var_from is not None:
+            
+            _query_params.append(('from', var_from))
+            
+        if to is not None:
+            
+            _query_params.append(('to', to))
+            
+        # process the header parameters
+        if accept_language is not None:
+            _header_params['Accept-Language'] = accept_language
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'text/csv'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerauth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/{tenant}/access_logs/export',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def list_access_logs(
         self,
         tenant: Annotated[StrictStr, Field(description="Tenant code")],
