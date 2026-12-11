@@ -35,13 +35,18 @@ export function mockFacets(occurrencesApi: string, buckets: Record<string, { key
   );
 }
 
-/** Opens the sidebar group `group` (e.g. "Variant"), then its facet `field`. */
-export async function openFacet(group: string, field: string) {
+/** Opens the sidebar group `group` (e.g. "Variant"). */
+export async function openSidebarGroup(group: string) {
   const groupItem = Array.from(document.querySelectorAll<HTMLElement>('[data-sidebar="menu-button"]')).find(
     item => item.textContent?.trim() === group,
   );
   if (!groupItem) throw new Error(`No "${group}" sidebar group`);
   await userEvent.click(groupItem);
+}
+
+/** Opens the sidebar group `group` (e.g. "Variant"), then its facet `field`. */
+export async function openFacet(group: string, field: string) {
+  await openSidebarGroup(group);
   await clickDataCy(`facet-header-${field}`);
 }
 
