@@ -67,7 +67,7 @@ const GERMLINE_WXS_FREQUENCIES = [
   'germline_pf_wxs_affected < WXS tooltip',
   'germline_pf_wxs_not_affected < WXS tooltip',
 ];
-const PUBLIC_FREQUENCIES = ['gnomad_v3_af <', 'topmed_af <', 'thousand_genome_af <'];
+const PUBLIC_FREQUENCIES = ['gnomad_af <', 'topmed_af <', 'thousand_genome_af <'];
 const SNV_VARIANT = ['variant_class dictionary', 'consequence dictionary', 'chromosome dictionary', 'start between'];
 const SNV_GENE = [
   'biotype dictionary',
