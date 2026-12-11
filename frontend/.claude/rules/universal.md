@@ -110,6 +110,7 @@ Examples: `"Lignée germinale familiale"`, `"Germinal familial"`, `"En cours"`, 
 | Section / frame title | Title Case | `"Patient Information"` |
 | Table column header | Title Case | `"Primary Condition"` |
 | Facet (filter) title | Title Case | `"Diagnosis Lab"` |
+| Filter option, and the same value shown in a cell (badge, or tooltip of a code) | Title Case | `"Half-Brother"`, `"CRAM File"` |
 | Everything else — buttons, labels, tooltips, placeholders, modal titles, messages, subtitles | Sentence case | `"Save filter"`, `"Open in new tab"`, `"No results found"` |
 
 When adding a new key, locate the equivalent role above and apply the matching casing to both languages. When touching an existing key whose casing violates these rules, fix it in the same change unless the user has asked you to stay strictly in scope.
