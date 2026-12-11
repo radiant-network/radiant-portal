@@ -1766,6 +1766,10 @@ components:
             type: integer
           type: array
           uniqueItems: false
+        father_gq:
+          type: integer
+        father_zygosity:
+          type: string
         fathmm_pred:
           type: string
         fathmm_score:
@@ -1885,6 +1889,10 @@ components:
             type: integer
           type: array
           uniqueItems: false
+        mother_gq:
+          type: integer
+        mother_zygosity:
+          type: string
         omim_conditions:
           items:
             $ref: '#/components/schemas/OmimGenePanel'

@@ -23,6 +23,8 @@ Name | Type | Description | Notes
 **exon_rank** | **int** |  | [optional] 
 **exon_total** | **int** |  | [optional] 
 **father_calls** | **List[int]** |  | [optional] 
+**father_gq** | **int** |  | [optional] 
+**father_zygosity** | **str** |  | [optional] 
 **fathmm_pred** | **str** |  | [optional] 
 **fathmm_score** | **float** |  | [optional] 
 **filter** | **str** |  | [optional] 
@@ -71,6 +73,8 @@ Name | Type | Description | Notes
 **lrt_pred** | **str** |  | [optional] 
 **lrt_score** | **float** |  | [optional] 
 **mother_calls** | **List[int]** |  | [optional] 
+**mother_gq** | **int** |  | [optional] 
+**mother_zygosity** | **str** |  | [optional] 
 **omim_conditions** | [**List[OmimGenePanel]**](OmimGenePanel.md) |  | [optional] 
 **parental_origin** | **str** |  | [optional] 
 **picked_consequences** | **List[str]** |  | 

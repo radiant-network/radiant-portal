@@ -199,6 +199,10 @@ type ExpandedGermlineSNVOccurrence = struct {
 	OmimConditions                     JsonArray[OmimGenePanel] `gorm:"type:json" json:"omim_conditions,omitempty"`
 	FatherCalls                        JsonArray[int]           `gorm:"type:json" json:"father_calls,omitempty"`
 	MotherCalls                        JsonArray[int]           `gorm:"type:json" json:"mother_calls,omitempty"`
+	FatherZygosity                     string                   `json:"father_zygosity,omitempty"`
+	MotherZygosity                     string                   `json:"mother_zygosity,omitempty"`
+	FatherGq                           *int32                   `json:"father_gq,omitempty"`
+	MotherGq                           *int32                   `json:"mother_gq,omitempty"`
 	InfoQd                             float32                  `json:"qd,omitempty"`
 	AdAlt                              int32                    `json:"ad_alt,omitempty"`
 	AdTotal                            int32                    `json:"ad_total,omitempty"`
