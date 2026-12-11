@@ -31,9 +31,12 @@ services:
     volumes:
       - ./starrocks-conf/ranger-starrocks-security.xml:/data/deploy/starrocks/fe/conf/ranger-starrocks-security.xml
       - ./starrocks-conf/ranger-starrocks-audit.xml:/data/deploy/starrocks/fe/conf/ranger-starrocks-audit.xml
-      - ./starrocks-conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf
+      # Copied by the entrypoint below: the image's own entrypoint appends priority_networks to fe.conf
+      # on every start, which would grow the repository's file.
+      - ./starrocks-conf/fe.conf:/opt/radiant/fe.conf:ro
       # SSL keystore (read by fe.conf: ssl_keystore_location=/data/deploy/certs/...)
       - starrocks-certs:/data/deploy/certs:ro
+    entrypoint: ["/bin/bash", "-c", "cp /opt/radiant/fe.conf /data/deploy/starrocks/fe/conf/fe.conf && exec /usr/bin/tini-static -- /data/deploy/entrypoint.sh"]
     depends_on:
       cert-init:
         condition: service_completed_successfully
