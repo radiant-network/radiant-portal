@@ -182,7 +182,9 @@ func BuildViewStatements(tenantCode string, columns map[string][]string) ([]stri
 	db := types.TenantDatabase(tenantCode)
 	stmts := []string{fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s`", db)}
 	for _, t := range types.ViewTables {
-		cols := columns[t]
+		cols := slices.DeleteFunc(slices.Clone(columns[t]), func(c string) bool {
+			return slices.Contains(hiddenViewColumns[t], c)
+		})
 		if len(cols) == 0 {
 			continue
 		}
@@ -194,6 +196,10 @@ func BuildViewStatements(tenantCode string, columns map[string][]string) ([]stri
 	}
 	return stmts, nil
 }
+
+// hiddenViewColumns are left out of the tenant views: patient.person_id would tell which patients
+// of different organizations are the same person.
+var hiddenViewColumns = map[string][]string{"patient": {"person_id"}}
 
 // viewTemplates holds the parsed views/<table>.sql.tmpl files, keyed by table name.
 var viewTemplates = loadViewTemplates()

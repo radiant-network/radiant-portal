@@ -1,5 +1,5 @@
 CREATE OR REPLACE VIEW `{{.DB}}`.`patient` AS
-SELECT {{.Columns}},
+SELECT {{.Columns}}, jhn, first_name, last_name, sex_code, date_of_birth,
        (EXISTS (SELECT 1 FROM auth.pii_grant g
                 WHERE g.user_id = substring_index(substr(current_user(), 2), char(39), 1)
                   AND g.tenant_code = '{{.TenantCode}}'
@@ -9,4 +9,7 @@ SELECT {{.Columns}},
                      AND l.tenant_code = '{{.TenantCode}}'
                      AND l.patient_id = patient.id)) AS can_read_pii
 FROM radiant_jdbc.public.patient
-WHERE tenant_code = '{{.TenantCode}}'
+JOIN (SELECT id AS person_ref, jhn, first_name, last_name, sex_code, date_of_birth
+      FROM radiant_jdbc.public.person
+      WHERE tenant_code = '{{.TenantCode}}') person ON person.person_ref = patient.person_id
+WHERE patient.tenant_code = '{{.TenantCode}}'
