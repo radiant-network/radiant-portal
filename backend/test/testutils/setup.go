@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	StarrocksContainerName   = "starrocks_radiant"
-	PostgresContainerName    = "postgres_radiant"
+	StarrocksContainerName   = "starrocks_radiant_test"
+	PostgresContainerName    = "postgres_radiant_test"
 	ObjectStoreContainerName = "object_store_radiant"
 )
 
@@ -142,7 +142,7 @@ func startStarRocksContainer() (testcontainers.Container, error) {
 	aliases := []string{StarrocksContainerName}
 
 	req := testcontainers.ContainerRequest{
-		Image:        "starrocks/allin1-ubuntu:3.4.2",
+		Image:        "starrocks/allin1-ubuntu:4.0.16",
 		ExposedPorts: []string{"9030/tcp", "8030/tcp", "8040/tcp"},
 		WaitingFor: wait.ForAll(
 			wait.ForListeningPort("9030/tcp"),
