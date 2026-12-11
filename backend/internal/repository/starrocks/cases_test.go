@@ -596,9 +596,14 @@ func Test_Cases_SearchById_SubmitterPatientId_TypedAsFilterField(t *testing.T) {
 func Test_Cases_SearchById_SubmitterPatientId_OtherIdentifierType_TypedAsFilterField(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn)
-			VALUES (1130, 'NA12878-RAD329', '1KGP', 'CHUSJ', 'radiant', 'female', '2012-02-03', 'alive', 'Test', 'Rad329', 'RAD3291202030')
+			WITH person AS (
+				INSERT INTO person (id, tenant_code, sex_code, date_of_birth, first_name, last_name, jhn)
+				VALUES (1130, 'radiant', 'female', '2012-02-03', 'Test', 'Rad329', 'RAD3291202030')
+			)
+			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, person_id)
+			VALUES (1130, 'NA12878-RAD329', '1KGP', 'CHUSJ', 'radiant', 'alive', 1130)
 		`).Error)
+		defer env.Postgres.Exec("DELETE FROM person WHERE id = 1130")
 		defer env.Postgres.Exec("DELETE FROM patient WHERE id = 1130")
 		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
 

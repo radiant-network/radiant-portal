@@ -553,8 +553,9 @@ func Test_GetCaseBySubmitterCaseIdAndProjectId_OtherTenantRow_NotReturned(t *tes
 		`).Error)
 		defer db.Exec(`DELETE FROM analysis_catalog WHERE id = 9021`)
 		require.NoError(t, db.Exec(`
-			INSERT INTO patient (id, organization_code, tenant_code, sex_code, life_status_code, submitter_patient_id, submitter_patient_id_type)
-			VALUES (1050, 'TENANT_B_ORG', 'tenant_b', 'male', 'alive', 'P-CASE-TENANT-ISO', 'MR')
+			WITH person AS (INSERT INTO person (id, tenant_code, sex_code) VALUES (1050, 'tenant_b', 'male'))
+			INSERT INTO patient (id, organization_code, tenant_code, life_status_code, submitter_patient_id, submitter_patient_id_type, person_id)
+			VALUES (1050, 'TENANT_B_ORG', 'tenant_b', 'alive', 'P-CASE-TENANT-ISO', 'MR', 1050)
 		`).Error)
 		require.NoError(t, db.Exec(`
 			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
@@ -579,8 +580,9 @@ func Test_CreateCase_CrossTenantProject_Rejected(t *testing.T) {
 		db := env.Postgres
 		repo := NewCasesRepository(database.PostgresDB{DB: db})
 		require.NoError(t, db.Exec(`
-			INSERT INTO patient (id, organization_code, tenant_code, sex_code, life_status_code, submitter_patient_id, submitter_patient_id_type)
-			VALUES (1070, 'TENANT_B_ORG', 'tenant_b', 'male', 'alive', 'P-CROSS-TENANT', 'mrn')
+			WITH person AS (INSERT INTO person (id, tenant_code, sex_code) VALUES (1070, 'tenant_b', 'male'))
+			INSERT INTO patient (id, organization_code, tenant_code, life_status_code, submitter_patient_id, submitter_patient_id_type, person_id)
+			VALUES (1070, 'TENANT_B_ORG', 'tenant_b', 'alive', 'P-CROSS-TENANT', 'mrn', 1070)
 		`).Error)
 		require.NoError(t, db.Exec(`
 			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)

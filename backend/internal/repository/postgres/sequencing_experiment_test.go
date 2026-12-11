@@ -175,9 +175,10 @@ func seedTenantBSequencingExperiment(t *testing.T, db *gorm.DB, seqExpID int, al
 	t.Helper()
 	patientID, sampleID := seqExpID+800, seqExpID+900
 	require.NoError(t, db.Exec(`
-		INSERT INTO patient (id, organization_code, tenant_code, sex_code, life_status_code, submitter_patient_id, submitter_patient_id_type)
-		VALUES (?, 'TENANT_B_ORG', 'tenant_b', 'male', 'alive', ?, 'MR')
-	`, patientID, fmt.Sprintf("P-TENANT-B-%d", patientID)).Error)
+		WITH person AS (INSERT INTO person (id, tenant_code, sex_code) VALUES (?, 'tenant_b', 'male'))
+		INSERT INTO patient (id, organization_code, tenant_code, life_status_code, submitter_patient_id, submitter_patient_id_type, person_id)
+		VALUES (?, 'TENANT_B_ORG', 'tenant_b', 'alive', ?, 'MR', ?)
+	`, patientID, patientID, fmt.Sprintf("P-TENANT-B-%d", patientID), patientID).Error)
 	require.NoError(t, db.Exec(`
 		INSERT INTO sample (id, type_code, tissue_site, histology_code, submitter_sample_id, patient_id, organization_code, tenant_code)
 		VALUES (?, 'blood', NULL, 'normal', ?, ?, 'TENANT_B_ORG', 'tenant_b')

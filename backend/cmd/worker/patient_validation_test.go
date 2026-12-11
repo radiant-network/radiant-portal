@@ -545,8 +545,12 @@ func Test_Persist_Batch_And_Update_Patient_Records(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		db := env.Postgres
 		require.NoError(t, db.Exec(`
-			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn)
-			VALUES (1001, 'MRN-WORKER-UPDATE-1', 'mrn', 'CHUSJ', 'radiant', 'male', '2000-01-01', 'alive', 'Original', 'Name', 'JHN-ORIGINAL')
+			WITH person AS (
+				INSERT INTO person (id, tenant_code, sex_code, date_of_birth, first_name, last_name, jhn)
+				VALUES (1001, 'radiant', 'male', '2000-01-01', 'Original', 'Name', 'JHN-ORIGINAL')
+			)
+			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, person_id)
+			VALUES (1001, 'MRN-WORKER-UPDATE-1', 'mrn', 'CHUSJ', 'radiant', 'alive', 1001)
 		`).Error)
 
 		var id string
