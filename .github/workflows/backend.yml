@@ -49,6 +49,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: '1.27'
+          check-latest: true
           # setup-go's built-in cache is unreliable when go.mod is not at the
           # repo root (it fails to resolve the cache dirs on a cold runner and
           # then never saves). Cache explicitly below instead.
@@ -112,6 +113,7 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: '1.27'
+          check-latest: true
           cache: false
       - name: Cache Go modules and build cache
         uses: actions/cache@v5
@@ -151,6 +153,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: '1.27'
+          check-latest: true
           # golangci-lint-action does its own caching; avoid setup-go's
           # overlapping cache (which warns here).
           cache: false
@@ -181,6 +184,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: '1.27'
+          check-latest: true
           cache: false
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
