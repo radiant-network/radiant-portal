@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # User guide
 
-This guide explains how to use the Radiant portal to explore the cases, variants and files of your genomic analyses. If you are new to the portal, start with [Getting started](./getting-started/portal-overview.md).
+This guide explains how to use the Radiant portal to explore the cases, variants and files of your genomic analyses. If you are new to the portal, start with the [Portal overview](./portal-overview.md).
 
 ## How to use this guide {/* #how-to-use */}
 
@@ -67,5 +67,5 @@ Under the title of a page, a badge tells who or what the page applies to:
 
 ## See also {/* #see-also */}
 
-- [Portal overview](./getting-started/portal-overview.md)
+- [Portal overview](./portal-overview.md)
 - [Sign in and sign out](./getting-started/sign-in.md)

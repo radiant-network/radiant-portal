@@ -32,4 +32,4 @@ Le portail affiche les données du réseau choisi. Une coche indique le réseau 
 ## Voir aussi {/* #see-also */}
 
 - [Changer la langue et le thème](./language-and-theme.md)
-- [Présentation du portail](./portal-overview.md)
+- [Présentation du portail](../portal-overview.md)

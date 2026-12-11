@@ -86,7 +86,7 @@ No capitals for emphasis, no underlining, no meaning carried by color alone.
 - *Vous*, present tense, active voice, sentences of 25 words at most. Explain the tool, not genetics.
 - Non-breaking space (U+00A0) before `:` `;` `?` `!` and inside « », as the UI does. Docusaurus does not add it.
 - Numbers: `1 000`, `0,05`, `25 %`. A value quoted from the screen keeps the screen's format.
-- Terms come from `frontend/translations/common/fr.json`: « le variant » (masculine, never « variante »), « enregistrer » in your own sentences (a UI label keeps its wording, even **Sauvegarder**), « requête », « filtre », « facette », « germinal », « somatique », « réseau » / *network* (a private data space; never « tenant »).
+- Terms come from `frontend/translations/common/fr.json`: « le variant » (masculine, never « variante »), « enregistrer » in your own sentences (a UI label keeps its wording, even **Sauvegarder**), « requête », « filtre », « facette », « germinal », « somatique », « cas-index » / *proband* (never « sujet index »), « réseau » / *network* (a private data space; never « tenant »).
 - Avoid anglicisms: « cliquer sur » (not « cliquer le »), « courriel », « charger », « prendre en charge ».
 
 ## Two languages

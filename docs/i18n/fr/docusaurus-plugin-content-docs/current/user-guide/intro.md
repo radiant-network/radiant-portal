@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Guide utilisateur
 
-Ce guide explique comment utiliser le portail Radiant pour explorer les cas, les variants et les fichiers de vos analyses génomiques. Si vous découvrez le portail, commencez par [Premiers pas](./getting-started/portal-overview.md).
+Ce guide explique comment utiliser le portail Radiant pour explorer les cas, les variants et les fichiers de vos analyses génomiques. Si vous découvrez le portail, commencez par la [Présentation du portail](./portal-overview.md).
 
 ## Comment utiliser ce guide {/* #how-to-use */}
 
@@ -67,5 +67,5 @@ Sous le titre d'une page, un badge indique à qui ou à quoi elle s'applique :
 
 ## Voir aussi {/* #see-also */}
 
-- [Présentation du portail](./getting-started/portal-overview.md)
+- [Présentation du portail](./portal-overview.md)
 - [Se connecter et se déconnecter](./getting-started/sign-in.md)

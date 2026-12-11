@@ -132,3 +132,39 @@
     color: var(--ifm-color-secondary-contrast-foreground);
     border-color: var(--ifm-color-secondary-dark);
 }
+/* Mermaid diagrams in the Radiant palette, in both themes. Mermaid's own styles use an id selector, hence !important. */
+.docusaurus-mermaid-container {
+  --diagram-node: var(--radiant-50);
+  --diagram-group: var(--radiant-100);
+  --diagram-line: var(--radiant-700);
+  --diagram-text: var(--radiant-950);
+}
+[data-theme='dark'] .docusaurus-mermaid-container {
+  --diagram-node: var(--radiant-900);
+  --diagram-group: var(--radiant-950);
+  --diagram-line: var(--radiant-400);
+  --diagram-text: var(--radiant-50);
+}
+.docusaurus-mermaid-container :is(.node rect, .node circle, .node path, .node polygon) {
+  fill: var(--diagram-node) !important;
+  stroke: var(--diagram-line) !important;
+}
+.docusaurus-mermaid-container .cluster rect {
+  fill: var(--diagram-group) !important;
+  stroke: var(--diagram-line) !important;
+}
+.docusaurus-mermaid-container :is(.flowchart-link, .marker) {
+  stroke: var(--diagram-line) !important;
+}
+.docusaurus-mermaid-container .marker {
+  fill: var(--diagram-line) !important;
+}
+.docusaurus-mermaid-container :is(.nodeLabel, .cluster-label, .edgeLabel, .label) {
+  color: var(--diagram-text) !important;
+  fill: var(--diagram-text) !important;
+}
+.docusaurus-mermaid-container .edgeLabel,
+.docusaurus-mermaid-container .edgeLabel :is(p, rect) {
+  background-color: var(--ifm-background-color) !important;
+  fill: var(--ifm-background-color) !important;
+}

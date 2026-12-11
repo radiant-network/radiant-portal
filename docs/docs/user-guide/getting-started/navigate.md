@@ -32,4 +32,4 @@ The portal shows the data of the selected network. A check mark shows the active
 ## See also {/* #see-also */}
 
 - [Change the language and theme](./language-and-theme.md)
-- [Portal overview](./portal-overview.md)
+- [Portal overview](../portal-overview.md)

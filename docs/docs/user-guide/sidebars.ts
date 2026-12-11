@@ -18,6 +18,10 @@ const sidebars: SidebarsConfig = {
             id: "user-guide/intro",
         },
         {
+            type: "doc",
+            id: "user-guide/portal-overview",
+        },
+        {
             type: "category",
             label: "Getting started",
             link: {type: "generated-index"},
