@@ -36,6 +36,20 @@ function describeFacets(aggregations: AggregationConfig) {
   );
 }
 
+/** The search inputs of each sidebar group that has some, by key. */
+function describeSearches(aggregations: AggregationConfig) {
+  return Object.fromEntries(
+    Object.entries(getVisibleAggregations(aggregations))
+      .map(([group, { items }]) => [
+        group,
+        items
+          .filter(item => [FilterTypes.SEARCH_BY, FilterTypes.SEARCH_BY_VARIANT].includes(item.type))
+          .map(item => item.key),
+      ])
+      .filter(([, keys]) => keys.length > 0),
+  );
+}
+
 const GENE_PANELS = [
   'hpo_gene_panel tooltip',
   'orphanet_gene_panel',
@@ -149,6 +163,17 @@ describe('Radiant portal facets', () => {
         ...PUBLIC_FREQUENCIES,
       ],
       occurrence: ['filter', 'info_qd >', 'ad_alt >', 'ad_total >', 'ad_ratio >', 'sq >', 'aq >'],
+    });
+  });
+
+  it.each([
+    ['germline SNV', radiantConfig.germline_snv_occurrence.aggregations, true],
+    ['germline CNV', radiantConfig.germline_cnv_occurrence.aggregations, false],
+    ['somatic SNV tumor-normal', radiantConfig.somatic_snv_tn_occurrence.aggregations, true],
+  ])('searches the %s variants by gene, and by variant when they are SNVs', (_, aggregations, bySnv) => {
+    expect(describeSearches(aggregations)).toEqual({
+      ...(bySnv && { variant: ['search_by_hgvsg'] }),
+      gene: ['search_by_symbol'],
     });
   });
 });
