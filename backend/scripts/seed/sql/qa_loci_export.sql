@@ -5,7 +5,7 @@
 --   mysql -B -D <code>_tenant < sql/qa_loci_export.sql > qa_loci.tsv
 SELECT locus_id, chromosome AS chr, start, reference AS ref, alternate AS alt, symbol, transcript_id, consequences[1] AS consequence,
        vep_impact, dna_change, aa_change, is_mane_select AS mane, is_canonical AS canonical,
-       clinvar_interpretation[1] AS clinvar, rsnumber, gnomad_v3_af AS af
+       clinvar_interpretation[1] AS clinvar, rsnumber, gnomad_af AS af
 FROM (
     SELECT v.*, row_number() OVER (PARTITION BY v.symbol, v.vep_impact ORDER BY murmur_hash3_32(v.locus_id)) AS rn
     FROM snv__variant v

@@ -23,7 +23,8 @@ type SomaticSNVOccurrence struct {
 	OmimInheritanceCode       JsonArray[string]  `gorm:"type:json" json:"omim_inheritance_code" validate:"required"`
 	Hotspot                   *bool              `json:"hotspot" validate:"required"`
 	Clinvar                   JsonArray[string]  `gorm:"type:json" json:"clinvar" validate:"required"`
-	GnomadV3Af                *float64           `json:"gnomad_v3_af" validate:"required"`
+	GnomadAf                  *float64           `json:"gnomad_af" validate:"required"`
+	GnomadV3Af                *float64           `json:"gnomad_v3_af" validate:"required" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	GermlinePfWgs             *float64           `json:"germline_pf_wgs" validate:"required"`
 	GermlinePcWgs             *int               `json:"germline_pc_wgs" validate:"required"`
 	SomaticPfTnWgs            *float64           `json:"somatic_pf_tn_wgs" validate:"required"`
@@ -162,7 +163,8 @@ type ExpandedSomaticSNVOccurrence struct {
 	SomaticPfToWxs                     *float64                 `json:"somatic_pf_to_wxs,omitempty"`
 	SomaticHomToWxs                    *int                     `json:"somatic_hom_to_wxs,omitempty"` // Number of patients with a HOM or HEM tumor call
 	SomaticAfToWxs                     *float64                 `json:"somatic_af_to_wxs,omitempty"`  // Approximate allele frequency, (pc + hom) / (2 * pn). Assumes diploid genotypes; HEM is counted as HOM. Does not account for tumor purity, copy number or loss of heterozygosity.
-	GnomadV3Af                         *float64                 `json:"gnomad_v3_af,omitempty"`
+	GnomadAf                           *float64                 `json:"gnomad_af,omitempty"`
+	GnomadV3Af                         *float64                 `json:"gnomad_v3_af,omitempty" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	SiftPred                           string                   `json:"sift_pred,omitempty"`
 	SiftScore                          *float32                 `json:"sift_score,omitempty"`
 	RevelScore                         *float32                 `json:"revel_score,omitempty"`
@@ -316,7 +318,8 @@ var SomaticSNVOccurrencesDefaultFields = []Field{
 	PickedOmimInheritanceCodeField,
 	SomaticSNVInfoHotspotField,
 	ClinvarField,
-	GnomadV3AfField,
+	GnomadAfField,
+	GnomadV3AfAliasField,
 	GermlinePfWgsField,
 	GermlinePcWgsField,
 	SomaticPfTnWgsField,

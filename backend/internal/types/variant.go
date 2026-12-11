@@ -15,7 +15,8 @@ type VariantOverview = struct {
 	GermlinePcWgs                      int                      `json:"germline_pc_wgs,omitempty"`
 	GermlinePnWgs                      int                      `json:"germline_pn_wgs,omitempty"`
 	GermlinePfWgs                      float64                  `json:"germline_pf_wgs" validate:"required"`
-	GnomadV3Af                         float64                  `json:"gnomad_v3_af" validate:"required"`
+	GnomadAf                           float64                  `json:"gnomad_af" validate:"required"`
+	GnomadV3Af                         float64                  `json:"gnomad_v3_af" validate:"required" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	IsCanonical                        bool                     `json:"is_canonical" validate:"required"`
 	IsManeSelect                       bool                     `json:"is_mane_select" validate:"required"`
 	IsManePlus                         bool                     `json:"is_mane_plus" validate:"required"`
@@ -121,10 +122,10 @@ type VariantExternalFrequencies struct {
 	TopmedAc            *int                           `json:"-"`
 	TopmedAn            *int                           `json:"-"`
 	TopmedHom           *int                           `json:"-"`
-	GnomadV3Af          *float64                       `json:"-"`
-	GnomadV3Ac          *int                           `json:"-"`
-	GnomadV3An          *int                           `json:"-"`
-	GnomadV3Hom         *int                           `json:"-"`
+	GnomadAf            *float64                       `json:"-"`
+	GnomadAc            *int                           `json:"-"`
+	GnomadAn            *int                           `json:"-"`
+	GnomadHom           *int                           `json:"-"`
 	ThousandGenomesAf   *float64                       `json:"-"`
 	ThousandGenomesAc   *int                           `json:"-"`
 	ThousandGenomesAn   *int                           `json:"-"`
@@ -559,8 +560,20 @@ var PickedOmimInheritanceCodeField = Field{
 	IsArray:       true,
 	Table:         VariantTable,
 }
-var GnomadV3AfField = Field{
-	Name:            "gnomad_v3_af",
+var GnomadAfField = Field{
+	Name:            "gnomad_af",
+	CanBeSelected:   true,
+	CanBeFiltered:   true,
+	CanBeSorted:     true,
+	CanBeAggregated: true,
+	Type:            DecimalType,
+	Table:           VariantTable,
+}
+
+// GnomadV3AfAliasField serves the deprecated key gnomad_v3_af on the gnomad_af column.
+var GnomadV3AfAliasField = Field{
+	Name:            "gnomad_af",
+	Alias:           "gnomad_v3_af",
 	CanBeSelected:   true,
 	CanBeFiltered:   true,
 	CanBeSorted:     true,

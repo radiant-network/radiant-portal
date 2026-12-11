@@ -56,7 +56,7 @@ func (m *MockSomaticSNVOccurrencesRepository) GetOccurrences(context.Context, in
 	adRatio := float32(1.0)
 	sq := float32(31.5)
 	aq := float32(4.2)
-	gnomadV3Af := 0.1
+	gnomadAf := 0.1
 	isCanonical := true
 	isManeSelect := true
 	hotspot := true
@@ -87,7 +87,8 @@ func (m *MockSomaticSNVOccurrencesRepository) GetOccurrences(context.Context, in
 			OmimInheritanceCode: types.JsonArray[string]{"code1"},
 			Hotspot:             &hotspot,
 			Clinvar:             types.JsonArray[string]{"splice acceptor"},
-			GnomadV3Af:          &gnomadV3Af,
+			GnomadAf:            &gnomadAf,
+			GnomadV3Af:          &gnomadAf,
 			GermlinePcWgs:       &germlinePc,
 			GermlinePfWgs:       &germlinePf,
 			SomaticPfTnWgs:      &somaticPfTn,
@@ -140,7 +141,7 @@ func Test_SomaticSNVListHandler(t *testing.T) {
 		"end": 1001,
 		"germline_pc_wgs":3, 
 		"germline_pf_wgs":0.99, 
-		"gnomad_v3_af":0.1, 
+		"gnomad_af":0.1, "gnomad_v3_af":0.1, 
 		"has_interpretation":false,
 		"has_note":false,
 		"hgvsg":"hgvsg1",

@@ -60,7 +60,7 @@ func (r *VariantsRepository) GetVariantOverview(ctx context.Context, locusId int
 	tx := db.Table(fmt.Sprintf("%s %s", types.VariantTable.TenantQualifiedName(ctx), types.VariantTable.Alias))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s c ON v.locus_id=c.locus_id AND v.locus_id = ? AND c.is_picked = true", types.ConsequenceTable.TenantQualifiedName(ctx)), locusId)
 	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s cl ON cl.locus_id = v.locus_id", types.Table{Name: "clinvar"}.TenantQualifiedName(ctx)))
-	tx = tx.Select("v.symbol, v.consequences, v.clinvar_interpretation, v.clinvar_name, v.germline_pc_wgs, v.germline_pf_wgs, v.germline_pn_wgs, v.gnomad_v3_af, v.is_canonical, v.is_mane_select, c.is_mane_plus, c.exon_rank, c.exon_total, c.transcript_id, c.dna_change, v.rsnumber, v.vep_impact, v.aa_change, c.consequences, c.sift_pred, c.sift_score, c.revel_score,c.gnomad_loeuf, c.spliceai_ds, c.spliceai_type, v.locus, c.fathmm_pred, c.fathmm_score, c.cadd_phred, c.cadd_score, c.dann_score, c.lrt_pred, c.lrt_score, c.polyphen2_hvar_pred, c.polyphen2_hvar_score, c.phyloP17way_primate, c.gnomad_pli, cl.name as clinvar_id")
+	tx = tx.Select("v.symbol, v.consequences, v.clinvar_interpretation, v.clinvar_name, v.germline_pc_wgs, v.germline_pf_wgs, v.germline_pn_wgs, v.gnomad_af, v.gnomad_af AS gnomad_v3_af, v.is_canonical, v.is_mane_select, c.is_mane_plus, c.exon_rank, c.exon_total, c.transcript_id, c.dna_change, v.rsnumber, v.vep_impact, v.aa_change, c.consequences, c.sift_pred, c.sift_score, c.revel_score,c.gnomad_loeuf, c.spliceai_ds, c.spliceai_type, v.locus, c.fathmm_pred, c.fathmm_score, c.cadd_phred, c.cadd_score, c.dann_score, c.lrt_pred, c.lrt_score, c.polyphen2_hvar_pred, c.polyphen2_hvar_score, c.phyloP17way_primate, c.gnomad_pli, cl.name as clinvar_id")
 
 	var variantOverview VariantOverview
 	if err := tx.Take(&variantOverview).Error; err != nil {
@@ -360,18 +360,18 @@ func (r *VariantsRepository) GetVariantCasesFilters(ctx context.Context) (*Varia
 
 func (r *VariantsRepository) GetVariantExternalFrequencies(ctx context.Context, locusId int) (*VariantExternalFrequencies, error) {
 	var topmed types.ExternalFrequencies
-	var gnomadV3 types.ExternalFrequencies
+	var gnomad types.ExternalFrequencies
 	var thousandGenomes types.ExternalFrequencies
 	var result types.VariantExternalFrequencies
 
 	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s v", types.VariantTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s topmed ON topmed.locus_id = v.locus_id", types.TopmedTable.TenantQualifiedName(ctx)))
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = v.locus_id", types.GnomadGenomesV3Table.TenantQualifiedName(ctx)))
+	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = v.locus_id", types.GnomadJointTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s thousand ON thousand.locus_id = v.locus_id", types.ThousandGenomesTable.TenantQualifiedName(ctx)))
 	tx = tx.Where("v.locus_id = ?", locusId)
 	tx = tx.Select("v.locus, " +
 		"topmed.af as topmed_af, topmed.ac as topmed_ac, topmed.an as topmed_an, topmed.hom as topmed_hom, " +
-		"gnomad.af as gnomad_v3_af, gnomad.ac as gnomad_v3_ac, gnomad.an as gnomad_v3_an, gnomad.hom as gnomad_v3_hom, " +
+		"gnomad.af as gnomad_af, gnomad.ac as gnomad_ac, gnomad.an as gnomad_an, gnomad.hom as gnomad_hom, " +
 		"thousand.af as thousand_genomes_af, thousand.ac as thousand_genomes_ac, thousand.an as thousand_genomes_an")
 
 	if err := tx.Take(&result).Error; err != nil {
@@ -390,12 +390,12 @@ func (r *VariantsRepository) GetVariantExternalFrequencies(ctx context.Context, 
 		Hom:    result.TopmedHom,
 	}
 
-	gnomadV3 = types.ExternalFrequencies{
-		Cohort: types.GnomadGenomesV3Table.Name,
-		Af:     result.GnomadV3Af,
-		Ac:     result.GnomadV3Ac,
-		An:     result.GnomadV3An,
-		Hom:    result.GnomadV3Hom,
+	gnomad = types.ExternalFrequencies{
+		Cohort: types.GnomadJointTable.Name,
+		Af:     result.GnomadAf,
+		Ac:     result.GnomadAc,
+		An:     result.GnomadAn,
+		Hom:    result.GnomadHom,
 	}
 
 	thousandGenomes = types.ExternalFrequencies{
@@ -405,7 +405,7 @@ func (r *VariantsRepository) GetVariantExternalFrequencies(ctx context.Context, 
 		An:     result.ThousandGenomesAn,
 	}
 
-	result.ExternalFrequencies = []types.ExternalFrequencies{topmed, gnomadV3, thousandGenomes}
+	result.ExternalFrequencies = []types.ExternalFrequencies{topmed, gnomad, thousandGenomes}
 
 	return &result, nil
 }

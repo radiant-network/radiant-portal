@@ -1,4 +1,4 @@
-CREATE TABLE gnomad_genomes_v3
+CREATE TABLE gnomad_joint
 (
     locus_id bigint NOT NULL,
     af       double NULL,

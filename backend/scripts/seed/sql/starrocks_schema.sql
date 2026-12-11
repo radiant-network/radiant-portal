@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS {tenant}.`snv__variant`(
                                              somatic_pf_tn_wxs DOUBLE,
                                              somatic_pf_to_wgs DOUBLE,
                                              somatic_pf_to_wxs DOUBLE,
-                                             gnomad_v3_af DOUBLE,
+                                             gnomad_af DOUBLE,
                                              topmed_af DOUBLE,
                                              tg_af DOUBLE,
                                              germline_pc_wgs INT(11),
@@ -279,7 +279,7 @@ CREATE TABLE IF NOT EXISTS {tenant}.`snv__variant_partitioned`(
                                              somatic_pf_tn_wxs DOUBLE,
                                              somatic_pf_to_wgs DOUBLE,
                                              somatic_pf_to_wxs DOUBLE,
-                                             gnomad_v3_af DOUBLE,
+                                             gnomad_af DOUBLE,
                                              topmed_af DOUBLE,
                                              tg_af DOUBLE,
                                              germline_pc_wgs INT(11),
@@ -771,7 +771,7 @@ CREATE TABLE IF NOT EXISTS {shared}.`gnomad_constraint` (
 ) ENGINE=OLAP
 DUPLICATE KEY(`transcript_id`);
 
-CREATE TABLE IF NOT EXISTS {shared}.`gnomad_genomes_v3` (
+CREATE TABLE IF NOT EXISTS {shared}.`gnomad_joint` (
     `locus_id` bigint(20) NOT NULL,
     `af` double NULL,
     `ac` INT(11),

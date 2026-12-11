@@ -57,9 +57,10 @@ Name | Type | Description | Notes
 **germline_pn_wxs** | **int** |  | [optional] 
 **germline_pn_wxs_affected** | **int** |  | [optional] 
 **germline_pn_wxs_not_affected** | **int** |  | [optional] 
+**gnomad_af** | **float** |  | 
 **gnomad_loeuf** | **float** |  | [optional] 
 **gnomad_pli** | **float** |  | [optional] 
-**gnomad_v3_af** | **float** |  | 
+**gnomad_v3_af** | **float** | Deprecated alias of gnomad_af, same value. | 
 **hgvsg** | **str** |  | 
 **interpretation_classification_counts** | **Dict[str, int]** |  | [optional] 
 **is_canonical** | **bool** |  | [optional] 

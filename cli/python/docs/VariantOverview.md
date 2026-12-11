@@ -20,9 +20,10 @@ Name | Type | Description | Notes
 **germline_pc_wgs** | **int** |  | [optional] 
 **germline_pf_wgs** | **float** |  | 
 **germline_pn_wgs** | **int** |  | [optional] 
+**gnomad_af** | **float** |  | 
 **gnomad_loeuf** | **float** |  | [optional] 
 **gnomad_pli** | **float** |  | [optional] 
-**gnomad_v3_af** | **float** |  | 
+**gnomad_v3_af** | **float** | Deprecated alias of gnomad_af, same value. | 
 **interpretation_classification_counts** | **Dict[str, int]** |  | [optional] 
 **is_canonical** | **bool** |  | 
 **is_mane_plus** | **bool** |  | 
