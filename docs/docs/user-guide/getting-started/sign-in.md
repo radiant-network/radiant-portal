@@ -18,6 +18,10 @@ You have the portal's address and an active Radiant account. Otherwise, contact 
 
 The **Cases** page opens.
 
+:::note
+If the "You don't have access to RADIANT" message appears, your account is not attached to any network. Contact your organization's Radiant administrator, then click **Back to sign in**.
+:::
+
 If your session expires while you work, the portal sends you back to the sign-in page. Once you sign in again, you return to the page you were on.
 
 ## Sign out {/* #sign-out */}
@@ -26,10 +30,6 @@ If your session expires while you work, the portal sends you back to the sign-in
 2. Click **Sign out**.
 
 The sign-in page opens.
-
-## The "You don't have access to RADIANT" message {/* #no-access */}
-
-Your account exists, but it is not attached to any network. Contact your organization's Radiant administrator to get access, then click **Back to sign in**.
 
 ## See also {/* #see-also */}
 

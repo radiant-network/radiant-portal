@@ -18,6 +18,10 @@ Vous avez l'adresse du portail et un compte Radiant actif. Sinon, communiquez av
 
 La page **Cas** s'affiche.
 
+:::note
+Si le message « Vous n'avez pas accès à RADIANT » s'affiche, votre compte n'est rattaché à aucun réseau. Communiquez avec l'administrateur Radiant de votre organisation, puis cliquez sur **Retour à la connexion**.
+:::
+
 Si votre session expire pendant que vous travaillez, le portail vous renvoie à la page de connexion. Après une nouvelle connexion, vous revenez à la page où vous étiez.
 
 ## Se déconnecter {/* #sign-out */}
@@ -26,10 +30,6 @@ Si votre session expire pendant que vous travaillez, le portail vous renvoie à 
 2. Cliquez sur **Se déconnecter**.
 
 La page de connexion s'affiche.
-
-## Le message « Vous n'avez pas accès à RADIANT » {/* #no-access */}
-
-Votre compte existe, mais il n'est rattaché à aucun réseau. Communiquez avec l'administrateur Radiant de votre organisation pour obtenir l'accès, puis cliquez sur **Retour à la connexion**.
 
 ## Voir aussi {/* #see-also */}
 
