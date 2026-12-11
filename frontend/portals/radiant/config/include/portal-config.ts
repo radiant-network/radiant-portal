@@ -208,8 +208,8 @@ const somaticSNVAggregations = {
         type: FilterTypes.DIVIDER,
       },
       {
-        key: 'gnomad_v3_af',
-        translation_key: 'gnomad_v3_af',
+        key: 'gnomad_af',
+        translation_key: 'gnomad_af',
         type: FilterTypes.NUMERICAL,
         defaults: {
           min: 0,
@@ -689,8 +689,8 @@ export const includeConfig = {
             type: FilterTypes.DIVIDER,
           },
           {
-            key: 'gnomad_v3_af',
-            translation_key: 'gnomad_v3_af',
+            key: 'gnomad_af',
+            translation_key: 'gnomad_af',
             type: FilterTypes.NUMERICAL,
             defaults: {
               min: 0,

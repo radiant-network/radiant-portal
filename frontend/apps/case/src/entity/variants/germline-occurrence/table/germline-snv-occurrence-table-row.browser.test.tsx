@@ -21,7 +21,7 @@ const COLUMNS = [
   'clinvar',
   'exomiser_gene_combined_score',
   'exomiser_acmg_classification',
-  'gnomad_v3_af',
+  'gnomad_af',
   'germline_pf_wgs',
   'genotype_quality',
   'zygosity',
@@ -45,7 +45,7 @@ const OCCURRENCE = {
   clinvar: ['Uncertain_significance'],
   exomiser_gene_combined_score: 0.9071,
   exomiser_acmg_classification: 'Uncertain_significance',
-  gnomad_v3_af: 0.00002345,
+  gnomad_af: 0.00002345,
   germline_pf_wgs: 0.66666,
   genotype_quality: 62,
   zygosity: 'HET',
@@ -76,7 +76,7 @@ describe('Germline SNV occurrence table row', () => {
     ['hgvsg', 'chr5:g.90855813C>G'],
     ['aa_change', 'p.His5889Gln'],
     ['exomiser_gene_combined_score', '0.907'],
-    ['gnomad_v3_af', '2.35e-5'],
+    ['gnomad_af', '2.35e-5'],
     ['genotype_quality', '62.00'],
     ['zygosity', '0/1'],
     ['ad_ratio', '0.41'],
@@ -161,8 +161,8 @@ describe('Germline SNV occurrence table row', () => {
   it('shows a red dot when the gnomAD frequency is under 1%', async () => {
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'gnomad_v3_af')).toBeInTheDocument();
-    expect(cellOf(screen, 'gnomad_v3_af').element().querySelector('.bg-red-500')).not.toBeNull();
+    await expect.element(cellOf(screen, 'gnomad_af')).toBeInTheDocument();
+    expect(cellOf(screen, 'gnomad_af').element().querySelector('.bg-red-500')).not.toBeNull();
   });
 
   it('links the germline frequency to the patients of the variant', async () => {
@@ -183,7 +183,7 @@ describe('Germline SNV occurrence table row', () => {
     'cmc_sample_mutated',
     'clinvar',
     'exomiser_gene_combined_score',
-    'gnomad_v3_af',
+    'gnomad_af',
     'germline_pf_wgs',
     'genotype_quality',
     'zygosity',

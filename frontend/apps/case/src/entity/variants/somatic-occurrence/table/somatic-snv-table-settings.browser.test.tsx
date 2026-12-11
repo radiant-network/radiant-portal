@@ -28,7 +28,7 @@ const SETTINGS: ExpectedColumnSetting[] = [
   { id: 'cmc_sample_mutated', visible: true, pinnable: true, sortable: true },
   { id: 'clinvar', visible: true, pinnable: true, sortable: false },
   { id: 'interpretation_classification_counts', visible: true, pinnable: true, sortable: false },
-  { id: 'gnomad_v3_af', visible: true, pinnable: true, sortable: true },
+  { id: 'gnomad_af', visible: true, pinnable: true, sortable: true },
   { id: 'somatic_pf_to_wgs', visible: false, pinnable: true, sortable: true },
   { id: 'somatic_pf_to_wxs', visible: true, pinnable: true, sortable: true },
   { id: 'somatic_pf_tn_wgs', visible: false, pinnable: true, sortable: true },
@@ -68,7 +68,7 @@ const EN: ExpectedColumnHeader[] = [
   },
   { id: 'clinvar', label: 'ClinVar' },
   { id: 'interpretation_classification_counts', label: 'My Network', tooltip: 'My Network interpretations' },
-  { id: 'gnomad_v3_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (Frequency)' },
+  { id: 'gnomad_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (Frequency)' },
   {
     id: 'somatic_pf_to_wgs',
     label: 'Freq. TO (WGS)',
@@ -137,7 +137,7 @@ const FR: ExpectedColumnHeader[] = [
   },
   { id: 'clinvar', label: 'ClinVar' },
   { id: 'interpretation_classification_counts', label: 'Mon réseau', tooltip: 'Interprétations de mon réseau' },
-  { id: 'gnomad_v3_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (fréquence)' },
+  { id: 'gnomad_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (fréquence)' },
   {
     id: 'somatic_pf_to_wgs',
     label: 'Fréq. TO (WGS)',

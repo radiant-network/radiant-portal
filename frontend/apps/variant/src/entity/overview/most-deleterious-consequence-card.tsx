@@ -118,7 +118,7 @@ function MostDeleteriousConsequenceCard({ data, ...props }: { data: VariantOverv
               </Tooltip>
             </div>
             <div className="font-semibold font-mono">
-              <ConditionalField condition={!!data?.gnomad_v3_af}>
+              <ConditionalField condition={!!data?.gnomad_af}>
                 <a
                   data-cy="gnomad"
                   href={getGnomadVariantUrl(data.locus)}
@@ -126,7 +126,7 @@ function MostDeleteriousConsequenceCard({ data, ...props }: { data: VariantOverv
                   rel="noreferrer"
                   className="hover:underline"
                 >
-                  {data.gnomad_v3_af.toExponential(2)}
+                  {data.gnomad_af.toExponential(2)}
                 </a>
               </ConditionalField>
             </div>

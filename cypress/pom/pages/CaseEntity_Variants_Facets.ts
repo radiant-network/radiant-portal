@@ -369,7 +369,7 @@ export const tableSNVFacets = [
       {
         id: 'gnomad_genome',
         name: 'gnomAD 4.1.0',
-        apiField: 'gnomad_v3_af',
+        apiField: 'gnomad_af',
         position: 6,
         tooltip: null,
         defaultOperator: '<',
@@ -1138,7 +1138,7 @@ export const tableSomaticFacets = [
       {
         id: 'gnomad_genome',
         name: 'gnomAD 4.1.0',
-        apiField: 'gnomad_v3_af',
+        apiField: 'gnomad_af',
         position: 10,
         tooltip: null,
         defaultOperator: '<',

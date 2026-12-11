@@ -248,13 +248,11 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
       enableSorting: false,
     }),
     // gnomAD
-    columnHelper.accessor(row => row.gnomad_v3_af, {
-      id: 'gnomad_v3_af',
+    columnHelper.accessor(row => row.gnomad_af, {
+      id: 'gnomad_af',
       cell: info => <GnomadCell value={info.getValue()} />,
       header: () => (
-        <TooltipHeader tooltip={t('variant.headers.gnomad_v3_af_tooltip')}>
-          {t('variant.headers.gnomad_v3_af')}
-        </TooltipHeader>
+        <TooltipHeader tooltip={t('variant.headers.gnomad_af_tooltip')}>{t('variant.headers.gnomad_af')}</TooltipHeader>
       ),
       size: 124,
       minSize: 40,
@@ -487,9 +485,9 @@ const defaultSomaticSNVSettings = createColumnSettings([
     label: 'variant.headers.my_network',
   },
   {
-    id: 'gnomad_v3_af',
+    id: 'gnomad_af',
     visible: true,
-    label: 'variant.headers.gnomad_v3_af',
+    label: 'variant.headers.gnomad_af',
   },
   {
     id: 'somatic_pf_to_wgs',
