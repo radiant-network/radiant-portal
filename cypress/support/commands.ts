@@ -33,7 +33,7 @@ Cypress.Commands.add('handleColumnNotFound', (column: string) => {
  * Hides a column in the table by unchecking it in the column selector.
  * @param column The column name to hide.
  */
-Cypress.Commands.add('hideColumn', (column: string) => {
+Cypress.Commands.add('hideColumn', (column: string | RegExp) => {
   cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
   getSettingsCheckbox(column).click({ force: true });
   cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });

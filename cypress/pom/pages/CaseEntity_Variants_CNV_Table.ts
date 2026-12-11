@@ -229,84 +229,84 @@ const tableColumns = [
   },
   {
     id: 'mother_calls',
-    name: 'Mother GT',
+    name: 'GT (M)',
     apiField: 'mother_calls',
     isVisibleByDefault: false,
     position: 31,
   },
   {
     id: 'mother_cn',
-    name: 'Mother CN',
+    name: 'CN (M)',
     apiField: 'mother_cn',
     isVisibleByDefault: false,
     position: 32,
   },
   {
     id: 'mother_bc',
-    name: 'Mother BC',
+    name: 'BC (M)',
     apiField: 'mother_bc',
     isVisibleByDefault: false,
     position: 33,
   },
   {
     id: 'mother_pe',
-    name: 'Mother PE',
+    name: 'PE (M)',
     apiField: 'mother_pe',
     isVisibleByDefault: false,
     position: 34,
   },
   {
     id: 'mother_sm',
-    name: 'Mother SM',
+    name: 'SM (M)',
     apiField: 'mother_sm',
     isVisibleByDefault: false,
     position: 35,
   },
   {
     id: 'mother_name',
-    name: 'Mother ID',
+    name: 'Variant (M)',
     apiField: 'mother_name',
     isVisibleByDefault: false,
     position: 36,
   },
   {
     id: 'father_calls',
-    name: 'Father GT',
+    name: 'GT (F)',
     apiField: 'father_calls',
     isVisibleByDefault: false,
     position: 37,
   },
   {
     id: 'father_cn',
-    name: 'Father CN',
+    name: 'CN (F)',
     apiField: 'father_cn',
     isVisibleByDefault: false,
     position: 38,
   },
   {
     id: 'father_bc',
-    name: 'Father BC',
+    name: 'BC (F)',
     apiField: 'father_bc',
     isVisibleByDefault: false,
     position: 39,
   },
   {
     id: 'father_pe',
-    name: 'Father PE',
+    name: 'PE (F)',
     apiField: 'father_pe',
     isVisibleByDefault: false,
     position: 40,
   },
   {
     id: 'father_sm',
-    name: 'Father SM',
+    name: 'SM (F)',
     apiField: 'father_sm',
     isVisibleByDefault: false,
     position: 41,
   },
   {
     id: 'father_name',
-    name: 'Father ID',
+    name: 'Variant (F)',
     apiField: 'father_name',
     isVisibleByDefault: false,
     position: 42,
@@ -370,7 +370,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to hide.
      */
     hideColumn(columnID: string) {
-      cy.hideColumn(getColumnName(tableColumns, columnID));
+      cy.hideColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
     },
     /**
      * Pins a specific column in the table.
