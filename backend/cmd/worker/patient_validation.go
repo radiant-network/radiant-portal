@@ -389,14 +389,7 @@ func updatePatientRecords(ctx context.Context, records []*PatientValidationRecor
 				OrganizationCode:       record.OrganizationCode,
 				TenantCode:             tenantCode,
 				SubmitterPatientIdType: record.Patient.SubmitterPatientIdType.String(),
-				FirstName:              record.Patient.FirstName.String(),
-				LastName:               record.Patient.LastName.String(),
-				Jhn:                    record.Patient.Jhn.String(),
-				SexCode:                record.Patient.SexCode,
 				LifeStatusCode:         record.Patient.LifeStatusCode,
-			}
-			if record.Patient.DateOfBirth != nil {
-				patient.DateOfBirth = time.Time(*record.Patient.DateOfBirth)
 			}
 			err := repo.UpdatePatient(ctx, &patient)
 			if err != nil {

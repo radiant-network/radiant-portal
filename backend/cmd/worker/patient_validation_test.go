@@ -577,9 +577,9 @@ func Test_Persist_Batch_And_Update_Patient_Records(t *testing.T) {
 		patient, err := repo.GetPatientByOrgCodeAndSubmitterPatientId(t.Context(), "CHUSJ", "MRN-WORKER-UPDATE-1", types.DefaultTenantCode)
 		require.NoError(t, err)
 		require.NotNil(t, patient)
-		assert.Equal(t, "female", patient.SexCode)
 		assert.Equal(t, "deceased", patient.LifeStatusCode)
-		assert.Equal(t, "Updated", patient.FirstName)
+		assert.Equal(t, "male", patient.SexCode, "the identity sent is ignored")
+		assert.Equal(t, "Original", patient.FirstName)
 	})
 }
 
