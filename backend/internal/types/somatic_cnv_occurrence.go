@@ -269,6 +269,7 @@ var SomaticCNVGnomadAF = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         SomaticCNVOccurrenceTable,
 }
@@ -278,6 +279,7 @@ var SomaticCNVGnomadSC = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         SomaticCNVOccurrenceTable,
 }
@@ -287,6 +289,7 @@ var SomaticCNVGnomadSN = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         SomaticCNVOccurrenceTable,
 }
@@ -296,6 +299,7 @@ var SomaticCNVGnomadSF = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         SomaticCNVOccurrenceTable,
 }
@@ -305,6 +309,7 @@ var SomaticCNVGnomadAC = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         SomaticCNVOccurrenceTable,
 }

@@ -10,6 +10,7 @@ var ThousandGenomesAfField = Field{
 	Alias:         "thousand_genome_af",
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         ThousandGenomesTable,
 }

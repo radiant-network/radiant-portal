@@ -846,13 +846,14 @@ func Test_SomaticCNV_GetOccurrences_Filter_By_GnomadAF(t *testing.T) {
 	})
 }
 
+// SCNV2, with no gnomAD value, reads as 0 and is kept.
 func Test_SomaticCNV_GetOccurrences_Filter_By_GnomadAC(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		sqon := &types.Sqon{
 			Content: types.SqonArray{{Op: "<", Content: types.LeafContent{Field: "gnomad_ac", Value: []interface{}{1000}}}},
 			Op:      "and",
 		}
-		assert.Equal(t, []string{"SCNV1"}, listSomaticCNVNamesWithGnomad(t, env, sqon, nil))
+		assert.Equal(t, []string{"SCNV1", "SCNV2"}, listSomaticCNVNamesWithGnomad(t, env, sqon, nil))
 	})
 }
 

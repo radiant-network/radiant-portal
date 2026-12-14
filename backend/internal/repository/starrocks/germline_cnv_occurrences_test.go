@@ -939,6 +939,24 @@ func Test_GermlineCNV_GetOccurrences_Filter_By_GnomadAC(t *testing.T) {
 	})
 }
 
+// In the multiple fixture, seq 2 / task 2 holds CNV3 alone, with no gnomAD value.
+func Test_GermlineCNV_Filter_GnomadAF_Below_Keeps_No_Value(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "multiple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		sqon := &types.Sqon{Op: "<", Content: types.LeafContent{Field: "gnomad_af", Value: []interface{}{0.01}}}
+		query, err := types.NewOccurrenceListQueryFromSqon(GermlineCnvQueryConfigForTest, allGermlineCnvFields, sqon, nil, nil)
+		require.NoError(t, err)
+		occurrences, err := repo.GetOccurrences(t.Context(), 1, 2, 2, query)
+		require.NoError(t, err)
+		if assert.Len(t, occurrences, 1) {
+			assert.Equal(t, "CNV3", occurrences[0].Name)
+		}
+		count, err := repo.CountOccurrences(t.Context(), 1, 2, 2, query)
+		require.NoError(t, err)
+		assert.Equal(t, int64(1), count.Count)
+	})
+}
+
 func Test_GermlineCNV_DefaultFields_Exclude_GnomadAF_And_AC(t *testing.T) {
 	names := sliceutils.Map(types.GermlineCNVOccurrencesDefaultFields, func(f types.Field, _ int, _ []types.Field) string { return f.Name })
 	assert.NotContains(t, names, "gnomad_af")

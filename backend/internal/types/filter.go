@@ -95,6 +95,9 @@ func (n *ComparisonNode) ToSQL(overrideTableAliases map[string]string, semiJoinR
 	} else {
 		field = n.Field.Name
 	}
+	if n.Field.NullAsZero {
+		field = fmt.Sprintf("COALESCE(%s, 0)", field)
+	}
 
 	if v, ok := n.Value.([]interface{}); ok {
 		params = append(params, v...) // Flatten and append all elements

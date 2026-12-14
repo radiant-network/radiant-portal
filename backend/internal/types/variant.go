@@ -565,6 +565,7 @@ var GnomadAfField = Field{
 	CanBeFiltered:   true,
 	CanBeSorted:     true,
 	CanBeAggregated: true,
+	NullAsZero:      true,
 	Type:            DecimalType,
 	Table:           VariantTable,
 }

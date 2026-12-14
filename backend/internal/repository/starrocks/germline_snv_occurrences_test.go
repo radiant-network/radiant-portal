@@ -1478,6 +1478,48 @@ func Test_Germline_SNV_GetOccurrences_Sort_By_Topmed_Af_Without_Selecting_It(t *
 	})
 }
 
+// In the multiple fixture, 1000 Genomes reports locus 1000 (0.05) and not locus 2000, left with no value by the join.
+func Test_Germline_SNV_Filter_ThousandGenomesAf_Below_Keeps_No_Value(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "multiple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		sqon := &types.Sqon{Op: "<", Content: types.LeafContent{Field: "thousand_genome_af", Value: []interface{}{0.01}}}
+		query, err := types.NewOccurrenceListQueryFromSqon(GermlineSNVQueryConfigForTest, nil, sqon, nil, nil)
+		require.NoError(t, err)
+		occurrences, err := repo.GetOccurrences(t.Context(), 1, 1, 5, query)
+		require.NoError(t, err)
+		locusIds := sliceutils.Map(occurrences, func(o GermlineSNVOccurrence, _ int, _ []GermlineSNVOccurrence) string { return o.LocusId })
+		assert.Equal(t, []string{"2000"}, locusIds)
+		count, err := repo.CountOccurrences(t.Context(), 1, 1, 5, query)
+		require.NoError(t, err)
+		assert.Equal(t, int64(1), count.Count)
+		aggQuery, err := types.NewAggregationQueryFromSqon("filter", sqon, types.GermlineSNVOccurrencesFields)
+		require.NoError(t, err)
+		aggregate, err := repo.AggregateOccurrences(t.Context(), 1, 1, 5, aggQuery)
+		require.NoError(t, err)
+		assert.Equal(t, []Aggregation{{Bucket: "LowQuality", Count: 1}}, aggregate)
+	})
+}
+
+// A consequence filter moves the whole filter into the join on the consequences.
+func Test_Germline_SNV_Filter_ThousandGenomesAf_Below_With_Consequence_Filter_Keeps_No_Value(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "multiple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		sqon := &types.Sqon{
+			Content: types.SqonArray{
+				{Op: "<", Content: types.LeafContent{Field: "thousand_genome_af", Value: []interface{}{0.01}}},
+				{Op: ">=", Content: types.LeafContent{Field: "impact_score", Value: []interface{}{1}}},
+			},
+			Op: "and",
+		}
+		query, err := types.NewOccurrenceListQueryFromSqon(GermlineSNVQueryConfigForTest, nil, sqon, nil, nil)
+		require.NoError(t, err)
+		occurrences, err := repo.GetOccurrences(t.Context(), 1, 1, 5, query)
+		require.NoError(t, err)
+		locusIds := sliceutils.Map(occurrences, func(o GermlineSNVOccurrence, _ int, _ []GermlineSNVOccurrence) string { return o.LocusId })
+		assert.Equal(t, []string{"2000"}, locusIds)
+	})
+}
+
 func Test_Germline_SNV_SearchOccurrencesByVariantIdentifier_ByRsnumber(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})

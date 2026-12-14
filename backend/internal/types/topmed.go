@@ -10,6 +10,7 @@ var TopmedAfField = Field{
 	Alias:         "topmed_af",
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         TopmedTable,
 }
