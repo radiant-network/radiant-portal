@@ -20,7 +20,7 @@ const COLUMNS = [
   'cmc_tier',
   'cmc_sample_mutated',
   'clinvar',
-  'gnomad_v3_af',
+  'gnomad_af',
   'somatic_pf_to_wgs',
   'somatic_pf_tn_wgs',
   'germline_pf_wgs',
@@ -53,7 +53,7 @@ const OCCURRENCE = {
   cmc_sample_ratio: 0.0000522,
   cmc_mutation_url: 'https://cancer.sanger.ac.uk/cosmic/mutation/overview?id=43568042',
   clinvar: ['Uncertain_significance'],
-  gnomad_v3_af: 0.000234,
+  gnomad_af: 0.000234,
   somatic_pc_to_wgs: 1,
   somatic_pf_to_wgs: 1,
   somatic_pc_tn_wgs: 2,
@@ -88,7 +88,7 @@ describe('Somatic SNV occurrence table row', () => {
   it.each([
     ['hgvsg', 'chr1:g.21836953C>T'],
     ['aa_change', 'p.Val3402Met'],
-    ['gnomad_v3_af', '2.34e-4'],
+    ['gnomad_af', '2.34e-4'],
     ['sq', '45.50'],
     ['aq', '12.00'],
     ['ad_ratio', '0.24'],
@@ -201,8 +201,8 @@ describe('Somatic SNV occurrence table row', () => {
   it('shows a red dot when the gnomAD frequency is under 1%', async () => {
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'gnomad_v3_af')).toBeInTheDocument();
-    expect(cellOf(screen, 'gnomad_v3_af').element().querySelector('.bg-red-500')).not.toBeNull();
+    await expect.element(cellOf(screen, 'gnomad_af')).toBeInTheDocument();
+    expect(cellOf(screen, 'gnomad_af').element().querySelector('.bg-red-500')).not.toBeNull();
   });
 
   it.each([
@@ -226,7 +226,7 @@ describe('Somatic SNV occurrence table row', () => {
     'omim_inheritance_code',
     'cmc_sample_mutated',
     'clinvar',
-    'gnomad_v3_af',
+    'gnomad_af',
     'somatic_pf_to_wgs',
     'somatic_pf_tn_wgs',
     'germline_pf_wgs',

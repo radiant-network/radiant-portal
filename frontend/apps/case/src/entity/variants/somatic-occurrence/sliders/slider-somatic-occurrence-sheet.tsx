@@ -330,7 +330,7 @@ export function SomaticOccurrenceSheetContent({
         spliceai_type={expandResult.data.spliceai_type}
         spliceai_ds={expandResult.data.spliceai_ds}
         hgvsg={expandResult.data.hgvsg}
-        gnomad_v3_af={expandResult.data.gnomad_v3_af}
+        gnomad_af={expandResult.data.gnomad_af}
         locus={expandResult.data.locus}
         symbol={expandResult.data.symbol}
         aa_change={expandResult.data.aa_change}

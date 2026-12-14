@@ -31,7 +31,6 @@ const occurrenceMock = {
   hotspot: true,
   clinvar: [],
   gnomad_af: 0,
-  gnomad_v3_af: 0,
   germline_pf_wgs: 6,
   germline_pc_wgs: 10,
   somatic_pf_tn_wgs: 7,

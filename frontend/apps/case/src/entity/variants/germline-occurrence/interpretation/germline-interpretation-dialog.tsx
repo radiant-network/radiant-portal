@@ -351,7 +351,7 @@ function GermlineInterpretationDialog({
                     spliceai_type={occurrenceExpand?.data?.spliceai_type}
                     spliceai_ds={occurrenceExpand?.data?.spliceai_ds}
                     hgvsg={occurrenceExpand?.data?.hgvsg}
-                    gnomad_v3_af={occurrenceExpand?.data?.gnomad_v3_af}
+                    gnomad_af={occurrenceExpand?.data?.gnomad_af}
                     locus={occurrenceExpand?.data?.locus}
                     locusId={locusId}
                   />

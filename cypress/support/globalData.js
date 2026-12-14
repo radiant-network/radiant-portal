@@ -245,7 +245,7 @@ const globalData = {
           count: /\d{1}/,
         },
         {
-          field: 'gnomad_v3_af',
+          field: 'gnomad_af',
           value: '0.5',
           op: '<',
           count: /\d{1}/,
@@ -784,7 +784,7 @@ const globalData = {
           count: /\d{1}/,
         },
         {
-          field: 'gnomad_v3_af',
+          field: 'gnomad_af',
           value: '0.5',
           op: '<',
           count: /\d{1}/,
