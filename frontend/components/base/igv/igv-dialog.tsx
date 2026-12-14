@@ -1,8 +1,11 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { CircleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
 
 import type { IGVPublicTrack, IGVTracks } from '@/api/api';
+import { Alert, AlertContent, AlertDescription, AlertIcon } from '@/components/base/shadcn/alert';
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '@/components/base/shadcn/dialog';
 import { Spinner } from '@/components/base/spinner';
 import { useI18n } from '@/components/hooks/i18n';
@@ -75,6 +78,7 @@ const IGVDialog = ({
   // Back to the defaults at each opening.
   const [shownPublicTrackIds, setShownPublicTrackIds] = useState<PublicTrackId[]>();
 
+  const caseTracksForbidden = isAxiosError(fetchIGV.error) && fetchIGV.error.response?.status === 403;
   const caseTracks = useMemo(() => buildCaseTracks(fetchIGV.data), [fetchIGV.data]);
   // On a failed refetch SWR keeps the previous response, whose presigned URLs may have expired.
   const publicTracksData = fetchPublicTracks.error ? undefined : fetchPublicTracks.data;
@@ -143,6 +147,16 @@ const IGVDialog = ({
               </div>
             </DialogHeader>
             <DialogBody className="relative max-h-[85vh] overflow-y-auto">
+              {caseTracksForbidden && (
+                <Alert variant="info" bordered role="status" className="mb-4">
+                  <AlertIcon aria-hidden="true">
+                    <CircleAlert />
+                  </AlertIcon>
+                  <AlertContent>
+                    <AlertDescription>{t('variant.igv.case_tracks_forbidden')}</AlertDescription>
+                  </AlertContent>
+                </Alert>
+              )}
               <IGV
                 tracks={caseTracks}
                 context={context}

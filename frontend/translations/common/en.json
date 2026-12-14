@@ -2571,6 +2571,7 @@
     "canonical_transcript": "Canonical transcript",
     "igv": {
       "title": "Alignment and variant",
+      "case_tracks_forbidden": "Patient reads aren't shown. You don't have permission to download this case's files.",
       "dense_reads_hidden": {
         "title": "Reads hidden in a dense region",
         "description": "Some tracks are very deep here. To keep IGV responsive, their reads show only in views of {{window}} bp or less. Zoom in to see them."
