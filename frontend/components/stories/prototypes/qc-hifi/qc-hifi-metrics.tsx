@@ -43,13 +43,24 @@ const METRIC_GRID_CSS = `
 `;
 
 function breaksRule(rule: MetricLimitRule, value: number) {
-  if (rule.operator === '<') return value < rule.value;
-  if (rule.operator === '>') return value > rule.value;
-  return value >= rule.value;
+  return rule.operator === '<' ? value < rule.value : value > rule.value;
 }
+
+const PLOIDY_SEX: Record<string, string> = { XY: 'male', XX: 'female' };
+
+const reportedSex = METRIC_GROUPS.flatMap(group => group.metrics).find(metric => metric.id === 'reported_sex');
+
+function getSexVerdict(sampleId: string, ploidy: MetricValue): Verdict {
+  const estimated = typeof ploidy === 'string' ? PLOIDY_SEX[ploidy] : undefined;
+  if (!estimated) return 'warning';
+  return estimated === reportedSex?.values[sampleId] ? 'pass' : 'fail';
+}
+
+const hasLimit = (metric: MetricRow) => !!metric.limit || !!metric.sexCheck;
 
 function getMetricVerdict(metric: MetricRow, sampleId: string): Verdict {
   const value = metric.values[sampleId];
+  if (metric.sexCheck) return getSexVerdict(sampleId, value);
   if (!metric.limit || typeof value !== 'number') return 'pass';
   return metric.limit.rules
     .filter(rule => breaksRule(rule, value))
@@ -72,9 +83,11 @@ function useMetricFormat() {
   };
 
   const rules = (metric: MetricRow) =>
-    metric.limit?.rules
-      .map(rule => `${c(`status.${rule.verdict}`)} ${rule.operator} ${number(rule.value, metric.unit)}`)
-      .join(' · ');
+    metric.sexCheck
+      ? c('metrics.sex_rule')
+      : metric.limit?.rules
+          .map(rule => `${c(`status.${rule.verdict}`)} ${rule.operator} ${number(rule.value, metric.unit)}`)
+          .join(' · ');
 
   return { label, value, rules };
 }
@@ -183,7 +196,7 @@ function MetricsView({ sample, sampleSelect }: MetricsViewProps) {
   const { c } = useQcCopy();
   const format = useMetricFormat();
 
-  const limited = METRIC_GROUPS.flatMap(group => group.metrics).filter(metric => metric.limit);
+  const limited = METRIC_GROUPS.flatMap(group => group.metrics).filter(hasLimit);
   const flagged = limited.filter(metric => getMetricVerdict(metric, sample.id) !== 'pass');
   const verdict = worst(flagged.map(metric => getMetricVerdict(metric, sample.id)));
 

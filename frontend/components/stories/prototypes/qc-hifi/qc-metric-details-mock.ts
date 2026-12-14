@@ -4,7 +4,7 @@ import { QUALITY_METRICS } from './qc-overview-mock';
 
 export type MetricUnit = 'x' | '%' | 'M' | '';
 
-export type MetricLimitRule = { verdict: 'warning' | 'fail'; operator: '<' | '>' | '≥'; value: number };
+export type MetricLimitRule = { verdict: 'warning' | 'fail'; operator: '<' | '>'; value: number };
 
 export type MetricLimit = { zones: ThresholdBarZone[]; rules: MetricLimitRule[] };
 
@@ -15,6 +15,7 @@ export type MetricRow = {
   unit?: MetricUnit;
   values: Record<string, MetricValue>;
   limit?: MetricLimit;
+  sexCheck?: boolean;
 };
 
 export type MetricGroup = { id: string; source: string; metrics: MetricRow[] };
@@ -43,8 +44,8 @@ const CONTAMINATION: MetricRow = {
       { to: 100, variant: 'red' },
     ],
     rules: [
-      { verdict: 'warning', operator: '≥', value: 2 },
-      { verdict: 'fail', operator: '≥', value: 5 },
+      { verdict: 'warning', operator: '>', value: 2 },
+      { verdict: 'fail', operator: '>', value: 5 },
     ],
   },
 };
@@ -130,7 +131,7 @@ export const METRIC_GROUPS: MetricGroup[] = [
     source: 'DRAGEN',
     metrics: [
       row('reported_sex', '', 'male', 'female', 'male'),
-      row('ploidy', '', 'XY', 'XX', 'XY'),
+      { ...row('ploidy', '', 'XY', 'XX', 'XY'), sexCheck: true },
       row('x_ratio', '', 0.66, 1.31, 0.65),
       row('y_ratio', '', 0.49, 0.0, 0.47),
     ],
