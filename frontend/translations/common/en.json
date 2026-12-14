@@ -643,7 +643,8 @@
       "buffy_coat": "Buffy Coat",
       "buccal_swab": "Buccal Swab",
       "brain": "Brain",
-      "spinal_cord": "Spinal Cord"
+      "spinal_cord": "Spinal Cord",
+      "cns": "Central Nervous System"
     },
     "histology_type": {
       "tumoral": "Tumoral",
