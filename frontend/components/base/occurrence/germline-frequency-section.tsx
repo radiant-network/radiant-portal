@@ -17,7 +17,7 @@ export type GermlineFrequencySectionProps = {
   germline_pc_wgs_not_affected?: number;
   germline_pn_wgs_not_affected?: number;
   germline_pf_wgs_not_affected?: number;
-  gnomad_v3_af?: number;
+  gnomad_af?: number;
   locus?: string;
 };
 
@@ -28,7 +28,7 @@ export default function GermlineFrequencySection({
   germline_pc_wgs_not_affected,
   germline_pn_wgs_not_affected,
   germline_pf_wgs_not_affected,
-  gnomad_v3_af,
+  gnomad_af,
   locus,
 }: GermlineFrequencySectionProps) {
   const { t } = useI18n();
@@ -75,13 +75,13 @@ export default function GermlineFrequencySection({
       <DetailItem
         title={t('occurrence_expand.frequencies.gnomad')}
         value={
-          gnomad_v3_af ? (
+          gnomad_af ? (
             <AnchorLink
               size="sm"
               href={`https://gnomad.broadinstitute.org/variant/${locus}?dataset=gnomad_r4`}
               target="_blank"
             >
-              {toExponentialNotation(gnomad_v3_af)}
+              {toExponentialNotation(gnomad_af)}
             </AnchorLink>
           ) : (
             <EmptyField />

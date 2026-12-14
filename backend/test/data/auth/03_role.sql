@@ -1,3 +1,5 @@
+SELECT set_config('app.actor', 'fixture', true);
+
 -- geneticist is an org-scoped domain role; researcher is tenant-scoped. Roles are
 -- per-tenant (PK is tenant_code + code), so the same names exist in both tenants.
 -- practitioner is a mixed-scope role: it maps both org-scoped and tenant-scoped actions.

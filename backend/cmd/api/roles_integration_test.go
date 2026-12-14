@@ -143,6 +143,7 @@ func postRoleRouter(env *testutils.Env, userID string) (*gin.Engine, *postgres.R
 	auth := &testutils.MockAuth{Id: userID}
 
 	router := gin.Default()
+	router.Use(server.RequestID())
 	tenantRoutes := router.Group("/:tenant")
 	tenantRoutes.Use(server.RequireTenantAccess(auth, authRepo))
 	tenantRoutes.POST("/roles", server.RequireAction(auth, authRepo, types.ActionManageRole), server.PostRoleHandler(rolesRepo))
@@ -167,15 +168,30 @@ func Test_PostRole_RoleManager_CreatesRole(t *testing.T) {
 		const code = "zz_int_reviewer"
 		defer env.Postgres.Exec("DELETE FROM role WHERE tenant_code = 'radiant' AND code = ?", code)
 
+		var start int64
+		require.NoError(t, env.Postgres.Raw("SELECT coalesce(max(id), 0) FROM auth_audit_log").Scan(&start).Error)
 		router, repo := postRoleRouter(env, taraID)
 		body := `{"code":"` + code + `","name_en":"ZZ Integration Reviewer","description_en":"Created by the integration test.","actions":["can_search_case","can_read_pii"]}`
 		req, _ := http.NewRequest("POST", "/radiant/roles", strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set(server.RequestIDHeader, "req-int-reviewer")
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, req)
 
 		require.Equal(t, http.StatusCreated, w.Code)
 		assert.Empty(t, w.Body.String(), "the create endpoints answer an empty 201")
+
+		// The role and both actions are logged under the caller and the request id it was answered with.
+		var entries []struct{ Actor, RequestID string }
+		require.NoError(t, env.Postgres.Raw(`
+			SELECT actor, request_id FROM auth_audit_log
+			WHERE id > ? AND tenant_code = 'radiant' AND coalesce(row_key ->> 'role_code', row_key ->> 'code') = ?`,
+			start, code).Scan(&entries).Error)
+		require.Len(t, entries, 3)
+		for _, e := range entries {
+			assert.Equal(t, "user:"+taraID, e.Actor)
+			assert.Equal(t, w.Header().Get(server.RequestIDHeader), e.RequestID)
+		}
 
 		// The role is really in the catalog, with its actions mapped.
 		stored, err := repo.GetTenantRole(t.Context(), "radiant", code)

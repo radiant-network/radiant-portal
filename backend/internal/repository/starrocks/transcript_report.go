@@ -48,7 +48,7 @@ func (r *TranscriptReportRepository) GetReportContext(ctx context.Context, caseI
 func (r *TranscriptReportRepository) ListGermlineReportOccurrences(ctx context.Context, part int, seqId int, taskId int, locusIds []int) ([]types.ReportOccurrenceRow, error) {
 	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s o", types.GermlineSNVOccurrenceTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s v ON v.locus_id = o.locus_id", types.VariantTable.TenantQualifiedName(ctx)))
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = o.locus_id", types.GnomadGenomesV3Table.TenantQualifiedName(ctx)))
+	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = o.locus_id", types.GnomadJointTable.TenantQualifiedName(ctx)))
 	tx = tx.Select("o.locus_id, v.hgvsg, v.rsnumber, v.chromosome, v.start, v.reference, v.alternate, v.symbol, " +
 		"v.clinvar_name, v.clinvar_interpretation, o.zygosity, o.parental_origin, o.father_zygosity, o.mother_zygosity, " +
 		"o.transmission_mode, o.ad_ratio, o.ad_alt, o.ad_total, " +
@@ -68,7 +68,7 @@ func (r *TranscriptReportRepository) ListGermlineReportOccurrences(ctx context.C
 func (r *TranscriptReportRepository) ListSomaticReportOccurrences(ctx context.Context, part int, seqId int, taskId int, locusIds []int) ([]types.ReportOccurrenceRow, error) {
 	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s o", types.SomaticSNVOccurrenceTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s v ON v.locus_id = o.locus_id", types.VariantTable.TenantQualifiedName(ctx)))
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = o.locus_id", types.GnomadGenomesV3Table.TenantQualifiedName(ctx)))
+	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s gnomad ON gnomad.locus_id = o.locus_id", types.GnomadJointTable.TenantQualifiedName(ctx)))
 	tx = tx.Select("o.locus_id, v.hgvsg, v.rsnumber, v.chromosome, v.start, v.reference, v.alternate, v.symbol, " +
 		"v.clinvar_name, v.clinvar_interpretation, o.normal_seq_id, o.tumor_ad_ratio, o.tumor_ad_alt, o.tumor_ad_total, " +
 		"gnomad.af AS gnomad_af, gnomad.ac AS gnomad_ac, gnomad.an AS gnomad_an, gnomad.hom AS gnomad_hom, " +

@@ -23,6 +23,8 @@ Name | Type | Description | Notes
 **exon_rank** | **int** |  | [optional] 
 **exon_total** | **int** |  | [optional] 
 **father_calls** | **List[int]** |  | [optional] 
+**father_gq** | **int** |  | [optional] 
+**father_zygosity** | **str** |  | [optional] 
 **fathmm_pred** | **str** |  | [optional] 
 **fathmm_score** | **float** |  | [optional] 
 **filter** | **str** |  | [optional] 
@@ -57,9 +59,9 @@ Name | Type | Description | Notes
 **germline_pn_wxs** | **int** |  | [optional] 
 **germline_pn_wxs_affected** | **int** |  | [optional] 
 **germline_pn_wxs_not_affected** | **int** |  | [optional] 
+**gnomad_af** | **float** |  | 
 **gnomad_loeuf** | **float** |  | [optional] 
 **gnomad_pli** | **float** |  | [optional] 
-**gnomad_v3_af** | **float** |  | 
 **hgvsg** | **str** |  | 
 **interpretation_classification_counts** | **Dict[str, int]** |  | [optional] 
 **is_canonical** | **bool** |  | [optional] 
@@ -70,6 +72,8 @@ Name | Type | Description | Notes
 **lrt_pred** | **str** |  | [optional] 
 **lrt_score** | **float** |  | [optional] 
 **mother_calls** | **List[int]** |  | [optional] 
+**mother_gq** | **int** |  | [optional] 
+**mother_zygosity** | **str** |  | [optional] 
 **omim_conditions** | [**List[OmimGenePanel]**](OmimGenePanel.md) |  | [optional] 
 **parental_origin** | **str** |  | [optional] 
 **picked_consequences** | **List[str]** |  | 

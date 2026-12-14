@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { SWRConfig } from 'swr';
 import { render } from 'vitest-browser-react';
 
 import { TooltipProvider } from '@/components/base/shadcn/tooltip';
 import { ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
+import { BetaFeatureProvider } from '@/components/hooks/beta-feature-provider';
 import { TenantContext } from '@/components/hooks/use-tenant';
 
 import i18n from '../.storybook/i18n';
@@ -38,9 +40,14 @@ export function renderWithProviders(
         value={{ tenant: TEST_TENANT, tenants: [], setTenant: async () => {}, refreshPermissions: async () => {} }}
       >
         <ConfigProvider config={config}>
-          <TooltipProvider>
-            <RouterProvider router={router} />
-          </TooltipProvider>
+          <BetaFeatureProvider>
+            <TooltipProvider>
+              {/* A cache per render: a revalidation of data cached by a previous test would land after its handlers reset */}
+              <SWRConfig value={{ provider: () => new Map() }}>
+                <RouterProvider router={router} />
+              </SWRConfig>
+            </TooltipProvider>
+          </BetaFeatureProvider>
         </ConfigProvider>
       </TenantContext.Provider>
     </I18nextProvider>,

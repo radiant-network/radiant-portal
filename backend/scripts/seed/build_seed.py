@@ -177,7 +177,7 @@ def sequence_resets():
 
 VAR_COLS = ["locus_id", "chromosome", "start", "end", "reference", "alternate", "locus", "hgvsg", "hgvsc", "hgvsp", "dna_change", "aa_change",
             "variant_class", "symbol", "transcript_id", "mane_select", "is_mane_select", "is_mane_plus", "is_canonical", "consequences",
-            "vep_impact", "impact_score", "clinvar_interpretation", "clinvar_name", "rsnumber", "gnomad_v3_af", "omim_inheritance_code",
+            "vep_impact", "impact_score", "clinvar_interpretation", "clinvar_name", "rsnumber", "gnomad_af", "omim_inheritance_code",
             "germline_pc_wgs", "germline_pn_wgs", "germline_pf_wgs", "germline_pc_wgs_affected", "germline_pn_wgs_affected",
             "germline_pf_wgs_affected", "germline_pc_wgs_not_affected", "germline_pn_wgs_not_affected", "germline_pf_wgs_not_affected",
             "somatic_pc_tn_wgs", "somatic_pn_tn_wgs", "somatic_pf_tn_wgs", "cmc_mutation_url", "cmc_sample_mutated", "cmc_sample_ratio",
@@ -609,7 +609,7 @@ if QA and not LOCI:
     S.append(delete_in(f"{SHARED_DB}.snv__consequence", "locus_id", loci))
     S.append(delete_in(f"{SHARED_DB}.snv__consequence_filter_partitioned", "locus_id", loci, f"part = {genomics.PART} AND "))
     S.append(delete_in(f"{SHARED_DB}.clinvar", "locus_id", loci))
-    S.append(delete_in(f"{SHARED_DB}.gnomad_genomes_v3", "locus_id", loci))
+    S.append(delete_in(f"{SHARED_DB}.gnomad_joint", "locus_id", loci))
 # With --loci the variants are real loci: their annotations are already in the shared database.
 if not LOCI:
     S.append(insert(f"{SHARED_DB}.snv__consequence", ["locus_id", "symbol", "transcript_id", "transcript_version", "source", "is_canonical",
@@ -621,7 +621,7 @@ if not LOCI:
                                                                           "consequence", "biotype", "sift_pred", "cadd_phred", "vep_impact"], cf_rows))
     S.append(insert(f"{SHARED_DB}.clinvar", ["locus_id", "chromosome", "start", "end", "reference", "alternate", "interpretations", "name",
                                               "clin_sig", "locus", "locus_hash"], clinvar_rows))
-    S.append(insert(f"{SHARED_DB}.gnomad_genomes_v3", ["locus_id", "af", "ac", "an", "hom"], gnomad_rows))
+    S.append(insert(f"{SHARED_DB}.gnomad_joint", ["locus_id", "af", "ac", "an", "hom"], gnomad_rows))
 # QA's shared database holds the real genes, terms and panels: the seed's reference rows would duplicate them.
 REFERENCE = [] if QA else [
     insert(f"{SHARED_DB}.ensembl_gene", ["gene_id", "chromosome", "start", "end", "type", "strand", "name", "biotype", "description",

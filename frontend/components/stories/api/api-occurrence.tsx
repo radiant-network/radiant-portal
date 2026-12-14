@@ -182,7 +182,7 @@ export async function httpGermlineOccurrenceExpandResponse() {
     germline_pc_wgs_not_affected: 1,
     germline_pn_wgs_not_affected: 4,
     germline_pf_wgs_not_affected: 0.25,
-    gnomad_v3_af: 0.00189208,
+    gnomad_af: 0.00189208,
     cadd_phred: 24.9,
     cadd_score: 0.65254,
     dann_score: 0.8992115,

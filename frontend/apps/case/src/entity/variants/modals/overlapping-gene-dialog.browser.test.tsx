@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import type { CNVGeneOverlap, GermlineCNVOccurrence } from '@/api/api';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
+import { columnTexts, sortBy as sortTableBy } from '@/components/tests/table-sort';
 
 import OverlappingGeneDialog from './overlapping-gene-dialog';
 
@@ -67,18 +68,9 @@ async function openDialog() {
   return screen;
 }
 
-const symbols = () =>
-  Array.from(document.querySelectorAll('#overlapping-genes-table tbody tr')).map(row =>
-    row.querySelector('td')?.textContent?.trim(),
-  );
-
-async function sortBy(label: string) {
-  const header = Array.from(document.querySelectorAll<HTMLElement>('#overlapping-genes-table thead th')).find(th =>
-    th.textContent?.trim().startsWith(label),
-  )!;
-  header.querySelector<HTMLButtonElement>('button[aria-label^="Sort"]')!.focus();
-  await userEvent.keyboard('{Enter}');
-}
+const TABLE = '#overlapping-genes-table';
+const symbols = () => columnTexts(TABLE);
+const sortBy = (label: string) => sortTableBy(TABLE, label);
 
 describe('Overlapping gene dialog sort', () => {
   it.each([

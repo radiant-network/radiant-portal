@@ -147,7 +147,7 @@ export type BaseCellMockData = {
   clinvar?: string[];
   rsnumber?: string;
   symbol?: string;
-  gnomad_v3_af?: number;
+  gnomad_af?: number;
   cmc_sample_mutated?: number;
   cmc_sample_ratio?: number;
   cmc_mutation_url?: string;
@@ -482,8 +482,8 @@ export const secondSetCellColumns = [
     cell: info => <GeneCell symbol={info.getValue()} />,
     header: 'GeneCell',
   }),
-  baseCellColumnHelper.accessor(row => row.gnomad_v3_af, {
-    id: 'gnomad_v3_af',
+  baseCellColumnHelper.accessor(row => row.gnomad_af, {
+    id: 'gnomad_af',
     cell: info => <GnomadCell value={info.getValue()} />,
     header: 'GnomadCell',
   }),
@@ -555,7 +555,7 @@ export const secondSetCellData = [
     clinvar: ['other', 'association_not_found', 'uncertain_significance'],
     rsnumber: '123',
     symbol: 'PCDHB8',
-    gnomad_v3_af: 100,
+    gnomad_af: 100,
     cmc_sample_mutated: 3,
     cmc_sample_ratio: 0.0000693,
     cmc_mutation_url: 'https://cancer.sanger.ac.uk/cosmic/search?q=COSV1000',
@@ -572,7 +572,7 @@ export const secondSetCellData = [
     clinvar: ['likely_benign', 'likely_pathogenic', '_low_penetrance', 'low_penetrance'],
     rsnumber: '12312312',
     symbol: 'HLA-B',
-    gnomad_v3_af: 1,
+    gnomad_af: 1,
     cmc_sample_mutated: 6,
     cmc_sample_ratio: 0.000134,
     is_canonical: true,
@@ -589,7 +589,7 @@ export const secondSetCellData = [
     clinvar: ['risk_factor', 'association', 'uncertain_risk_allele', 'pathogenic'],
     rsnumber: '89978213',
     symbol: 'PLXNA1',
-    gnomad_v3_af: 0.2,
+    gnomad_af: 0.2,
     cmc_sample_mutated: 12,
     cmc_mutation_url: 'https://cancer.sanger.ac.uk/cosmic/search?q=COSV1001',
     is_mane_select: true,
@@ -610,7 +610,7 @@ export const secondSetCellData = [
     ],
     rsnumber: '123123129',
     symbol: 'USF1',
-    gnomad_v3_af: 0.1,
+    gnomad_af: 0.1,
     cmc_sample_mutated: 1,
     cmc_sample_ratio: 0,
     cmc_mutation_url: 'https://cancer.sanger.ac.uk/cosmic/search?q=COSV1002',
@@ -634,7 +634,7 @@ export const secondSetCellData = [
     ],
     rsnumber: '2',
     symbol: 'NEGR1',
-    gnomad_v3_af: 0.01,
+    gnomad_af: 0.01,
     cmc_sample_mutated: 245,
     cmc_sample_ratio: 0.0123,
     cmc_mutation_url: 'https://cancer.sanger.ac.uk/cosmic/search?q=COSV1003',
@@ -652,7 +652,7 @@ export const secondSetCellData = [
     clinvar: ['likely_risk_allele', 'drug_response', 'benign', 'confers_sensitivity', ''],
     rsnumber: '1',
     symbol: 'DCAF15',
-    gnomad_v3_af: 0.001,
+    gnomad_af: 0.001,
     is_mane_plus: true,
     is_canonical: true,
     aa_change: 'p.Leu119ProfsTer19',
@@ -667,7 +667,7 @@ export const secondSetCellData = [
     clinvar: ['', null],
     rsnumber: '1',
     symbol: 'DCAF15',
-    gnomad_v3_af: 0.001,
+    gnomad_af: 0.001,
     is_mane_plus: true,
     is_canonical: true,
     aa_change: 'p.Leu119ProfsTer19',
@@ -682,7 +682,7 @@ export const secondSetCellData = [
     clinvar: undefined,
     rsnumber: undefined,
     symbol: undefined,
-    gnomad_v3_af: undefined,
+    gnomad_af: undefined,
     cmc_sample_mutated: undefined,
     cmc_sample_ratio: undefined,
     cmc_mutation_url: undefined,

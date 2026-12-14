@@ -1,10 +1,10 @@
 export const DEPTHS = [5, 15, 30, 50, 100, 200, 300, 400, 500, 1000] as const;
 export const CUTOFFS = [100, 98, 95, 90] as const;
 
-export const DEFAULT_DEPTH = 15;
-export const DEFAULT_CUTOFF = 100;
+export const DEFAULT_DEPTH = 30;
+export const DEFAULT_CUTOFF = 98;
 
-const WARNING_FLOOR = 90;
+export const WARNING_FLOOR = 95;
 const UNMAPPABLE_MEAN = 5;
 const UNMAPPABLE_PCT_AT_FIRST_DEPTH = 10;
 

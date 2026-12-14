@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import {
   AlertDialog,
@@ -30,6 +30,7 @@ const AlertDialogContext = createContext<AlertDialogContextType | undefined>(und
 export const AlertDialogProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(false);
   const [activeAlertDialog, setActiveAlertDialog] = useState<AlertDialogProps | null>();
+  const unmountTimer = useRef<number | undefined>(undefined);
 
   useEffect(
     () =>
@@ -40,8 +41,12 @@ export const AlertDialogProvider = ({ children }: { children: ReactNode }) => {
     [],
   );
 
+  useEffect(() => () => window.clearTimeout(unmountTimer.current), []);
+
   const open = useCallback(
     (props: OpenAlertDialogProps) => {
+      // A dialog reopened during the close animation must not be removed by its pending unmount.
+      window.clearTimeout(unmountTimer.current);
       setActiveAlertDialog({ ...props, isOpen: true });
     },
     [setActiveAlertDialog],
@@ -55,7 +60,8 @@ export const AlertDialogProvider = ({ children }: { children: ReactNode }) => {
         isOpen: false,
       }));
 
-      setTimeout(() => {
+      window.clearTimeout(unmountTimer.current);
+      unmountTimer.current = window.setTimeout(() => {
         setActiveAlertDialog(null);
       }, 350);
     }

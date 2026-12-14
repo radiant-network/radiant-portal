@@ -27,11 +27,10 @@ type StarrocksProvisioner interface {
 	EnsureJWTUser(ctx context.Context, sub string) error
 }
 
-// AuthStore writes the Postgres auth model (users registry + role grants). Both
-// are keyed on user_id (the Keycloak sub); email is an optional attribute.
+// AuthStore writes the Postgres auth model (users registry + role grants) in one transaction.
+// Both are keyed on user_id (the Keycloak sub); email is an optional attribute.
 type AuthStore interface {
-	UpsertUser(ctx context.Context, userID, email, firstName, lastName string) error
-	GrantRole(ctx context.Context, userID, tenantCode, orgCode, roleCode, grantedBy string) error
+	UpsertUserWithGrants(ctx context.Context, userID, email, firstName, lastName string, grants []types.Grant, grantedBy string) error
 }
 
 // AdminDeps bundles the per-system provisioners ProvisionUser orchestrates.
@@ -66,9 +65,9 @@ func RangerTenantRole(tenantCode string) string {
 //  4. Ranger — tenant-role membership, i.e. the actual data access. Last so that a failure leaves
 //     the user with less access than intended rather than more.
 //
-// The residual gap is a Postgres failure partway through its own grant loop, or a Ranger failure
-// after them: both leave grants behind, so a retry sees a conflict. Ranger failing is the benign
-// direction (no data access granted); the Postgres loop would need a transaction to close fully.
+// The Postgres step is one transaction: a failed grant leaves neither the user nor any grant. The
+// residual gap is a Ranger failure after it, which leaves grants behind, so a retry sees a
+// conflict; it is the benign direction (no data access granted).
 //
 // When in.Sub is set the identity already exists, so Keycloak is skipped entirely and that sub is
 // used as-is for the remaining three systems.
@@ -93,13 +92,8 @@ func ProvisionUser(ctx context.Context, deps AdminDeps, in types.UserInput, gran
 		return sub, fmt.Errorf("starrocks: ensure jwt user %q: %w", sub, err)
 	}
 
-	if err := deps.Auth.UpsertUser(ctx, sub, in.Email, in.FirstName, in.LastName); err != nil {
-		return sub, fmt.Errorf("postgres: upsert user %q: %w", sub, err)
-	}
-	for _, g := range in.Grants {
-		if err := deps.Auth.GrantRole(ctx, sub, g.TenantCode, g.OrgCode, g.RoleCode, grantedBy); err != nil {
-			return sub, fmt.Errorf("postgres: grant %s/%s/%s to %q: %w", g.TenantCode, g.OrgCode, g.RoleCode, sub, err)
-		}
+	if err := deps.Auth.UpsertUserWithGrants(ctx, sub, in.Email, in.FirstName, in.LastName, in.Grants, grantedBy); err != nil {
+		return sub, fmt.Errorf("postgres: %w", err)
 	}
 
 	if err := deps.Ranger.EnsureUser(ctx, sub); err != nil {

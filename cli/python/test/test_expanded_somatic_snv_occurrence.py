@@ -56,7 +56,6 @@ class TestExpandedSomaticSNVOccurrence(unittest.TestCase):
                 filter = '',
                 gnomad_loeuf = 1.337,
                 gnomad_pli = 1.337,
-                gnomad_v3_af = 1.337,
                 hgvsg = '',
                 interpretation_classification_counts = {
                     'key' : 56

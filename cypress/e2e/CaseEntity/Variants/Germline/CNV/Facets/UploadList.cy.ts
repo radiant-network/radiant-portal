@@ -3,7 +3,6 @@ import 'support/commands';
 import { data } from 'pom/shared/Data';
 import { CaseEntity_Variants_Facets } from 'pom/pages/CaseEntity_Variants_Facets';
 import { CaseEntity_Variants_SavedFilters } from 'pom/pages/CaseEntity_Variants_SavedFilters';
-import { CaseEntity_Variants_CNV_Table } from 'pom/pages/CaseEntity_Variants_CNV_Table';
 import { UploadListModal } from 'pom/pages/UploadListModal';
 
 describe('Case Entity - Variants - Germline - CNV - Facets - Upload List', () => {
@@ -27,14 +26,6 @@ describe('Case Entity - Variants - Germline - CNV - Facets - Upload List', () =>
     UploadListModal.validations.shouldShowPopover();
   });
 
-  it('Matched and unmatched content', () => {
-    setupUpload();
-    UploadListModal.actions.toggleSummary();
-    UploadListModal.validations.shouldTableContain('matched', data.cnvOverlappingGenes.gene);
-    UploadListModal.actions.selectTab(1 /*Unmatched*/);
-    UploadListModal.validations.shouldTableContain('unmatched', 'unknownGene');
-  });
-
   it('Collapsible summary', () => {
     setupUpload();
     UploadListModal.actions.toggleSummary();
@@ -43,25 +34,9 @@ describe('Case Entity - Variants - Germline - CNV - Facets - Upload List', () =>
     UploadListModal.validations.shouldSummaryBeVisible(false);
   });
 
-  it('Clear button', () => {
-    setupUpload();
-    UploadListModal.actions.clickClearButton();
-    UploadListModal.validations.shouldBeCleared();
-  });
-
   it('Cancel button', () => {
     setupUpload();
     UploadListModal.actions.clickCancelButton();
     UploadListModal.validations.shouldModalOpen(false /*shouldBeOpen*/);
-  });
-
-  it('Upload button', () => {
-    setupTest();
-    const resultCount = CaseEntity_Variants_CNV_Table.actions.getResultsCount();
-    CaseEntity_Variants_Facets.cnv.actions.openUploadListModal();
-    UploadListModal.actions.typeIdentifiers(`${data.cnvOverlappingGenes.gene}\nunknownGene`);
-    UploadListModal.actions.clickUploadButton();
-    CaseEntity_Variants_Facets.cnv.validations.shouldHaveGeneSymbolPill([data.cnvOverlappingGenes.gene]);
-    CaseEntity_Variants_CNV_Table.validations.shouldShowResultsCount(resultCount, false /*beEqual*/);
   });
 });

@@ -150,7 +150,8 @@
       "proband": "cas index",
       "termination": "interruption de grossesse",
       "unknown_sex": "sexe inconnu",
-      "unknown_zygosity": "zygotie inconnue"
+      "unknown_zygosity": "zygotie inconnue",
+      "variant_zygosity": "zygosité {{zygosity}}"
     },
     "pubmed_form_field": {
       "remove_citation": "Retirer la citation"
@@ -642,7 +643,8 @@
       "buffy_coat": "Couche leucocytaire",
       "buccal_swab": "Écouvillon buccal",
       "brain": "Cerveau",
-      "spinal_cord": "Moelle épinière"
+      "spinal_cord": "Moelle épinière",
+      "cns": "Système nerveux central"
     },
     "histology_type": {
       "tumoral": "Tumoral",
@@ -1097,7 +1099,7 @@
         "gnomad_pli": "gnomAD pLI",
         "gnomad_sf": "gnomAD 4.1.0",
         "gnomad_sc": "gnomAD 4.1.0 ALT",
-        "gnomad_v3_af": "gnomAD 4.1.0",
+        "gnomad_af": "gnomAD 4.1.0",
         "comphet_of": "Hét. composé de",
         "has_comphet": "Hét. composé",
         "has_comphet_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
@@ -2380,30 +2382,30 @@
       "transmission_mode_tooltip": "Interprétation potentielle de la dominance génique d’un variant en fonction de son origine parentale et du statut pathologique du patient",
       "parental_origin": "Origine parentale",
       "parental_origin_tooltip": "Parent duquel le variant est hérité",
-      "mother_calls": "GT mère",
+      "mother_calls": "GT (M)",
       "mother_calls_tooltip": "Génotype de la mère",
-      "mother_cn": "CN mère",
+      "mother_cn": "CN (M)",
       "mother_cn_tooltip": "Nombre de copies de la mère",
-      "mother_bc": "BC mère",
+      "mother_bc": "BC (M)",
       "mother_bc_tooltip": "Nombre de bins dans la région (mère)",
-      "mother_pe": "PE mère",
+      "mother_pe": "PE (M)",
       "mother_pe_tooltip": "Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (mère)",
-      "mother_sm": "SM mère",
+      "mother_sm": "SM (M)",
       "mother_sm_tooltip": "Ratio linéaire du nombre de copies de la moyenne du segment (mère)",
-      "mother_name": "ID mère",
-      "mother_name_tooltip": "Identifiant de l’appel DRAGEN de la mère",
-      "father_calls": "GT père",
+      "mother_name": "Variant (M)",
+      "mother_name_tooltip": "Appel CNV correspondant chez la mère (ID DRAGEN)",
+      "father_calls": "GT (P)",
       "father_calls_tooltip": "Génotype du père",
-      "father_cn": "CN père",
+      "father_cn": "CN (P)",
       "father_cn_tooltip": "Nombre de copies du père",
-      "father_bc": "BC père",
+      "father_bc": "BC (P)",
       "father_bc_tooltip": "Nombre de bins dans la région (père)",
-      "father_pe": "PE père",
+      "father_pe": "PE (P)",
       "father_pe_tooltip": "Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (père)",
-      "father_sm": "SM père",
+      "father_sm": "SM (P)",
       "father_sm_tooltip": "Ratio linéaire du nombre de copies de la moyenne du segment (père)",
-      "father_name": "ID père",
-      "father_name_tooltip": "Identifiant de l’appel DRAGEN du père",
+      "father_name": "Variant (P)",
+      "father_name_tooltip": "Appel CNV correspondant chez le père (ID DRAGEN)",
       "freq_tn": "Fréq. TN (WGS)",
       "freq_tn_tooltip": "Nombre de génomes tumeur-normal comportant ce variant et la fréquence sur l'ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
       "freq_tn_wxs": "Fréq. TN (WXS)",
@@ -2429,8 +2431,8 @@
       "gnomad_sv_af_tooltip": "gnomAD 4.1.0 (fréquence allélique)",
       "gnomad_sv_sc": "gnomAD SC",
       "gnomad_sv_sc_tooltip": "gnomAD 4.1.0 (nombre de sites)",
-      "gnomad_v3_af": "gnomAD",
-      "gnomad_v3_af_tooltip": "gnomAD 4.1.0 Joint (fréquence)",
+      "gnomad_af": "gnomAD",
+      "gnomad_af_tooltip": "gnomAD 4.1.0 Joint (fréquence)",
       "hgvsg": "Variant",
       "hotspot": "Hotspot",
       "hotspot_tooltip": "Hotspot Cancer",
@@ -2571,6 +2573,7 @@
     "canonical_transcript": "Canonical transcript",
     "igv": {
       "title": "Alignement et variant",
+      "case_tracks_forbidden": "Les lectures du patient ne sont pas affichées. Vous n'avez pas la permission de télécharger les fichiers de ce cas.",
       "dense_reads_hidden": {
         "title": "Lectures masquées dans une région dense",
         "description": "Certaines pistes sont très profondes ici. Pour qu'IGV reste réactif, leurs lectures s'affichent seulement dans les vues de {{window}} pb ou moins. Zoomez pour les voir."
@@ -2580,6 +2583,7 @@
         "title_other": "{{count}} pistes n'ont pas pu être chargées"
       },
       "public_tracks": {
+        "failed": "Les pistes publiques n'ont pas pu être chargées. Veuillez réessayer plus tard.",
         "menu": "Pistes",
         "clinvar": "ClinVar",
         "dgv": "DGV",
@@ -3335,7 +3339,7 @@
         "af": "Fréquence",
         "af_tooltip": "Fréquence allélique",
         "topmed_bravo": "TopMed",
-        "gnomad_genomes_v3": "gnomAD 4.1.0 Joint",
+        "gnomad_joint": "gnomAD 4.1.0 Joint",
         "1000_genomes": "1000 Génomes"
       }
     },

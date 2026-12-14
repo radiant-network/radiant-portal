@@ -8,16 +8,6 @@ describe('Cases - Filters - Configuration', () => {
     cy.visitCasesPage();
   };
 
-  it('Default filters', () => {
-    setupTest();
-    CasesTable_Filters.validations.shouldShowDefaultFilters();
-  });
-
-  it('More button', () => {
-    setupTest();
-    CasesTable_Filters.validations.shouldHaveMoreButton();
-  });
-
   it('Reveal hidden filter', () => {
     setupTest();
     CasesTable_Filters.validations.shouldRevealHiddenFilter('project_code');

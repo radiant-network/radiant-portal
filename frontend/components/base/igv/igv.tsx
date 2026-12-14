@@ -6,6 +6,7 @@ import { useI18n } from '@/components/hooks/i18n';
 import { thousandNumberFormat } from '@/components/lib/number-format';
 
 import { type CaseTrack, loadCaseTracks } from './case-tracks';
+import { IGV_TOAST_CLASS_NAME } from './igv-toast';
 import { createPublicTrackLoader, type PublicTrack, type PublicTrackId } from './public-tracks';
 import {
   type AlignmentSettings,
@@ -52,8 +53,6 @@ const HG38_REFERENCE: IGVReference = {
 
 const DENSE_READS_TOAST_ID = 'igv-dense-reads';
 const DENSE_READS_TOAST_DURATION = 15_000;
-// The modal dialog turns off the pointer events of the page, toasts included.
-const TOAST_CLASS_NAME = 'pointer-events-auto';
 const FAILED_TRACKS_TOAST_ID = 'igv-failed-tracks';
 
 type ReferenceFrame = {
@@ -226,7 +225,7 @@ const IGV = ({
       }),
       duration: DENSE_READS_TOAST_DURATION,
       closeButton: true,
-      className: TOAST_CLASS_NAME,
+      className: IGV_TOAST_CLASS_NAME,
     });
   }, [denseReadsWindow, t]);
 
@@ -237,7 +236,7 @@ const IGV = ({
     toast.error(t('variant.igv.failed_tracks.title', { count: failedTrackNames.length }), {
       id: FAILED_TRACKS_TOAST_ID,
       description: failedTrackNames.join(', '),
-      className: TOAST_CLASS_NAME,
+      className: IGV_TOAST_CLASS_NAME,
     });
   }, [failedTrackNames, t]);
 

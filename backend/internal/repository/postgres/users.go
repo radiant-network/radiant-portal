@@ -324,7 +324,7 @@ func (r *UsersRepository) UpdateTenantUserRoles(ctx context.Context, tenantCode,
 	if len(add) == 0 && len(remove) == 0 {
 		return nil
 	}
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		if err := revokeGrants(tx, tenantCode, userID, remove); err != nil {
 			return err
 		}
@@ -342,8 +342,9 @@ func (r *UsersRepository) UpdateTenantUserRoles(ctx context.Context, tenantCode,
 // not checked: the caller establishes the membership first, and a concurrent revoke reaching zero
 // rows has already produced the intended state.
 func (r *UsersRepository) RemoveTenantUser(ctx context.Context, tenantCode, userID string) error {
-	err := r.db.WithContext(ctx).Exec(`
-		DELETE FROM user_role WHERE tenant_code = ? AND user_id = ?`, tenantCode, userID).Error
+	err := auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
+		return tx.Exec(`DELETE FROM user_role WHERE tenant_code = ? AND user_id = ?`, tenantCode, userID).Error
+	})
 	if err != nil {
 		return fmt.Errorf("error removing user %q from tenant %q: %w", userID, tenantCode, err)
 	}

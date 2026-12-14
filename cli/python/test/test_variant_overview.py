@@ -53,7 +53,6 @@ class TestVariantOverview(unittest.TestCase):
                 fathmm_score = 1.337,
                 gnomad_loeuf = 1.337,
                 gnomad_pli = 1.337,
-                gnomad_v3_af = 1.337,
                 interpretation_classification_counts = {
                     'key' : 56
                     },
@@ -94,7 +93,6 @@ class TestVariantOverview(unittest.TestCase):
             )
         else:
             return VariantOverview(
-                gnomad_v3_af = 1.337,
                 is_canonical = True,
                 is_mane_plus = True,
                 is_mane_select = True,

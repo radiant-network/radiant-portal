@@ -56,7 +56,7 @@ export function getCohortUrl(cohort: string, locus?: string): string | undefined
   switch (cohort) {
     case 'topmed_bravo':
       return getBravoUrl(locus);
-    case 'gnomad_genomes_v3':
+    case 'gnomad_joint':
       return getGnomadVariantUrl(locus);
     default:
       return undefined;

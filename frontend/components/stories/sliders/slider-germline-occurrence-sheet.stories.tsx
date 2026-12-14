@@ -22,7 +22,7 @@ const occurrenceMock = {
   genotype_quality: 45,
   zygosity: 'HOM',
   germline_pf_wgs: 0.35714285714285715,
-  gnomad_v3_af: 0.104119,
+  gnomad_af: 0.104119,
   hgvsg: 'chr5:g.141178735_141178736del',
   ad_ratio: 1,
   variant_class: 'deletion',

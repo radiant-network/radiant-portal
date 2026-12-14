@@ -263,7 +263,7 @@ function getUninterpretedCasesColumns(t: TFunction<string, undefined>) {
     // Patient
     columnHelper.accessor(row => row.patient_id, {
       id: 'patient_id',
-      cell: info => info.getValue(),
+      cell: info => <TextCell isNumber>{info.getValue()?.toString()}</TextCell>,
       header: t('variant_entity.cases.other_table.headers.patient_id'),
       minSize: 80,
       maxSize: 150,

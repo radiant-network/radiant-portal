@@ -17,6 +17,7 @@
 __version__ = "0.1.0"
 
 # import apis into sdk package
+from radiant_python.api.access_logs_api import AccessLogsApi
 from radiant_python.api.actions_api import ActionsApi
 from radiant_python.api.auth_api import AuthApi
 from radiant_python.api.batches_api import BatchesApi
@@ -57,6 +58,13 @@ from radiant_python.exceptions import ApiAttributeError
 from radiant_python.exceptions import ApiException
 
 # import models into sdk package
+from radiant_python.models.access_log_actor import AccessLogActor
+from radiant_python.models.access_log_change import AccessLogChange
+from radiant_python.models.access_log_change_type import AccessLogChangeType
+from radiant_python.models.access_log_field import AccessLogField
+from radiant_python.models.access_log_operation import AccessLogOperation
+from radiant_python.models.access_log_person import AccessLogPerson
+from radiant_python.models.access_log_search_response import AccessLogSearchResponse
 from radiant_python.models.action_response import ActionResponse
 from radiant_python.models.aggregation import Aggregation
 from radiant_python.models.aggregation_body_with_sqon import AggregationBodyWithSqon

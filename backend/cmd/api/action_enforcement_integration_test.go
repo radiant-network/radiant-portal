@@ -121,6 +121,15 @@ func Test_ActionEnforcement_ManageAnalysisCatalog_WithoutActionDenied(t *testing
 	assertActionEnforced(t, mikeID, types.ActionManageAnalysisCatalog, http.StatusForbidden)
 }
 
+func Test_ActionEnforcement_SeeAuthAuditLog_TenantAdminAllowed(t *testing.T) {
+	// tara holds tenant_admin, which migration 000051 grants can_see_auth_audit_log.
+	assertActionEnforced(t, taraID, types.ActionSeeAuthAuditLog, http.StatusOK)
+}
+
+func Test_ActionEnforcement_SeeAuthAuditLog_WithoutActionDenied(t *testing.T) {
+	assertActionEnforced(t, mikeID, types.ActionSeeAuthAuditLog, http.StatusForbidden)
+}
+
 // assertAnyActionEnforced is assertActionEnforced's RequireAnyAction twin: holding any one of
 // the actions admits the caller.
 func assertAnyActionEnforced(t *testing.T, userID string, actions []string, expectedStatus int) {
@@ -300,6 +309,8 @@ var expectedTenantActions = map[string]string{
 	"POST /:tenant/roles":                                                              types.ActionManageRole,
 	"PUT /:tenant/roles/:code":                                                         types.ActionManageRole,
 	"DELETE /:tenant/roles/:code":                                                      types.ActionManageRole,
+	"GET /:tenant/access_logs":                                                         types.ActionSeeAuthAuditLog,
+	"GET /:tenant/access_logs/export":                                                  types.ActionSeeAuthAuditLog,
 	"GET /:tenant/users":                                                               types.ActionManageUser,
 	"POST /:tenant/users":                                                              types.ActionManageUser,
 	"PUT /:tenant/users/:user_id":                                                      types.ActionManageUser,

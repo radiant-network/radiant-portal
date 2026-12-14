@@ -47,7 +47,7 @@ Name | Type | Description | Notes
 **germline_pn_wxs** | **int** |  | [optional] 
 **germline_pn_wxs_affected** | **int** |  | [optional] 
 **germline_pn_wxs_not_affected** | **int** |  | [optional] 
-**gnomad_v3_af** | **float** |  | 
+**gnomad_af** | **float** |  | 
 **has_interpretation** | **bool** |  | 
 **has_note** | **bool** |  | 
 **hgvsg** | **str** |  | 

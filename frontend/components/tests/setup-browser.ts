@@ -31,6 +31,10 @@ afterEach(() => {
   expect(unmockedApiRequests.splice(0), 'API requests without an MSW handler').toEqual([]);
 });
 
-afterAll(() => {
+// Saves debounced by the components (the query builder preference waits 350 ms) still reach the default handlers.
+const DEBOUNCED_SAVES_MS = 500;
+
+afterAll(async () => {
+  await new Promise(resolve => setTimeout(resolve, DEBOUNCED_SAVES_MS));
   worker.stop();
 });

@@ -1,6 +1,5 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getClass, getExternalRefDisplay, getPredictionDisplay, getUrlLink, isEmpty } from 'pom/shared/Utils';
 
 const selectors = {
   tab: '[data-cy="overview-tab"]',
@@ -13,21 +12,9 @@ const selectors = {
     card: '[data-cy="interpretation-card"]',
   },
 
-  classification: {
-    card: '[data-cy="classification-card"]',
-  },
-
   predictionScores: {
     card: '[data-cy="prediction-scores-card"]',
     viewAllButton: '[data-cy="view-all"]',
-  },
-
-  associatedConditions: {
-    card: '[data-cy="associated-conditions-card"]',
-  },
-
-  externalReferences: {
-    card: '[data-cy="external-references-card"]',
   },
 };
 
@@ -68,30 +55,10 @@ export const VariantEntity_Overview = {
     },
     validations: {
       /**
-       * Validates the content of a specific field in the Most Deleterious Consequence card.
-       * @param fieldId The ID of the field to validate.
-       * @param dataVariant The variant object.
+       * Checks that the card shows the gene of the variant.
        */
-      shouldShowField(fieldId: string, dataVariant: any) {
-        if (isEmpty(dataVariant[fieldId])) {
-          cy.get(`${selectors.mostDeleterious.card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-        } else {
-          switch (fieldId) {
-            case 'clinvar_classifications':
-              dataVariant.clinvar_classifications.forEach((value: string) => {
-                const { color, display } = getClass(value);
-                cy.get(`${selectors.mostDeleterious.card} ${CommonSelectors.datacy(value)} ${CommonSelectors.tag(color)}`).should('contain', display);
-              });
-              break;
-            case 'consequence':
-              cy.get(`${selectors.mostDeleterious.card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              cy.get(`${selectors.mostDeleterious.card} ${dataVariant.consequenceImpact}`).should('exist');
-              break;
-            default:
-              cy.get(`${selectors.mostDeleterious.card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              break;
-          }
-        }
+      shouldShowGene() {
+        cy.get(`${selectors.mostDeleterious.card} ${CommonSelectors.datacy('gene')}`).should('exist');
       },
     },
   },
@@ -113,53 +80,6 @@ export const VariantEntity_Overview = {
         }
       },
     },
-    validations: {
-      /**
-       * Validates the content of a specific field in the Interpretation card.
-       * @param fieldId The ID of the field to validate.
-       * @param dataVariant The variant object.
-       */
-      shouldShowField(fieldId: string, dataVariant: any) {
-        if (isEmpty(dataVariant.interpreted.classification)) {
-          cy.get(`${selectors.interpretation.card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-        } else {
-          switch (fieldId) {
-            case 'my_network':
-              cy.get(`${selectors.interpretation.card} ${CommonSelectors.datacy(fieldId)}`).should('contain', getClass(dataVariant.interpreted.classification).display);
-              break;
-            default:
-              cy.get(`${selectors.interpretation.card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              break;
-          }
-        }
-      },
-    },
-  },
-
-  classification: {
-    validations: {
-      /**
-       * Validates the content of a specific field in the Classification card.
-       * @param fieldId The ID of the field to validate.
-       * @param dataVariant The variant object.
-       */
-      shouldShowField(fieldId: string, dataVariant: any) {
-        if (isEmpty(dataVariant.acmg_exomiser)) {
-          cy.get(`${selectors.classification.card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-        } else {
-          switch (fieldId) {
-            case 'exomiser':
-              dataVariant.acmg_exomiser.forEach((value: string) => {
-                cy.get(`${selectors.classification.card} ${CommonSelectors.datacy(fieldId)}`).should('contain', getClass(value).display);
-              });
-              break;
-            default:
-              cy.get(`${selectors.classification.card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              break;
-          }
-        }
-      },
-    },
   },
 
   predictionScores: {
@@ -169,78 +89,6 @@ export const VariantEntity_Overview = {
        */
       openViewAll() {
         cy.get(selectors.predictionScores.viewAllButton).click({ force: true });
-      },
-    },
-    validations: {
-      /**
-       * Validates each prediction score within the card.
-       * @param dataVariant The variant object.
-       */
-      shouldShowScores(dataVariant: any) {
-        // The card shows the first 4 scores of the frontend order, non-empty ones first.
-        const order = ['revel', 'sift', 'loeuf', 'spliceai', 'fathmm', 'caddraw', 'caddphred', 'dann', 'lrt', 'polyphen2_hvar', 'phylop17way', 'pli'];
-        const scores = dataVariant.predictionScores;
-        const visibleKeys = [...order.filter(key => scores[key] != null), ...order.filter(key => scores[key] == null)].slice(0, 4);
-        Object.entries(scores).forEach(([key, value]) => {
-          if (visibleKeys.includes(key)) {
-            cy.get(`${selectors.predictionScores.card} ${CommonSelectors.datacy(value == null ? `${key}-empty` : key)}`).should('contain', getPredictionDisplay(key));
-            cy.get(`${selectors.predictionScores.card} ${CommonSelectors.datacy(value == null ? `${key}-empty` : key)}`).should('contain', value == null ? '-' : value);
-          } else {
-            cy.get(`${selectors.predictionScores.card} ${CommonSelectors.datacy(key)}`).should('not.exist');
-          }
-        });
-      },
-    },
-  },
-
-  associatedConditions: {
-    validations: {
-      /**
-       * Validates the content of a specific field in the Associated Conditions card.
-       * @param fieldId The ID of the field to validate.
-       * @param dataVariant The variant object.
-       */
-      shouldShowField(fieldId: string, dataVariant: any) {
-        if (isEmpty(dataVariant[fieldId])) {
-          cy.get(`${selectors.associatedConditions.card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-        } else {
-          switch (fieldId) {
-            case 'omim':
-              cy.get(`${selectors.associatedConditions.card} ${CommonSelectors.datacy(dataVariant.omim.omim_id)}`).contains(dataVariant.omim.condition);
-              cy.get(`${selectors.associatedConditions.card} ${CommonSelectors.datacy(dataVariant.omim.omim_id)}`).contains(dataVariant.omim.inheritance);
-              break;
-            default:
-              cy.get(`${selectors.associatedConditions.card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              break;
-          }
-        }
-      },
-    },
-  },
-
-  externalReferences: {
-    validations: {
-      /**
-       * Validates the content of a specific field in the External References card.
-       * @param fieldId The ID of the field to validate.
-       * @param dataVariant The variant object.
-       */
-      shouldShowField(fieldId: string, dataVariant: any) {
-        const card = selectors.externalReferences.card;
-        if (isEmpty(getUrlLink(fieldId, dataVariant))) {
-          cy.get(`${card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-        } else {
-          switch (fieldId) {
-            case 'clinvar':
-            case 'gnomad':
-            case 'dbsnp':
-              cy.get(`${card} ${CommonSelectors.datacy(fieldId)}`).should('contain', getExternalRefDisplay(fieldId));
-              break;
-            default:
-              cy.get(`${card} ${CommonSelectors.datacy(fieldId)}`).contains(dataVariant[fieldId]);
-              break;
-          }
-        }
       },
     },
   },

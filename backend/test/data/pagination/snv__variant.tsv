@@ -1,4 +1,4 @@
-locus_id	impact_score	germline_pf_wgs	germline_pc_wgs	gnomad_v3_af	hgvsg	omim_inheritance_code	variant_class	vep_impact	symbol	is_mane_select	is_canonical	cmc_sample_mutated	cmc_sample_ratio	cmc_tier	cmc_mutation_url	germline_af_wgs_affected	somatic_hom_to_wxs
+locus_id	impact_score	germline_pf_wgs	germline_pc_wgs	gnomad_af	hgvsg	omim_inheritance_code	variant_class	vep_impact	symbol	is_mane_select	is_canonical	cmc_sample_mutated	cmc_sample_ratio	cmc_tier	cmc_mutation_url	germline_af_wgs_affected	somatic_hom_to_wxs
 1000	4	0.01	3	0.001	hgvsg1	code1	class1	impact1	symbol1	true	true	NULL	NULL	NULL	NULL	0.05	0
 1001	4	0.02	3	0.001	hgvsg1	code1	class1	impact1	symbol1	true	true	NULL	NULL	NULL	NULL	0.10	1
 1002	4	0.03	3	0.001	hgvsg1	code1	class1	impact1	symbol1	true	true	NULL	NULL	NULL	NULL	0.15	2

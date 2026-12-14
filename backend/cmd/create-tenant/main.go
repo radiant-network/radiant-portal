@@ -37,7 +37,7 @@ func main() {
 		fatal("invalid tenant code", err)
 	}
 
-	ctx := context.Background()
+	ctx := types.ContextWithActor(context.Background(), "cmd:create-tenant")
 
 	if *dryRun {
 		pg, err := connectPostgres()

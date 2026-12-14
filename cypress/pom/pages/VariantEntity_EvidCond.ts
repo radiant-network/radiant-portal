@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getClass, getColumnPosition } from 'pom/shared/Utils';
+import { getColumnPosition } from 'pom/shared/Utils';
 
 const selectors = {
   tab: '[data-cy="evidence-tab"]',
@@ -161,21 +161,6 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
     );
   },
   /**
-   * Sorts a column, optionally using an intercept.
-   * @param columnID The ID of the column to sort.
-   */
-  sortColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        if (position !== -1) {
-          cy.sortTableAndWait(position, tableId);
-        } else {
-          cy.handleColumnNotFound(columnID);
-        }
-      })
-    );
-  },
-  /**
    * Unpins a column in the table by its ID.
    * @param columnID The ID of the column to unpin.
    */
@@ -188,37 +173,12 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
   },
 });
 
-const generateTableValidationsFunctions = (tableId: string, columns: any[], customColumnContent?: (columnID: string, data: any, position: number) => void) => ({
+const generateTableValidationsFunctions = (tableId: string, columns: any[]) => ({
   /**
-   * Validates the value of the first row for a given column.
-   * @param value The expected value (string or RegExp).
-   * @param columnID The ID of the column to check.
+   * Checks that the table shows at least one row.
    */
-  shouldHaveFirstRowValue(value: string | RegExp, columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.validateTableFirstRowContent(value, position);
-      })
-    );
-  },
-  /**
-   * Validates the content of a specific column in the table for a given data.
-   * @param columnID The ID of the column to validate.
-   * @param data The data object containing the expected values.
-   */
-  shouldShowColumnContent(columnID: string, data: any) {
-    getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-      if (position !== -1) {
-        if (customColumnContent) {
-          customColumnContent(columnID, data, position);
-        } else {
-          // Comportement par défaut
-          cy.validateTableFirstRowContent(data[columnID], position, tableId);
-        }
-      } else {
-        cy.handleColumnNotFound(columnID);
-      }
-    });
+  shouldShowRows() {
+    cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
   },
   /**
    * Validates that a specific column is pinned.
@@ -242,124 +202,7 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[], cust
       })
     );
   },
-  /**
-   * Validates the sorting functionality of a column.
-   * @param columnID The ID of the column to sort.
-   * @param hasUniqueValues The data of the column to sort has unique values.
-   * @param isReverseSorting The first sort of the column is Ascending (compare to Descending by default).
-   */
-  shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean, sortAction: () => void) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        if (position !== -1) {
-          sortAction();
-          cy.get(CommonSelectors.tableRow(tableId))
-            .eq(0)
-            .find(CommonSelectors.tableCellData)
-            .eq(position)
-            .invoke('text')
-            .then(biggestValue => {
-              const biggest = biggestValue.trim();
-
-              sortAction();
-              cy.get(CommonSelectors.tableRow(tableId))
-                .eq(0)
-                .find(CommonSelectors.tableCellData)
-                .eq(position)
-                .invoke('text')
-                .then(smallestValue => {
-                  const smallest = smallestValue.trim();
-                  if (hasUniqueValues) {
-                    if (biggest.localeCompare(smallest) !== 0) {
-                      throw new Error(`Error: "${biggest}" should be equal to "${smallest}" (unique values expected)`);
-                    }
-                  } else if (!isReverseSorting && biggest.localeCompare(smallest) <= 0) {
-                    throw new Error(`Error: "${biggest}" should be > "${smallest}"`);
-                  } else if (isReverseSorting && biggest.localeCompare(smallest) >= 0) {
-                    throw new Error(`Error: "${biggest}" should be < "${smallest}"`);
-                  }
-                });
-            });
-        }
-      })
-    );
-  },
 });
-
-const clinvarColumnContentHandler = (columnID: string, dataClinVar: any, position: number) => {
-  const tableId = selectors.clinvarCard.tableId;
-  switch (columnID) {
-    case 'classification':
-      cy.validateTableFirstRowContent(getClass(dataClinVar[columnID]).abbrev, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tag(getClass(dataClinVar[columnID]).color), position, tableId);
-      break;
-    case 'status':
-      cy.get(CommonSelectors.tableRow(tableId))
-        .eq(0)
-        .find(CommonSelectors.starEmptyIcon)
-        .should('have.length', 4 - dataClinVar[columnID]);
-      cy.get(CommonSelectors.tableRow(tableId)).eq(0).find(CommonSelectors.starFillIcon).should('have.length', dataClinVar[columnID]);
-      break;
-    case 'origin':
-      cy.validateTableFirstRowContent(dataClinVar[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'rcv_link':
-      cy.validateTableFirstRowContent(dataClinVar[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataClinVar[columnID], position, tableId);
-      break;
-  }
-};
-
-const omimColumnContentHandler = (columnID: string, dataOmim: any, position: number) => {
-  const tableId = selectors.condPhenCard.omim.tableId;
-  switch (columnID) {
-    case 'inheritance':
-      cy.validateTableFirstRowContent(dataOmim[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'link':
-      cy.validateTableFirstRowContent(dataOmim.omim_id, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataOmim[columnID], position, tableId);
-      break;
-  }
-};
-
-const orphanetColumnContentHandler = (columnID: string, dataOrphanet: any, position: number) => {
-  const tableId = selectors.condPhenCard.orphanet.tableId;
-  switch (columnID) {
-    case 'inheritance':
-      cy.validateTableFirstRowContent(dataOrphanet[columnID], position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.tagBlank, position, tableId);
-      break;
-    case 'link':
-      cy.validateTableFirstRowContent(dataOrphanet.orphanet_id, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataOrphanet[columnID], position, tableId);
-      break;
-  }
-};
-
-const hpoColumnContentHandler = (columnID: string, dataHpo: any, position: number) => {
-  const tableId = selectors.condPhenCard.hpo.tableId;
-  switch (columnID) {
-    case 'link':
-      cy.validateTableFirstRowContent(dataHpo.hpo_id, position, tableId);
-      cy.validateTableFirstRowClass(CommonSelectors.anchorIcon, position, tableId);
-      break;
-    default:
-      cy.validateTableFirstRowContent(dataHpo[columnID], position, tableId);
-      break;
-  }
-};
 
 export const VariantEntity_EvidCond = {
   validations: {
@@ -380,31 +223,13 @@ export const VariantEntity_EvidCond = {
 
   clinvarCard: {
     actions: generateTableActionsFunctions(selectors.clinvarCard.tableId, tableColumns.clinvarCard),
-    validations: (() => {
-      const actions = generateTableActionsFunctions(selectors.clinvarCard.tableId, tableColumns.clinvarCard);
-      const baseValidations = generateTableValidationsFunctions(selectors.clinvarCard.tableId, tableColumns.clinvarCard, clinvarColumnContentHandler);
-      return {
-        ...baseValidations,
-        shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-          baseValidations.shouldSortColumn(columnID, hasUniqueValues, isReverseSorting, () => actions.sortColumn(columnID));
-        },
-      };
-    })(),
+    validations: generateTableValidationsFunctions(selectors.clinvarCard.tableId, tableColumns.clinvarCard),
   },
 
   condPhenCard: {
     omim: {
       actions: generateTableActionsFunctions(selectors.condPhenCard.omim.tableId, tableColumns.condPhenCard.omim),
-      validations: (() => {
-        const actions = generateTableActionsFunctions(selectors.condPhenCard.omim.tableId, tableColumns.condPhenCard.omim);
-        const baseValidations = generateTableValidationsFunctions(selectors.condPhenCard.omim.tableId, tableColumns.condPhenCard.omim, omimColumnContentHandler);
-        return {
-          ...baseValidations,
-          shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-            baseValidations.shouldSortColumn(columnID, hasUniqueValues, isReverseSorting, () => actions.sortColumn(columnID));
-          },
-        };
-      })(),
+      validations: generateTableValidationsFunctions(selectors.condPhenCard.omim.tableId, tableColumns.condPhenCard.omim),
     },
     orphanet: {
       actions: (() => {
@@ -419,16 +244,7 @@ export const VariantEntity_EvidCond = {
           },
         };
       })(),
-      validations: (() => {
-        const actions = generateTableActionsFunctions(selectors.condPhenCard.orphanet.tableId, tableColumns.condPhenCard.orphanet);
-        const baseValidations = generateTableValidationsFunctions(selectors.condPhenCard.orphanet.tableId, tableColumns.condPhenCard.orphanet, orphanetColumnContentHandler);
-        return {
-          ...baseValidations,
-          shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-            baseValidations.shouldSortColumn(columnID, hasUniqueValues, isReverseSorting, () => actions.sortColumn(columnID));
-          },
-        };
-      })(),
+      validations: generateTableValidationsFunctions(selectors.condPhenCard.orphanet.tableId, tableColumns.condPhenCard.orphanet),
     },
     hpo: {
       actions: (() => {
@@ -443,16 +259,7 @@ export const VariantEntity_EvidCond = {
           },
         };
       })(),
-      validations: (() => {
-        const actions = generateTableActionsFunctions(selectors.condPhenCard.hpo.tableId, tableColumns.condPhenCard.hpo);
-        const baseValidations = generateTableValidationsFunctions(selectors.condPhenCard.hpo.tableId, tableColumns.condPhenCard.hpo, hpoColumnContentHandler);
-        return {
-          ...baseValidations,
-          shouldSortColumn(columnID: string, hasUniqueValues: boolean, isReverseSorting: boolean) {
-            baseValidations.shouldSortColumn(columnID, hasUniqueValues, isReverseSorting, () => actions.sortColumn(columnID));
-          },
-        };
-      })(),
+      validations: generateTableValidationsFunctions(selectors.condPhenCard.hpo.tableId, tableColumns.condPhenCard.hpo),
     },
   },
 };

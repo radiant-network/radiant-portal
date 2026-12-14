@@ -543,6 +543,130 @@
       ]
     },
     {
+      "name": "Access logs",
+      "item": [
+        {
+          "name": "Search access logs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/access_logs?limit=25&page_index=0",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "access_logs"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "geneticist",
+                  "disabled": true
+                },
+                {
+                  "key": "actor",
+                  "value": "cmd:create-user",
+                  "disabled": true
+                },
+                {
+                  "key": "change_types",
+                  "value": "members,role_grants",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-12-01T00:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2027-01-01T00:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "page_index",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Export access logs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/access_logs/export",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "access_logs",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "geneticist",
+                  "disabled": true
+                },
+                {
+                  "key": "change_types",
+                  "value": "members,role_grants",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-12-01T00:00:00Z",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Users",
       "item": [
         {

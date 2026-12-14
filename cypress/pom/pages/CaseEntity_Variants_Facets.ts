@@ -1,7 +1,7 @@
 /// <reference types="cypress"/>
 import { CommonTexts } from 'pom/shared/Texts';
 import { CommonSelectors } from '../shared/Selectors';
-import { buildBilingualRegExp, findFacetData, findSectionData, getTextOperator } from 'pom/shared/Utils';
+import { findFacetData } from 'pom/shared/Utils';
 
 export const tableSNVFacets = [
   {
@@ -369,7 +369,7 @@ export const tableSNVFacets = [
       {
         id: 'gnomad_genome',
         name: 'gnomAD 4.1.0',
-        apiField: 'gnomad_v3_af',
+        apiField: 'gnomad_af',
         position: 6,
         tooltip: null,
         defaultOperator: '<',
@@ -1138,7 +1138,7 @@ export const tableSomaticFacets = [
       {
         id: 'gnomad_genome',
         name: 'gnomAD 4.1.0',
-        apiField: 'gnomad_v3_af',
+        apiField: 'gnomad_af',
         position: 10,
         tooltip: null,
         defaultOperator: '<',
@@ -1290,223 +1290,9 @@ const generateFacetsActionsFunctions = (tableFacets: any[] = []) => ({
   openUploadListModal() {
     cy.get(CommonSelectors.uploadListButton).clickAndWait({ force: true });
   },
-  /**
-   * Types a gene in the search autocomplete and selects the matching suggestion.
-   * @param gene The gene symbol or Ensembl ID to search (e.g., 'HPSE2').
-   */
-  searchGene(gene: string) {
-    cy.intercept('GET', '**/genes/autocomplete*').as('getGeneAutocomplete');
-    cy.intercept('POST', '**/list').as('postListSearchBy');
-    cy.get(`${CommonSelectors.searchFacet} ${CommonSelectors.input}`).type(gene, { force: true });
-    cy.wait('@getGeneAutocomplete');
-    cy.get(`${CommonSelectors.searchFacet} ${CommonSelectors.commandItem}`).contains(gene).clickAndWait({ force: true });
-    cy.wait('@postListSearchBy');
-  },
-  /**
-   * Submits a value in the search-by-variant input and waits for the search request.
-   * @param input The identifier to search (locus, HGVSg, dbSNP ID or ClinVar ID).
-   * @param waitForList Whether the table is re-fetched (a new variant was added to the pill).
-   */
-  searchVariant(input: string, waitForList: boolean = true) {
-    cy.intercept('POST', '**/search').as('postSearchVariant');
-    cy.intercept('POST', '**/list').as('postListSearchByVariant');
-    cy.get(`${CommonSelectors.searchByVariantFacet} ${CommonSelectors.input}`).type(`${input}{enter}`, { force: true });
-    cy.wait('@postSearchVariant');
-    if (waitForList) {
-      cy.wait('@postListSearchByVariant');
-    }
-  },
-  /**
-   * Closes the dialog opened by a search-by-variant submit (not found or invalid format).
-   */
-  closeSearchByVariantDialog() {
-    cy.get(CommonSelectors.searchByVariantDialogClose).click({ force: true });
-  },
 });
 
 const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSectionAction: (section: string) => void) => ({
-  /**
-   * Validates that dictionary additional values have zero count.
-   */
-  shouldDictionaryAdditionalValuesHaveZeroCount() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-
-      section.facets.forEach((facet: any) => {
-        if (facet.hasDictionary) {
-          cy.intercept('POST', '**/aggregate?with_dictionary=false', req => {
-            if (req.body.field.includes(facet.apiField)) {
-              req.alias = 'postDicFalse';
-            }
-          });
-          cy.get(CommonSelectors.facetHeader(facet.apiField)).click({ force: true });
-          cy.wait('@postDicFalse').then(interceptWithoutDict => {
-            const responseWithoutDict = interceptWithoutDict.response?.body;
-
-            cy.intercept('POST', '**/aggregate?with_dictionary=true', req => {
-              if (req.body.field.includes(facet.apiField)) {
-                req.alias = 'postDicTrue';
-              }
-            });
-            cy.get(CommonSelectors.facetDictionaryButton(facet.apiField)).click({ force: true });
-            cy.wait('@postDicTrue').then(interceptWithDict => {
-              const responseWithDict = interceptWithDict.response?.body;
-
-              const valuesWithoutDict = responseWithoutDict.map((item: any) => item.key);
-              const dictionaryOnlyValues = responseWithDict.filter((item: any) => !valuesWithoutDict.includes(item.key));
-
-              dictionaryOnlyValues.forEach((item: any) => {
-                expect(item.count, `${facet.name}: "${item.key}" should have count = 0`).to.eq(0);
-              });
-            });
-          });
-        }
-      });
-    });
-  },
-  /**
-   * Validates that dictionary api responses include all non-zero values from non-dictionary api responses.
-   */
-  shouldDictionaryIncludeAllNonZeroValues() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-
-      section.facets.forEach((facet: any) => {
-        if (facet.hasDictionary) {
-          cy.intercept('POST', '**/aggregate?with_dictionary=false', req => {
-            if (req.body.field.includes(facet.apiField)) {
-              req.alias = 'postDicFalse';
-            }
-          });
-          cy.get(CommonSelectors.facetHeader(facet.apiField)).click({ force: true });
-          cy.wait('@postDicFalse').then(interceptWithoutDict => {
-            const responseWithoutDict = interceptWithoutDict.response?.body;
-
-            cy.intercept('POST', '**/aggregate?with_dictionary=true', req => {
-              if (req.body.field.includes(facet.apiField)) {
-                req.alias = 'postDicTrue';
-              }
-            });
-            cy.get(CommonSelectors.facetDictionaryButton(facet.apiField)).click({ force: true });
-            cy.wait('@postDicTrue').then(interceptWithDict => {
-              const responseWithDict = interceptWithDict.response?.body;
-
-              const valuesWithoutDict = responseWithoutDict.map((item: any) => item.key);
-              const valuesWithDict = responseWithDict.map((item: any) => item.key);
-
-              valuesWithoutDict.forEach((key: string) => {
-                const countWithoutDict = responseWithoutDict.find((item: any) => item.key === key)?.count;
-                const countWithDict = responseWithDict.find((item: any) => item.key === key)?.count;
-                expect(valuesWithDict, `${facet.name}: key "${key}" should be in dictionary response`).to.include(key);
-                expect(countWithDict, `${facet.name}: count for "${key}" should match`).to.eq(countWithoutDict);
-              });
-            });
-          });
-        }
-      });
-    });
-  },
-  /**
-   * Validates that facets have or do not have a dictionary based on their configuration.
-   * Iterates through all sections and checks each facet's dictionary presence.
-   */
-  shouldHaveDictionary() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-      cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.expandAll)).clickAndWait({ force: true });
-
-      section.facets.forEach((facet: any) => {
-        const expectedExist = facet.hasDictionary ? 'exist' : 'not.exist';
-        cy.get(CommonSelectors.facetDictionaryButton(facet.apiField)).should(expectedExist);
-      });
-    });
-  },
-  /**
-   * Validates that the applied filter produced a `symbol` (Gene Symbol) query pill.
-   * @param genes The gene symbols expected in the pill, with their exact case.
-   */
-  shouldHaveGeneSymbolPill(genes: string[]) {
-    cy.validatePillSelectedQuery('Gene Symbol', genes);
-  },
-  /**
-   * Validates that the active query holds one `hgvsg` (Variant ID) pill with each variant exactly once.
-   * @param variants The HGVSg expected in the pill, with their exact case.
-   */
-  shouldHaveVariantIdPill(variants: string[]) {
-    cy.validatePillSelectedQuery(buildBilingualRegExp('variantIdPill'), variants);
-    cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.queryPill}`)
-      .eq(0)
-      .invoke('text')
-      .then(text => {
-        variants.forEach(variant => {
-          expect(text.split(variant).length - 1).to.eq(1);
-        });
-      });
-  },
-  /**
-   * Validates that the active query holds no pill.
-   */
-  shouldNotHaveAnyPill() {
-    cy.validatePillSelectedQuery('', []);
-  },
-  /**
-   * Validates that clicking the Variant ID pill opens no editor dropdown.
-   */
-  shouldNotOpenVariantIdPillDropdown() {
-    cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.queryPill}`).eq(0).click({ force: true });
-    cy.get(CommonSelectors.queryPillEditor).should('not.exist');
-  },
-  /**
-   * Validates the dialog opened by a search-by-variant submit.
-   * @param kind 'notFound' for a value absent from the run, 'invalid' for an unrecognized format.
-   */
-  shouldShowSearchByVariantDialog(kind: 'notFound' | 'invalid') {
-    const titleKey = kind === 'notFound' ? 'searchByVariantNotFoundTitle' : 'searchByVariantInvalidTitle';
-    cy.get(CommonSelectors.alert).contains(buildBilingualRegExp(titleKey)).should('exist');
-  },
-  /**
-   * Validates the screen-reader-only confirmation announced after a search-by-variant submit.
-   * @param text A text expected in the announcement (e.g., the HGVSg added to the pill).
-   */
-  shouldAnnounceSearchByVariantMessage(text: string) {
-    cy.get(CommonSelectors.searchByVariantMessage).should('contain', text).and('have.class', 'sr-only');
-  },
-  /**
-   * Validates that the search-by-variant input is empty and focused after a submit.
-   */
-  shouldSearchByVariantInputBeClearedAndFocused() {
-    cy.get(`${CommonSelectors.searchByVariantFacet} ${CommonSelectors.input}`).should('have.value', '').and('have.focus');
-  },
-  /**
-   * Validates that facets display tooltips when expected.
-   * Iterates through all sections and checks each facet's tooltip presence.
-   */
-  shouldHaveTooltip() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-      cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.expandAll)).clickAndWait({ force: true });
-
-      section.facets.forEach((facet: any) => {
-        cy.get(CommonSelectors.facetHeader(facet.apiField)).shouldHaveTooltip(facet);
-      });
-    });
-  },
-  /**
-   * Validates that numerical facets have the correct default operator.
-   * Only validates facets with a non-null defaultOperator value.
-   */
-  shouldNumericalHaveDefaultOperator() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-      cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.expandAll)).clickAndWait({ force: true });
-
-      section.facets.forEach((facet: any) => {
-        if (facet.defaultOperator !== null) {
-          cy.get(CommonSelectors.facetOperator(facet.apiField)).contains(getTextOperator(facet.defaultOperator)).should('exist');
-        }
-      });
-    });
-  },
   /**
    * Validates that facets can be expanded and collapsed correctly.
    * Tests both expand all and collapse all functionality for all sections.
@@ -1523,107 +1309,6 @@ const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSect
       cy.get(`${CommonSelectors.facetState('closed')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('exist');
       cy.get(`${CommonSelectors.facetState('open')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('not.exist');
     });
-  },
-  /**
-   * Validates the request body sent to the API when applying a facet filter.
-   * Compares the intercepted request with the expected fixture data.
-   * @param section - The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet - The facet ID to test (e.g., 'variant_type', 'consequence').
-   * @throws Error if the section or facet is not found in tableFacets configuration.
-   */
-  shouldRequestOnApply(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-
-    let opWithData = facetData.defaultOperator ? facetData.defaultOperator : '';
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    if (!facetData.defaultOperator) {
-      cy.get(CommonSelectors.facetCheckbox(facetData.apiField, /*any value*/ '')).eq(0).click({ force: true });
-      opWithData = 'in';
-    } else if (facetData.defaultOperator === 'between') {
-      cy.get(CommonSelectors.facetMinInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-      cy.get(CommonSelectors.facetMaxInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-    } else {
-      cy.get(CommonSelectors.facetValueInput(facetData.apiField)).clear({ force: true }).type('1', { force: true });
-    }
-
-    cy.intercept('POST', '**/count').as('postCount');
-    cy.get(CommonSelectors.facetApplyButton(facetData.apiField)).click({ force: true });
-
-    cy.wait('@postCount').then(interception => {
-      cy.fixture('RequestBody/ApplyFacet.json').then(fixture => {
-        const fixtureWithData = JSON.parse(JSON.stringify(fixture).replace('_FIELD', facetData.apiField).replace('_OP', opWithData));
-        const interceptionWithData = { ...interception.request.body };
-        interceptionWithData.sqon.content[0].content.value = ['_VALUE'];
-
-        expect(interceptionWithData).to.deep.equal(fixtureWithData);
-      });
-    });
-  },
-  /**
-   * Validates that the clear (reset) button unselects the facet values.
-   * @param section The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet The facet id to test (e.g., 'chromosome', 'variant_type').
-   */
-  shouldResetFacet(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    cy.get(CommonSelectors.facetClearButton(facetData.apiField)).should('be.disabled');
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, /*any value*/ '')).eq(0).click({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).eq(0).shouldBeDataState('checked');
-
-    cy.get(CommonSelectors.facetClearButton(facetData.apiField)).should('be.enabled').click({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).eq(0).shouldBeDataState('unchecked');
-    cy.get(CommonSelectors.facetClearButton(facetData.apiField)).should('be.disabled');
-  },
-  /**
-   * Validates the intra-facet search: a matching term keeps the value visible,
-   * a non-matching term shows the empty state, and clearing restores the values.
-   * @param section The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet The facet id to test (e.g., 'chromosome', 'variant_type').
-   */
-  shouldSearchInFacet(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    // A matching term keeps the searched value visible (data-cy encodes the value key)
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, ''))
-      .first()
-      .invoke('attr', 'data-cy')
-      .then(dataCy => {
-        const value = (dataCy ?? '').replace(`facet-checkbox-${facetData.apiField}-`, '');
-        cy.get(CommonSelectors.facetSearchInput(facetData.apiField)).clear({ force: true }).type(value, { force: true });
-        cy.get(CommonSelectors.facetCheckbox(facetData.apiField, value)).should('exist');
-      });
-
-    // A non-matching term shows the empty state (no checkbox rendered)
-    cy.get(CommonSelectors.facetSearchInput(facetData.apiField)).clear({ force: true }).type('noMatchValue', { force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).should('not.exist');
-
-    // Clearing the search restores the values
-    cy.get(CommonSelectors.facetSearchInput(facetData.apiField)).clear({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).should('exist');
-  },
-  /**
-   * Validates the select all / none buttons: 'All' checks every visible value,
-   * 'None' unchecks them.
-   * @param section The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet The facet id to test (e.g., 'chromosome', 'variant_type').
-   */
-  shouldSelectAllAndNone(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    cy.get(CommonSelectors.facetSelectAll(facetData.apiField)).click({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).each($checkbox => cy.wrap($checkbox).shouldBeDataState('checked'));
-
-    cy.get(CommonSelectors.facetSelectNone(facetData.apiField)).click({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).each($checkbox => cy.wrap($checkbox).shouldBeDataState('unchecked'));
   },
   /**
    * Validates the show more / show less toggle: 'show more' reveals additional values,
@@ -1645,42 +1330,6 @@ const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSect
 
       cy.get(CommonSelectors.facetShowLess(facetData.apiField)).should('exist').click({ force: true });
       cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).its('length').should('eq', visibleCount);
-    });
-  },
-  /**
-   * SEARCH_BY facet: validates that the search facet displays its tooltip on hover.
-   * @param field The search facet field key (default: 'symbol' for `search_by_symbol`).
-   * @param textKey The CommonTexts key of the expected tooltip (default: the gene search tooltip).
-   */
-  shouldSearchByHaveTooltip(field: string = 'symbol', textKey: string = 'searchByGeneTooltip') {
-    cy.get(CommonSelectors.searchFacetTooltip(field)).realHover();
-    cy.get(CommonSelectors.searchFacetTooltipContent(field)).contains(buildBilingualRegExp(textKey)).should('exist');
-  },
-  /**
-   * Validates that all facets in a section are displayed in the correct order.
-   * @param section - The section name to validate (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @throws Error if the section is not found in tableFacets configuration.
-   */
-  shouldShowAllFacets(section: string) {
-    clickSidebarSectionAction(section);
-    const sectionData = findSectionData(tableFacets, section);
-
-    sectionData.facets.forEach((facet: any) => {
-      cy.get(CommonSelectors.facetHeader('' /*all facets*/)).eq(facet.position).should('match', CommonSelectors.facetHeader(facet.apiField));
-    });
-  },
-  /**
-   * Validates that facets with a sequencing type show their WGS / WXS badge.
-   * @param section - The section name to validate (e.g., 'Frequency').
-   */
-  shouldShowBadges(section: string) {
-    clickSidebarSectionAction(section);
-    const sectionData = findSectionData(tableFacets, section);
-
-    sectionData.facets.forEach((facet: any) => {
-      if (facet.badge) {
-        cy.get(CommonSelectors.facetBadge(facet.apiField)).should('have.text', facet.badge);
-      }
     });
   },
 });

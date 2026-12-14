@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
-import type { Interception } from 'cypress/types/net-stubbing';
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { buildBilingualRegExp, findFacetData, normalizeSqon, shouldHaveTableResultsCount } from 'pom/shared/Utils';
+import { buildBilingualRegExp, findFacetData } from 'pom/shared/Utils';
 import { CaseEntity_Variants_Facets, tableCNVFacets, tableSNVFacets, tableSomaticFacets } from './CaseEntity_Variants_Facets';
 
 type FacetRef = { section: string; facet: string };
@@ -23,38 +22,10 @@ const generateQueryBuilderFunctions = (
       facetsActions.applyMultiselectFacetFilter(config.secondFacet.section, config.secondFacet.facet);
     },
     /**
-     * Registers the `/count` intercept, then adds a second pill — capturing the SQON of
-     * the resulting two-pill query. Pair with {@link validations.shouldMatchSentSqon}.
-     */
-    addSecondPillAndCaptureCount() {
-      cy.intercept('POST', '**/count').as('postComplexCount');
-      actions.addSecondPill();
-    },
-    /**
      * Builds a first multiselect pill (chromosome) in the active query.
      */
     buildFirstPill() {
       facetsActions.applyMultiselectFacetFilter(config.multiselectFacet.section, config.multiselectFacet.facet);
-    },
-    /**
-     * Builds a `not-in` multiselect pill (chromosome) in the active query: selects
-     * the first value, then applies it through the split-button `not_in` action.
-     */
-    buildNotInPill() {
-      const apiField = findFacetData(tableFacets, config.multiselectFacet.section, config.multiselectFacet.facet).apiField;
-      facetsActions.clickSidebarSection(config.multiselectFacet.section);
-      cy.get(CommonSelectors.facetHeader(apiField)).clickAndWait({ force: true });
-      cy.get(CommonSelectors.facetCheckbox(apiField, /*any value*/ '')).eq(0).click({ force: true });
-      cy.get(CommonSelectors.facetApplyButton(apiField)).siblings('button').first().clickAndWait({ force: true });
-      cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.menuItem('not_in')}`).clickAndWait({ force: true });
-    },
-    /**
-     * Registers the `/count` intercept, then builds a `not-in` pill — capturing the SQON
-     * of the resulting query. Pair with {@link validations.shouldMatchSentSqon}.
-     */
-    buildNotInPillAndCaptureCount() {
-      cy.intercept('POST', '**/count').as('postComplexCount');
-      actions.buildNotInPill();
     },
     /**
      * Builds a numerical pill (position|start) in the active query, filled with `1`.
@@ -63,50 +34,10 @@ const generateQueryBuilderFunctions = (
       facetsActions.applyNumericalFacetFilter(config.numericalFacet.section, config.numericalFacet.facet);
     },
     /**
-     * Clicks the clear-all button then confirms or cancels the dialog.
-     * @param confirm Whether to confirm (true) or cancel (false) the deletion.
-     */
-    clickClearAll(confirm: boolean) {
-      cy.get(CommonSelectors.clearAllButton).clickAndWait({ force: true });
-      const dialogButton = confirm ? CommonSelectors.clearAllConfirm : CommonSelectors.clearAllCancel;
-      cy.get(dialogButton).clickAndWait({ force: true });
-    },
-    /**
      * Clicks the new-query button to add a new empty query.
      */
     clickNewQuery() {
       cy.get(CommonSelectors.newQueryButton).clickAndWait({ force: true });
-    },
-    /**
-     * Combines the selected queries.
-     * @param operator The combine operator: 'default' (split button), 'and' or 'or' (dropdown item).
-     */
-    combineQueries(operator: 'default' | 'and' | 'or') {
-      if (operator === 'default') {
-        cy.get(CommonSelectors.combineQueriesButton).clickAndWait({ force: true });
-      } else {
-        cy.get(CommonSelectors.combineQueriesButton).siblings('button').first().clickAndWait({ force: true });
-        cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.menuItem(`combine_${operator}`)}`).clickAndWait({ force: true });
-      }
-    },
-    /**
-     * Registers the `/count` intercept, then combines the selected queries — capturing the
-     * SQON of the resulting combined query. Pair with {@link validations.shouldMatchSentSqon}.
-     * @param operator The combine operator: 'default' (split button), 'and' or 'or' (dropdown item).
-     */
-    combineQueriesAndCaptureCount(operator: 'default' | 'and' | 'or') {
-      cy.intercept('POST', '**/count').as('postComplexCount');
-      actions.combineQueries(operator);
-    },
-    /**
-     * Deletes a query then confirms or cancels the popover.
-     * @param index The query index (0-based).
-     * @param confirm Whether to confirm (true) or cancel (false) the deletion.
-     */
-    deleteQuery(index: number, confirm: boolean) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryDeleteButton).clickAndWait({ force: true });
-      const popoverButton = confirm ? CommonSelectors.queryDeleteConfirm : CommonSelectors.queryDeleteCancel;
-      cy.get(popoverButton).clickAndWait({ force: true });
     },
     /**
      * Duplicates a query using its copy button.
@@ -145,28 +76,6 @@ const generateQueryBuilderFunctions = (
       cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.queryPill}`).eq(index).find(CommonSelectors.queryPillRemove).clickAndWait({ force: true });
     },
     /**
-     * Removes a pill of a given query (active or not) using its X button.
-     * @param queryIndex The query index (0-based).
-     * @param pillIndex The pill index within the query (0-based, default: 0).
-     */
-    removePillFromQuery(queryIndex: number, pillIndex: number = 0) {
-      cy.get(CommonSelectors.queryBar).eq(queryIndex).find(CommonSelectors.queryPill).eq(pillIndex).find(CommonSelectors.queryPillRemove).clickAndWait({ force: true });
-    },
-    /**
-     * Selects (checks) a query for combination using its checkbox.
-     * @param index The query index (0-based).
-     */
-    selectQuery(index: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.querySelectCheckbox).click({ force: true });
-    },
-    /**
-     * Makes a query active by clicking its count area (bubbles to the query row).
-     * @param index The query index (0-based).
-     */
-    setActiveQuery(index: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryCount).clickAndWait({ force: true });
-    },
-    /**
      * Toggles the collapse/expand state of the query panel.
      */
     toggleCollapse() {
@@ -195,14 +104,6 @@ const generateQueryBuilderFunctions = (
      */
     toggleOperator() {
       cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.queryCombinerOperator}`).first().clickAndWait({ force: true });
-    },
-    /**
-     * Registers the `/count` intercept, then toggles the intra-query operator — capturing the
-     * SQON of the resulting query. Pair with {@link validations.shouldMatchSentSqon}.
-     */
-    toggleOperatorAndCaptureCount() {
-      cy.intercept('POST', '**/count').as('postComplexCount');
-      actions.toggleOperator();
     },
   };
 
@@ -233,19 +134,6 @@ const generateQueryBuilderFunctions = (
      */
     shouldShowQuerySelectCheckboxes(shouldShow: boolean) {
       cy.get(CommonSelectors.querySelectCheckbox).should(shouldShow ? 'be.visible' : 'not.be.visible');
-    },
-    /**
-     * Checks whether the Combine button is displayed.
-     * @param shouldExist Whether the button should exist.
-     */
-    shouldShowCombine(shouldExist: boolean) {
-      cy.get(CommonSelectors.combineQueriesButton).should(shouldExist ? 'exist' : 'not.exist');
-    },
-    /**
-     * Checks that no query is selected for combination.
-     */
-    shouldHaveNoSelectedQuery() {
-      cy.get(`${CommonSelectors.querySelectCheckbox}[data-state="checked"]`).should('not.exist');
     },
     /**
      * Checks the number of pills in the active query.
@@ -290,14 +178,6 @@ const generateQueryBuilderFunctions = (
       cy.get(CommonSelectors.queryBar).should('have.length', count);
     },
     /**
-     * Checks the number of pills of a query at a given index.
-     * @param index The query index.
-     * @param count The expected pill count.
-     */
-    shouldHavePillCountAt(index: number, count: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryPill).should('have.length', count);
-    },
-    /**
      * Checks that the active query contains a variant_type pill.
      */
     shouldHaveVariantTypePill() {
@@ -333,42 +213,9 @@ const generateQueryBuilderFunctions = (
     shouldShowClearAll(shouldExist: boolean) {
       cy.get(CommonSelectors.clearAllButton).should(shouldExist ? 'exist' : 'not.exist');
     },
-    /**
-     * Validates the SQON captured by a preceding `…AndCaptureCount` action and the returned count
-     * of the `/count` response must match the total displayed by the table.
-     * @param fixtureName The fixture file under `RequestBody/` describing the expected structure.
-     * @param replacements The placeholder → value map to resolve in the fixture (e.g. `_OP`, `_CHROM_FIELD`).
-     */
-    shouldMatchSentSqon(fixtureName: string, replacements: Record<string, string>) {
-      cy.fixture(`RequestBody/${fixtureName}`).then(fixture => {
-        let json = JSON.stringify(fixture);
-        Object.entries(replacements).forEach(([token, value]) => {
-          json = json.split(token).join(value);
-        });
-        const expected = JSON.parse(json);
-
-        // Late counts of the queries already on the page can come first: look for the expected one among all of them.
-        cy.get<Interception[]>('@postComplexCount.all')
-          .should(interceptions => {
-            const sent = interceptions.map(i => normalizeSqon(i.request.body.sqon));
-            const match = interceptions.find(i => Cypress._.isEqual(normalizeSqon(i.request.body.sqon), expected));
-            expect(match, `expected sqon ${JSON.stringify(expected)}\nsent sqons:\n${sent.map(sqon => JSON.stringify(sqon)).join('\n')}`).to.exist;
-            expect(match!.response, 'count response').to.exist;
-          })
-          .then(interceptions => {
-            const match = interceptions.find(i => Cypress._.isEqual(normalizeSqon(i.request.body.sqon), expected))!;
-            shouldHaveTableResultsCount(match.response!.body.count);
-          });
-      });
-    },
   };
 
-  const fields = {
-    chromosome: findFacetData(tableFacets, config.multiselectFacet.section, config.multiselectFacet.facet).apiField,
-    variantType: findFacetData(tableFacets, config.secondFacet.section, config.secondFacet.facet).apiField,
-  };
-
-  return { actions, validations, fields };
+  return { actions, validations };
 };
 
 export const CaseEntity_Variants_QueryBuilder = {

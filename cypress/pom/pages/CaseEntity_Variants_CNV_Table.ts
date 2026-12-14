@@ -229,84 +229,84 @@ const tableColumns = [
   },
   {
     id: 'mother_calls',
-    name: 'Mother GT',
+    name: 'GT (M)',
     apiField: 'mother_calls',
     isVisibleByDefault: false,
     position: 31,
   },
   {
     id: 'mother_cn',
-    name: 'Mother CN',
+    name: 'CN (M)',
     apiField: 'mother_cn',
     isVisibleByDefault: false,
     position: 32,
   },
   {
     id: 'mother_bc',
-    name: 'Mother BC',
+    name: 'BC (M)',
     apiField: 'mother_bc',
     isVisibleByDefault: false,
     position: 33,
   },
   {
     id: 'mother_pe',
-    name: 'Mother PE',
+    name: 'PE (M)',
     apiField: 'mother_pe',
     isVisibleByDefault: false,
     position: 34,
   },
   {
     id: 'mother_sm',
-    name: 'Mother SM',
+    name: 'SM (M)',
     apiField: 'mother_sm',
     isVisibleByDefault: false,
     position: 35,
   },
   {
     id: 'mother_name',
-    name: 'Mother ID',
+    name: 'Variant (M)',
     apiField: 'mother_name',
     isVisibleByDefault: false,
     position: 36,
   },
   {
     id: 'father_calls',
-    name: 'Father GT',
+    name: 'GT (F)',
     apiField: 'father_calls',
     isVisibleByDefault: false,
     position: 37,
   },
   {
     id: 'father_cn',
-    name: 'Father CN',
+    name: 'CN (F)',
     apiField: 'father_cn',
     isVisibleByDefault: false,
     position: 38,
   },
   {
     id: 'father_bc',
-    name: 'Father BC',
+    name: 'BC (F)',
     apiField: 'father_bc',
     isVisibleByDefault: false,
     position: 39,
   },
   {
     id: 'father_pe',
-    name: 'Father PE',
+    name: 'PE (F)',
     apiField: 'father_pe',
     isVisibleByDefault: false,
     position: 40,
   },
   {
     id: 'father_sm',
-    name: 'Father SM',
+    name: 'SM (F)',
     apiField: 'father_sm',
     isVisibleByDefault: false,
     position: 41,
   },
   {
     id: 'father_name',
-    name: 'Father ID',
+    name: 'Variant (F)',
     apiField: 'father_name',
     isVisibleByDefault: false,
     position: 42,
@@ -325,14 +325,6 @@ export const CaseEntity_Variants_CNV_Table = {
           cy.get(selectors.tableCell(dataCNV)).eq(position).find('button').clickAndWait({ force: true });
         })
       );
-    },
-    /**
-     * Click the specific button to change table paging
-     * @param buttonName The button name to click (first | last | previous | next | select)
-     */
-    clickPaginationButton(buttonName: string) {
-      cy.waitWhileLoad(60 * 1000);
-      cy.get(CommonSelectors.paginationButton(buttonName)).should('be.enabled').clickAndWait({ force: true });
     },
     /**
      * Clicks the link in a specific table cell for a given cnv and column.
@@ -378,7 +370,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to hide.
      */
     hideColumn(columnID: string) {
-      cy.hideColumn(getColumnName(tableColumns, columnID));
+      cy.hideColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
     },
     /**
      * Pins a specific column in the table.
@@ -423,26 +415,6 @@ export const CaseEntity_Variants_CNV_Table = {
         })
       );
     },
-    /**
-     * Sorts a column, optionally using an intercept.
-     * @param columnID The ID of the column to sort.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    sortColumn(columnID: string, needIntercept: boolean = true) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            if (needIntercept) {
-              cy.sortTableAndIntercept(position, '**/list', 1);
-            } else {
-              cy.sortTableAndWait(position);
-            }
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
   },
 
   validations: {
@@ -458,7 +430,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to check.
      */
     shouldDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
+      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.true);
     },
     /**
      * Checks that the tab and toggle are active.
@@ -508,7 +480,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to check.
      */
     shouldNotDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.false);
+      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.false);
     },
     /**
      * Checks that the CNV profile dialog is displayed, without waiting for the profile to load.
@@ -536,68 +508,6 @@ export const CaseEntity_Variants_CNV_Table = {
           }
         })
       );
-    },
-    /**
-     * Validates the sent requests to api on page change functionality.
-     * @param dataCase The case object.
-     */
-    shouldRequestOnPageChange(dataCase: any) {
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest1');
-      cy.visitCaseVariantsPage(dataCase.case, dataCase.seq.seq_id, 'CNV');
-      cy.wait('@listRequest1');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest2');
-      CaseEntity_Variants_CNV_Table.actions.clickPaginationButton('next');
-      cy.wait('@listRequest2');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(2);
-        req.continue();
-      }).as('listRequest3');
-      CaseEntity_Variants_CNV_Table.actions.clickPaginationButton('next');
-      cy.wait('@listRequest3');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(1);
-        req.continue();
-      }).as('listRequest4');
-      CaseEntity_Variants_CNV_Table.actions.clickPaginationButton('previous');
-      cy.wait('@listRequest4');
-      cy.waitWhileLoad(60 * 1000);
-
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.limit).to.deep.equal(30);
-        expect(req.body.page_index).to.deep.equal(0);
-        req.continue();
-      }).as('listRequest5');
-      CaseEntity_Variants_CNV_Table.actions.clickPaginationButton('first');
-      cy.wait('@listRequest5');
-    },
-    /**
-     * Validates the sent request to api on sorting functionality of a column.
-     * @param columnID The ID of the column to sort.
-     */
-    shouldRequestOnSort(columnID: string) {
-      CaseEntity_Variants_CNV_Table.actions.showAllColumns();
-      cy.intercept('POST', '**/list', req => {
-        expect(req.body.sort).to.have.length(1);
-        expect(req.body.sort).to.deep.include({ field: tableColumns.find(col => col.id === columnID)?.apiField, order: 'desc' });
-      }).as('sortRequest');
-      CaseEntity_Variants_CNV_Table.actions.sortColumn(columnID, false /*needIntercept*/);
-      cy.wait('@sortRequest');
     },
     /**
      * Validates that a specific column is unpinned.

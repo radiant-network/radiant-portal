@@ -80,7 +80,7 @@ describe('getCohortUrl', () => {
   });
 
   it('links gnomAD genomes to gnomAD r4', () => {
-    expect(getCohortUrl('gnomad_genomes_v3', '5-90855813-C-G')).toBe(
+    expect(getCohortUrl('gnomad_joint', '5-90855813-C-G')).toBe(
       'https://gnomad.broadinstitute.org/variant/5-90855813-C-G?dataset=gnomad_r4',
     );
   });

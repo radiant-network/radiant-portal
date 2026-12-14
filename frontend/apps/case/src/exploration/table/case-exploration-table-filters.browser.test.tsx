@@ -1,27 +1,69 @@
-import { http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import type { CaseFilters, SearchCriterion } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
 import { httpCaseAutocompleteResponse, httpCaseFiltersApiResponse } from '@/components/stories/api/api-case';
 import { renderWithProviders, TEST_TENANT } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
+import { clickDataCy, selectFilterOption } from '@/components/tests/table-filters';
 
 import { PROTECTED_LAYOUT_ROUTE_ID } from '../../components/case-assignment';
 
 import TableFilters, { ADDED_FILTERS_STORAGE_KEY } from './case-exploration-table-filters';
 
-function renderFilters() {
-  return renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
-    routeId: PROTECTED_LAYOUT_ROUTE_ID,
-    loaderData: { sub: 'test-user' },
-  });
-}
-
 function getFilterKeys(container: HTMLElement) {
   return Array.from(container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
     button.getAttribute('data-cy')?.replace('filter-button-', ''),
   );
+}
+
+const badge = (key: string) => document.querySelector(`[data-cy="filter-badge-${key}"]`);
+const optionKeys = (key: string) =>
+  Array.from(document.querySelectorAll(`[data-cy^="filter-option-${key}-"]`)).map(option =>
+    option.getAttribute('data-cy')?.replace(`filter-option-${key}-`, ''),
+  );
+
+const bucket = (key: string, label = key) => ({ key, label, count: 1 });
+
+const CASE_FILTERS: CaseFilters = {
+  assignee_id: [
+    { user_id: 'test-user', first_name: 'Test', last_name: 'User' },
+    { user_id: 'user-2', first_name: 'Jane', last_name: 'Doe' },
+  ],
+  priority_code: [bucket('asap'), bucket('routine'), bucket('stat'), bucket('urgent')],
+  status_code: [bucket('draft'), bucket('in_progress')],
+  case_type: [bucket('germline_family'), bucket('somatic')],
+  diagnosis_lab_code: [bucket('LDM-CHUSJ', 'LDM CHU Sainte-Justine')],
+  analysis_catalog_code: [bucket('WGA', 'Whole Genome Analysis')],
+  project_code: [bucket('N1', 'NeuroDev Phase I'), bucket('N2', 'NeuroDev Phase II')],
+  ordering_organization_code: [],
+  panel_code: [],
+  life_status_code: [],
+  case_category_code: [],
+};
+
+/** Renders the filters with `CASE_FILTERS` for the user `sub`, once loaded; `lastCriteria` reads the last search sent. */
+async function renderCaseFilters(sub = 'test-user') {
+  worker.use(http.get('*/api/:tenant/cases/filters', () => HttpResponse.json(CASE_FILTERS)));
+  const setSearchCriteria = vi.fn<(criteria: SearchCriterion[]) => void>();
+  const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={setSearchCriteria} />, {
+    routeId: PROTECTED_LAYOUT_ROUTE_ID,
+    loaderData: { sub },
+  });
+  await expect.poll(() => getFilterKeys(screen.container)).toContain('more');
+  return { screen, lastCriteria: () => setSearchCriteria.mock.lastCall?.[0] };
+}
+
+/** Renders the filters and waits for the filter options to load: the filters only show once they have. */
+async function renderFilters() {
+  const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
+    routeId: PROTECTED_LAYOUT_ROUTE_ID,
+    loaderData: { sub: 'test-user' },
+  });
+  await expect.poll(() => getFilterKeys(screen.container)).toContain('more');
+  return screen;
 }
 
 describe('CaseExplorationTableFilters', () => {
@@ -47,22 +89,6 @@ describe('CaseExplorationTableFilters', () => {
     expect(request.searchParams.get('limit')).toBe('10');
   });
 
-  it('shows the Analysis filter by default, right after Diagnostic lab, with Project still under More', async () => {
-    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
-
-    const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
-      routeId: PROTECTED_LAYOUT_ROUTE_ID,
-      loaderData: { sub: 'test-user' },
-    });
-    await expect.element(screen.getByRole('button', { name: 'Analysis' })).toBeVisible();
-
-    const filterKeys = Array.from(screen.container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
-      button.getAttribute('data-cy')?.replace('filter-button-', ''),
-    );
-    expect(filterKeys.indexOf('analysis_catalog_code')).toBe(filterKeys.indexOf('diagnosis_lab_code') + 1);
-    expect(filterKeys).not.toContain('project_code');
-  });
-
   it('translates the Pre/Postnatal and Vital Status options', async () => {
     worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
     localStorage.setItem(
@@ -71,10 +97,7 @@ describe('CaseExplorationTableFilters', () => {
     );
     await i18n.changeLanguage('fr');
 
-    const screen = await renderWithProviders(<TableFilters loading={false} setSearchCriteria={() => {}} />, {
-      routeId: PROTECTED_LAYOUT_ROUTE_ID,
-      loaderData: { sub: 'test-user' },
-    });
+    const screen = await renderFilters();
     await userEvent.click(screen.container.querySelector('[data-cy="filter-button-case_category_code"]')!);
 
     try {
@@ -122,5 +145,148 @@ describe('CaseExplorationTableFilters', () => {
 
     await expect.poll(() => getFilterKeys(returned.container)).toContain('ordering_organization_code');
     expect(getFilterKeys(returned.container)).not.toContain('project_code');
+  });
+});
+
+describe('CaseExplorationTableFilters configuration', () => {
+  it('shows the default filters in order, then More', async () => {
+    const { screen } = await renderCaseFilters();
+
+    expect(getFilterKeys(screen.container)).toEqual([
+      'assignee_id',
+      'priority_code',
+      'status_code',
+      'case_type',
+      'diagnosis_lab_code',
+      'analysis_catalog_code',
+      'more',
+    ]);
+  });
+
+  it('renders one option per bucket of the filters response', async () => {
+    await renderCaseFilters();
+
+    await clickDataCy('filter-button-priority_code');
+
+    await expect
+      .poll(() => optionKeys('priority_code').sort())
+      .toEqual(CASE_FILTERS.priority_code.map(({ key }) => key).sort());
+  });
+
+  it('renders the options of a key-label filter as key - label', async () => {
+    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['project_code'] }));
+    await renderCaseFilters();
+
+    await clickDataCy('filter-button-project_code');
+
+    for (const { key, label } of CASE_FILTERS.project_code) {
+      await expect
+        .poll(
+          () =>
+            document.querySelector(`[data-cy="filter-option-project_code-${key}"]`)?.closest('[cmdk-item]')
+              ?.textContent,
+        )
+        .toContain(`${key} - ${label}`);
+    }
+  });
+});
+
+describe('CaseExplorationTableFilters search criteria', () => {
+  it('sends the selected status', async () => {
+    const { lastCriteria } = await renderCaseFilters();
+
+    await selectFilterOption('status_code', 'draft');
+
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+  });
+
+  it('removes the status cleared from its filter', async () => {
+    const { lastCriteria } = await renderCaseFilters();
+
+    await clickDataCy('filter-button-status_code');
+    await clickDataCy('filter-option-status_code-draft');
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+    expect(badge('status_code')).not.toBeNull();
+    await clickDataCy('filter-clear-status_code');
+
+    await expect.poll(lastCriteria).toEqual([]);
+    expect(badge('status_code')).toBeNull();
+  });
+
+  it('removes every filter with Clear', async () => {
+    const { lastCriteria } = await renderCaseFilters();
+
+    await selectFilterOption('status_code', 'draft');
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+    expect(badge('status_code')).not.toBeNull();
+    await clickDataCy('table-filters-clear');
+
+    await expect.poll(lastCriteria).toEqual([]);
+    expect(badge('status_code')).toBeNull();
+  });
+
+  it('sends the selected case type', async () => {
+    const { lastCriteria } = await renderCaseFilters();
+
+    await selectFilterOption('case_type', 'germline_family');
+
+    await expect.poll(lastCriteria).toEqual([{ field: 'case_type', value: ['germline_family'] }]);
+  });
+});
+
+describe('CaseExplorationTableFilters assignee', () => {
+  it('lists Unassigned first', async () => {
+    await renderCaseFilters();
+
+    await clickDataCy('filter-button-assignee_id');
+
+    await expect
+      .poll(() => document.querySelector('[data-cy^="filter-option-assignee_id-"]')?.getAttribute('data-cy'))
+      .toBe('filter-option-assignee_id-not-assign');
+  });
+
+  it('sends the selected assignee, then nothing once cleared', async () => {
+    const { lastCriteria } = await renderCaseFilters();
+
+    await clickDataCy('filter-button-assignee_id');
+    await clickDataCy('filter-option-assignee_id-user-2');
+    await expect.poll(lastCriteria).toEqual([{ field: 'assignee_id', value: ['user-2'] }]);
+    expect(badge('assignee_id')).not.toBeNull();
+    await clickDataCy('filter-clear-assignee_id');
+
+    await expect.poll(lastCriteria).toEqual([]);
+    expect(badge('assignee_id')).toBeNull();
+  });
+
+  it.each([
+    ['shows', 'test-user', true],
+    ['hides', 'not-an-assignee', false],
+  ])('%s the My cases switch for the user %s', async (_, sub, shown) => {
+    await renderCaseFilters(sub);
+
+    expect(!!document.querySelector('[data-cy="filter-switch-my-cases"]')).toBe(shown);
+  });
+});
+
+describe('CaseExplorationTableFilters autocomplete', () => {
+  it('lists each suggestion of the autocomplete response', async () => {
+    const suggestions = [
+      { type: 'case_id', value: '1225' },
+      { type: 'patient_id', value: '1001' },
+      { type: 'submitter_patient_id', value: 'MRN-1' },
+      { type: 'proband_submitter_sample_ids', value: 'S1' },
+      { type: 'run_name', value: 'RUN-1' },
+      { type: 'other_field', value: 'OTHER-1' },
+    ];
+    worker.use(http.get('*/api/:tenant/cases/autocomplete', () => HttpResponse.json(suggestions)));
+    const { screen } = await renderCaseFilters();
+
+    await userEvent.type(screen.getByPlaceholder('Case, patient, MRN, sample or run'), '1');
+
+    for (const { type, value } of suggestions) {
+      await expect
+        .poll(() => document.querySelector(`[data-cy="table-filters-search-item-${value}::${type}"]`))
+        .not.toBeNull();
+    }
   });
 });
