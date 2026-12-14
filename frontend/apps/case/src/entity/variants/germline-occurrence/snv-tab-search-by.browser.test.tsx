@@ -114,6 +114,8 @@ async function renderTab(group: 'geneGroup' | 'variantGroup', language: Language
 const message = () => document.querySelector('[data-cy="search-by-variant-message"][role="status"]')?.textContent;
 /** Hovers the info icon of a search facet, once the tooltip of the sidebar group just clicked is closed. */
 async function hoverSearchTooltip(field: string) {
+  // Leaves the sidebar group first: while the pointer stays on it, its tooltip can open again.
+  await userEvent.hover(document.querySelector<HTMLElement>(`[data-cy="search-facet-${field}"] label`)!);
   await userEvent.keyboard('{Escape}');
   await expect.poll(() => document.querySelector('[role="tooltip"]')).toBeNull();
   await userEvent.hover(document.querySelector<HTMLElement>(`[data-cy="search-facet-tooltip-${field}"]`)!);

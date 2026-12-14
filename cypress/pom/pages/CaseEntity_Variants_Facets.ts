@@ -1294,13 +1294,6 @@ const generateFacetsActionsFunctions = (tableFacets: any[] = []) => ({
 
 const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSectionAction: (section: string) => void) => ({
   /**
-   * Validates that the applied filter produced a `symbol` (Gene Symbol) query pill.
-   * @param genes The gene symbols expected in the pill, with their exact case.
-   */
-  shouldHaveGeneSymbolPill(genes: string[]) {
-    cy.validatePillSelectedQuery('Gene Symbol', genes);
-  },
-  /**
    * Validates that facets can be expanded and collapsed correctly.
    * Tests both expand all and collapse all functionality for all sections.
    */
