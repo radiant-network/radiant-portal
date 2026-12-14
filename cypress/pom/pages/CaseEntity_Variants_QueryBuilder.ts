@@ -34,41 +34,10 @@ const generateQueryBuilderFunctions = (
       facetsActions.applyNumericalFacetFilter(config.numericalFacet.section, config.numericalFacet.facet);
     },
     /**
-     * Clicks the clear-all button then confirms or cancels the dialog.
-     * @param confirm Whether to confirm (true) or cancel (false) the deletion.
-     */
-    clickClearAll(confirm: boolean) {
-      cy.get(CommonSelectors.clearAllButton).clickAndWait({ force: true });
-      const dialogButton = confirm ? CommonSelectors.clearAllConfirm : CommonSelectors.clearAllCancel;
-      cy.get(dialogButton).clickAndWait({ force: true });
-    },
-    /**
      * Clicks the new-query button to add a new empty query.
      */
     clickNewQuery() {
       cy.get(CommonSelectors.newQueryButton).clickAndWait({ force: true });
-    },
-    /**
-     * Combines the selected queries.
-     * @param operator The combine operator: 'default' (split button), 'and' or 'or' (dropdown item).
-     */
-    combineQueries(operator: 'default' | 'and' | 'or') {
-      if (operator === 'default') {
-        cy.get(CommonSelectors.combineQueriesButton).clickAndWait({ force: true });
-      } else {
-        cy.get(CommonSelectors.combineQueriesButton).siblings('button').first().clickAndWait({ force: true });
-        cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.menuItem(`combine_${operator}`)}`).clickAndWait({ force: true });
-      }
-    },
-    /**
-     * Deletes a query then confirms or cancels the popover.
-     * @param index The query index (0-based).
-     * @param confirm Whether to confirm (true) or cancel (false) the deletion.
-     */
-    deleteQuery(index: number, confirm: boolean) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryDeleteButton).clickAndWait({ force: true });
-      const popoverButton = confirm ? CommonSelectors.queryDeleteConfirm : CommonSelectors.queryDeleteCancel;
-      cy.get(popoverButton).clickAndWait({ force: true });
     },
     /**
      * Duplicates a query using its copy button.
@@ -105,28 +74,6 @@ const generateQueryBuilderFunctions = (
      */
     removePill(index: number = 0) {
       cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.queryPill}`).eq(index).find(CommonSelectors.queryPillRemove).clickAndWait({ force: true });
-    },
-    /**
-     * Removes a pill of a given query (active or not) using its X button.
-     * @param queryIndex The query index (0-based).
-     * @param pillIndex The pill index within the query (0-based, default: 0).
-     */
-    removePillFromQuery(queryIndex: number, pillIndex: number = 0) {
-      cy.get(CommonSelectors.queryBar).eq(queryIndex).find(CommonSelectors.queryPill).eq(pillIndex).find(CommonSelectors.queryPillRemove).clickAndWait({ force: true });
-    },
-    /**
-     * Selects (checks) a query for combination using its checkbox.
-     * @param index The query index (0-based).
-     */
-    selectQuery(index: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.querySelectCheckbox).click({ force: true });
-    },
-    /**
-     * Makes a query active by clicking its count area (bubbles to the query row).
-     * @param index The query index (0-based).
-     */
-    setActiveQuery(index: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryCount).clickAndWait({ force: true });
     },
     /**
      * Toggles the collapse/expand state of the query panel.
@@ -189,19 +136,6 @@ const generateQueryBuilderFunctions = (
       cy.get(CommonSelectors.querySelectCheckbox).should(shouldShow ? 'be.visible' : 'not.be.visible');
     },
     /**
-     * Checks whether the Combine button is displayed.
-     * @param shouldExist Whether the button should exist.
-     */
-    shouldShowCombine(shouldExist: boolean) {
-      cy.get(CommonSelectors.combineQueriesButton).should(shouldExist ? 'exist' : 'not.exist');
-    },
-    /**
-     * Checks that no query is selected for combination.
-     */
-    shouldHaveNoSelectedQuery() {
-      cy.get(`${CommonSelectors.querySelectCheckbox}[data-state="checked"]`).should('not.exist');
-    },
-    /**
      * Checks the number of pills in the active query.
      * @param count The expected pill count.
      */
@@ -242,14 +176,6 @@ const generateQueryBuilderFunctions = (
      */
     shouldHaveQueryCountTotal(count: number) {
       cy.get(CommonSelectors.queryBar).should('have.length', count);
-    },
-    /**
-     * Checks the number of pills of a query at a given index.
-     * @param index The query index.
-     * @param count The expected pill count.
-     */
-    shouldHavePillCountAt(index: number, count: number) {
-      cy.get(CommonSelectors.queryBar).eq(index).find(CommonSelectors.queryPill).should('have.length', count);
     },
     /**
      * Checks that the active query contains a variant_type pill.

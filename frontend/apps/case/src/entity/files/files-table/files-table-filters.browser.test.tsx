@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { DocumentFilters, SearchCriterion } from '@/api/api';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
-import { clickDataCy } from '@/components/tests/table-filters';
+import { clickDataCy, selectFilterOption } from '@/components/tests/table-filters';
 
 import FilesTableFilters from './files-table-filters';
 
@@ -63,5 +63,18 @@ describe('Case FilesTableFilters', () => {
 
     await expect.poll(lastCriteria).toEqual([]);
     expect(badge('format_code')).toBeNull();
+  });
+
+  it('removes every filter with Clear', async () => {
+    const { lastCriteria } = await renderFilters();
+
+    await selectFilterOption('format_code', 'cram');
+    await selectFilterOption('data_type_code', 'alignment');
+    await expect.poll(() => lastCriteria()?.length).toBe(2);
+    await clickDataCy('table-filters-clear');
+
+    await expect.poll(lastCriteria).toEqual([]);
+    expect(badge('format_code')).toBeNull();
+    expect(badge('data_type_code')).toBeNull();
   });
 });
