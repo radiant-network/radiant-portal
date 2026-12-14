@@ -22,7 +22,7 @@ Before writing any frontend test, walk the decision tree below **in order** and 
 - **The assertion is on an outgoing request** (sort, page, search, SQON, autocomplete) → case 4, even if the test types or clicks: the action stays inside one component and MSW checks the request. Example: `apps/case/src/exploration/table/case-exploration-table-filters.browser.test.tsx`.
 - **The assertion is on what a real backend returns, or the flow leaves the page** → case 1.
 - **The component already has a story** in `components/stories/` → add the `vitest` tag and a `play` to that story rather than writing a separate test.
-- **Only data in, value out** (no React needed) → case 2.
+- **Only data in, value out** (no React needed) → case 2. A reducer test starts from the action, so it does not prove the UI sends it: when the action carries a value the control must supply (a query id, an operator), one case 4 test clicks that control.
 - An action used **only to reach a state** (show all columns, open a section) does not make it a journey: render that state directly in Vitest.
 
 ## Writing each target
@@ -130,11 +130,13 @@ it("requests the autocomplete with the typed prefix", async () => {
 - The story locale resets to `en` through `initialGlobals`; anything set in a `useEffect` (locale, data) needs `findBy…`, not `getBy…`.
 - Do not assert an attribute that CSS overrides (e.g. an icon `width` under `[&_svg]:size-3`): the test passes while the screen does not change.
 - Vitest mutates the browser config it receives: each project gets its own `browser()` object in `frontend/vitest.config.ts`.
+- `vi.useFakeTimers` did not seem to reach the component's `setTimeout` in a browser test (the favorites undo window ran in real time). Mark the end of a delay with an observable event instead (a second action started after the first, as in `favorite-facets.browser.test.tsx`), or prove the fakes apply with a counter-check that shortens the delay.
+- A control shown only on hover (`pointer-events-none` until `group-hover`) is clicked after hovering its container, or reached by keyboard (`Enter` on the focused button). A tooltip stays open, and reopens after `Escape`, while the pointer rests on its trigger: hover a neutral element (a label) before the next hover.
 
 ## Before calling the test done
 
 1. Run it and see it pass.
 2. **Both languages**: if an assertion reads translated text, the `…French` twin exists and passes, with the French text spelled out (not read from `t()`).
 3. **Accessibility**: the stories pass axe in `error` mode with no `a11y: { test: 'todo' }` added; any new interactive element has an accessible name translated under `a11y.<component>.<action>` in both `en.json` and `fr.json`.
-4. **Counter-check**: break the code under test (a label, an icon, a request parameter, an `aria-label`) and see the test fail, then revert.
-5. **When the test replaces a Cypress check**: delete the replaced `it`, delete the POM method nobody calls any more, and remove the spec from the shard lists if it is now empty. Say which Cypress test was removed in the PR description.
+4. **Counter-check**: break the code under test (a label, an icon, a request parameter, an `aria-label`) and see the test fail, then revert. Set up a state where the behaviours you tell apart give different results (two filters for Clear all, the pill of a non-active query): a test where both give the same result proves nothing.
+5. **When the test replaces a Cypress check**: before deleting a spec, map each of its `it`, and each thing it asserts (request, state, what is shown), to the test that now covers it, or to the reason it stays in Cypress; an assertion left without either is a gap, even when the spec as a whole looks migrated. Then delete the replaced `it`, delete the POM method nobody calls any more, and remove the spec from the shard lists if it is now empty. Give the mapping in the PR description.

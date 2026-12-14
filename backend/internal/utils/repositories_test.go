@@ -35,7 +35,7 @@ func sortedQuery(t *testing.T, field string, order string) string {
 	require.NoError(t, err)
 
 	config := types.QueryConfig{
-		AllFields:     []types.Field{types.CmcSampleRatioField, types.GnomadAfField, types.GnomadV3AfAliasField, types.FamilyRelationshipToProbandCodeField},
+		AllFields:     []types.Field{types.CmcSampleRatioField, types.GnomadAfField, types.FamilyRelationshipToProbandCodeField},
 		DefaultFields: []types.Field{types.GnomadAfField},
 		IdField:       types.GnomadAfField,
 	}
@@ -64,11 +64,6 @@ func Test_AddSort_RegularField_KeepsDefaultNullOrdering(t *testing.T) {
 	assert.Contains(t, sql, "ORDER BY v.gnomad_af asc")
 	assert.NotContains(t, sql, "NULLS")
 	assert.NotContains(t, sql, "DESC")
-}
-
-func Test_AddSort_DeprecatedGnomadKey_SortsTheGnomadAfColumn(t *testing.T) {
-	t.Parallel()
-	assert.Contains(t, sortedQuery(t, "gnomad_v3_af", "desc"), "ORDER BY v.gnomad_af desc")
 }
 
 func Test_AddSort_SortFirstValueField_Asc_PutsValueFirst(t *testing.T) {

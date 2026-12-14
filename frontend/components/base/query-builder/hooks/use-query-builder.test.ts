@@ -79,6 +79,21 @@ describe('qBReducer selectedQueries', () => {
   });
 });
 
+describe('qBReducer queries', () => {
+  it('activates the remaining query when the active one is deleted', () => {
+    const next = qBReducer(contextWithTwoSelectedQueries(), { type: QBActionType.REMOVE_QUERY, payload: { id: 'q1' } });
+
+    expect(next.sqons).toEqual([query('q2', 'variant_type')]);
+    expect(next.activeQueryId).toBe('q2');
+  });
+
+  it('replaces all queries with a single empty active query', () => {
+    const next = qBReducer(contextWithTwoSelectedQueries(), { type: QBActionType.REMOVE_ALL_QUERIES });
+
+    expect(next.sqons).toEqual([{ id: next.activeQueryId, op: BooleanOperators.And, content: [] }]);
+  });
+});
+
 describe('qBReducer REMOVE_FACET_PILL', () => {
   const q1 = query('q1', 'chromosome');
   const q2: ISyntheticSqon = { id: 'q2', op: BooleanOperators.And, content: [pill('variant_type'), pill('position')] };
@@ -221,12 +236,15 @@ describe('qBReducer sqon', () => {
       });
       const combined = next.sqons.at(-1)!;
 
+      expect(next.sqons).toHaveLength(3);
       expect(next.activeQueryId).toBe(combined.id);
       expect(combined).toEqual({
         id: expect.any(String),
         op: operator,
         content: [query('q1', 'chromosome'), query('q2', 'variant_type')],
       });
+      expect(next.settings.combinedQueries[combined.id]).toEqual(['q1', 'q2']);
+      expect(next.cache.selectedQueries).toEqual([]);
     },
   );
 });

@@ -643,7 +643,8 @@
       "buffy_coat": "Couche leucocytaire",
       "buccal_swab": "Écouvillon buccal",
       "brain": "Cerveau",
-      "spinal_cord": "Moelle épinière"
+      "spinal_cord": "Moelle épinière",
+      "cns": "Système nerveux central"
     },
     "histology_type": {
       "tumoral": "Tumoral",

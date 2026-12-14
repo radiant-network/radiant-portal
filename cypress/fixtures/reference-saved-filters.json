@@ -83,38 +83,6 @@
     ]
   },
   {
-    "name": "Cypress_QB_2Queries",
-    "type": "germline_cnv_occurrence",
-    "queries": [
-      {
-        "id": "ddf10bb1-03af-4261-9162-e88a35a5ad43",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          }
-        ]
-      },
-      {
-        "id": "769efe95-d01b-4f64-8f33-78bbd60c8af6",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "type",
-              "value": ["GAIN"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "name": "Cypress_All_Variants",
     "type": "germline_snv_occurrence",
     "queries": [
@@ -198,38 +166,6 @@
     ]
   },
   {
-    "name": "Cypress_QB_2Queries",
-    "type": "germline_snv_occurrence",
-    "queries": [
-      {
-        "id": "86cc6c21-7046-478e-a292-95de7b05b680",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          }
-        ]
-      },
-      {
-        "id": "1d2eec5b-5893-4de2-aa6e-4358a26dd1aa",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "variant_class",
-              "value": ["SNV"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "name": "Cypress_All_Variants",
     "type": "somatic_snv_occurrence",
     "queries": [
@@ -301,38 +237,6 @@
               "value": ["1"]
             }
           },
-          {
-            "op": "in",
-            "content": {
-              "field": "variant_class",
-              "value": ["SNV"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "Cypress_QB_2Queries",
-    "type": "somatic_snv_occurrence",
-    "queries": [
-      {
-        "id": "1eee03d3-d106-41f6-9924-6dbae8a62aa7",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          }
-        ]
-      },
-      {
-        "id": "8e1f8837-0ad9-4ffb-9788-16315d6871c2",
-        "op": "and",
-        "content": [
           {
             "op": "in",
             "content": {

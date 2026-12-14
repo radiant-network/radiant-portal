@@ -5,7 +5,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/radiant-network/radiant-api/internal/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -17,8 +16,6 @@ type maskingRecorder struct {
 	accessTables     map[string][]string // policy name -> tables
 	viewNames        []string
 	viewDBs          map[string][]string // policy name -> databases
-	viewObjects      map[string][]string // policy name -> views
-	viewRoles        map[string][]string // policy name -> roles
 	rowFilters       map[string]string   // policy name -> filterExpr
 	masks            map[string][]string // policy name -> columns
 	maskExprs        map[string]string   // policy name -> mask expr
@@ -33,7 +30,7 @@ type maskingRecorder struct {
 }
 
 func newMaskingRecorder() *maskingRecorder {
-	return &maskingRecorder{accessTables: map[string][]string{}, viewDBs: map[string][]string{}, viewObjects: map[string][]string{}, viewRoles: map[string][]string{}, mvDBs: map[string][]string{}, mvObjects: map[string][]string{}, rowFilters: map[string]string{}, masks: map[string][]string{}, maskExprs: map[string]string{}}
+	return &maskingRecorder{accessTables: map[string][]string{}, viewDBs: map[string][]string{}, mvDBs: map[string][]string{}, mvObjects: map[string][]string{}, rowFilters: map[string]string{}, masks: map[string][]string{}, maskExprs: map[string]string{}}
 }
 
 func (m *maskingRecorder) EnsureRole(ctx context.Context, name string) error {
@@ -54,8 +51,6 @@ func (m *maskingRecorder) EnsureViewAccessPolicy(ctx context.Context, name strin
 	}
 	m.viewNames = append(m.viewNames, name)
 	m.viewDBs[name] = databases
-	m.viewObjects[name] = views
-	m.viewRoles[name] = roles
 	return nil
 }
 func (m *maskingRecorder) EnsureMaterializedViewAccessPolicy(ctx context.Context, name string, databases, mvs, roles []string) error {
@@ -142,20 +137,11 @@ func Test_BootstrapMaskingPolicies_GrantsSelectOnTheAuthViews(t *testing.T) {
 
 	require.NoError(t, BootstrapMaskingPolicies(context.Background(), m))
 
-	assert.Equal(t, []string{authViewAccessPolicy, gnomadLegacyViewAccessPolicy}, m.viewNames,
+	assert.Equal(t, []string{authViewAccessPolicy}, m.viewNames,
 		"pii_grant/pii_lab_patient are views: the auth table policy does not reach them")
 	assert.Equal(t, []string{authGrantDatabase}, m.viewDBs[authViewAccessPolicy])
-}
-
-func Test_BootstrapMaskingPolicies_GrantsSelectOnlyOnTheGnomadLegacyViewOfTheSharedDatabase(t *testing.T) {
-	m := newMaskingRecorder()
-
-	require.NoError(t, BootstrapMaskingPolicies(context.Background(), m))
-
-	assert.Equal(t, []string{types.SharedDatabase}, m.viewDBs[gnomadLegacyViewAccessPolicy])
-	assert.Equal(t, []string{"gnomad_genomes_v3"}, m.viewObjects[gnomadLegacyViewAccessPolicy],
-		"never *: the other views of the shared database read the clinical catalog of every tenant")
-	assert.Equal(t, []string{RangerMaskingRole}, m.viewRoles[gnomadLegacyViewAccessPolicy], "same roles as sr_access_shared")
+	assert.NotContains(t, m.viewNames, sharedAccessPolicy,
+		"the shared database holds base tables, so it needs no view companion")
 }
 
 func Test_EnsureTenantRangerConfig_GrantsSelectOnTenantTablesAndViews(t *testing.T) {
