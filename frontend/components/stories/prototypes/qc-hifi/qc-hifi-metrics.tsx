@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { CircleXIcon, InfoIcon, type LucideIcon, TriangleAlertIcon } from 'lucide-react';
+import { CircleXIcon, DownloadIcon, InfoIcon, type LucideIcon, TriangleAlertIcon } from 'lucide-react';
 
 import InformationField from '@/components/base/information/information-field';
 import { Badge } from '@/components/base/shadcn/badge';
+import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent } from '@/components/base/shadcn/card';
 import { Separator } from '@/components/base/shadcn/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -57,6 +58,22 @@ function getSexVerdict(sampleId: string, ploidy: MetricValue): Verdict {
 }
 
 const hasLimit = (metric: MetricRow) => !!metric.limit || !!metric.sexCheck;
+
+// TODO: stand-in for the DRAGEN QC_report.json the pipeline writes per sample
+function downloadDragenReport(sampleId: string) {
+  const samplesQc = Object.fromEntries(
+    METRIC_GROUPS.map(group => [
+      group.id,
+      Object.fromEntries(group.metrics.map(metric => [metric.id, metric.values[sampleId]])),
+    ]),
+  );
+  const report = { SamplesQC: [{ sample: sampleId, ...samplesQc }], SequencingQC: SEQUENCING_RUNS[sampleId] };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+  link.download = `${sampleId}.QC_report.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 function getMetricVerdict(metric: MetricRow, sampleId: string): Verdict {
   const value = metric.values[sampleId];
@@ -207,35 +224,44 @@ function MetricsView({ sample, sampleSelect }: MetricsViewProps) {
   return (
     <Card>
       <CardContent className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-3">
-          {sampleSelect}
-          <Separator className="h-7" orientation="vertical" />
-          <VerdictBadge verdict={verdict} />
-          <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-            {c('metrics.within_limits', { met: limited.length - flagged.length, total: limited.length })}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={[c('metrics.limits_title'), ...limitLines].join('. ')}
-                  className="text-muted-foreground"
-                >
-                  <InfoIcon className="size-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-sm">
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-semibold">{c('metrics.limits_title')}</span>
-                  {limitLines.map(line => (
-                    <span key={line}>{line}</span>
-                  ))}
-                </span>
-              </TooltipContent>
-            </Tooltip>
-            {flagged.length > 0 && (
-              <span>{`· ${c('metrics.outside', { names: flagged.map(format.label).join(', ') })}`}</span>
-            )}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            {sampleSelect}
+            <Separator className="h-7" orientation="vertical" />
+            <VerdictBadge verdict={verdict} />
+            <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+              {c('metrics.within_limits', { met: limited.length - flagged.length, total: limited.length })}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={[c('metrics.limits_title'), ...limitLines].join('. ')}
+                    className="text-muted-foreground"
+                  >
+                    <InfoIcon className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-sm">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-semibold">{c('metrics.limits_title')}</span>
+                    {limitLines.map(line => (
+                      <span key={line}>{line}</span>
+                    ))}
+                  </span>
+                </TooltipContent>
+              </Tooltip>
+            </span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            aria-label={c('metrics.download_report_a11y')}
+            onClick={() => downloadDragenReport(sample.id)}
+          >
+            <DownloadIcon />
+            {c('metrics.download_report')}
+          </Button>
         </div>
         <style>{METRIC_GRID_CSS}</style>
         <div className="qc-metric-grid gap-16">
