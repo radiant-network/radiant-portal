@@ -9,13 +9,11 @@ import DisplayTable from '@/components/base/data-table/display-table';
 import DistributionBar, { type DistributionBarColor } from '@/components/base/distribution-bar/distribution-bar';
 import DistributionFilter from '@/components/base/distribution-bar/distribution-filter';
 import DistributionSwatch from '@/components/base/distribution-bar/distribution-swatch';
-import InformationField from '@/components/base/information/information-field';
 import PedigreeDiagram from '@/components/base/pedigree/pedigree-diagram';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/base/shadcn/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
-import { Separator } from '@/components/base/shadcn/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/base/shadcn/tabs';
 import ThresholdBar, { type ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
 import { useI18n } from '@/components/hooks/i18n';
@@ -24,7 +22,7 @@ import { type MockSample, SAMPLES } from './qc-gene-coverage-mock';
 import { type CoverageCriteria, DEFAULT_CUTOFF, DEFAULT_DEPTH } from './qc-gene-coverage-rules';
 import { useQcCopy } from './qc-hifi-copy';
 import GeneCoverageView, { type GeneCoverageState, getDistributionItems } from './qc-hifi-gene-coverage';
-import { METRIC_GROUPS, type MetricGroup } from './qc-metric-details-mock';
+import MetricsView from './qc-hifi-metrics';
 import {
   CONTAMINATION_MAX,
   CONTAMINATION_MIN,
@@ -412,44 +410,6 @@ function OverviewPrototype({ onOpenGeneCoverage }: { onOpenGeneCoverage: (status
   );
 }
 
-function MetricGroupCard({ group }: { group: MetricGroup }) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>{group.title}</CardTitle>
-        <Badge variant="outline">{group.source}</Badge>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        {group.metrics.map(metric => (
-          <InformationField key={metric.label} label={metric.label} valueAlign="right" divider>
-            {metric.value}
-          </InformationField>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
-function MetricDetailsPrototype({ sampleSelect }: { sampleSelect: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <Card className="py-4">
-        <CardContent className="flex items-center gap-3">
-          {sampleSelect}
-          <Separator className="h-7" orientation="vertical" />
-          <Badge variant="green">Pass</Badge>
-          <span className="text-sm">All threshold metrics are within the lab limits.</span>
-        </CardContent>
-      </Card>
-      <div className="grid grid-cols-3 gap-3">
-        {METRIC_GROUPS.map(group => (
-          <MetricGroupCard key={group.id} group={group} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const OVERVIEW_SECTION = 'overview';
 const GENE_COVERAGE_SECTION = 'gene-coverage';
 const METRIC_DETAILS_SECTION = 'metric-details';
@@ -525,7 +485,7 @@ function QcPrototype({ initialSection = DEFAULT_QC_SECTION, geneCoverageState }:
           state={geneCoverageState}
         />
       )}
-      {section === METRIC_DETAILS_SECTION && <MetricDetailsPrototype sampleSelect={sampleSelect} />}
+      {section === METRIC_DETAILS_SECTION && <MetricsView sample={sample} sampleSelect={sampleSelect} />}
     </div>
   );
 }
@@ -558,3 +518,5 @@ export const GeneCoverageLoading: Story = {
 export const GeneCoverageNoCoverage: Story = {
   args: { initialSection: GENE_COVERAGE_SECTION, geneCoverageState: 'no_coverage' },
 };
+
+export const Metrics: Story = { args: { initialSection: METRIC_DETAILS_SECTION } };
