@@ -1236,18 +1236,6 @@ export const tableSomaticFacets = [
 
 const generateFacetsActionsFunctions = (tableFacets: any[] = []) => ({
   /**
-   * Applies a multiselect facet filter by selecting its first value and clicking apply.
-   * @param section The section name to open (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet The multiselect facet id to apply (e.g., 'chromosome', 'variant_type').
-   */
-  applyMultiselectFacetFilter(section: string, facet: string) {
-    const facetData = findFacetData(tableFacets, section, facet);
-    cy.get(CommonSelectors.sidebarSection(section)).clickAndWait({ force: true });
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, /*any value*/ '')).eq(0).click({ force: true });
-    cy.get(CommonSelectors.facetApplyButton(facetData.apiField)).clickAndWait({ force: true });
-  },
-  /**
    * Applies a numerical facet filter by filling its input(s) with `1` and clicking apply.
    * A `between` facet is filled with min = max = 1.
    * @param section The section name to open (e.g., 'Variant', 'Gene', 'Pathogenicity').

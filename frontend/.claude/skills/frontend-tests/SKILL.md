@@ -131,6 +131,8 @@ it("requests the autocomplete with the typed prefix", async () => {
 - Do not assert an attribute that CSS overrides (e.g. an icon `width` under `[&_svg]:size-3`): the test passes while the screen does not change.
 - Vitest mutates the browser config it receives: each project gets its own `browser()` object in `frontend/vitest.config.ts`.
 - `vi.useFakeTimers` did not seem to reach the component's `setTimeout` in a browser test (the favorites undo window ran in real time). Mark the end of a delay with an observable event instead (a second action started after the first, as in `favorite-facets.browser.test.tsx`), or prove the fakes apply with a counter-check that shortens the delay.
+- Going back to a state already fetched (an operator toggled back, a filter removed) is served from the SWR cache: no new request leaves, so `expect.poll(lastBody)` keeps the previous one. Assert the request on the way out and what is shown on the way back.
+- A config given to `renderWithProviders` mirrors the portal config of the same entry (e.g. a numerical aggregation with its `defaults`): a field the components read without a guard crashes the render, and the test fails far from the cause.
 - A control shown only on hover (`pointer-events-none` until `group-hover`) is clicked after hovering its container, or reached by keyboard (`Enter` on the focused button). A tooltip stays open, and reopens after `Escape`, while the pointer rests on its trigger: hover a neutral element (a label) before the next hover.
 
 ## Before calling the test done

@@ -12,19 +12,6 @@ describe('Case Entity - Variants - Germline - SNV - Query builder - Empty query'
     CaseEntity_Variants_SavedFilters.snv.actions.clickNewFilterButton(); // Clean Query Builder (empty query)
   };
 
-  it('Build a first pill', () => {
-    setupTest();
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldShowLabelsSwitch(false /*shouldExist*/);
-    CaseEntity_Variants_QueryBuilder.snv.actions.buildFirstPill();
-
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldHaveChromosomePill();
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldHaveActivePillCount(1);
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldHaveQueryCount();
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldShowClearAll(false /*shouldExist*/);
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldShowLabelsSwitch(true /*shouldExist*/);
-    CaseEntity_Variants_QueryBuilder.snv.validations.shouldShowQuerySelectCheckboxes(false /*shouldShow*/);
-  });
-
   it('Collapse and expand the query panel', () => {
     setupTest();
     CaseEntity_Variants_QueryBuilder.snv.validations.shouldBeCollapsed(false /*collapsed*/);

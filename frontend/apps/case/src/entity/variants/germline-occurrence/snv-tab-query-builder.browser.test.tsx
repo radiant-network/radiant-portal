@@ -8,6 +8,7 @@ import {
   BooleanOperators,
   type ISyntheticSqon,
   type IValueFacet,
+  RangeOperators,
   TermOperators,
 } from '@/components/base/query-builder/type';
 import { FilterTypes, type PortalConfig } from '@/components/cores/applications-config';
@@ -38,6 +39,12 @@ const CONFIG: PortalConfig = {
         items: [
           { key: 'variant_class', translation_key: 'variant_class', type: FilterTypes.MULTIPLE },
           { key: 'chromosome', translation_key: 'chromosome', type: FilterTypes.MULTIPLE },
+          {
+            key: 'start',
+            translation_key: 'start',
+            type: FilterTypes.NUMERICAL,
+            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.Between },
+          },
         ],
       },
     },
@@ -47,15 +54,26 @@ const CONFIG: PortalConfig = {
 const chromosome: IValueFacet = { content: { field: 'chromosome', value: ['1'] }, op: TermOperators.In };
 const variantClass: IValueFacet = { content: { field: 'variant_class', value: ['SNV'] }, op: TermOperators.In };
 const query = (id: string, content: IValueFacet[]): ISyntheticSqon => ({ id, op: BooleanOperators.And, content });
+const emptyQueryText = 'Use the search tools & facets on the left to build a query';
 
 let list: ReturnType<typeof recordRequests<ListBodyWithSqon>>;
 const listSqon = () => list.lastBody()?.sqon;
+const queryBars = () => document.querySelectorAll<HTMLElement>('[data-query-active]');
+const activePills = () => document.querySelectorAll<HTMLElement>('[data-cy="query-active"] [data-cy="query-pill"]');
+const activeOperator = () =>
+  document.querySelector('[data-cy="query-active"] [data-cy="query-combiner-operator"]')?.textContent;
 
 beforeEach(() => {
   list = recordRequests<ListBodyWithSqon>('post', `${OCCURRENCES_API}/list`, [
     { locus_id: '1', hgvsg: 'chr1:g.1000A>G' },
   ]);
-  mockFacets(OCCURRENCES_API, { variant_class: [{ key: 'SNV', count: 10 }], chromosome: [{ key: '1', count: 10 }] });
+  mockFacets(OCCURRENCES_API, {
+    variant_class: [{ key: 'SNV', count: 10 }],
+    chromosome: [
+      { key: '1', count: 10 },
+      { key: '2', count: 5 },
+    ],
+  });
   worker.use(
     http.post(`${OCCURRENCES_API}/count`, () => HttpResponse.json({ count: 1 })),
     http.get('*/api/users/saved_filters', () => HttpResponse.json([])),
@@ -87,15 +105,21 @@ describe('Query builder sqon request', () => {
     await clickDataCy('facet-apply-button-variant_class');
 
     await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [chromosome, variantClass] });
+    expect(activePills()).toHaveLength(2);
+    expect(activeOperator()).toBe('and');
   });
 
-  it('combines two pills with or once the combiner is switched', async () => {
+  it('switches the combiner of two pills to or, then back to and', async () => {
     mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome, variantClass])]);
     await renderTab();
 
     await clickDataCy('query-combiner-operator');
-
     await expect.poll(listSqon).toEqual({ op: BooleanOperators.Or, content: [chromosome, variantClass] });
+    expect(activeOperator()).toBe('or');
+
+    // The and list is served from the SWR cache of the first render: no new request.
+    await clickDataCy('query-combiner-operator');
+    await expect.poll(activeOperator).toBe('and');
   });
 
   it('sends a pill applied with None of as not-in', async () => {
@@ -135,7 +159,7 @@ describe('Query builder sqon request', () => {
       content: [query('q1', [chromosome]), query('q2', [variantClass])],
     });
     const combined = document.querySelector('[data-cy="query-active"]')!;
-    expect(document.querySelectorAll('[data-query-active]')).toHaveLength(3);
+    expect(queryBars()).toHaveLength(3);
     expect(Array.from(combined.querySelectorAll('[data-cy="query-pill"]'), pill => pill.textContent)).toEqual([
       'Q1',
       'Q2',
@@ -144,8 +168,121 @@ describe('Query builder sqon request', () => {
   });
 });
 
+describe('Query builder pills', () => {
+  const find = (dataCy: string) => document.querySelector<HTMLElement>(`[data-cy="${dataCy}"]`);
+  const start: IValueFacet = { content: { field: 'start', value: [1, 1] }, op: RangeOperators.Between };
+
+  it('builds a first pill, which brings its count and the labels switch', async () => {
+    await renderTab();
+    expect(find('labels-switch')).toBeNull();
+
+    await openFacet('Variant', 'chromosome');
+    await checkFirstFacetValue('chromosome');
+    await clickDataCy('facet-apply-button-chromosome');
+
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [chromosome] });
+    expect(Array.from(activePills(), pill => pill.textContent)).toEqual([expect.stringContaining('Chromosome')]);
+    expect(find('query-active')?.querySelector('[data-cy="query-count"]')).not.toBeNull();
+    expect(find('labels-switch')).not.toBeNull();
+    expect(find('clear-all-button')).toBeNull();
+    expect(find('query-select-checkbox')?.checkVisibility()).toBe(false);
+  });
+
+  it('edits a pill from its facet', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await openFacet('Variant', 'chromosome');
+    await clickDataCy('facet-checkbox-chromosome-2');
+    await clickDataCy('facet-apply-button-chromosome');
+
+    await expect.poll(listSqon).toEqual({
+      op: BooleanOperators.And,
+      content: [{ ...chromosome, content: { field: 'chromosome', value: ['1', '2'] } }],
+    });
+    expect(activePills()).toHaveLength(1);
+  });
+
+  it('removes a pill with its X, keeping the other one', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome, variantClass])]);
+    await renderTab();
+
+    await userEvent.click(activePills()[0].querySelector<HTMLElement>('[data-cy="query-pill-remove"]')!);
+
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [variantClass] });
+    expect(activePills()).toHaveLength(1);
+  });
+
+  it('leaves a single empty query once its last pill is removed', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await clickDataCy('query-pill-remove');
+
+    await expect.element(page.getByText(emptyQueryText)).toBeVisible();
+    expect(queryBars()).toHaveLength(1);
+    expect(activePills()).toHaveLength(0);
+  });
+
+  it('adds a new empty active query', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await clickDataCy('new-query-button');
+
+    await expect.poll(() => queryBars().length).toBe(2);
+    expect(find('query-active')?.textContent).toContain(emptyQueryText);
+    expect(find('clear-all-button')).not.toBeNull();
+    expect(find('labels-switch')).not.toBeNull();
+    expect(find('query-select-checkbox')?.checkVisibility()).toBe(false);
+  });
+
+  it('duplicates a query as the active one', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await clickDataCy('query-duplicate-button');
+
+    await expect.poll(() => queryBars().length).toBe(2);
+    expect(queryBars()[1].dataset.queryActive).toBe('true');
+    expect(Array.from(activePills(), pill => pill.textContent)).toEqual([expect.stringContaining('Chromosome')]);
+  });
+
+  it('edits a numerical pill in its popup', async () => {
+    const statistics = recordRequests('post', `${OCCURRENCES_API}/statistics`, { min: 0, max: 100, type: 'integer' });
+    mockQueryBuilderQueries(APP_ID, [query('q1', [start])]);
+    await renderTab();
+
+    await clickDataCy('query-pill-value');
+    const maxInput = () => document.querySelector<HTMLInputElement>('[data-cy="query-pill-editor"] [id="start_max"]');
+    await expect.poll(() => statistics.requests.length).toBeGreaterThan(0);
+    await expect.poll(() => maxInput()?.value).toBe('1');
+    await userEvent.fill(maxInput()!, '9');
+    await userEvent.click(
+      document.querySelector<HTMLElement>('[data-cy="query-pill-editor"] [data-cy="facet-apply-button-start"]')!,
+    );
+
+    await expect.poll(listSqon).toEqual({
+      op: BooleanOperators.And,
+      content: [{ ...start, content: { field: 'start', value: [1, 9] } }],
+    });
+    expect(activePills()).toHaveLength(1);
+  });
+
+  it('keeps the label of a numerical pill when the labels are turned off', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome, start])]);
+    await renderTab();
+    const pillTexts = () => Array.from(activePills(), pill => pill.textContent);
+    expect(pillTexts()).toEqual([expect.stringContaining('Chromosome'), expect.stringContaining('Position')]);
+
+    await clickDataCy('labels-switch');
+
+    await expect.poll(() => pillTexts()[0]).not.toContain('Chromosome');
+    expect(pillTexts()[1]).toContain('Position');
+  });
+});
+
 describe('Query builder queries', () => {
-  const queryBars = () => document.querySelectorAll<HTMLElement>('[data-query-active]');
   const inQueryBar = (index: number, dataCy: string) =>
     queryBars()[index].querySelector<HTMLElement>(`[data-cy="${dataCy}"]`)!;
   const combineButton = () => page.getByRole('button', { name: 'Combine', exact: true });
@@ -199,7 +336,7 @@ describe('Query builder queries', () => {
     await clickDataCy('clear-all-confirm');
 
     await expect.poll(() => queryBars().length).toBe(1);
-    await expect.element(page.getByText('Use the search tools & facets on the left to build a query')).toBeVisible();
+    await expect.element(page.getByText(emptyQueryText)).toBeVisible();
     expect(document.querySelector('[data-cy="clear-all-button"]')).toBeNull();
   });
 
