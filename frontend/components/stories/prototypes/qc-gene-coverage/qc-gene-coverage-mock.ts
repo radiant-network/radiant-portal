@@ -1,3 +1,5 @@
+import type { AffectedStatusProps } from '@/components/base/badges/affected-status-badge';
+
 import { DEPTHS, type GeneCoverage } from './qc-gene-coverage-rules';
 
 const GENE_NAMES = [
@@ -73,7 +75,7 @@ const PROFILES: Profile[] = [
   { meanMin: 80, meanRange: 170, startMin: 101, startRange: 4, decay: 0.0006 },
   { meanMin: 80, meanRange: 170, startMin: 101, startRange: 4, decay: 0.0006 },
   { meanMin: 80, meanRange: 170, startMin: 101, startRange: 4, decay: 0.0006 },
-  { meanMin: 30, meanRange: 220, startMin: 97, startRange: 3, decay: 0.003 },
+  { meanMin: 100, meanRange: 100, startMin: 98.5, startRange: 1.5, decay: 0.001 },
   { meanMin: 30, meanRange: 220, startMin: 97, startRange: 3, decay: 0.003 },
   { meanMin: 30, meanRange: 220, startMin: 50, startRange: 40, decay: 0.012 },
   { meanMin: 0, meanRange: 4, startMin: 0, startRange: 8, decay: 0.012 },
@@ -93,12 +95,18 @@ function buildGenes(seed: number, profileOffset: number): GeneCoverage[] {
   });
 }
 
-export type MockSample = { id: string; label: string; genes: GeneCoverage[] };
+export type MockSample = {
+  id: string;
+  role: string;
+  seqId: number;
+  affected: AffectedStatusProps;
+  genes: GeneCoverage[];
+};
 
 export const SAMPLES: MockSample[] = [
-  { id: 'DM189234', label: 'Proband (DM189234)', genes: buildGenes(42, 0) },
-  { id: 'DM189235', label: 'Mother (DM189235)', genes: buildGenes(7, 2) },
-  { id: 'DM189236', label: 'Father (DM189236)', genes: buildGenes(13, 4) },
+  { id: 'DM189234', role: 'Proband', seqId: 1042, affected: 'affected', genes: buildGenes(42, 0) },
+  { id: 'DM189235', role: 'Mother', seqId: 1043, affected: 'non_affected', genes: buildGenes(7, 2) },
+  { id: 'DM189236', role: 'Father', seqId: 1044, affected: 'unknown', genes: buildGenes(13, 4) },
 ];
 
 export type MockPanel = { id: string; name: string; genes: string[] };
