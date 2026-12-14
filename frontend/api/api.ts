@@ -3362,12 +3362,6 @@ export interface ExpandedGermlineSNVOccurrence {
      */
     'gnomad_pli'?: number;
     /**
-     * Deprecated alias of gnomad_af, same value.
-     * @type {number}
-     * @memberof ExpandedGermlineSNVOccurrence
-     */
-    'gnomad_v3_af': number;
-    /**
      * 
      * @type {string}
      * @memberof ExpandedGermlineSNVOccurrence
@@ -4006,12 +4000,6 @@ export interface ExpandedSomaticSNVOccurrence {
      * @memberof ExpandedSomaticSNVOccurrence
      */
     'gnomad_pli'?: number;
-    /**
-     * Deprecated alias of gnomad_af, same value.
-     * @type {number}
-     * @memberof ExpandedSomaticSNVOccurrence
-     */
-    'gnomad_v3_af'?: number;
     /**
      * 
      * @type {string}
@@ -5356,12 +5344,6 @@ export interface GermlineSNVOccurrence {
      * @memberof GermlineSNVOccurrence
      */
     'gnomad_af': number;
-    /**
-     * Deprecated alias of gnomad_af, same value.
-     * @type {number}
-     * @memberof GermlineSNVOccurrence
-     */
-    'gnomad_v3_af': number;
     /**
      * True when the variant has a compound heterozygous partner (slivar), false otherwise, absent when not computed
      * @type {boolean}
@@ -9734,12 +9716,6 @@ export interface SomaticSNVOccurrence {
      */
     'gnomad_af': number;
     /**
-     * Deprecated alias of gnomad_af, same value.
-     * @type {number}
-     * @memberof SomaticSNVOccurrence
-     */
-    'gnomad_v3_af': number;
-    /**
      * 
      * @type {boolean}
      * @memberof SomaticSNVOccurrence
@@ -11177,12 +11153,6 @@ export interface VariantOverview {
      * @memberof VariantOverview
      */
     'gnomad_pli'?: number;
-    /**
-     * Deprecated alias of gnomad_af, same value.
-     * @type {number}
-     * @memberof VariantOverview
-     */
-    'gnomad_v3_af': number;
     /**
      * 
      * @type {{ [key: string]: number; }}
