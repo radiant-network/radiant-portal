@@ -15,7 +15,7 @@ services:
   yac-agent:
     profiles: [yac]
     build:
-      context: ${YAC_BUILD_CONTEXT:-https://github.com/hms-dbmi/udi-yac.git#udi-yac-v0.12.3}
+      context: ${YAC_BUILD_CONTEXT:-https://github.com/hms-dbmi/udi-yac.git#udi-yac-v0.13.0}
       dockerfile: packages/agent/Dockerfile
     image: radiant/yac-agent:local
     ports:
