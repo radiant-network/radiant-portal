@@ -326,7 +326,7 @@ function GeneCoveragePrototype({ initialStatuses }: { initialStatuses: string[] 
   const cutoffLabel = formatCutoff(cutoff);
   const isLabDefault = depth === DEFAULT_DEPTH && cutoff === DEFAULT_CUTOFF;
   const hasGeneFilters = geneSearch !== '' || panelId !== ALL_GENES;
-  const allSelected = selectedGenes.length === data.length;
+  const allSelected = data.every(gene => rowSelection[gene.gene]);
 
   const handleSampleChange = (value: string) => {
     setSampleId(value);
@@ -497,7 +497,9 @@ function GeneCoveragePrototype({ initialStatuses }: { initialStatuses: string[] 
                   <Button
                     variant="link"
                     className="h-auto p-0 text-xs"
-                    onClick={() => setRowSelection(Object.fromEntries(data.map(gene => [gene.gene, true])))}
+                    onClick={() =>
+                      setRowSelection({ ...rowSelection, ...Object.fromEntries(data.map(gene => [gene.gene, true])) })
+                    }
                   >
                     Select all
                   </Button>
