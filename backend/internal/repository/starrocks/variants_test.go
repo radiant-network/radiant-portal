@@ -33,7 +33,6 @@ func Test_GetVariantOverview(t *testing.T) {
 		assert.Equal(t, float32(0.1), variantOverview.SiftScore)
 		assert.Equal(t, "T", variantOverview.SiftPred)
 		assert.Equal(t, 0.001, variantOverview.GnomadAf)
-		assert.Equal(t, variantOverview.GnomadAf, variantOverview.GnomadV3Af)
 		assert.Equal(t, 2, len(variantOverview.OmimConditions))
 		assert.False(t, variantOverview.IsManePlus)
 	})

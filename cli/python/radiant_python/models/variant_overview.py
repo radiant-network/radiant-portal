@@ -46,7 +46,6 @@ class VariantOverview(BaseModel):
     gnomad_af: Union[StrictFloat, StrictInt]
     gnomad_loeuf: Optional[Union[StrictFloat, StrictInt]] = None
     gnomad_pli: Optional[Union[StrictFloat, StrictInt]] = None
-    gnomad_v3_af: Union[StrictFloat, StrictInt] = Field(description="Deprecated alias of gnomad_af, same value.")
     interpretation_classification_counts: Optional[Dict[str, StrictInt]] = None
     is_canonical: StrictBool
     is_mane_plus: StrictBool
@@ -68,7 +67,7 @@ class VariantOverview(BaseModel):
     symbol: Optional[StrictStr] = None
     transcript_id: Optional[StrictStr] = None
     vep_impact: Optional[VepImpact] = None
-    __properties: ClassVar[List[str]] = ["aa_change", "cadd_phred", "cadd_score", "clinvar", "clinvar_name", "dann_score", "dna_change", "exomiser_acmg_classification_counts", "exon_rank", "exon_total", "fathmm_pred", "fathmm_score", "germline_pc_wgs", "germline_pf_wgs", "germline_pn_wgs", "gnomad_af", "gnomad_loeuf", "gnomad_pli", "gnomad_v3_af", "interpretation_classification_counts", "is_canonical", "is_mane_plus", "is_mane_select", "locus", "lrt_pred", "lrt_score", "omim_conditions", "phyloP17way_primate", "picked_consequences", "polyphen2_hvar_pred", "polyphen2_hvar_score", "revel_score", "rsnumber", "sift_pred", "sift_score", "spliceai_ds", "spliceai_type", "symbol", "transcript_id", "vep_impact"]
+    __properties: ClassVar[List[str]] = ["aa_change", "cadd_phred", "cadd_score", "clinvar", "clinvar_name", "dann_score", "dna_change", "exomiser_acmg_classification_counts", "exon_rank", "exon_total", "fathmm_pred", "fathmm_score", "germline_pc_wgs", "germline_pf_wgs", "germline_pn_wgs", "gnomad_af", "gnomad_loeuf", "gnomad_pli", "interpretation_classification_counts", "is_canonical", "is_mane_plus", "is_mane_select", "locus", "lrt_pred", "lrt_score", "omim_conditions", "phyloP17way_primate", "picked_consequences", "polyphen2_hvar_pred", "polyphen2_hvar_score", "revel_score", "rsnumber", "sift_pred", "sift_score", "spliceai_ds", "spliceai_type", "symbol", "transcript_id", "vep_impact"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -146,7 +145,6 @@ class VariantOverview(BaseModel):
             "gnomad_af": obj.get("gnomad_af"),
             "gnomad_loeuf": obj.get("gnomad_loeuf"),
             "gnomad_pli": obj.get("gnomad_pli"),
-            "gnomad_v3_af": obj.get("gnomad_v3_af"),
             "interpretation_classification_counts": obj.get("interpretation_classification_counts"),
             "is_canonical": obj.get("is_canonical"),
             "is_mane_plus": obj.get("is_mane_plus"),

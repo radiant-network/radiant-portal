@@ -68,7 +68,6 @@ class TestExpandedGermlineSNVOccurrence(unittest.TestCase):
                 genotype_quality = 56,
                 gnomad_loeuf = 1.337,
                 gnomad_pli = 1.337,
-                gnomad_v3_af = 1.337,
                 hgvsg = '',
                 interpretation_classification = '',
                 interpretation_classification_counts = {
@@ -125,7 +124,6 @@ class TestExpandedGermlineSNVOccurrence(unittest.TestCase):
                     ],
                 exomiser_gene_combined_score = 1.337,
                 genotype_quality = 56,
-                gnomad_v3_af = 1.337,
                 hgvsg = '',
                 locus = '',
                 locus_id = '',
