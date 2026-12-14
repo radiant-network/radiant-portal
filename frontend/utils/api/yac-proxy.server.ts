@@ -6,8 +6,9 @@ import { ensureFreshAccessToken } from '../auth/server';
 
 // Request headers the YAC agent reads, relayed as-is. Authorization is never taken from the
 // browser: it is always the session's token. X-Conversation-Id groups the turns of one chat,
-// X-OpenAI-Key is the user's own LLM key (bring-your-own-key mode).
-const FORWARD_REQUEST_HEADERS = ['accept', 'content-type', 'x-conversation-id', 'x-openai-key'];
+// X-OpenAI-Key is the user's own LLM key (bring-your-own-key mode), X-Trace-Content is the user's
+// tracing choice (`redacted` keeps the conversation's content out of the agent's LangFuse traces).
+const FORWARD_REQUEST_HEADERS = ['accept', 'content-type', 'x-conversation-id', 'x-openai-key', 'x-trace-content'];
 
 // Dropped before relaying the response: axios already decompressed the body, so these would make
 // the browser decode a payload that no longer matches them (content-encoding, content-length), or
