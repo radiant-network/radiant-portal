@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BdfA_Te0.js";e();
