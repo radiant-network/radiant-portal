@@ -16,7 +16,7 @@ import { sortBy } from '@/components/tests/table-sort';
 
 import SNVTab from './snv-tab';
 
-const OCCURRENCES = [{ locus_id: '1', hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
+const OCCURRENCES = [{ locus_id: '1', seq_id: 1044, task_id: 10, hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
 const OCCURRENCES_API = '*/api/:tenant/occurrences/germline/snv/:caseId/:seqId/:taskId';
 
 let list: ReturnType<typeof recordRequests<ListBodyWithSqon>>;
@@ -134,5 +134,22 @@ describe('Germline SNV facets request', () => {
         op: 'and',
         content: [{ content: { field: 'start', value: [1, 1] }, op: RangeOperators.Between }],
       });
+  });
+});
+
+describe('Germline SNV variant drawer', () => {
+  it('opens the drawer of the variant clicked', async () => {
+    const expanded = recordRequests(
+      'get',
+      `${OCCURRENCES_API}/:locusId/expanded`,
+      () => new Response(null, { status: 404 }),
+    );
+    worker.use(http.get('*/api/:tenant/cases/:caseId', () => new HttpResponse(null, { status: 404 })));
+    await renderTab();
+
+    await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
+
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    await expect.poll(() => expanded.lastUrl()?.pathname).toMatch(/\/1225\/1044\/10\/1\/expanded$/);
   });
 });

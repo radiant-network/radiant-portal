@@ -39,6 +39,7 @@ const CONFIG: PortalConfig = {
         items: [
           { key: 'variant_class', translation_key: 'variant_class', type: FilterTypes.MULTIPLE },
           { key: 'chromosome', translation_key: 'chromosome', type: FilterTypes.MULTIPLE },
+          { key: 'symbol', translation_key: 'symbol', type: FilterTypes.MULTIPLE, facetHidden: true },
           {
             key: 'start',
             translation_key: 'start',
@@ -65,7 +66,7 @@ const activeOperator = () =>
 
 beforeEach(() => {
   list = recordRequests<ListBodyWithSqon>('post', `${OCCURRENCES_API}/list`, [
-    { locus_id: '1', hgvsg: 'chr1:g.1000A>G' },
+    { locus_id: '1', hgvsg: 'chr1:g.1000A>G', symbol: 'BRCA1' },
   ]);
   mockFacets(OCCURRENCES_API, {
     variant_class: [{ key: 'SNV', count: 10 }],
@@ -279,6 +280,62 @@ describe('Query builder pills', () => {
 
     await expect.poll(() => pillTexts()[0]).not.toContain('Chromosome');
     expect(pillTexts()[1]).toContain('Position');
+  });
+});
+
+describe('Query builder from the table', () => {
+  it('adds the gene of a row to the query with its +', async () => {
+    const screen = await renderTab();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add BRCA1 to the query' }));
+
+    await expect.poll(listSqon).toEqual({
+      op: BooleanOperators.And,
+      content: [{ content: { field: 'symbol', value: ['BRCA1'] }, op: TermOperators.In }],
+    });
+    expect(Array.from(activePills(), pill => pill.textContent)).toEqual([expect.stringContaining('BRCA1')]);
+  });
+});
+
+describe('Query builder save filter button', () => {
+  const UNSAVED_CLASS = 'text-yellow-500';
+  const saveButton = () => page.getByRole('button', { name: 'Save filter' });
+  const SAVED_FILTER = {
+    id: 'f1',
+    name: 'Chromosome 1',
+    type: APP_ID,
+    queries: [query('q1', [chromosome])],
+  };
+
+  it('is disabled while the query has no pill', async () => {
+    await renderTab();
+
+    await expect.element(saveButton()).toBeDisabled();
+  });
+
+  it('offers to save pills that are not a saved filter', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await expect.element(saveButton()).toBeEnabled();
+    await expect.element(saveButton()).not.toHaveClass(UNSAVED_CLASS);
+  });
+
+  it('is disabled for an unchanged saved filter, and marks its changes as unsaved', async () => {
+    worker.use(http.get('*/api/users/saved_filters', () => HttpResponse.json([SAVED_FILTER])));
+    await renderTab();
+
+    await clickDataCy('my-filters-button');
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'Chromosome 1' }));
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [chromosome] });
+    await expect.element(saveButton()).toBeDisabled();
+
+    await openFacet('Variant', 'variant_class');
+    await checkFirstFacetValue('variant_class');
+    await clickDataCy('facet-apply-button-variant_class');
+
+    await expect.element(saveButton()).toBeEnabled();
+    await expect.element(saveButton()).toHaveClass(UNSAVED_CLASS);
   });
 });
 

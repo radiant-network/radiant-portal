@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { getColumnName, getColumnPosition, getTableResultsCount, getUrlLink, shouldHaveTableResultsCount, hasVisibleText } from '../shared/Utils';
+import { getColumnName, getColumnPosition, getUrlLink, hasVisibleText } from '../shared/Utils';
 
 const tableGermlineSNVColumns = [
   {
@@ -389,50 +389,28 @@ const tableSomaticSNVColumns = [
 type SNVTableConfig = {
   tableColumns: typeof tableGermlineSNVColumns;
   selectors: { tab: string; toggle?: string };
-  newTabLinkColumns: string[];
-  linkResolver: (columnID: string, dataVariant: any) => string | undefined;
 };
 
 const tableCellSelector = (dataVariant: any) => `${CommonSelectors.tableRow()}:contains("${dataVariant.variant}") ${CommonSelectors.tableCellData}`;
 
 const generateSNVTableActions = (config: SNVTableConfig) => {
-  const { tableColumns, newTabLinkColumns } = config;
+  const { tableColumns } = config;
   return {
     /**
-     * Clicks the link in a specific table cell for a given variant and column.
+     * Clicks the link in a specific table cell for a given variant and column, in the current tab.
      * @param dataVariant The variant object.
      * @param columnID The ID of the column.
-     * @param onPlusIcon Click on the plus icon (default: false).
      */
-    clickTableCellLink(dataVariant: any, columnID: string, onPlusIcon: boolean = false) {
+    clickTableCellLink(dataVariant: any, columnID: string) {
       cy.then(() =>
         getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
           if (position !== -1) {
-            if (newTabLinkColumns.includes(columnID)) {
-              cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).invoke('removeAttr', 'target').clickAndWait({ force: true });
-            } else if (columnID === 'gene') {
-              if (onPlusIcon) {
-                cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.plusIcon).clickAndWait({ force: true });
-              } else {
-                cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).clickAndWait({ force: true });
-              }
-            } else if (columnID === 'variant') {
-              cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.linkButton).clickAndWait({ force: true });
-            } else {
-              cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).clickAndWait({ force: true });
-            }
+            cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).invoke('removeAttr', 'target').clickAndWait({ force: true });
           } else {
             cy.handleColumnNotFound(columnID);
           }
         })
       );
-    },
-    /**
-     * Returns the total results count displayed in the table index result.
-     * Yields 0 when no results are displayed.
-     */
-    getResultsCount(): Cypress.Chainable<number> {
-      return getTableResultsCount();
     },
     /**
      * Hides a specific column in the table.
@@ -499,42 +477,14 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
 type SNVTableActions = ReturnType<typeof generateSNVTableActions>;
 
 const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableActions) => {
-  const { tableColumns, linkResolver } = config;
+  const { tableColumns } = config;
   return {
-    /**
-     * Checks that the drawer is displayed.
-     * @param dataVariant The variant object.
-     */
-    shouldDrawerOpen(dataVariant: any) {
-      cy.get(CommonSelectors.animateIn).contains(dataVariant.variant).should('exist');
-    },
     /**
      * Checks that a specific column is displayed.
      * @param columnID The ID of the column to check.
      */
     shouldDisplayColumn(columnID: string) {
       cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
-    },
-    /**
-     * Checks that custom query is not implemented for this page.
-     */
-    shouldHaveCustomQuery() {
-      cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.saveIcon}`).should('not.exist');
-    },
-    /**
-     * Validates the pill in the selected query.
-     * @param dataVariant The variant object.
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveSelectedQueryPill(dataVariant: any, columnID: string) {
-      switch (columnID) {
-        case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataVariant[columnID]]);
-          break;
-        default:
-          cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataVariant[columnID]]);
-          break;
-      }
     },
     /**
      * Validates the link in a specific table cell for a given variant and column.
@@ -545,7 +495,7 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       cy.then(() =>
         getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
           if (position !== -1) {
-            cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).should('have.attr', 'href', linkResolver(columnID, dataVariant));
+            cy.get(tableCellSelector(dataVariant)).eq(position).find(CommonSelectors.link).should('have.attr', 'href', getUrlLink(columnID, dataVariant));
           } else {
             cy.handleColumnNotFound(columnID);
           }
@@ -582,14 +532,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       );
     },
     /**
-     * Checks the total results count displayed in the table index result.
-     * @param count The expected count (number or Cypress.Chainable yielding a number).
-     * @param beEqual Whether the displayed count should be equal to `count` (default: true).
-     */
-    shouldShowResultsCount(count: number | Cypress.Chainable<number>, beEqual: boolean = true) {
-      shouldHaveTableResultsCount(count, beEqual);
-    },
-    /**
      * Validates that a specific column is unpinned.
      * @param columnID The ID of the column to check.
      */
@@ -606,28 +548,11 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
 const germlineConfig: SNVTableConfig = {
   tableColumns: tableGermlineSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]', toggle: '[data-cy="tabs-trigger-SNV"]' },
-  newTabLinkColumns: ['freq', 'freq_wxs'],
-  linkResolver: (columnID, dataVariant) => getUrlLink(columnID, dataVariant),
 };
 
 const somaticConfig: SNVTableConfig = {
   tableColumns: tableSomaticSNVColumns,
   selectors: { tab: '[data-cy="variants-tab"]' },
-  newTabLinkColumns: ['freq_to', 'freq_to_wxs', 'freq_tn', 'freq_tn_wxs', 'freq_g', 'freq_g_wxs'],
-  linkResolver: (columnID, dataVariant) => {
-    switch (columnID) {
-      case 'freq_to':
-      case 'freq_to_wxs':
-      case 'freq_tn':
-      case 'freq_tn_wxs':
-        return `/${Cypress.expose('api_tenant')}/variants/entity/${dataVariant.locus_id}?tab=patients&cases=OtherCases`;
-      case 'freq_g':
-      case 'freq_g_wxs':
-        return `/${Cypress.expose('api_tenant')}/variants/entity/${dataVariant.locus_id}?tab=patients&cases=InterpretedCases`;
-      default:
-        return getUrlLink(columnID, dataVariant);
-    }
-  },
 };
 
 export const CaseEntity_Variants_SNV_Table = {

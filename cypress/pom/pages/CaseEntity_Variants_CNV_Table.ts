@@ -1,7 +1,7 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
 import { hasVisibleText, stringToRegExp } from '../shared/Utils';
-import { getColumnName, getColumnPosition, getTableResultsCount, shouldHaveTableResultsCount } from '../shared/Utils';
+import { getColumnName, getColumnPosition } from '../shared/Utils';
 
 const selectors = {
   tableCell: (dataCNV: any) => `${CommonSelectors.tableRow()}:contains("${dataCNV.cnv_variant}") ${CommonSelectors.tableCellData}`,
@@ -359,13 +359,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.get(selectors.toggle).clickAndWait({ force: true });
     },
     /**
-     * Returns the total results count displayed in the table index result.
-     * Yields 0 when no results are displayed.
-     */
-    getResultsCount(): Cypress.Chainable<number> {
-      return getTableResultsCount();
-    },
-    /**
      * Hides a specific column in the table.
      * @param columnID The ID of the column to hide.
      */
@@ -419,13 +412,6 @@ export const CaseEntity_Variants_CNV_Table = {
 
   validations: {
     /**
-     * Checks that the drawer is displayed.
-     * @param dataCNV The cnv object.
-     */
-    shouldDrawerOpen(dataCNV: any) {
-      cy.get(CommonSelectors.animateIn).contains(dataCNV.cnv).should('exist');
-    },
-    /**
      * Checks that a specific column is displayed.
      * @param columnID The ID of the column to check.
      */
@@ -440,35 +426,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.get(selectors.toggle).shouldBeDataState('active');
     },
     /**
-     * Checks that custom query is not implemented for this page.
-     */
-    shouldHaveCustomQuery() {
-      cy.get(`${CommonSelectors.queryActive} ${CommonSelectors.saveIcon}`).should('not.exist');
-    },
-    /**
-     * Checks the total results count displayed in the table index result.
-     * @param count The expected count (number or Cypress.Chainable yielding a number).
-     * @param beEqual Whether the displayed count should be equal to `count` (default: true).
-     */
-    shouldShowResultsCount(count: number | Cypress.Chainable<number>, beEqual: boolean = true) {
-      shouldHaveTableResultsCount(count, beEqual);
-    },
-    /**
-     * Validates the pill in the selected query.
-     * @param dataCNV The cnv object.
-     * @param columnID The ID of the column to check.
-     */
-    shouldHaveSelectedQueryPill(dataCNV: any, columnID: string) {
-      switch (columnID) {
-        case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataCNV[columnID]]);
-          break;
-        default:
-          cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataCNV[columnID]]);
-          break;
-      }
-    },
-    /**
      * Validates the title of the page.
      * @param dataCase The case object.
      */
@@ -481,18 +438,6 @@ export const CaseEntity_Variants_CNV_Table = {
      */
     shouldNotDisplayColumn(columnID: string) {
       cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.false);
-    },
-    /**
-     * Checks that the CNV profile dialog is displayed, without waiting for the profile to load.
-     */
-    shouldCNVProfileOpen() {
-      cy.get(CommonSelectors.animateIn).contains(`CNV profile`).should('exist');
-    },
-    /**
-     * Checks that the overlapping modal is displayed.
-     */
-    shouldOverlappingModalOpen() {
-      cy.get(CommonSelectors.animateIn).contains(`Overlapping Genes with CNV`).should('exist');
     },
     /**
      * Validates that a specific column is pinned to the left side.

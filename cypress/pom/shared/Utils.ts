@@ -205,14 +205,6 @@ export function getSettingsCheckbox(value: string | RegExp) {
 }
 
 /**
- * Reads the total results count displayed by the results table.
- * There is a single results table on the variants page, so this is shared by all zones
- * (germline/somatic × snv/cnv) and the Query Builder oracle count.
- * @returns A Cypress chain yielding the total (0 when no results are displayed).
- */
-export const getTableResultsCount = (): Cypress.Chainable<number> => cy.get(CommonSelectors.tableIndexResult).invoke('text').then(parseResultsCount);
-
-/**
  * Returns the URL for a given columnID and data object.
  * @param columnID The column identifier (e.g., 'clinvar', 'cmc', 'dbsnp', 'gnomad').
  * @param data The data object containing the necessary fields.
@@ -254,42 +246,6 @@ export const isEmpty = (value: unknown): boolean => {
 export const isFerlease = (): boolean => {
   const url = process.env.CYPRESS_BASE_URL !== undefined ? process.env.CYPRESS_BASE_URL : '';
   return url.includes('sjra-') || url.includes('clin-') || url.includes('rad-');
-};
-
-/**
- * Parses the total results count out of the table index result text (e.g. `1-20 of 1,234`).
- * @param text The raw text of the table element.
- * @returns The parsed total, or 0 when no `of N` segment is present (e.g. "No results").
- */
-const parseResultsCount = (text: string): number => {
-  const ofIndex = text.toLowerCase().indexOf(' of ');
-  const digits = ofIndex === -1 ? '' : text.substring(ofIndex + 4).replace(/\D/g, '');
-  return digits ? parseInt(digits, 10) : 0;
-};
-
-/**
- * Asserts the total results count displayed by the results table.
- * @param count The expected count (number or Cypress.Chainable yielding a number).
- * @param beEqual Whether the displayed count should be equal to `count` (default: true).
- */
-export const shouldHaveTableResultsCount = (count: number | Cypress.Chainable<number>, beEqual: boolean = true) => {
-  const compare = (expected: number) => {
-    cy.get(CommonSelectors.tableIndexResult)
-      .invoke('text')
-      .should(text => {
-        const current = parseResultsCount(text);
-        if (beEqual) {
-          expect(current).to.eq(expected);
-        } else {
-          expect(current).to.not.eq(expected);
-        }
-      });
-  };
-  if (typeof count === 'number') {
-    compare(count);
-  } else {
-    count.then(compare);
-  }
 };
 
 /**

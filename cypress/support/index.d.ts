@@ -34,7 +34,6 @@ declare namespace Cypress {
     shouldHaveTooltip(column: any): cy & CyEventEmitter;
     showColumn(column: string | RegExp): cy & CyEventEmitter;
     unpinColumn(position: number, tableId: string = ''): cy & CyEventEmitter;
-    validatePillSelectedQuery(facetTitle: string | RegExp, values: (string | RegExp)[], eq?: number): cy & CyEventEmitter;
     validateTableFirstRowAttr(expectedAttr: string, expectedValue: string, columnIndex: number, tableId: string = ''): cy & CyEventEmitter;
     validateTableFirstRowContent(expectedValue: string | RegExp | null, columnIndex: number, tableId: string = ''): cy & CyEventEmitter;
     visitAndIntercept(url: string, methodHTTP: string, routeMatcher: string, nbCalls: number): cy & CyEventEmitter;

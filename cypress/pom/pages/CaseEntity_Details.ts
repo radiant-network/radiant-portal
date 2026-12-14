@@ -6,7 +6,6 @@ const selectors = {
   tab: '[data-cy="details-tab"]',
 
   sequencingCard: {
-    tableCell: (dataSeq: any) => `${CommonSelectors.tableRow(selectors.sequencingCard.tableId)}:contains("${dataSeq.relationship.slice(1)}") ${CommonSelectors.tableCellData}`,
     tableId: '[id="sequencing-experiments"]',
   },
 };
@@ -81,22 +80,6 @@ const tableColumns = {
 
 const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
   /**
-   * Select an object view with the table action button.
-   * @param data The data object.
-   * @param tableCellSelector Function that returns the table cell selector.
-   */
-  clickDetailsButton(data: any, tableCellSelector: (data: any) => string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, 'actions').then(position => {
-        if (position !== -1) {
-          cy.get(tableCellSelector(data)).eq(position).find(CommonSelectors.detailsButton).clickAndWait({ force: true });
-        } else {
-          cy.handleColumnNotFound('actions');
-        }
-      })
-    );
-  },
-  /**
    * Pins a column in the table by its ID.
    * @param columnID The ID of the column to pin.
    */
@@ -170,15 +153,7 @@ export const CaseEntity_Details = {
   },
 
   sequencingCard: {
-    actions: (() => {
-      const baseActions = generateTableActionsFunctions(selectors.sequencingCard.tableId, tableColumns.sequencingCard);
-      return {
-        ...baseActions,
-        clickDetailsButton(data: any) {
-          baseActions.clickDetailsButton(data, data => selectors.sequencingCard.tableCell(data));
-        },
-      };
-    })(),
+    actions: generateTableActionsFunctions(selectors.sequencingCard.tableId, tableColumns.sequencingCard),
     validations: generateTableValidationsFunctions(selectors.sequencingCard.tableId, tableColumns.sequencingCard),
   },
 };

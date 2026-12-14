@@ -240,25 +240,6 @@ Cypress.Commands.add('unpinColumn', (position: number, tableId: string = '') => 
 });
 
 /**
- * Validates that the selected query pill contains the expected values.
- * @param facetTitle The title of the facet (or empty string if no pill expected).
- * @param values Array of values that should be present in the pill.
- * @param eq The index of the pill to validate (default: 0).
- */
-Cypress.Commands.add('validatePillSelectedQuery', (facetTitle: string | RegExp, values: (string | RegExp)[], eq: number = 0) => {
-  const activePillSelector = `${CommonSelectors.queryActive} ${CommonSelectors.queryPill}`;
-  if (facetTitle == '') {
-    cy.get(activePillSelector).should('not.exist');
-  } else {
-    cy.get(activePillSelector).eq(eq).contains(facetTitle).should('exist');
-  }
-
-  for (let i = 0; i < values.length; i++) {
-    cy.get(activePillSelector).eq(eq).contains(values[i]).should('exist');
-  }
-});
-
-/**
  * Validates that the first table row has a specific attribute with the expected value.
  * @param expectedAttr The attribute name to check.
  * @param expectedValue The expected attribute value.

@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import type { CaseSequencingExperiment } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import { recordRequests } from '@/components/tests/request-recorder';
 import { cellOf, renderTableRows } from '@/components/tests/table-row';
 
 import { getColumns } from './sequencing-table-settings';
@@ -104,10 +105,21 @@ describe('Sequencing table row', () => {
     await expect.element(cellOf(screen, 'status_code').getByText(label, { exact: true })).toHaveClass('bg-badge-green');
   });
 
-  it('offers the sequencing details', async () => {
+  it('opens the details of the sequencing of the row', async () => {
+    const details = recordRequests('get', '*/api/:tenant/sequencing/:seqId/details', {
+      seq_id: 1044,
+      sequencer_id: 'NB551056',
+      protocol: 'TruSeq PCR-free',
+    });
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'actions').getByRole('button', { name: 'Details' })).toBeInTheDocument();
+    await userEvent.click(cellOf(screen, 'actions').getByRole('button', { name: 'Details' }));
+
+    const dialog = page.getByRole('dialog', { name: 'Sequencing Details' });
+    await expect.element(dialog.getByText('Sequencing ID 1044')).toBeVisible();
+    await expect.element(dialog.getByText('NB551056')).toBeVisible();
+    await expect.element(dialog.getByText('TruSeq PCR-free')).toBeVisible();
+    expect(details.lastUrl()?.pathname).toMatch(/\/sequencing\/1044\/details$/);
   });
 
   it.each(['sample_type_code', 'histology_code', 'experimental_strategy_code', 'status_code', 'updated_on'])(

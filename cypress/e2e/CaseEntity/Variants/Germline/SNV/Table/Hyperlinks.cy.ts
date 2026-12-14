@@ -9,24 +9,9 @@ describe('Case Entity - Variants - Germline - SNV - Table - Hyperlinks', () => {
   const setupTest = () => {
     cy.login();
     cy.visitCaseVariantsPage(data.case.case, data.case.seq.seq_id, 'SNV', data.variantGermline.sqon);
-    CaseEntity_Variants_SNV_Table.germline.actions.showAllColumns();
+    CaseEntity_Variants_SNV_Table.germline.actions.showColumn('freq');
     CaseEntity_Variants_SavedFilters.snv.actions.selectFilterInDropdown('Cypress_All_Variants'); // Clean Query Builder
   };
-
-  it('Variant', () => {
-    setupTest();
-    CaseEntity_Variants_SNV_Table.germline.actions.clickTableCellLink(data.variantGermline, 'variant');
-    CaseEntity_Variants_SNV_Table.germline.validations.shouldDrawerOpen(data.variantGermline);
-  });
-
-  it('Gene Plus', () => {
-    setupTest();
-    CaseEntity_Variants_SavedFilters.snv.actions.clickNewFilterButton(); // Clean Query Builder
-    const resultCount = CaseEntity_Variants_SNV_Table.germline.actions.getResultsCount();
-    CaseEntity_Variants_SNV_Table.germline.actions.clickTableCellLink(data.variantGermline, 'gene', true /*onPlusIcon*/);
-    CaseEntity_Variants_SNV_Table.germline.validations.shouldHaveSelectedQueryPill(data.variantGermline, 'gene');
-    CaseEntity_Variants_SNV_Table.germline.validations.shouldShowResultsCount(resultCount, false /*beEqual*/);
-  });
 
   it('Freq. G (WGS)', () => {
     setupTest();

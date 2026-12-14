@@ -11,29 +11,30 @@ Before writing any frontend test, walk the decision tree below **in order** and 
 
 | #   | The test checks…                                                                                                                                                                                                                                | Target                                                                  | Location                                                                           |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 1   | A **user journey**: navigation across pages, real QA data, auth/permissions, real files (IGV tracks), several screens chained                                                                                                                   | **Cypress e2e**                                                         | `cypress/e2e/<Page>/…cy.ts`, POM in `cypress/pom/pages/` — see `cypress/CLAUDE.md` |
-| 2   | **Pure logic, no DOM**: column definitions and default settings (`*-table-settings.tsx`), URL builders, filter defaults (`FILTER_DEFAULTS`), formatters, utils                                                                                  | **Vitest node**                                                         | `<file>.test.ts` next to the file                                                  |
-| 3   | The **rendered contract of a reusable primitive** in `components/base/` (labels, variants, icons, a11y name, look)                                                                                                                              | **Storybook story** with tag `vitest` + `play` (+ automatic screenshot) | `frontend/components/stories/<area>/<name>.stories.tsx`                            |
-| 4   | The **behaviour of a component** — the request it sends (checked with MSW), router/loader data, app state, user typing/clicking inside one component — or any component that must not appear in the published Storybook (everything in `apps/`) | **Vitest browser test**                                                 | `<component>.browser.test.tsx` next to the component                               |
+| 1   | A **page smoke check**: one visit per page, its main components are there (table rows, query builder, cards), not how they behave                                                                                                               | **Cypress e2e**                                                         | `cypress/e2e/<Domain>/Smoke.cy.ts` — see Smoke tests in `cypress/CLAUDE.md`        |
+| 2   | What only the **real stack** does: Keycloak login and logout, permissions, persisted state (saved filters), real files (IGV tracks). Keep it short: anything MSW can replay goes to case 6                                                      | **Cypress e2e**                                                         | `cypress/e2e/<Page>/…cy.ts`, POM in `cypress/pom/pages/` — see `cypress/CLAUDE.md` |
+| 3   | A **value of the real data**: test dataset, ETL output, a URL the API returns as is (e.g. `cmc_mutation_url`)                                                                                                                                   | **Cypress API**                                                         | `cypress/api/<Resource>/…cy.ts`                                                    |
+| 4   | **Pure logic, no DOM**: column definitions and default settings (`*-table-settings.tsx`), URL builders, filter defaults (`FILTER_DEFAULTS`), formatters, utils                                                                                  | **Vitest node**                                                         | `<file>.test.ts` next to the file                                                  |
+| 5   | The **rendered contract of a reusable primitive** in `components/base/` (labels, variants, icons, a11y name, look)                                                                                                                              | **Storybook story** with tag `vitest` + `play` (+ automatic screenshot) | `frontend/components/stories/<area>/<name>.stories.tsx`                            |
+| 6   | The **behaviour of a component** — the request it sends (checked with MSW), router/loader data, app state, user typing/clicking inside one component — or any component that must not appear in the published Storybook (everything in `apps/`) | **Vitest browser test**                                                 | `<component>.browser.test.tsx` next to the component                               |
 
 ### Signals to detect the case
 
-- **The file lives in `frontend/apps/` or `frontend/portals/`** → never a story (rule in `.claude/rules/universal.md`); it is case 2, 4 or 1.
-- **The assertion is on an outgoing request** (sort, page, search, SQON, autocomplete) → case 4, even if the test types or clicks: the action stays inside one component and MSW checks the request. Example: `apps/case/src/exploration/table/case-exploration-table-filters.browser.test.tsx`.
-- **The assertion is on what a real backend returns, or the flow leaves the page** → case 1.
+- **The file lives in `frontend/apps/` or `frontend/portals/`** → never a story (rule in `.claude/rules/universal.md`); it is case 4, 6 or 1 to 3.
+- **The assertion is on an outgoing request** (sort, page, search, SQON, autocomplete) → case 6, even if the test types or clicks: the action stays inside one component and MSW checks the request. Example: `apps/case/src/exploration/table/case-exploration-table-filters.browser.test.tsx`.
+- **A click whose effect stays in the app** (sort, collapse a panel, toggle labels, hide or pin a column, open a drawer, follow an internal link) is never Cypress, except a smoke check that opens a modal with no URL: case 5 or 6, the link by its `href`. An action used **only to reach a state** (show all columns, open a section) is not tested at all: render that state directly.
 - **The component already has a story** in `components/stories/` → add the `vitest` tag and a `play` to that story rather than writing a separate test.
-- **Only data in, value out** (no React needed) → case 2. A reducer test starts from the action, so it does not prove the UI sends it: when the action carries a value the control must supply (a query id, an operator), one case 4 test clicks that control.
-- An action used **only to reach a state** (show all columns, open a section) does not make it a journey: render that state directly in Vitest.
+- **Only data in, value out** (no React needed) → case 4. A reducer test starts from the action, so it does not prove the UI sends it: when the action carries a value the control must supply (a query id, an operator), one case 6 test clicks that control.
 
 ## Writing each target
 
-### 2. Vitest node
+### 4. Vitest node
 
 Plain `describe/it` with `expect`, no DOM. Runs with `npm run test:unit`, without Docker.
 
 **External links** (OMIM, dbSNP, gnomAD, ClinVar, ClinGen, Ensembl, Franklin, Mondo/HPO…) are built only by the functions of `components/lib/external-links.ts` and tested in `components/lib/external-links.test.ts`. Never write an external URL template in JSX: add or reuse a function there, call it from the component, and add its case to the test with the expected URL spelled out in full. A link whose URL comes from the API as is (e.g. `cmc_mutation_url`) is backend data: it is not tested here.
 
-### 3. Story with `play`
+### 5. Story with `play`
 
 Reference: `components/stories/badges/badge.stories.tsx`, `components/stories/badges/analysis-type-code-badge.stories.tsx`.
 
@@ -65,7 +66,7 @@ export const French: Story = { ...Default, globals: { locale: 'fr' }, play: /* F
 - `parameters.screenshot`: `false` (no screenshot, e.g. a tooltip rendered in a portal), `{ fullWidth: true }` (tables, layouts), `{ viewports: { mobile: [375, 667], desktop: [1280, 800] } }` (one screenshot per size, only when the layout changes with width).
 - Content rendered in a portal (tooltip, popover, dialog): `within(document.body).findByRole('tooltip')`.
 
-### 4. Browser test with MSW
+### 6. Browser test with MSW
 
 Reference: `apps/case/src/exploration/table/case-exploration-table-filters.browser.test.tsx`.
 
@@ -112,7 +113,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 - `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider` with `TEST_PORTAL_CONFIG` (`components/tests/portal-config.ts`), `BetaFeatureProvider`, `TooltipProvider`, an SWR cache of its own (no data left over from a previous test) and a data router. Extend it there instead of re-wrapping providers in a test.
 - `components/tests/setup-browser.ts` starts MSW once and resets handlers and storage after each test.
 - **Table cells** (what a column shows for a row): `renderTableRows(columns, rows, ids)` and `cellOf(screen, id, rowIndex)` from `components/tests/table-row.tsx` render the real cells of the listed columns. Leave out the columns that call the API (row actions, interpretation). A cell that reads route params needs `{ path, initialEntry }`, e.g. `germline-cnv-occurrence-table-row.browser.test.tsx`.
-- **Table sort**: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW. A client-sorted table renders the real component and checks the row order of **each sortable column**, plus one sort on two columns, so that a column that loses its sort fails a test. `sortBy(tableSelector, label)` and `columnTexts(tableSelector)` from `components/tests/table-sort.ts` trigger the sort button (hidden until hover or focus: focus + Enter) and read the order. Numeric columns sort descending first, text and date columns ascending first. Example: `apps/case/src/entity/details/sequencing-informations-card.browser.test.tsx`.
+- **Table sort**: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW on one column: the table settings test checks which columns sort, and the Go tests the sorting itself. A client-sorted table renders the real component and checks the row order of **each sortable column**, plus one sort on two columns, so that a column that loses its sort fails a test. `sortBy(tableSelector, label)` and `columnTexts(tableSelector)` from `components/tests/table-sort.ts` trigger the sort button (hidden until hover or focus: focus + Enter) and read the order. Numeric columns sort descending first, text and date columns ascending first. Example: `apps/case/src/entity/details/sequencing-informations-card.browser.test.tsx`.
 
 ## Commands (from `frontend/`)
 
@@ -133,6 +134,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 - `vi.useFakeTimers` did not seem to reach the component's `setTimeout` in a browser test (the favorites undo window ran in real time). Mark the end of a delay with an observable event instead (a second action started after the first, as in `favorite-facets.browser.test.tsx`), or prove the fakes apply with a counter-check that shortens the delay.
 - Going back to a state already fetched (an operator toggled back, a filter removed) is served from the SWR cache: no new request leaves, so `expect.poll(lastBody)` keeps the previous one. Assert the request on the way out and what is shown on the way back.
 - A config given to `renderWithProviders` mirrors the portal config of the same entry (e.g. a numerical aggregation with its `defaults`): a field the components read without a guard crashes the render, and the test fails far from the cause.
+- A mocked row or response gives every field a request is built from (`seq_id`, `task_id`…): the generated client throws on a missing required parameter before sending, SWR swallows the error, and the test only sees that no request left.
 - A control shown only on hover (`pointer-events-none` until `group-hover`) is clicked after hovering its container, or reached by keyboard (`Enter` on the focused button). A tooltip stays open, and reopens after `Escape`, while the pointer rests on its trigger: hover a neutral element (a label) before the next hover.
 
 ## Before calling the test done
