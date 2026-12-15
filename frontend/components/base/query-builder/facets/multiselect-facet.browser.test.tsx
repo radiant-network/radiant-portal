@@ -121,6 +121,18 @@ describe('MultiSelectFacet', () => {
     await expect.poll(shownKeys).toEqual(['1', '2', 'X', 'Y']);
   });
 
+  it('shows every value with Show more, and the first five back with Show less', async () => {
+    const keys = ['1', '2', '3', '4', '5', '6', '7'];
+    await renderFacet(keys.map((key, index) => ({ key, count: 70 - index })));
+    await expect.poll(shownKeys).toEqual(keys.slice(0, 5));
+
+    await clickDataCy(`facet-show-more-${FIELD}`);
+    await expect.poll(shownKeys).toEqual(keys);
+
+    await clickDataCy(`facet-show-less-${FIELD}`);
+    await expect.poll(shownKeys).toEqual(keys.slice(0, 5));
+  });
+
   it('has no dictionary switch when the facet has no dictionary', async () => {
     await renderFacet(CHROMOSOMES);
     await expect.poll(() => checkbox('1')).not.toBeNull();

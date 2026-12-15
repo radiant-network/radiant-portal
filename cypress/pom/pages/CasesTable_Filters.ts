@@ -79,25 +79,11 @@ export const filters = [
 export const CasesTable_Filters = {
   actions: {
     /**
-     * Clicks the "More" button that reveals the filters hidden by default.
-     */
-    clickMoreButton() {
-      cy.get(CommonSelectors.filterMoreButton).clickAndWait({ force: true });
-    },
-    /**
      * Opens a filter popover by clicking its trigger button.
      * @param filterKey The filter key (e.g. 'priority_code').
      */
     openFilter(filterKey: string) {
       cy.get(CommonSelectors.filterButton(filterKey)).clickAndWait({ force: true });
-    },
-    /**
-     * Reveals a filter hidden by default through the "More" button.
-     * @param filterKey The hidden filter key (e.g. 'project_code').
-     */
-    revealHiddenFilter(filterKey: string) {
-      CasesTable_Filters.actions.clickMoreButton();
-      cy.get(CommonSelectors.filterOption('more', filterKey)).clickAndWait({ force: true });
     },
     /**
      * Selects an option by its key.
@@ -106,18 +92,6 @@ export const CasesTable_Filters = {
      */
     selectOption(filterKey: string, optionKey: string) {
       cy.get(CommonSelectors.filterOption(filterKey, optionKey)).clickAndWait({ force: true });
-    },
-  },
-
-  validations: {
-    /**
-     * Validates that a filter hidden by default is not rendered until revealed through "More".
-     * @param filterKey The hidden filter key to reveal (e.g. 'project_code').
-     */
-    shouldRevealHiddenFilter(filterKey: string) {
-      cy.get(CommonSelectors.filterButton(filterKey)).should('not.exist');
-      CasesTable_Filters.actions.revealHiddenFilter(filterKey);
-      cy.get(CommonSelectors.filterButton(filterKey)).should('exist');
     },
   },
 };

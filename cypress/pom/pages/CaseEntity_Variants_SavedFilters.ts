@@ -43,12 +43,6 @@ const generateSavedFiltersFunctions = (facetsActions: typeof CaseEntity_Variants
       cy.get(`${CommonSelectors.querybuilderHeader} ${CommonSelectors.saveIcon}`).clickAndWait({ force: true });
     },
     /**
-     * Clicks the share filter button.
-     */
-    clickShareButton() {
-      cy.get(`${CommonSelectors.querybuilderHeader} ${CommonSelectors.shareIcon}`).clickAndWait({ force: true });
-    },
-    /**
      * Create a filter.
      * @param name The filter name.
      */
@@ -96,21 +90,6 @@ const generateSavedFiltersFunctions = (facetsActions: typeof CaseEntity_Variants
           cy.get(CommonSelectors.savedListDropdown).contains(exactName).should('not.exist');
         }
       });
-    },
-    /**
-     * Edits the filter name from the query builder.
-     * @param newName The new filter name.
-     */
-    editFilterNameFromQueryBuilder(newName: string) {
-      actions.clickEditButton();
-
-      cy.get(`${CommonSelectors.modal} ${CommonSelectors.input}`).clear();
-      cy.get(`${CommonSelectors.modal} ${CommonSelectors.input}`).type(newName);
-      cy.get(`${CommonSelectors.modal} ${CommonSelectors.inputValue(newName)}`).should('exist');
-
-      cy.intercept('**/saved_filters{,/**}').as('postSavedFilters');
-      cy.get(`${CommonSelectors.modal} ${CommonSelectors.submitTypeButton}`).click({ force: true });
-      cy.wait('@postSavedFilters');
     },
     /**
      * Modifies the current filter by applying a numerical facet.

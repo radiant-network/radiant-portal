@@ -19,6 +19,7 @@ import {
   mockQueryBuilderQueries,
   openFacet,
   openMoreActions,
+  openSidebarGroup,
 } from '@/components/tests/query-builder';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { recordRequests } from '@/components/tests/request-recorder';
@@ -270,16 +271,64 @@ describe('Query builder pills', () => {
     expect(activePills()).toHaveLength(1);
   });
 
-  it('keeps the label of a numerical pill when the labels are turned off', async () => {
+  it('hides the labels of the pills but a numerical one, and shows them back', async () => {
     mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome, start])]);
     await renderTab();
+    const CHROMOSOME_LABEL = 'Chromosome';
+    const POSITION_LABEL = 'Position';
     const pillTexts = () => Array.from(activePills(), pill => pill.textContent);
-    expect(pillTexts()).toEqual([expect.stringContaining('Chromosome'), expect.stringContaining('Position')]);
+    expect(pillTexts()).toEqual([expect.stringContaining(CHROMOSOME_LABEL), expect.stringContaining(POSITION_LABEL)]);
 
     await clickDataCy('labels-switch');
 
-    await expect.poll(() => pillTexts()[0]).not.toContain('Chromosome');
-    expect(pillTexts()[1]).toContain('Position');
+    await expect.poll(() => pillTexts()[0]).not.toContain(CHROMOSOME_LABEL);
+    expect(pillTexts()[1]).toContain(POSITION_LABEL);
+
+    await clickDataCy('labels-switch');
+
+    await expect.poll(() => pillTexts()[0]).toContain(CHROMOSOME_LABEL);
+  });
+});
+
+describe('Facet list', () => {
+  const VARIANT_FACET_COUNT = 3;
+  const ALL_CLOSED = Array(VARIANT_FACET_COUNT).fill('facet-state-closed');
+  const ALL_OPEN = Array(VARIANT_FACET_COUNT).fill('facet-state-open');
+  const facetStates = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-cy^="facet-state-"]'), facet => facet.dataset.cy);
+
+  it('expands every facet of the group, then collapses them all', async () => {
+    await renderTab();
+    await openSidebarGroup('Variant');
+    await expect.poll(facetStates).toEqual(ALL_CLOSED);
+
+    await clickDataCy('expand-collapse-button');
+    await expect.poll(facetStates).toEqual(ALL_OPEN);
+
+    await clickDataCy('expand-collapse-button');
+    await expect.poll(facetStates).toEqual(ALL_CLOSED);
+  });
+});
+
+describe('Query builder panel', () => {
+  const panelToggle = () => document.querySelector<HTMLElement>('[data-cy="query-builder-header"] h3 button')!;
+  const pillVisible = () => activePills()[0]?.checkVisibility() ?? false;
+
+  it('collapses and expands the queries', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+    expect(panelToggle()).toHaveAttribute('data-state', 'open');
+    expect(pillVisible()).toBe(true);
+
+    await userEvent.click(panelToggle());
+
+    await expect.poll(pillVisible).toBe(false);
+    expect(panelToggle()).toHaveAttribute('data-state', 'closed');
+
+    await userEvent.click(panelToggle());
+
+    await expect.poll(pillVisible).toBe(true);
+    expect(panelToggle()).toHaveAttribute('data-state', 'open');
   });
 });
 
@@ -373,6 +422,7 @@ describe('Query builder queries', () => {
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
     await clickDataCy('query-delete-cancel');
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
     expect(queryBars()).toHaveLength(2);
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
@@ -387,6 +437,7 @@ describe('Query builder queries', () => {
 
     await clickDataCy('clear-all-button');
     await clickDataCy('clear-all-cancel');
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
     expect(queryBars()).toHaveLength(2);
 
     await clickDataCy('clear-all-button');

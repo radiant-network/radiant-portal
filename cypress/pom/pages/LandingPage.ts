@@ -7,8 +7,6 @@ const selectors = {
 };
 
 export const LandingPage = {
-  actions: {},
-
   validations: {
     /**
      * Validates the content of the landing page.

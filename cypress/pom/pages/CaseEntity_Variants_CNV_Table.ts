@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { hasVisibleText, stringToRegExp } from '../shared/Utils';
-import { getColumnName, getColumnPosition } from '../shared/Utils';
+import { getColumnPosition } from '../shared/Utils';
 
 const selectors = {
   tableCell: (dataCNV: any) => `${CommonSelectors.tableRow()}:contains("${dataCNV.cnv_variant}") ${CommonSelectors.tableCellData}`,
@@ -357,113 +356,6 @@ export const CaseEntity_Variants_CNV_Table = {
      */
     clickToggle() {
       cy.get(selectors.toggle).clickAndWait({ force: true });
-    },
-    /**
-     * Hides a specific column in the table.
-     * @param columnID The ID of the column to hide.
-     */
-    hideColumn(columnID: string) {
-      cy.hideColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
-    },
-    /**
-     * Pins a specific column in the table.
-     * @param columnID The ID of the column to pin.
-     */
-    pinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.pinColumn(position);
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Shows all columns in the table.
-     */
-    showAllColumns() {
-      tableColumns.forEach(column => {
-        if (!column.isVisibleByDefault) {
-          cy.showColumn(stringToRegExp(column.name, true /*exact*/));
-        }
-      });
-    },
-    /**
-     * Shows a specific column in the table.
-     * @param columnID The ID of the column to show.
-     */
-    showColumn(columnID: string) {
-      cy.showColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
-    },
-    /**
-     * Unpins a specific column in the table.
-     * @param columnID The ID of the column to unpin.
-     */
-    unpinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.unpinColumn(position);
-        })
-      );
-    },
-  },
-
-  validations: {
-    /**
-     * Checks that a specific column is displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.true);
-    },
-    /**
-     * Checks that the tab and toggle are active.
-     */
-    shouldHaveActiveTabAndToggle() {
-      cy.get(selectors.tab).shouldBeActiveTab();
-      cy.get(selectors.toggle).shouldBeDataState('active');
-    },
-    /**
-     * Validates the title of the page.
-     * @param dataCase The case object.
-     */
-    shouldHaveTitle(dataCase: any) {
-      cy.get(CommonSelectors.title).contains(`Case ${dataCase.case}`).should('exist');
-    },
-    /**
-     * Checks that a specific column is not displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldNotDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID), true /*exact*/)).to.be.false);
-    },
-    /**
-     * Validates that a specific column is pinned to the left side.
-     * @param columnID The ID of the column to check.
-     */
-    shouldPinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned('left');
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Validates that a specific column is unpinned.
-     * @param columnID The ID of the column to check.
-     */
-    shouldUnpinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned(null);
-        })
-      );
     },
   },
 };

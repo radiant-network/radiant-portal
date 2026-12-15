@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getPredictionDisplay, isEmpty } from 'pom/shared/Utils';
+import { getPredictionDisplay } from 'pom/shared/Utils';
 
 const selectors = {
   modal: '[data-cy="prediction-scores-dialog"]',

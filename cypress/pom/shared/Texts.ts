@@ -1,8 +1,6 @@
 /// <reference types="cypress"/>
 export const CommonTexts = {
   en: {
-    collapseAll: 'Collapse all',
-    expandAll: 'Expand all',
     igvMaxZoom: /4\d{1} bp/,
     igvTitle: 'Alignment and variant',
     igvTrackBAF: (sample: string, relationship: string) => `BAF: ${sample} ${relationship}`,
@@ -15,15 +13,8 @@ export const CommonTexts = {
     igvTrackRefseq: 'Refseq Genes',
     loginContent: 'Log in with',
     manageFilters: 'Manage filters',
-    switchLanguage: 'FR',
-    uploadPopoverFileFormatsValues: '.txt, .csv, .tsv',
-    uploadPopoverIdentifiersValues: 'Gene Symbol, Ensembl ID',
-    uploadPopoverSeparatorsValues: 'comma, space, new line',
-    uploadPopoverTitle: 'Identifiers and File Formats',
   },
   fr: {
-    collapseAll: 'Réduire tout',
-    expandAll: 'Développer tout',
     igvMaxZoom: '40 bp',
     igvTitle: 'Alignement et variant',
     igvTrackBAF: (sample: string, relationship: string) => `BAF: ${sample} ${relationship}`,
@@ -36,10 +27,5 @@ export const CommonTexts = {
     igvTrackRefseq: 'Refseq Genes',
     loginContent: 'Choisir votre identifiant',
     manageFilters: 'Gérer les filtres',
-    switchLanguage: 'EN',
-    uploadPopoverFileFormatsValues: '.txt, .csv, .tsv',
-    uploadPopoverIdentifiersValues: 'Symbole du gène, Ensembl ID',
-    uploadPopoverSeparatorsValues: 'virgule, espace, retour de ligne',
-    uploadPopoverTitle: 'Identifiants et formats de fichier',
   },
 };

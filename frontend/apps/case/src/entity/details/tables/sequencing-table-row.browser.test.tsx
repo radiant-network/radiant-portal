@@ -106,20 +106,17 @@ describe('Sequencing table row', () => {
   });
 
   it('opens the details of the sequencing of the row', async () => {
-    const details = recordRequests('get', '*/api/:tenant/sequencing/:seqId/details', {
-      seq_id: 1044,
-      sequencer_id: 'NB551056',
-      protocol: 'TruSeq PCR-free',
-    });
+    const DETAILS = { seq_id: 1044, sequencer_id: 'NB551056', protocol: 'TruSeq PCR-free' };
+    const details = recordRequests('get', '*/api/:tenant/sequencing/:seqId/details', DETAILS);
     const screen = await renderRows();
 
     await userEvent.click(cellOf(screen, 'actions').getByRole('button', { name: 'Details' }));
 
     const dialog = page.getByRole('dialog', { name: 'Sequencing Details' });
-    await expect.element(dialog.getByText('Sequencing ID 1044')).toBeVisible();
-    await expect.element(dialog.getByText('NB551056')).toBeVisible();
-    await expect.element(dialog.getByText('TruSeq PCR-free')).toBeVisible();
-    expect(details.lastUrl()?.pathname).toMatch(/\/sequencing\/1044\/details$/);
+    await expect.element(dialog.getByText(`Sequencing ID ${DETAILS.seq_id}`)).toBeVisible();
+    await expect.element(dialog.getByText(DETAILS.sequencer_id)).toBeVisible();
+    await expect.element(dialog.getByText(DETAILS.protocol)).toBeVisible();
+    expect(details.lastUrl()?.pathname).toMatch(new RegExp(`/sequencing/${DETAILS.seq_id}/details$`));
   });
 
   it.each(['sample_type_code', 'histology_code', 'experimental_strategy_code', 'status_code', 'updated_on'])(

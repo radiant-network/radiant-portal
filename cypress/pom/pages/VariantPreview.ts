@@ -10,6 +10,4 @@ export const VariantPreview = {
       cy.get(`${CommonSelectors.variantPreview} button ${CommonSelectors.igvIcon}`).clickAndWait({ force: true });
     },
   },
-
-  validations: {},
 };

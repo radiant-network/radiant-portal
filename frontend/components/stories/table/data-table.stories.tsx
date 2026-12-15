@@ -51,6 +51,57 @@ async function readColumnSettingsMenu(canvasElement: HTMLElement, name: string) 
   return columns;
 }
 
+async function toggleColumnInSettingsMenu(canvasElement: HTMLElement, name: string, column: string) {
+  await userEvent.click(within(canvasElement).getByRole('button', { name }));
+  const menu = await waitFor(() => {
+    const element = document.querySelector('#data-table-column-settings-dropdown');
+    expect(element).not.toBeNull();
+    return element!;
+  });
+  const label = Array.from(menu.querySelectorAll('label')).find(element => element.textContent?.trim() === column)!;
+  await userEvent.click(document.getElementById(label.htmlFor)!);
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(document.querySelector('#data-table-column-settings-dropdown')).toBeNull());
+  (document.activeElement as HTMLElement | null)?.blur();
+}
+
+const TOGGLED_COLUMN = 'Status';
+
+async function expectHideAndShowColumn(canvasElement: HTMLElement, columnSettings: string) {
+  await within(canvasElement).findByText('tanner');
+  await expect(headerLabels(canvasElement)).toContain(TOGGLED_COLUMN);
+
+  await toggleColumnInSettingsMenu(canvasElement, columnSettings, TOGGLED_COLUMN);
+  await waitFor(() => expect(headerLabels(canvasElement)).not.toContain(TOGGLED_COLUMN));
+
+  await toggleColumnInSettingsMenu(canvasElement, columnSettings, TOGGLED_COLUMN);
+  await waitFor(() => expect(headerLabels(canvasElement)).toEqual(COLUMN_LABELS));
+}
+
+// The pin button stays hidden until its header is hovered
+async function choosePinAction(canvasElement: HTMLElement, column: string, pin: string, action: string) {
+  const cell = headerCell(canvasElement, column);
+  await userEvent.hover(cell);
+  await userEvent.click(within(cell).getByRole('button', { name: pin }));
+  await userEvent.click(await within(document.body).findByRole('menuitem', { name: action }));
+  await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
+  await userEvent.unhover(cell);
+}
+
+async function expectPinAndUnpinColumn(
+  canvasElement: HTMLElement,
+  { pin, pinLeft, unpin }: { pin: string; pinLeft: string; unpin: string },
+) {
+  await within(canvasElement).findByText('tanner');
+  await expect(headerCell(canvasElement, TOGGLED_COLUMN)).not.toHaveAttribute('data-cy');
+
+  await choosePinAction(canvasElement, TOGGLED_COLUMN, pin, pinLeft);
+  await waitFor(() => expect(headerCell(canvasElement, TOGGLED_COLUMN)).toHaveAttribute('data-cy', 'pinned-start'));
+
+  await choosePinAction(canvasElement, TOGGLED_COLUMN, pin, unpin);
+  await waitFor(() => expect(headerCell(canvasElement, TOGGLED_COLUMN)).not.toHaveAttribute('data-cy'));
+}
+
 async function expectDefaultTable(
   canvasElement: HTMLElement,
   { pin, sort, results, columnSettings }: { pin: string; sort: string; results: string; columnSettings: string },
@@ -338,6 +389,61 @@ export const DefaultColumnSettings: Story = {
       { label: 'Status', checked: false },
       { label: 'Profile Progress', checked: true },
     ]);
+  },
+};
+
+export const HideAndShowColumn: Story = {
+  args: {
+    id: 'storybook-hide-and-show-column',
+    data: data.slice(0, 10),
+    enableColumnOrdering: true,
+  },
+  render: args => (
+    <DataTableStory
+      args={args}
+      title="Hide and show column"
+      description="Unchecking a column in the column settings hides it, checking it again shows it back in place."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectHideAndShowColumn(canvasElement, 'Column settings');
+  },
+};
+
+export const HideAndShowColumnFrench: Story = {
+  ...HideAndShowColumn,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectHideAndShowColumn(canvasElement, 'Paramètres des colonnes');
+  },
+};
+
+export const PinAndUnpinColumn: Story = {
+  args: {
+    id: 'storybook-pin-and-unpin-column',
+    data: data.slice(0, 10),
+  },
+  render: args => (
+    <DataTableStory
+      args={args}
+      title="Pin and unpin column"
+      description="The pin menu of a header pins its column at the start, and unpins it."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectPinAndUnpinColumn(canvasElement, { pin: 'Pin column', pinLeft: 'Pin left', unpin: 'Unpin' });
+  },
+};
+
+export const PinAndUnpinColumnFrench: Story = {
+  ...PinAndUnpinColumn,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectPinAndUnpinColumn(canvasElement, {
+      pin: 'Épingler la colonne',
+      pinLeft: 'Épingler à gauche',
+      unpin: 'Désépingler',
+    });
   },
 };
 

@@ -135,6 +135,7 @@ it("requests the autocomplete with the typed prefix", async () => {
 - Going back to a state already fetched (an operator toggled back, a filter removed) is served from the SWR cache: no new request leaves, so `expect.poll(lastBody)` keeps the previous one. Assert the request on the way out and what is shown on the way back.
 - A config given to `renderWithProviders` mirrors the portal config of the same entry (e.g. a numerical aggregation with its `defaults`): a field the components read without a guard crashes the render, and the test fails far from the cause.
 - A mocked row or response gives every field a request is built from (`seq_id`, `task_id`…): the generated client throws on a missing required parameter before sending, SWR swallows the error, and the test only sees that no request left.
+- The confirmations share one `AlertDialog` (`alert-dialog-provider.tsx`): reopened during its closing animation, its button moves under the overlay and the click times out now and then. After Cancel, wait for `page.getByRole('alertdialog')` to leave the document before opening it again.
 - A control shown only on hover (`pointer-events-none` until `group-hover`) is clicked after hovering its container, or reached by keyboard (`Enter` on the focused button). A tooltip stays open, and reopens after `Escape`, while the pointer rests on its trigger: hover a neutral element (a label) before the next hover.
 
 ## Before calling the test done

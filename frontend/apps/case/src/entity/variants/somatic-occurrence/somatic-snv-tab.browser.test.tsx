@@ -160,6 +160,23 @@ describe.each(TABLES)('Somatic %s variant drawer', cohort => {
     await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
 
     await expect.element(page.getByRole('dialog')).toBeVisible();
-    await expect.poll(() => expanded.lastUrl()?.pathname).toMatch(/\/1225\/1044\/10\/1\/expanded$/);
+    const { seq_id, task_id, locus_id } = OCCURRENCES[0];
+    await expect
+      .poll(() => expanded.lastUrl()?.pathname)
+      .toMatch(new RegExp(`/1225/${seq_id}/${task_id}/${locus_id}/expanded$`));
+  });
+});
+
+describe.each(TABLES)('Somatic %s query builder from the table', cohort => {
+  it('adds the gene of a row to the query with its +', async () => {
+    const GENE = 'BRCA1';
+    list = recordRequests<ListBodyWithSqon>('post', `${OCCURRENCES_API}/list`, [{ ...OCCURRENCES[0], symbol: GENE }]);
+    const screen = await renderTab(cohort);
+
+    await userEvent.click(screen.getByRole('button', { name: `Add ${GENE} to the query` }));
+
+    await expect
+      .poll(() => list.lastBody()?.sqon?.content)
+      .toEqual([{ content: { field: 'symbol', value: [GENE] }, op: TermOperators.In }]);
   });
 });

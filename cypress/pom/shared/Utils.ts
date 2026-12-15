@@ -120,23 +120,6 @@ export const getVisibleText = (el: Element): string => {
 };
 
 /**
- * Checks if one of the elements, or one of their descendants, shows the given text.
- * Same match as `contains(stringToRegExp(text, exact))`, ignoring the `.sr-only` text.
- * @param $elements The elements to search in.
- * @param text The text to find.
- * @param exact If true, the whole text of the element must match (default: false).
- * @returns True if the text is found.
- */
-export const hasVisibleText = ($elements: JQuery<HTMLElement>, text: string, exact: boolean = false): boolean => {
-  const regExp = stringToRegExp(text, exact);
-  return $elements
-    .find('*')
-    .addBack()
-    .toArray()
-    .some(el => regExp.test(getVisibleText(el).replace(/\s+/g, ' ')));
-};
-
-/**
  * Returns the current date and time as formatted strings.
  * @returns An object containing:
  *  - strDate: the date in YYYYMMDD format
@@ -206,20 +189,14 @@ export function getSettingsCheckbox(value: string | RegExp) {
 
 /**
  * Returns the URL for a given columnID and data object.
- * @param columnID The column identifier (e.g., 'clinvar', 'cmc', 'dbsnp', 'gnomad').
+ * @param columnID The column identifier (e.g., 'cmc').
  * @param data The data object containing the necessary fields.
  * @returns The constructed URL as a string, or undefined if not applicable.
  */
 export const getUrlLink = (columnID: string, data: any): string | undefined => {
   switch (columnID) {
-    case 'clinvar':
-      return data.clinvar_name ? `https://www.ncbi.nlm.nih.gov/clinvar/variation/${data.clinvar_name}` : undefined;
     case 'cmc':
       return data.cmc_id ? `https://cancer.sanger.ac.uk/cosmic/mutation/overview?genome=37&id=${data.cmc_id}` : undefined;
-    case 'dbsnp':
-      return data.dbsnp ? `https://www.ncbi.nlm.nih.gov/snp/${data.dbsnp}` : undefined;
-    case 'gnomad':
-      return data.locus ? `https://gnomad.broadinstitute.org/variant/${data.locus}?dataset=gnomad_r4` : undefined;
     default:
       return undefined;
   }

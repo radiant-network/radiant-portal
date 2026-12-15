@@ -30,17 +30,6 @@ Cypress.Commands.add('handleColumnNotFound', (column: string) => {
 });
 
 /**
- * Hides a column in the table by unchecking it in the column selector.
- * @param column The column name to hide.
- */
-Cypress.Commands.add('hideColumn', (column: string | RegExp) => {
-  cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
-  getSettingsCheckbox(column).click({ force: true });
-  cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
-  cy.get(CommonSelectors.settingsPopper).should('not.exist');
-});
-
-/**
  * Performs OAuth-based login using Keycloak authentication (simplified for Radiant Portal).
  * Creates a session that can be cached across test specs.
  */
@@ -110,18 +99,6 @@ Cypress.Commands.add('logout', () => {
 });
 
 /**
- * Pins a column in the table to the left side.
- * @param position The column position index to pin.
- * @param tableId The table ID to pin the column in (default: '').
- */
-Cypress.Commands.add('pinColumn', (position: number, tableId: string = '') => {
-  const headCellSelector = CommonSelectors.tableHeadCell(tableId);
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.pinIcon).click({ force: true });
-  cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.pinLeftIcon}`).click({ force: true });
-  cy.get(CommonSelectors.menuPopper).should('not.exist');
-});
-
-/**
  * Resets all table columns to their default configuration.
  */
 Cypress.Commands.add('resetColumns', () => {
@@ -170,51 +147,6 @@ Cypress.Commands.add('shouldBeDataState', { prevSubject: 'element' }, (subject, 
 });
 
 /**
- * Validates if a column is pinned or not.
- * @param subject The element to check for pin state.
- * @param position The side of the pinned column ('left', 'right', or null if not pinned).
- */
-Cypress.Commands.add('shouldBePinned', { prevSubject: 'element' }, (subject, position: 'left' | 'right' | null) => {
-  const pinnedDataCyPosition = {
-    left: 'start',
-    right: 'end',
-  } as const;
-
-  if (position) {
-    cy.wrap(subject).should('match', CommonSelectors.pinned(pinnedDataCyPosition[position]));
-  } else {
-    cy.wrap(subject).should('not.match', `${CommonSelectors.pinned(pinnedDataCyPosition.left)}, ${CommonSelectors.pinned(pinnedDataCyPosition.right)}`);
-  }
-});
-
-/**
- * Asserts that a given element has a tooltip with the specified content.
- * @param subject The element to check for tooltip.
- * @param object The object containing the necessary fields (isSortable, isPinnable, tooltip).
- */
-Cypress.Commands.add('shouldHaveTooltip', { prevSubject: 'element' }, (subject, object: any) => {
-  let scrollIntoSubject;
-  if (object.isSortable || object.isPinnable) {
-    scrollIntoSubject = cy
-      .wrap(subject)
-      .invoke('css', 'width', '125px' /*Widen column for tooltip access*/)
-      .scrollIntoView({ offset: { top: -300, left: -300 } })
-      .should('be.visible');
-  } else {
-    scrollIntoSubject = cy.wrap(subject).scrollIntoView().should('be.visible');
-  }
-  if (object.tooltip) {
-    scrollIntoSubject.find(`${CommonSelectors.underlineHeader}, ${CommonSelectors.facetTooltipTrigger()}`).should('be.visible').realHover();
-    cy.get(CommonSelectors.tooltipPopper).invoke('css', { position: 'fixed', left: '20px' } /*Avoid hiding the logo*/).contains(object.tooltip).first().should('exist');
-    cy.get(CommonSelectors.logo).click(); // Close the popper
-    cy.get(CommonSelectors.tooltipPopper).should('not.exist');
-  } else {
-    scrollIntoSubject.realHover();
-    cy.get(CommonSelectors.tooltipPopper).should('not.exist');
-  }
-});
-
-/**
  * Shows a column in the table by checking it in the column selector.
  * @param column The column name to show.
  */
@@ -225,35 +157,6 @@ Cypress.Commands.add('showColumn', (column: string | RegExp) => {
   cy.get(CommonSelectors.settingsPopper).should('not.exist');
   cy.get(CommonSelectors.logo).clickAndWait({ force: true }); // Close the 'Columns' tooltip
   cy.waitWhileLoad(oneMinute);
-});
-
-/**
- * Unpins a column in the table.
- * @param position The column position index to unpin.
- * @param tableId The table ID to unpin the column in (default: '').
- */
-Cypress.Commands.add('unpinColumn', (position: number, tableId: string = '') => {
-  const headCellSelector = CommonSelectors.tableHeadCell(tableId);
-  cy.get(headCellSelector).eq(position).find(CommonSelectors.pinIcon).click({ force: true });
-  cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.unpinIcon}`).click({ force: true });
-  cy.get(CommonSelectors.menuPopper).should('not.exist');
-});
-
-/**
- * Validates that the first table row has a specific attribute with the expected value.
- * @param expectedAttr The attribute name to check.
- * @param expectedValue The expected attribute value.
- * @param columnIndex The column index to check.
- * @param tableId The table ID to check (default: '').
- */
-Cypress.Commands.add('validateTableFirstRowAttr', (expectedAttr: string, expectedValue: string, columnIndex: number, tableId: string = '') => {
-  cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
-  cy.get(CommonSelectors.tableRow(tableId))
-    .eq(0)
-    .find(CommonSelectors.tableCellData)
-    .eq(columnIndex)
-    .find('[' + expectedAttr + '="' + expectedValue + '"]')
-    .should('exist');
 });
 
 /**
@@ -332,15 +235,6 @@ Cypress.Commands.add('visitFilesPage', (searchCriteria?: string) => {
 });
 
 /**
- * Visits the case details page for a specific case.
- * @param caseId The case ID to visit.
- */
-Cypress.Commands.add('visitCaseDetailsPage', (caseId: string) => {
-  cy.visitAndIntercept(`/case/entity/${caseId}?tab=details`, 'GET', `**/cases/${caseId}`, 1);
-  cy.setLang('EN');
-});
-
-/**
  * Visits the case files page for a specific case.
  * @param caseId The case ID to visit.
  * @param searchCriteria Optional search criteria to apply (JSON string).
@@ -409,16 +303,7 @@ Cypress.Commands.add('visitCaseVariantsPage', (caseId: string, seqId: string, ty
 
   cy.setLang('EN');
   cy.resetColumns();
-  CaseEntity_Variants_QueryBuilder[type === 'CNV' ? 'cnv' : 'snv'].actions.forceCheckToggleLabels();
-});
-
-/**
- * Visits the variant evidence and conditions page for a specific variant.
- * @param locusID The locus ID to visit.
- */
-Cypress.Commands.add('visitVariantEvidCondPage', (locusID: string) => {
-  cy.visitAndIntercept(`/variants/entity/${locusID}?tab=evidenceAndConditions`, 'GET', `**/conditions/omim`, 1);
-  cy.setLang('EN');
+  CaseEntity_Variants_QueryBuilder.actions.forceCheckToggleLabels();
 });
 
 /**

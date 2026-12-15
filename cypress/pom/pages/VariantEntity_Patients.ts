@@ -246,17 +246,6 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
     });
   },
   /**
-   * Pins a column in the table by its ID.
-   * @param columnID The ID of the column to pin.
-   */
-  pinColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.pinColumn(position, tableId);
-      })
-    );
-  },
-  /**
    * Shows all columns in the table.
    */
   showAllColumns() {
@@ -266,20 +255,9 @@ const generateTableActionsFunctions = (tableId: string, columns: any[]) => ({
       }
     });
   },
-  /**
-   * Unpins a column in the table by its ID.
-   * @param columnID The ID of the column to unpin.
-   */
-  unpinColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.unpinColumn(position, tableId);
-      })
-    );
-  },
 });
 
-const generateTableValidationsFunctions = (tableId: string, columns: any[]) => ({
+const generateTableValidationsFunctions = (tableId: string) => ({
   /**
    * Checks that the drawer is displayed.
    * @param dataVariant The variant object.
@@ -292,28 +270,6 @@ const generateTableValidationsFunctions = (tableId: string, columns: any[]) => (
    */
   shouldShowRows() {
     cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
-  },
-  /**
-   * Validates that a specific column is pinned.
-   * @param columnID The ID of the column to check.
-   */
-  shouldPinnedColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldBePinned('left');
-      })
-    );
-  },
-  /**
-   * Validates that a specific column is unpinned.
-   * @param columnID The ID of the column to check.
-   */
-  shouldUnpinnedColumn(columnID: string) {
-    cy.then(() =>
-      getColumnPosition(CommonSelectors.tableHead(tableId), columns, columnID).then(position => {
-        cy.get(CommonSelectors.tableHeadCell(tableId)).eq(position).shouldBePinned(null);
-      })
-    );
   },
 });
 
@@ -336,7 +292,7 @@ export const VariantEntity_Patients = {
 
   interpreted: {
     actions: generateTableActionsFunctions(selectors.interpreted.tableId, tableColumns.interpreted),
-    validations: generateTableValidationsFunctions(selectors.interpreted.tableId, tableColumns.interpreted),
+    validations: generateTableValidationsFunctions(selectors.interpreted.tableId),
   },
   uninterpreted: {
     actions: (() => {
@@ -361,6 +317,6 @@ export const VariantEntity_Patients = {
         },
       };
     })(),
-    validations: generateTableValidationsFunctions(selectors.uninterpreted.tableId, tableColumns.uninterpreted),
+    validations: generateTableValidationsFunctions(selectors.uninterpreted.tableId),
   },
 };

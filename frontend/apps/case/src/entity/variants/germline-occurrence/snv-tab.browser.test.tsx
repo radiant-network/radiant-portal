@@ -150,6 +150,9 @@ describe('Germline SNV variant drawer', () => {
     await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
 
     await expect.element(page.getByRole('dialog')).toBeVisible();
-    await expect.poll(() => expanded.lastUrl()?.pathname).toMatch(/\/1225\/1044\/10\/1\/expanded$/);
+    const { seq_id, task_id, locus_id } = OCCURRENCES[0];
+    await expect
+      .poll(() => expanded.lastUrl()?.pathname)
+      .toMatch(new RegExp(`/1225/${seq_id}/${task_id}/${locus_id}/expanded$`));
   });
 });
