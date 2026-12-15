@@ -54,6 +54,45 @@ const EN = {
   'upload.see_details': 'Click to see the details.',
   'empty.no_coverage_title': 'No gene coverage for this sample',
   'empty.no_coverage_description': 'The gene coverage report of this sample is not loaded yet.',
+  'overview.identity_title': 'Identity',
+  'overview.identity_pass': 'Sex, contamination and relatedness pass for {{count}} samples.',
+  'overview.identity_pass_solo': 'Sex and contamination pass. Relatedness is not checked in a solo analysis.',
+  'overview.pairs_as_expected_one': '{{met}} of {{total}} pair as expected',
+  'overview.pairs_as_expected_other': '{{met}} of {{total}} pairs as expected',
+  'overview.samples_pass_identity_one': '{{met}} of {{total}} sample passes sex and contamination',
+  'overview.samples_pass_identity_other': '{{met}} of {{total}} samples pass sex and contamination',
+  'overview.show_checks': 'Show checks',
+  'overview.hide_checks': 'Hide checks',
+  'overview.relatedness': 'Relatedness',
+  'overview.sex_contamination': 'Sex and contamination',
+  'overview.expected.parent_child': 'Parent–child',
+  'overview.expected.siblings': 'Siblings',
+  'overview.expected.unrelated': 'Unrelated',
+  'overview.not_defined': 'Not defined',
+  'overview.limits_title': 'Expected relatedness',
+  'overview.limits_related': 'Parent–child, siblings: pass ≥ 0.35 · fail < 0.20',
+  'overview.limits_unrelated': 'Unrelated: pass < 0.20 · fail ≥ 0.35',
+  'overview.limits_not_defined': '0.20–0.35: not defined yet, waiting on the lab',
+  'overview.reported_sex': 'Reported sex',
+  'overview.measured_sex': 'Measured sex (ploidy)',
+  'overview.contamination': 'Contamination',
+  'overview.undetermined': 'Undetermined',
+  'overview.no_sex_check': 'Fetal sex is undetermined, so measured sex is shown without a check.',
+  'overview.not_sequenced': 'Not sequenced',
+  'overview.quality_title': 'Sequencing quality',
+  'overview.samples_within_limits_one': '{{met}} of {{total}} sample within lab limits',
+  'overview.samples_within_limits_other': '{{met}} of {{total}} samples within lab limits',
+  'overview.open_metrics': 'Open the metrics of {{sample}}',
+  'overview.multiqc': 'MultiQC report',
+  'overview.multiqc_a11y': 'Open the family MultiQC report (HTML, new tab)',
+  'overview.coverage_scope': '{{sample}} · All genes · {{criteria}} · {{genes}}',
+  'overview.open_gene_coverage': 'Open gene coverage',
+  'overview.alert_title': 'Identity check failed · {{sample}}',
+  'overview.alert_kinship': 'Relatedness below the expected 0.35 with {{pairs}}.',
+  'overview.alert_sex': 'Reported sex is {{reported}}, but measured sex (ploidy) is {{ploidy}}.',
+  'overview.alert_contamination': 'Contamination is {{value}}, above the 5% fail limit.',
+  'overview.alert_fetal': 'In a fetal sample this often points to maternal cells.',
+  'overview.alert_action': 'See identity checks',
   'metrics.within_limits': '{{met}} of {{total}} metrics within lab limits',
   'metrics.limits_title': 'Lab limits',
   'metrics.limit_line': '{{label}}: {{rules}}',
@@ -166,6 +205,47 @@ const FR: Record<CopyKey, string> = {
   'upload.see_details': 'Cliquez pour voir le détail.',
   'empty.no_coverage_title': 'Aucune couverture des gènes pour cet échantillon',
   'empty.no_coverage_description': 'Le rapport de couverture par gène de cet échantillon n’est pas encore chargé.',
+  'overview.identity_title': 'Identité',
+  'overview.identity_pass': 'Sexe, contamination et parenté conformes pour {{count}} échantillons.',
+  'overview.identity_pass_solo':
+    'Sexe et contamination conformes. La parenté n’est pas contrôlée dans une analyse solo.',
+  'overview.pairs_as_expected_one': '{{met}} paire sur {{total}} conforme à l’attendu',
+  'overview.pairs_as_expected_other': '{{met}} paires sur {{total}} conformes à l’attendu',
+  'overview.samples_pass_identity_one': '{{met}} échantillon sur {{total}} conforme pour le sexe et la contamination',
+  'overview.samples_pass_identity_other':
+    '{{met}} échantillons sur {{total}} conformes pour le sexe et la contamination',
+  'overview.show_checks': 'Afficher les contrôles',
+  'overview.hide_checks': 'Masquer les contrôles',
+  'overview.relatedness': 'Parenté',
+  'overview.sex_contamination': 'Sexe et contamination',
+  'overview.expected.parent_child': 'Parent–enfant',
+  'overview.expected.siblings': 'Fratrie',
+  'overview.expected.unrelated': 'Non apparentés',
+  'overview.not_defined': 'Non défini',
+  'overview.limits_title': 'Parenté attendue',
+  'overview.limits_related': `Parent–enfant, fratrie${NBSP}: conforme ≥ 0,35 · échec < 0,20`,
+  'overview.limits_unrelated': `Non apparentés${NBSP}: conforme < 0,20 · échec ≥ 0,35`,
+  'overview.limits_not_defined': `0,20 à 0,35${NBSP}: pas encore défini, en attente du laboratoire`,
+  'overview.reported_sex': 'Sexe déclaré',
+  'overview.measured_sex': 'Sexe mesuré (ploïdie)',
+  'overview.contamination': 'Contamination',
+  'overview.undetermined': 'Indéterminé',
+  'overview.no_sex_check': `Le sexe fœtal est indéterminé${NBSP}: le sexe mesuré est affiché sans contrôle.`,
+  'overview.not_sequenced': 'Non séquencé',
+  'overview.quality_title': 'Qualité du séquençage',
+  'overview.samples_within_limits_one': '{{met}} échantillon sur {{total}} dans les limites du laboratoire',
+  'overview.samples_within_limits_other': '{{met}} échantillons sur {{total}} dans les limites du laboratoire',
+  'overview.open_metrics': 'Ouvrir les métriques de {{sample}}',
+  'overview.multiqc': 'Rapport MultiQC',
+  'overview.multiqc_a11y': 'Ouvrir le rapport MultiQC de la famille (HTML, nouvel onglet)',
+  'overview.coverage_scope': '{{sample}} · Tous les gènes · {{criteria}} · {{genes}}',
+  'overview.open_gene_coverage': 'Ouvrir la couverture des gènes',
+  'overview.alert_title': 'Échec du contrôle d’identité · {{sample}}',
+  'overview.alert_kinship': 'Parenté inférieure au seuil attendu de 0,35 avec {{pairs}}.',
+  'overview.alert_sex': 'Le sexe déclaré est {{reported}}, mais le sexe mesuré (ploïdie) est {{ploidy}}.',
+  'overview.alert_contamination': `La contamination est de {{value}}, au-dessus de la limite d’échec de 5${NBSP}%.`,
+  'overview.alert_fetal': 'Dans un échantillon fœtal, cela indique souvent des cellules maternelles.',
+  'overview.alert_action': 'Voir les contrôles d’identité',
   'metrics.within_limits': '{{met}} métriques sur {{total}} dans les limites du laboratoire',
   'metrics.limits_title': 'Limites du laboratoire',
   'metrics.limit_line': `{{label}}${NBSP}: {{rules}}`,
@@ -224,7 +304,14 @@ const FR: Record<CopyKey, string> = {
   'metrics.label.y_ratio': 'Ratio Y / autosomes',
 };
 
-type PluralKey = 'summary.genes' | 'panel.genes' | 'upload.matched' | 'upload.not_in_analysis';
+type PluralKey =
+  | 'summary.genes'
+  | 'panel.genes'
+  | 'upload.matched'
+  | 'upload.not_in_analysis'
+  | 'overview.pairs_as_expected'
+  | 'overview.samples_pass_identity'
+  | 'overview.samples_within_limits';
 type Vars = Record<string, string | number>;
 
 function interpolate(text: string, vars: Vars = {}) {
@@ -240,6 +327,9 @@ export function useQcCopy() {
   const c = (key: CopyKey, vars?: Vars) => interpolate(dictionary[key], vars);
   const plural = (key: PluralKey, count: number, vars?: Vars) =>
     interpolate(dictionary[`${key}_${count === 1 ? 'one' : 'other'}`], { count, ...vars });
+  // "2 of 3 samples": the noun follows the total in English, the met count in French (0 and 1 are singular)
+  const ratio = (key: PluralKey, met: number, total: number) =>
+    plural(key, isFrench ? Math.max(met, 1) : total, { met, total });
   const percent = (value: number) => (isFrench ? `${value}${NBSP}%` : `${value}%`);
   const numberFormat = new Intl.NumberFormat(isFrench ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 4 });
   const number = (value: number, unit: '' | 'x' | '%' | 'M' = '') => {
@@ -248,5 +338,5 @@ export function useQcCopy() {
     return isFrench ? `${text}${NBSP}${unit}` : `${text}${unit}`;
   };
 
-  return { c, plural, percent, number, isFrench };
+  return { c, plural, ratio, percent, number, isFrench };
 }

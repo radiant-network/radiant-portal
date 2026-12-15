@@ -1,83 +1,147 @@
-import type { PedigreeMember } from '@/components/base/pedigree/pedigree-diagram';
 import type { ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
 
-export const FAMILY: { father: PedigreeMember; mother: PedigreeMember; proband: PedigreeMember } = {
-  father: { key: 'father', label: 'Father', sublabel: 'DM189236', sex: 'male' },
-  mother: { key: 'mother', label: 'Mother', sublabel: 'DM189235', sex: 'female' },
-  proband: { key: 'proband', label: 'Proband', sublabel: 'DM189234', sex: 'male', isProband: true, isAffected: true },
+// Overview scenarios, as the low-fi prototype's controls: family, identity check, fetal analysis.
+
+export type FamilyId = 'solo' | 'trio' | 'quartet' | 'mother_sibling';
+
+export type OverviewScenario = {
+  family: FamilyId;
+  identityFails: boolean;
+  fetal: boolean;
+  /** Fetal only: late in a pregnancy the sex can be known, and is then checked like any other */
+  fetalSexReported: boolean;
 };
 
-export type QcSample = { id: string; role: string };
-
-export const QC_SAMPLES: QcSample[] = [
-  { id: 'DM189234', role: 'Proband' },
-  { id: 'DM189235', role: 'Mother' },
-  { id: 'DM189236', role: 'Father' },
-];
-
-export const KINSHIP_MIN = 0;
-export const KINSHIP_MAX = 0.6;
-export const KINSHIP_TICKS = [0.2, 0.35];
-
-export type KinshipPair = {
-  id: string;
-  pair: string;
-  expected: string;
-  zones: ThresholdBarZone[];
-  value: number;
+export const DEFAULT_SCENARIO: OverviewScenario = {
+  family: 'trio',
+  identityFails: false,
+  fetal: false,
+  fetalSexReported: false,
 };
 
-const PARENT_CHILD_ZONES: ThresholdBarZone[] = [
-  { to: 0.2, variant: 'red' },
-  { to: 0.35, variant: 'grey' },
-  { to: KINSHIP_MAX, variant: 'emerald' },
+export type MemberKey = 'proband' | 'mother' | 'father' | 'sister';
+
+export const MEMBER_IDS: Record<MemberKey, string> = {
+  proband: 'DM189234',
+  mother: 'DM189235',
+  father: 'DM189236',
+  sister: 'DM189237',
+};
+
+export const FAMILY_MEMBERS: Record<FamilyId, MemberKey[]> = {
+  solo: ['proband'],
+  trio: ['proband', 'mother', 'father'],
+  quartet: ['proband', 'mother', 'father', 'sister'],
+  mother_sibling: ['proband', 'mother', 'sister'],
+};
+
+/** The sister is not in the Metrics mock: her values for the Overview metrics. */
+export const SISTER_VALUES: Record<string, number | string> = {
+  reported_sex: 'female',
+  ploidy: 'XX',
+  contamination: 0.8,
+  mean_coverage: 150,
+  region_15x: 98.5,
+  uniformity_04: 94.6,
+  cnv_passing: 226,
+};
+
+/** Values a failed identity check changes, per family. Relatedness overrides are in KINSHIP_FAILS. */
+export function getValueOverride(scenario: OverviewScenario, member: MemberKey, metricId: string) {
+  const sexUnknown = scenario.fetal && !scenario.fetalSexReported;
+  if (member === 'proband' && metricId === 'reported_sex' && sexUnknown) return 'unknown';
+  if (scenario.family !== 'solo' || !scenario.identityFails || member !== 'proband') return undefined;
+  // Solo has no relatedness: a fetal sample fails on contamination (maternal cells), any other on sex.
+  if (scenario.fetal) return metricId === 'contamination' ? 7.8 : undefined;
+  return metricId === 'ploidy' ? 'XX' : undefined;
+}
+
+// Somalier relatedness per pair.
+export type KinshipExpected = 'parent_child' | 'siblings' | 'unrelated';
+
+export type KinshipStatus = 'pass' | 'fail' | 'not_defined';
+
+export const RELATED_MIN = 0.35;
+export const UNRELATED_MAX = 0.2;
+
+export function getKinshipStatus(expected: KinshipExpected, value: number): KinshipStatus {
+  if (expected === 'unrelated') {
+    if (value < UNRELATED_MAX) return 'pass';
+    return value >= RELATED_MIN ? 'fail' : 'not_defined';
+  }
+  if (value >= RELATED_MIN) return 'pass';
+  return value < UNRELATED_MAX ? 'fail' : 'not_defined';
+}
+
+export const KINSHIP_SCALE = { min: 0, max: 0.6, ticks: [UNRELATED_MAX, RELATED_MIN] };
+
+const RELATED_ZONES: ThresholdBarZone[] = [
+  { to: UNRELATED_MAX, variant: 'red' },
+  { to: RELATED_MIN, variant: 'grey' },
+  { to: KINSHIP_SCALE.max, variant: 'emerald' },
 ];
 
-const UNRELATED_ZONES: ThresholdBarZone[] = [
-  { to: 0.2, variant: 'emerald' },
-  { to: 0.35, variant: 'grey' },
-  { to: KINSHIP_MAX, variant: 'red' },
-];
+export const KINSHIP_ZONES: Record<KinshipExpected, ThresholdBarZone[]> = {
+  parent_child: RELATED_ZONES,
+  siblings: RELATED_ZONES,
+  unrelated: [
+    { to: UNRELATED_MAX, variant: 'emerald' },
+    { to: RELATED_MIN, variant: 'grey' },
+    { to: KINSHIP_SCALE.max, variant: 'red' },
+  ],
+};
 
-export const KINSHIP_PAIRS: KinshipPair[] = [
-  {
-    id: 'proband-mother',
-    pair: 'Proband–Mother',
-    expected: 'Parent–child ≥ 0.35',
-    zones: PARENT_CHILD_ZONES,
-    value: 0.49,
-  },
-  {
-    id: 'proband-father',
-    pair: 'Proband–Father',
-    expected: 'Parent–child ≥ 0.35',
-    zones: PARENT_CHILD_ZONES,
-    value: 0.51,
-  },
-  { id: 'mother-father', pair: 'Mother–Father', expected: 'Unrelated < 0.20', zones: UNRELATED_ZONES, value: 0.02 },
-];
+export type KinshipPair = { members: [MemberKey, MemberKey]; expected: KinshipExpected; relatedness: number };
 
-export const CONTAMINATION_MIN = 0;
-export const CONTAMINATION_MAX = 8;
-export const CONTAMINATION_TICKS = [2, 5];
+const PAIR = (a: MemberKey, b: MemberKey, expected: KinshipExpected, relatedness: number): KinshipPair => ({
+  members: [a, b],
+  expected,
+  relatedness,
+});
+
+const KINSHIP_PAIRS: Record<FamilyId, KinshipPair[]> = {
+  solo: [],
+  trio: [
+    PAIR('proband', 'mother', 'parent_child', 0.49),
+    PAIR('proband', 'father', 'parent_child', 0.51),
+    PAIR('mother', 'father', 'unrelated', 0.02),
+  ],
+  quartet: [
+    PAIR('proband', 'mother', 'parent_child', 0.49),
+    PAIR('proband', 'father', 'parent_child', 0.51),
+    PAIR('sister', 'mother', 'parent_child', 0.5),
+    PAIR('sister', 'father', 'parent_child', 0.5),
+    PAIR('proband', 'sister', 'siblings', 0.48),
+    PAIR('mother', 'father', 'unrelated', 0.02),
+  ],
+  mother_sibling: [
+    PAIR('proband', 'mother', 'parent_child', 0.49),
+    PAIR('sister', 'mother', 'parent_child', 0.5),
+    PAIR('proband', 'sister', 'siblings', 0.48),
+  ],
+};
+
+/** A failed identity check: the father is not related to the children, or the sister to anyone. */
+const KINSHIP_FAILS: Record<FamilyId, Record<string, number>> = {
+  solo: {},
+  trio: { 'proband-father': 0.03 },
+  quartet: { 'proband-father': 0.03, 'sister-father': 0.04 },
+  mother_sibling: { 'sister-mother': 0.03, 'proband-sister': 0.04 },
+};
+
+export function getKinshipPairs({ family, identityFails }: OverviewScenario) {
+  return KINSHIP_PAIRS[family].map(pair => ({
+    ...pair,
+    relatedness: (identityFails && KINSHIP_FAILS[family][pair.members.join('-')]) || pair.relatedness,
+  }));
+}
+
+export const CONTAMINATION_SCALE = { min: 0, max: 8, ticks: [2, 5] };
 
 export const CONTAMINATION_ZONES: ThresholdBarZone[] = [
   { to: 2, variant: 'emerald' },
   { to: 5, variant: 'amber' },
-  { to: CONTAMINATION_MAX, variant: 'red' },
-];
-
-export type SexCheck = {
-  sampleId: string;
-  reportedSex: string;
-  measuredSex: string;
-  contamination: number;
-};
-
-export const SEX_CHECKS: SexCheck[] = [
-  { sampleId: 'DM189234', reportedSex: 'Male', measuredSex: 'XY', contamination: 0.4 },
-  { sampleId: 'DM189235', reportedSex: 'Female', measuredSex: 'XX', contamination: 0.6 },
-  { sampleId: 'DM189236', reportedSex: 'Male', measuredSex: 'XY', contamination: 1.1 },
+  { to: CONTAMINATION_SCALE.max, variant: 'red' },
 ];
 
 export type QualityMetric = {

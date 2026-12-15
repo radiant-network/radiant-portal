@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { CircleXIcon, DownloadIcon, InfoIcon, type LucideIcon, TriangleAlertIcon } from 'lucide-react';
+import { DownloadIcon, InfoIcon } from 'lucide-react';
 
 import InformationField from '@/components/base/information/information-field';
-import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Card, CardContent } from '@/components/base/shadcn/card';
 import { Separator } from '@/components/base/shadcn/separator';
@@ -13,29 +12,18 @@ import { cn } from '@/components/lib/utils';
 import type { MockSample } from './qc-gene-coverage-mock';
 import { type CopyKey, useQcCopy } from './qc-hifi-copy';
 import {
-  METRIC_GROUPS,
-  type MetricGroup,
-  type MetricLimitRule,
-  type MetricRow,
-  type MetricValue,
-  SEQUENCING_RUNS,
-} from './qc-metric-details-mock';
-
-type Verdict = 'pass' | 'warning' | 'fail';
-type Flag = Exclude<Verdict, 'pass'>;
-
-const SEVERITY: Record<Verdict, number> = { pass: 0, warning: 1, fail: 2 };
-
-const BADGE_VARIANTS: Record<Verdict, 'green' | 'amber' | 'red'> = { pass: 'green', warning: 'amber', fail: 'red' };
-
-const FLAG_ICONS: Record<Flag, LucideIcon> = { warning: TriangleAlertIcon, fail: CircleXIcon };
-
-const ROW_TONES: Record<Flag, string> = { warning: 'bg-badge-amber', fail: 'bg-badge-red' };
-
-const TEXT_TONES: Record<Flag, string> = {
-  warning: 'text-badge-amber-foreground',
-  fail: 'text-badge-red-foreground',
-};
+  FLAG_ICONS,
+  getMetricVerdict,
+  LIMITED_METRICS,
+  ROW_TONES,
+  type SampleValues,
+  SEVERITY,
+  TEXT_TONES,
+  useMetricFormat,
+  VerdictBadge,
+  worst,
+} from './qc-hifi-metric-rules';
+import { METRIC_GROUPS, type MetricGroup, type MetricRow, SEQUENCING_RUNS } from './qc-metric-details-mock';
 
 // The column count comes from the minimum: a 420px max track would be counted at 420 and leave a third column out.
 const METRIC_GRID_CSS = `
@@ -43,28 +31,12 @@ const METRIC_GRID_CSS = `
 @supports (display: grid-lanes) { .qc-metric-grid { display: grid-lanes; } }
 `;
 
-function breaksRule(rule: MetricLimitRule, value: number) {
-  return rule.operator === '<' ? value < rule.value : value > rule.value;
-}
-
-const PLOIDY_SEX: Record<string, string> = { XY: 'male', XX: 'female' };
-
-const reportedSex = METRIC_GROUPS.flatMap(group => group.metrics).find(metric => metric.id === 'reported_sex');
-
-function getSexVerdict(sampleId: string, ploidy: MetricValue): Verdict {
-  const estimated = typeof ploidy === 'string' ? PLOIDY_SEX[ploidy] : undefined;
-  if (!estimated) return 'warning';
-  return estimated === reportedSex?.values[sampleId] ? 'pass' : 'fail';
-}
-
-const hasLimit = (metric: MetricRow) => !!metric.limit || !!metric.sexCheck;
-
 // TODO: stand-in for the DRAGEN QC_report.json the pipeline writes per sample
-function downloadDragenReport(sampleId: string) {
+function downloadDragenReport(sampleId: string, values: SampleValues) {
   const samplesQc = Object.fromEntries(
     METRIC_GROUPS.map(group => [
       group.id,
-      Object.fromEntries(group.metrics.map(metric => [metric.id, metric.values[sampleId]])),
+      Object.fromEntries(group.metrics.map(metric => [metric.id, values(metric.id)])),
     ]),
   );
   const report = { SamplesQC: [{ sample: sampleId, ...samplesQc }], SequencingQC: SEQUENCING_RUNS[sampleId] };
@@ -75,57 +47,12 @@ function downloadDragenReport(sampleId: string) {
   URL.revokeObjectURL(link.href);
 }
 
-function getMetricVerdict(metric: MetricRow, sampleId: string): Verdict {
-  const value = metric.values[sampleId];
-  if (metric.sexCheck) return getSexVerdict(sampleId, value);
-  if (!metric.limit || typeof value !== 'number') return 'pass';
-  return metric.limit.rules
-    .filter(rule => breaksRule(rule, value))
-    .reduce<Verdict>((worst, rule) => (SEVERITY[rule.verdict] > SEVERITY[worst] ? rule.verdict : worst), 'pass');
-}
-
-const worst = (verdicts: Verdict[]) =>
-  verdicts.reduce<Verdict>((acc, verdict) => (SEVERITY[verdict] > SEVERITY[acc] ? verdict : acc), 'pass');
-
-function useMetricFormat() {
-  const { t } = useI18n();
-  const { c, number } = useQcCopy();
-
-  const label = (metric: MetricRow) => c(`metrics.label.${metric.id}` as CopyKey);
-
-  const value = (metric: MetricRow, raw: MetricValue) => {
-    if (Array.isArray(raw)) return `${number(raw[0])} / ${number(raw[1])}`;
-    if (typeof raw === 'number') return number(raw, metric.unit);
-    return metric.id === 'reported_sex' ? t(`common.sex.${raw}`, raw) : raw;
-  };
-
-  const rules = (metric: MetricRow) =>
-    metric.sexCheck
-      ? c('metrics.sex_rule')
-      : metric.limit?.rules
-          .map(rule => `${c(`status.${rule.verdict}`)} ${rule.operator} ${number(rule.value, metric.unit)}`)
-          .join(' · ');
-
-  return { label, value, rules };
-}
-
-function VerdictBadge({ verdict }: { verdict: Verdict }) {
-  const { c } = useQcCopy();
-  const Icon = verdict === 'pass' ? undefined : FLAG_ICONS[verdict];
-  return (
-    <Badge variant={BADGE_VARIANTS[verdict]}>
-      {Icon && <Icon />}
-      {c(`status.${verdict}`)}
-    </Badge>
-  );
-}
-
-function MetricLine({ metric, sampleId }: { metric: MetricRow; sampleId: string }) {
+function MetricLine({ metric, values }: { metric: MetricRow; values: SampleValues }) {
   const { c } = useQcCopy();
   const format = useMetricFormat();
-  const verdict = getMetricVerdict(metric, sampleId);
+  const verdict = getMetricVerdict(metric, values);
   const ruleText = format.rules(metric);
-  const text = format.value(metric, metric.values[sampleId]);
+  const text = format.value(metric, values(metric.id));
 
   if (verdict === 'pass') {
     return (
@@ -157,11 +84,11 @@ function MetricLine({ metric, sampleId }: { metric: MetricRow; sampleId: string 
   );
 }
 
-function MetricSection({ group, sampleId }: { group: MetricGroup; sampleId: string }) {
+function MetricSection({ group, values }: { group: MetricGroup; values: SampleValues }) {
   const { c } = useQcCopy();
   const titleId = `qc-metrics-${group.id}`;
   const metrics = [...group.metrics].sort(
-    (a, b) => SEVERITY[getMetricVerdict(b, sampleId)] - SEVERITY[getMetricVerdict(a, sampleId)],
+    (a, b) => SEVERITY[getMetricVerdict(b, values)] - SEVERITY[getMetricVerdict(a, values)],
   );
 
   return (
@@ -173,7 +100,7 @@ function MetricSection({ group, sampleId }: { group: MetricGroup; sampleId: stri
         <span className="text-xs text-muted-foreground">{group.source}</span>
       </div>
       {metrics.map(metric => (
-        <MetricLine key={metric.id} metric={metric} sampleId={sampleId} />
+        <MetricLine key={metric.id} metric={metric} values={values} />
       ))}
     </section>
   );
@@ -207,19 +134,17 @@ function RunFooter({ sampleId }: { sampleId: string }) {
   );
 }
 
-type MetricsViewProps = { sample: MockSample; sampleSelect: ReactNode };
+type MetricsViewProps = { sample: MockSample; values: SampleValues; sampleSelect: ReactNode };
 
-function MetricsView({ sample, sampleSelect }: MetricsViewProps) {
+function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
   const { c } = useQcCopy();
   const format = useMetricFormat();
 
-  const limited = METRIC_GROUPS.flatMap(group => group.metrics).filter(hasLimit);
-  const flagged = limited.filter(metric => getMetricVerdict(metric, sample.id) !== 'pass');
-  const verdict = worst(flagged.map(metric => getMetricVerdict(metric, sample.id)));
+  const limited = LIMITED_METRICS;
+  const flagged = limited.filter(metric => getMetricVerdict(metric, values) !== 'pass');
+  const verdict = worst(flagged.map(metric => getMetricVerdict(metric, values)));
 
-  const limitLines = limited.map(metric =>
-    c('metrics.limit_line', { label: format.label(metric), rules: format.rules(metric) ?? '' }),
-  );
+  const limitLines = format.limitLines();
 
   return (
     <Card>
@@ -257,7 +182,7 @@ function MetricsView({ sample, sampleSelect }: MetricsViewProps) {
             size="sm"
             className="shrink-0"
             aria-label={c('metrics.download_report_a11y')}
-            onClick={() => downloadDragenReport(sample.id)}
+            onClick={() => downloadDragenReport(sample.id, values)}
           >
             <DownloadIcon />
             {c('metrics.download_report')}
@@ -266,7 +191,7 @@ function MetricsView({ sample, sampleSelect }: MetricsViewProps) {
         <style>{METRIC_GRID_CSS}</style>
         <div className="qc-metric-grid gap-16">
           {METRIC_GROUPS.map(group => (
-            <MetricSection key={group.id} group={group} sampleId={sample.id} />
+            <MetricSection key={group.id} group={group} values={values} />
           ))}
         </div>
         <RunFooter sampleId={sample.id} />
