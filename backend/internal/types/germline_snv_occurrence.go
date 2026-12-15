@@ -64,7 +64,6 @@ type GermlineSNVOccurrence struct {
 	SomaticHomToWxs            *int                   `json:"somatic_hom_to_wxs,omitempty"` // Number of patients with a HOM or HEM tumor call
 	SomaticAfToWxs             *float64               `json:"somatic_af_to_wxs,omitempty"`  // Approximate allele frequency, (pc + hom) / (2 * pn). Assumes diploid genotypes; HEM is counted as HOM. Does not account for tumor purity, copy number or loss of heterozygosity.
 	GnomadAf                   float64                `json:"gnomad_af" validate:"required"`
-	GnomadV3Af                 float64                `json:"gnomad_v3_af" validate:"required" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	Hgvsg                      string                 `json:"hgvsg" validate:"required"`
 	OmimInheritanceCode        JsonArray[string]      `gorm:"type:json" json:"omim_inheritance_code,omitempty"`
 	AdRatio                    float32                `json:"ad_ratio" validate:"required"`
@@ -180,7 +179,6 @@ type ExpandedGermlineSNVOccurrence = struct {
 	SomaticHomToWxs                    *int                     `json:"somatic_hom_to_wxs,omitempty"` // Number of patients with a HOM or HEM tumor call
 	SomaticAfToWxs                     *float64                 `json:"somatic_af_to_wxs,omitempty"`  // Approximate allele frequency, (pc + hom) / (2 * pn). Assumes diploid genotypes; HEM is counted as HOM. Does not account for tumor purity, copy number or loss of heterozygosity.
 	GnomadAf                           float64                  `json:"gnomad_af" validate:"required"`
-	GnomadV3Af                         float64                  `json:"gnomad_v3_af" validate:"required" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	SiftPred                           string                   `json:"sift_pred,omitempty"`
 	SiftScore                          float32                  `json:"sift_score,omitempty"`
 	RevelScore                         float32                  `json:"revel_score,omitempty"`
@@ -199,6 +197,10 @@ type ExpandedGermlineSNVOccurrence = struct {
 	OmimConditions                     JsonArray[OmimGenePanel] `gorm:"type:json" json:"omim_conditions,omitempty"`
 	FatherCalls                        JsonArray[int]           `gorm:"type:json" json:"father_calls,omitempty"`
 	MotherCalls                        JsonArray[int]           `gorm:"type:json" json:"mother_calls,omitempty"`
+	FatherZygosity                     string                   `json:"father_zygosity,omitempty"`
+	MotherZygosity                     string                   `json:"mother_zygosity,omitempty"`
+	FatherGq                           *int32                   `json:"father_gq,omitempty"`
+	MotherGq                           *int32                   `json:"mother_gq,omitempty"`
 	InfoQd                             float32                  `json:"qd,omitempty"`
 	AdAlt                              int32                    `json:"ad_alt,omitempty"`
 	AdTotal                            int32                    `json:"ad_total,omitempty"`
@@ -497,7 +499,6 @@ var GermlineSNVOccurrencesFields = []Field{
 	SomaticHomToWxsField,
 	SomaticAfToWxsField,
 	GnomadAfField,
-	GnomadV3AfAliasField,
 	TopmedAfField,
 	ThousandGenomesAfField,
 
@@ -557,7 +558,6 @@ var GermlineSNVOccurrencesDefaultFields = []Field{
 	HgvsgField,
 	VariantClassField,
 	GnomadAfField,
-	GnomadV3AfAliasField,
 	GermlinePfWgsField,
 	GermlineSNVGenotypeQualityField,
 	GermlineSNVZygosityField,

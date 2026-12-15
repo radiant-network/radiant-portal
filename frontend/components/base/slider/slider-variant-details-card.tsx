@@ -116,7 +116,7 @@ const SliderVariantDetailsCard = ({
   spliceai_type,
   spliceai_ds,
   hgvsg,
-  gnomad_v3_af,
+  gnomad_af,
   locus,
   locusId,
   hotspot,
@@ -221,7 +221,7 @@ const SliderVariantDetailsCard = ({
           spliceai_type={spliceai_type}
           spliceai_ds={spliceai_ds}
           hgvsg={hgvsg}
-          gnomad_v3_af={gnomad_v3_af}
+          gnomad_af={gnomad_af}
           locus={locus}
           locusId={locusId}
           hotspot={hotspot}
@@ -361,7 +361,7 @@ type PredictionCardProps = SliderVariantType & {
   spliceai_type?: string[];
   spliceai_ds?: number;
   hgvsg?: string;
-  gnomad_v3_af?: number;
+  gnomad_af?: number;
   locus?: string;
   locusId?: string;
   hotspot?: boolean;
@@ -417,7 +417,7 @@ export const PredictionCard = ({
   spliceai_type,
   spliceai_ds,
   hgvsg,
-  gnomad_v3_af,
+  gnomad_af,
   locus,
   locusId,
   hotspot,
@@ -564,9 +564,9 @@ export const PredictionCard = ({
     // GnomAD
     frequencies.push(
       <DescriptionRow key="gnomad" label={t('preview_sheet.variant_details.sections.frequencies.gnomad')}>
-        {gnomad_v3_af ? (
+        {gnomad_af ? (
           <AnchorLink size="sm" href={locus ? getGnomadVariantUrl(locus) : undefined} target="_blank" mono>
-            {toExponentialNotation(gnomad_v3_af)}
+            {toExponentialNotation(gnomad_af)}
           </AnchorLink>
         ) : (
           <EmptyField />

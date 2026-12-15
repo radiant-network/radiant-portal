@@ -16,7 +16,6 @@ type VariantOverview = struct {
 	GermlinePnWgs                      int                      `json:"germline_pn_wgs,omitempty"`
 	GermlinePfWgs                      float64                  `json:"germline_pf_wgs" validate:"required"`
 	GnomadAf                           float64                  `json:"gnomad_af" validate:"required"`
-	GnomadV3Af                         float64                  `json:"gnomad_v3_af" validate:"required" extensions:"x-deprecated"` // Deprecated alias of gnomad_af, same value.
 	IsCanonical                        bool                     `json:"is_canonical" validate:"required"`
 	IsManeSelect                       bool                     `json:"is_mane_select" validate:"required"`
 	IsManePlus                         bool                     `json:"is_mane_plus" validate:"required"`
@@ -562,18 +561,6 @@ var PickedOmimInheritanceCodeField = Field{
 }
 var GnomadAfField = Field{
 	Name:            "gnomad_af",
-	CanBeSelected:   true,
-	CanBeFiltered:   true,
-	CanBeSorted:     true,
-	CanBeAggregated: true,
-	Type:            DecimalType,
-	Table:           VariantTable,
-}
-
-// GnomadV3AfAliasField serves the deprecated key gnomad_v3_af on the gnomad_af column.
-var GnomadV3AfAliasField = Field{
-	Name:            "gnomad_af",
-	Alias:           "gnomad_v3_af",
 	CanBeSelected:   true,
 	CanBeFiltered:   true,
 	CanBeSorted:     true,

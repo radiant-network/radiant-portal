@@ -29,7 +29,7 @@ const SETTINGS: ExpectedColumnSetting[] = [
   { id: 'interpretation_classification_counts', visible: true, pinnable: true, sortable: false },
   { id: 'exomiser_gene_combined_score', visible: true, pinnable: true, sortable: true },
   { id: 'exomiser_acmg_classification', visible: true, pinnable: true, sortable: true },
-  { id: 'gnomad_v3_af', visible: true, pinnable: true, sortable: true },
+  { id: 'gnomad_af', visible: true, pinnable: true, sortable: true },
   { id: 'germline_pf_wgs', visible: false, pinnable: true, sortable: true },
   { id: 'germline_pf_wxs', visible: false, pinnable: true, sortable: true },
   { id: 'genotype_quality', visible: true, pinnable: true, sortable: true },
@@ -71,7 +71,7 @@ const EN: ExpectedColumnHeader[] = [
     tooltip: 'Exomiser score based on variant properties and patient phenotypes',
   },
   { id: 'exomiser_acmg_classification', label: 'ACMG Exo.', tooltip: 'Exomiser ACMG' },
-  { id: 'gnomad_v3_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (Frequency)' },
+  { id: 'gnomad_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (Frequency)' },
   {
     id: 'germline_pf_wgs',
     label: 'Freq. G (WGS)',
@@ -131,7 +131,7 @@ const FR: ExpectedColumnHeader[] = [
     tooltip: 'Score Exomiser calculé en fonction des caractéristiques du variant et des phénotypes du patient',
   },
   { id: 'exomiser_acmg_classification', label: 'ACMG Exo.', tooltip: 'ACMG de Exomiser' },
-  { id: 'gnomad_v3_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (fréquence)' },
+  { id: 'gnomad_af', label: 'gnomAD', tooltip: 'gnomAD 4.1.0 Joint (fréquence)' },
   {
     id: 'germline_pf_wgs',
     label: 'Fréq. G (WGS)',

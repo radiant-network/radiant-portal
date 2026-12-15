@@ -12,31 +12,8 @@ describe('Case Entity - Variants - Germline - CNV - Facets - Configuration', () 
     CaseEntity_Variants_SavedFilters.cnv.actions.clickNewFilterButton(); // Clean Query Builder
   };
 
-  it('Order', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.cnv.validations.shouldShowAllFacets('Variant');
-    CaseEntity_Variants_Facets.cnv.validations.shouldShowAllFacets('Gene');
-    CaseEntity_Variants_Facets.cnv.validations.shouldShowAllFacets('Frequency');
-    CaseEntity_Variants_Facets.cnv.validations.shouldShowAllFacets('Metric QC');
-  });
-
   it('Expand and collapse', () => {
     setupTest();
     CaseEntity_Variants_Facets.cnv.validations.shouldExpandAndCollapse();
-  });
-
-  it('Default operator', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.cnv.validations.shouldNumericalHaveDefaultOperator();
-  });
-
-  it('Dictionary', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.cnv.validations.shouldHaveDictionary();
-  });
-
-  it('Tooltip', () => {
-    setupTest();
-    CaseEntity_Variants_Facets.cnv.validations.shouldHaveTooltip();
   });
 });

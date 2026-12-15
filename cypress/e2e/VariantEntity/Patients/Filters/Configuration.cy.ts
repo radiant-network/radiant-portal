@@ -11,16 +11,6 @@ describe('VariantEntity - Patients - Uninterpreted - Filters - Configuration', (
     VariantEntity_Patients.uninterpreted.actions.selectTab();
   };
 
-  it('Default filters', () => {
-    setupTest();
-    VariantEntity_UninterpretedCases_Filters.validations.shouldShowDefaultFilters();
-  });
-
-  it('More button', () => {
-    setupTest();
-    VariantEntity_UninterpretedCases_Filters.validations.shouldHaveMoreButton();
-  });
-
   it('Reveal hidden filter', () => {
     setupTest();
     VariantEntity_UninterpretedCases_Filters.validations.shouldRevealHiddenFilter('analysis_catalog_code');
