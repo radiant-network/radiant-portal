@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import type { CaseSequencingExperiment } from '@/api/api';
+import type { CaseSequencingExperiment, SequencingExperimentDetail } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
 import { recordRequests } from '@/components/tests/request-recorder';
 import { cellOf, renderTableRows } from '@/components/tests/table-row';
@@ -106,7 +106,12 @@ describe('Sequencing table row', () => {
   });
 
   it('opens the details of the sequencing of the row', async () => {
-    const DETAILS = { seq_id: 1044, sequencer_id: 'NB551056', protocol: 'TruSeq PCR-free' };
+    const DETAILS = {
+      seq_id: 1044,
+      patient_id: 1,
+      sequencer_id: 'NB551056',
+      protocol: 'TruSeq PCR-free',
+    } satisfies SequencingExperimentDetail;
     const details = recordRequests('get', '*/api/:tenant/sequencing/:seqId/details', DETAILS);
     const screen = await renderRows();
 

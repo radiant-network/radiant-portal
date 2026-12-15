@@ -18,6 +18,8 @@ export const data = {
     search_criteria: `[{"field": "case_id","value": ["${CASE_GERMLINE_VALUE}"]}]`,
     seq: {
       seq_id: '1044',
+      sequencer_id: 'A00516',
+      protocol: 'TruSeq DNA PCR-Free',
     },
   },
   assignmentCandidates: {

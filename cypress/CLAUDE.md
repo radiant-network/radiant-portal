@@ -230,9 +230,7 @@ shouldShowField(fieldId: string, dataVariant: any) {
 ### Hyperlinks
 
 - Do not click a link in an e2e spec: external URLs built by the frontend are unit-tested in `frontend/components/lib/external-links.test.ts`, internal links by their `href` in Vitest, and a URL the API returns as is (e.g. CMC) in `cypress/api/`.
-- Build hrefs via `getUrlLink(fieldId, data)` in `pom/shared/Utils.ts` rather than hardcoding URLs in the POM. Add a new `case` to `getUrlLink` for any new link source — keep all variant-URL construction in one switch.
-- Same `fieldId` convention as `shouldShowField`: snake_case key that matches the data field.
-- Internal app routes (e.g. `/variants/entity/{locus_id}?tab=…`) are valid `getUrlLink` cases too — keeps everything URL-related in one place. Prefix them with `/${Cypress.expose('api_tenant')}`: every protected route carries a tenant segment, so the rendered `href` is `/<api_tenant>/variants/entity/…`.
+- `getUrlLink(fieldId, data)` (`pom/shared/Utils.ts`) builds the URLs that the API returns as is, checked in `cypress/api/`. `fieldId` is the snake_case data field.
 
 ### Source code instrumentation
 

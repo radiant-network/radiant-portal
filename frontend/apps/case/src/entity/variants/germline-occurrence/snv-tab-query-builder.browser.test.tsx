@@ -422,7 +422,7 @@ describe('Query builder queries', () => {
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
     await clickDataCy('query-delete-cancel');
-    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     expect(queryBars()).toHaveLength(2);
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
