@@ -92,6 +92,31 @@ describe('qBReducer queries', () => {
 
     expect(next.sqons).toEqual([{ id: next.activeQueryId, op: BooleanOperators.And, content: [] }]);
   });
+
+  it('adds an empty active query, but not a second one', () => {
+    const next = qBReducer(contextWithTwoSelectedQueries(), { type: QBActionType.ADD_QUERY });
+
+    expect(next.sqons).toEqual([
+      query('q1', 'chromosome'),
+      query('q2', 'variant_type'),
+      { id: next.activeQueryId, op: BooleanOperators.And, content: [] },
+    ]);
+    expect(qBReducer(next, { type: QBActionType.ADD_QUERY })).toBe(next);
+  });
+
+  it('duplicates a query as a new active query', () => {
+    const next = qBReducer(contextWithTwoSelectedQueries(), {
+      type: QBActionType.DUPLICATE_QUERY,
+      payload: query('q1', 'chromosome'),
+    });
+
+    expect(next.sqons).toEqual([
+      query('q1', 'chromosome'),
+      query('q2', 'variant_type'),
+      { ...query('q1', 'chromosome'), id: next.activeQueryId },
+    ]);
+    expect(next.activeQueryId).not.toBe('q1');
+  });
 });
 
 describe('qBReducer REMOVE_FACET_PILL', () => {
@@ -208,6 +233,26 @@ describe('qBReducer sqon', () => {
     expect(next.sqons).toEqual([
       { id: 'q1', op: BooleanOperators.And, content: [pill('chromosome'), pill('variant_class')] },
     ]);
+  });
+
+  it('replaces the values of a pill edited on its field', () => {
+    const edited: IValueFacet = { content: { field: 'chromosome', value: ['1', '2'] }, op: TermOperators.In };
+
+    const next = qBReducer(oneQuery([pill('chromosome'), pill('variant_class')]), {
+      type: QBActionType.ADD_OR_UPDATE_FACET_PILL,
+      payload: edited,
+    });
+
+    expect(next.sqons).toEqual([{ id: 'q1', op: BooleanOperators.And, content: [edited, pill('variant_class')] }]);
+  });
+
+  it('keeps a single empty active query when its last pill is removed', () => {
+    const next = qBReducer(oneQuery([pill('chromosome')]), {
+      type: QBActionType.REMOVE_FACET_PILL,
+      payload: pill('chromosome'),
+    });
+
+    expect(next.sqons).toEqual([{ id: next.activeQueryId, op: BooleanOperators.And, content: [] }]);
   });
 
   it('keeps the not-in operator of a pill', () => {

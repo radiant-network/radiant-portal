@@ -38,51 +38,6 @@
     ]
   },
   {
-    "name": "Cypress_QB_1NumericalPill",
-    "type": "germline_cnv_occurrence",
-    "queries": [
-      {
-        "id": "e4bbffac-e532-44a8-9122-3da8cac04dd9",
-        "op": "and",
-        "content": [
-          {
-            "op": "between",
-            "content": {
-              "field": "start",
-              "value": [1, 1]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "Cypress_QB_2Pills",
-    "type": "germline_cnv_occurrence",
-    "queries": [
-      {
-        "id": "cbced645-457a-4280-aa6b-b466e7f1fb5a",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          },
-          {
-            "op": "in",
-            "content": {
-              "field": "type",
-              "value": ["GAIN"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "name": "Cypress_All_Variants",
     "type": "germline_snv_occurrence",
     "queries": [
@@ -121,51 +76,6 @@
     ]
   },
   {
-    "name": "Cypress_QB_1NumericalPill",
-    "type": "germline_snv_occurrence",
-    "queries": [
-      {
-        "id": "2d0d92d2-0fec-4316-a8b1-28226829547d",
-        "op": "and",
-        "content": [
-          {
-            "op": "between",
-            "content": {
-              "field": "start",
-              "value": [1, 1]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "Cypress_QB_2Pills",
-    "type": "germline_snv_occurrence",
-    "queries": [
-      {
-        "id": "93880d06-228e-4203-850a-ef864b22ca67",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          },
-          {
-            "op": "in",
-            "content": {
-              "field": "variant_class",
-              "value": ["SNV"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "name": "Cypress_All_Variants",
     "type": "somatic_snv_occurrence",
     "queries": [
@@ -197,51 +107,6 @@
             "content": {
               "field": "chromosome",
               "value": ["1"]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "Cypress_QB_1NumericalPill",
-    "type": "somatic_snv_occurrence",
-    "queries": [
-      {
-        "id": "e272b885-f29d-4718-893b-1052bfe4eec7",
-        "op": "and",
-        "content": [
-          {
-            "op": "between",
-            "content": {
-              "field": "start",
-              "value": [1, 1]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "Cypress_QB_2Pills",
-    "type": "somatic_snv_occurrence",
-    "queries": [
-      {
-        "id": "56eae1f9-397b-4c01-ac52-438529830424",
-        "op": "and",
-        "content": [
-          {
-            "op": "in",
-            "content": {
-              "field": "chromosome",
-              "value": ["1"]
-            }
-          },
-          {
-            "op": "in",
-            "content": {
-              "field": "variant_class",
-              "value": ["SNV"]
             }
           }
         ]
