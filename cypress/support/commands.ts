@@ -1,7 +1,7 @@
 /// <reference types="cypress"/>
 import createUUID from './createUUID';
 import { CommonSelectors } from 'pom/shared/Selectors';
-import { getSettingsCheckbox, oneMinute } from 'pom/shared/Utils';
+import { oneMinute } from 'pom/shared/Utils';
 import 'cypress-real-events';
 import { CaseEntity_Variants_CNV_Table } from 'pom/pages/CaseEntity_Variants_CNV_Table';
 import { CaseEntity_Variants_QueryBuilder } from 'pom/pages/CaseEntity_Variants_QueryBuilder';
@@ -124,54 +124,6 @@ Cypress.Commands.add('setLang', (lang: string) => {
 });
 
 /**
- * Asserts that the given tab is active.
- * @param subject The tab element.
- */
-Cypress.Commands.add('shouldBeActiveTab', { prevSubject: 'element' }, subject => {
-  cy.wrap(subject).then($el => {
-    if ($el.is(CommonSelectors.activeTab)) {
-      cy.wrap($el).should('match', CommonSelectors.activeTab);
-    } else {
-      cy.wrap($el).parents(CommonSelectors.activeTab).should('exist');
-    }
-  });
-});
-
-/**
- * Asserts that the given element has data-state attribute.
- * @param subject The element.
- * @param state The expected level of the element.
- */
-Cypress.Commands.add('shouldBeDataState', { prevSubject: 'element' }, (subject, state: string) => {
-  cy.wrap(subject).should('match', `[data-state="${state}"]`);
-});
-
-/**
- * Shows a column in the table by checking it in the column selector.
- * @param column The column name to show.
- */
-Cypress.Commands.add('showColumn', (column: string | RegExp) => {
-  cy.get(CommonSelectors.settingsIcon).clickAndWait({ force: true });
-  getSettingsCheckbox(column).click({ force: true });
-  cy.get(CommonSelectors.logo).clickAndWait({ force: true }); // Close the popper
-  cy.get(CommonSelectors.settingsPopper).should('not.exist');
-  cy.get(CommonSelectors.logo).clickAndWait({ force: true }); // Close the 'Columns' tooltip
-  cy.waitWhileLoad(oneMinute);
-});
-
-/**
- * Validates that the first table row contains the expected content.
- * @param expectedValue The expected value (string or RegExp). `null` is converted to '-' to match the EmptyField fallback rendered when API data is absent.
- * @param columnIndex The column index to check.
- * @param tableId The table ID to check (default: '').
- */
-Cypress.Commands.add('validateTableFirstRowContent', (expectedValue: string | RegExp | null, columnIndex: number, tableId: string = '') => {
-  const value = expectedValue === null ? '-' : expectedValue;
-  cy.get(CommonSelectors.tableRow(tableId)).should('have.length.gte', 1);
-  cy.get(CommonSelectors.tableRow(tableId)).eq(0).find(CommonSelectors.tableCellData).eq(columnIndex).contains(value).should('exist');
-});
-
-/**
  * Visits a URL and intercepts API calls, waiting for a specified number of requests.
  * @param url The app URL to visit, tenant-prefixed by the command (e.g. '/case').
  * @param methodHTTP The HTTP method to intercept.
@@ -192,21 +144,9 @@ Cypress.Commands.add('visitAndIntercept', (url: string, methodHTTP: string, rout
 
 /**
  * Visits the cases page.
- * @param searchCriteria Optional search criteria to apply (JSON string).
  */
-Cypress.Commands.add('visitCasesPage', (searchCriteria?: string) => {
-  if (searchCriteria == undefined) {
-    cy.visitAndIntercept('/case', 'POST', '**/cases/search', 1);
-  } else {
-    cy.intercept('POST', '**/cases/search', interception => {
-      const mockBody = { ...interception.body };
-      mockBody.search_criteria = JSON.parse(searchCriteria);
-      interception.alias = 'postSearch';
-      interception.body = mockBody;
-    });
-    cy.visit(`/${Cypress.expose('api_tenant')}/case`, { failOnStatusCode: false });
-    cy.wait('@postSearch');
-  }
+Cypress.Commands.add('visitCasesPage', () => {
+  cy.visitAndIntercept('/case', 'POST', '**/cases/search', 1);
 
   cy.setLang('EN');
   cy.resetColumns();
@@ -214,21 +154,9 @@ Cypress.Commands.add('visitCasesPage', (searchCriteria?: string) => {
 
 /**
  * Visits the files page.
- * @param searchCriteria Optional search criteria to apply (JSON string).
  */
-Cypress.Commands.add('visitFilesPage', (searchCriteria?: string) => {
-  if (searchCriteria == undefined) {
-    cy.visitAndIntercept('/file', 'POST', '**/documents/search', 1);
-  } else {
-    cy.intercept('POST', '**/documents/search', interception => {
-      const mockBody = { ...interception.body };
-      mockBody.search_criteria = JSON.parse(searchCriteria);
-      interception.alias = 'postSearch';
-      interception.body = mockBody;
-    });
-    cy.visit(`/${Cypress.expose('api_tenant')}/file`, { failOnStatusCode: false });
-    cy.wait('@postSearch');
-  }
+Cypress.Commands.add('visitFilesPage', () => {
+  cy.visitAndIntercept('/file', 'POST', '**/documents/search', 1);
 
   cy.setLang('EN');
   cy.resetColumns();
@@ -237,21 +165,9 @@ Cypress.Commands.add('visitFilesPage', (searchCriteria?: string) => {
 /**
  * Visits the case files page for a specific case.
  * @param caseId The case ID to visit.
- * @param searchCriteria Optional search criteria to apply (JSON string).
  */
-Cypress.Commands.add('visitCaseFilesPage', (caseId: string, searchCriteria?: string) => {
-  if (searchCriteria == undefined) {
-    cy.visitAndIntercept(`/case/entity/${caseId}?tab=files`, 'POST', '**/documents/search', 1);
-  } else {
-    cy.intercept('POST', '**/documents/search', interception => {
-      const mockBody = { ...interception.body };
-      mockBody.search_criteria = JSON.parse(searchCriteria);
-      interception.alias = 'postSearch';
-      interception.body = mockBody;
-    });
-    cy.visit(`/${Cypress.expose('api_tenant')}/case/entity/${caseId}?tab=files`, { failOnStatusCode: false });
-    cy.wait('@postSearch');
-  }
+Cypress.Commands.add('visitCaseFilesPage', (caseId: string) => {
+  cy.visitAndIntercept(`/case/entity/${caseId}?tab=files`, 'POST', '**/documents/search', 1);
 
   cy.setLang('EN');
   cy.resetColumns();
@@ -304,24 +220,6 @@ Cypress.Commands.add('visitCaseVariantsPage', (caseId: string, seqId: string, ty
   cy.setLang('EN');
   cy.resetColumns();
   CaseEntity_Variants_QueryBuilder.actions.forceCheckToggleLabels();
-});
-
-/**
- * Visits the variant overview page for a specific variant.
- * @param locusID The locus ID to visit.
- */
-Cypress.Commands.add('visitVariantOverviewPage', (locusID: string) => {
-  cy.visitAndIntercept(`/variants/entity/${locusID}?tab=overview`, 'GET', `**/variants/germline/*/overview`, 1);
-  cy.setLang('EN');
-});
-
-/**
- * Visits the variant patients page for a specific variant.
- * @param locusID The locus ID to visit.
- */
-Cypress.Commands.add('visitVariantPatientsPage', (locusID: string) => {
-  cy.visitAndIntercept(`/variants/entity/${locusID}?tab=patients`, 'POST', `**/cases/interpreted`, 1);
-  cy.setLang('EN');
 });
 
 /**

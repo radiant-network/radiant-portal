@@ -87,9 +87,7 @@ Shared POM utilities in `pom/shared/`:
 | `cy.clickAndWait(selector)` | Click then wait for load spinner to disappear |
 | `cy.waitWhileLoad(ms)` | Poll for `.animate-pulse` disappearance |
 | `cy.resetColumns()` | Reset column visibility and order |
-| `cy.showColumn()` | Show a hidden column |
 | `cy.setLang('EN'\|'FR')` | Switch UI language |
-| `cy.validateTableFirstRowContent(colIdx, expected)` | Assert cell text content |
 
 ### API Commands (`support/apiCommands.ts`)
 
@@ -118,16 +116,12 @@ Token and global data are cached in `.cached-data.json` between runs (managed by
 ### E2E test structure
 
 ```typescript
-describe('Feature', () => {
-  beforeEach(() => {
-    cy.login();
-    cy.visitCasesPage();
-    cy.setLang('EN');
-    cy.resetColumns();
-  });
+describe('Cases - Smoke', () => {
+  beforeEach(() => cy.login());
 
-  it('should display column data', () => {
-    cy.validateTableFirstRowContent(colIdx, expectedData);
+  it('Cases', () => {
+    cy.visitCasesPage();
+    cy.get(CommonSelectors.tableRow()).should('have.length.gte', 1);
   });
 });
 ```
@@ -155,104 +149,17 @@ Avoid using hardcoded `cy.wait(ms)`. Use `cy.waitWhileLoad()` which polls for th
 3. **New API spec** — Place in `api/{Resource}/`. Use `cy.getToken()` + `cy.apiCall()`.
 4. **New custom command** — Add to `support/commands.ts` (UI) or `support/apiCommands.ts` (API), and update type definitions in `support/index.d.ts`.
 
-## Entity Page Validation Tests
-
-Pattern for tests that validate an entity-detail page (one tab = one set of cards/sections, e.g. `VariantEntity/Overview`). Reference implementation: `e2e/VariantEntity/Overview/` + `pom/pages/VariantEntity_Overview.ts`.
-
-### Folder & file naming
-
-```
-e2e/<Entity>/<Tab>/
-├── <Card>_InformationDisplayed.cy.ts   # text/value content per field
-├── <Card>_Hyperlinks.cy.ts              # href assertions
-└── …                                    # one spec file per (Card × Concern)
-```
-
-- One `describe` per file, one `it` per field/link.
-- `setupTest()` local helper does `cy.login()` + visit. Each `it` calls `setupTest()` (clean state per test).
-
-### POM organisation
-
-One file per tab: `pom/pages/<Entity>_<Tab>.ts`. Top-level shape:
-
-```ts
-const selectors = {
-  tab: '[data-cy="<tab>-tab"]',
-  <card>: {
-    card: '[data-cy="<card>-card"]',
-    // …card-specific function selectors (badge(key), row(id), …)
-  },
-};
-
-export const <Entity>_<Tab> = {
-  validations: { shouldHaveActiveTab, shouldHaveTitle },
-  <card>: {
-    actions:     { … },                  // user-triggered behaviours (clicks, dialog opens)
-    validations: { shouldShowField, shouldHaveLink, … },
-  },
-};
-```
-
-`shouldShowField(fieldId, dataVariant)` pattern:
-
-```ts
-shouldShowField(fieldId: string, dataVariant: any) {
-  if (isEmpty(dataVariant[fieldId])) {
-    cy.get(`${selectors.<card>.card} ${CommonSelectors.datacy(fieldId)}`).should('not.exist');
-  } else {
-    switch (fieldId) {
-      case '<special>': … break;        // e.g. list of badges, value with extra indicator
-      default:
-        cy.get(`${selectors.<card>.card} ${CommonSelectors.datacy(fieldId)}`).should('contain', dataVariant[fieldId]);
-        break;
-    }
-  }
-},
-```
-
-`shouldHaveLink(fieldId, dataVariant)` follows the same switch pattern and reads the URL from `getUrlLink(fieldId, dataVariant)`.
-
-### Selectors
-
-- Source code: add `data-cy` in **kebab-case** to each labelled field/link (e.g. `data-cy="gene-symbol"`, `data-cy="aa-change"`).
-- POM lookups: use `CommonSelectors.datacy(fieldId)` — the helper converts the snake_case `fieldId` from `Data.ts`/API to kebab-case automatically, so the same key drives the data, the selector, and the test name.
-- Compound queries: `${card} ${CommonSelectors.datacy(fieldId)}` (scoping to the card avoids accidental matches elsewhere on the page).
-
-### Test data (`pom/shared/Data.ts`)
-
-- **Reuse top-level fields first.** Add new fields directly under `variantGermline` (or the relevant entity object) when they map to API/variant data, not under a tab-specific sub-object.
-- Only create `<entity>.overview = { … }` (or similar) for values that are **genuinely page-specific** and don't exist elsewhere (e.g. aggregated classification counts).
-- **`null` means hidden.** A field set to `null` (or `[]`/`{}`) signals the helper that the DOM element should not exist. The convention is enforced symmetrically:
-  - `shouldShowField` short-circuits to `should('not.exist')` when `isEmpty(value)` is true.
-  - `validateTableFirstRowContent(null, …)` converts `null` to `'-'` to match the `EmptyField` fallback in tables.
-- Type the new sub-objects (`as Type` or `satisfies Type`) so empty placeholders (`null`, `[]`) don't bake narrow types and break user-filled values later.
-
-### Hyperlinks
-
-- Do not click a link in an e2e spec: external URLs built by the frontend are unit-tested in `frontend/components/lib/external-links.test.ts`, internal links by their `href` in Vitest, and a URL the API returns as is (e.g. CMC) in `cypress/api/`.
-- `getUrlLink(fieldId, data)` (`pom/shared/Utils.ts`) builds the URLs that the API returns as is, checked in `cypress/api/`. `fieldId` is the snake_case data field.
-
-### Source code instrumentation
-
-When the existing components don't expose enough `data-cy` to target every field/link reliably, add them in the source as part of the test PR. Keep them kebab-case and aligned with the data key (e.g. data field `aa_change` → `data-cy="aa-change"`). For nested shared components (e.g. `ClassificationSection`), expose an optional `dataCy` prop and let the parent pass it.
-
-**Never introduce new DOM (no wrapper `<span>` / `<div>`) just to host a `data-cy`.** Always attach the attribute to an element that's already in the tree:
-
-1. The existing labelled element (`<div>`, `<a>`, `<Link>`, `<Button>`, …) — preferred.
-2. The custom component that already renders the target DOM node. Shared components that spread `...props` to their root element (e.g. anything extending `React.HTMLAttributes<HTMLDivElement>` like `TranscriptIdLink`, `ConsequenceIndicator`) accept `data-cy` directly: `<TranscriptIdLink data-cy="transcript-id" … />`.
-3. If the existing element is rendered unconditionally but the test expects `not.exist` when empty, gate the attribute with the same condition: `data-cy={value ? 'aa-change' : undefined}` (React omits `undefined` attributes). Do **not** wrap the children in a span just to make the attribute disappear.
-
-Wrapping with an extra `<span>` (or any layout-irrelevant element) pollutes the DOM, can break flex/grid layouts, and makes the snapshot harder to read.
-
 ## Conventions
 
 - **File naming**: PascalCase for page objects (`CasesTable.ts`), PascalCase for specs (`Smoke.cy.ts`)
-- **Selectors**: Prefer `data-cy` attributes. `data-cy` values must be kebab-case (e.g. `data-cy="case-id-cell"`). Centralize reusable selectors in `CommonSelectors`.
-- **Component test-hook prop naming**: when a custom component needs an *explicit* prop to receive its test hook (i.e. it does not transparently spread `...props` onto a single root DOM node — see Source code instrumentation §2), name that prop `dataCy` (camelCase) and apply it internally on the DOM as `data-cy={dataCy}`. Never declare a literal `'data-cy'` prop on a component. Reference pattern: `components/base/data-table/display-table.tsx`. For a prop bag that is spread onto a DOM-bound component (e.g. `alertDialog` `actionProps`/`cancelProps`), type it with `dataCy` and destructure it out to apply `data-cy` at the boundary — do not spread a `dataCy` key onto the DOM. Apply this convention consistently across all components.
+- **Selectors**: Prefer `data-cy` attributes. `data-cy` values must be kebab-case (e.g. `data-cy="case-id-cell"`). Centralize reusable selectors in `CommonSelectors`. A missing `data-cy` goes in the source, on an element already in the tree (the labelled element, or a component that spreads `...props`), never on a `<span>` / `<div>` added for the test: it changes the layout.
+- **Component test-hook prop naming**: when a custom component needs an *explicit* prop to receive its test hook (i.e. it does not transparently spread `...props` onto a single root DOM node), name that prop `dataCy` (camelCase) and apply it internally on the DOM as `data-cy={dataCy}`. Never declare a literal `'data-cy'` prop on a component. Reference pattern: `components/base/data-table/display-table.tsx`. For a prop bag that is spread onto a DOM-bound component (e.g. `alertDialog` `actionProps`/`cancelProps`), type it with `dataCy` and destructure it out to apply `data-cy` at the boundary — do not spread a `dataCy` key onto the DOM. Apply this convention consistently across all components.
 - **Bilingual tests**: Use `buildBilingualRegExp()` from Utils when validating text that could be EN or FR.
 - **Column testing**: Define column metadata in the POM (`tableColumns[]`), use `getColumnPosition()` to find columns dynamically rather than hardcoding indices.
 - **Column settings**: default visibility, order, pinnable and pinned-by-default columns, sortable columns, labels and tooltips are tested in the `*-table-settings.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/column-headers.tsx`).
 - **Information displayed**: what each cell shows (text, badge, color, external link, empty value) is tested in the `*-table-row.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/table-row.tsx`).
 - **Sort**: clicking a header and checking the order against QA is not tested. In Vitest: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW; a client-sorted table checks the row order of each sortable column (helper `frontend/components/tests/table-sort.ts`).
-- **Smoke tests**: one `Smoke.cy.ts` per domain (e.g. `e2e/CaseEntity/Variants/Smoke.cy.ts`), one `it` per page: open the page against QA and check that at least one real row shows. Keep them fast: open the page by its URL, tab included (`?tab=files`), and assert once. No click, no `setLang`, no `showAllColumns`; the only interaction allowed is opening a modal that has no URL.
+- **Entity pages**: what a card shows and where its links point is tested in the `*-card.browser.test.tsx` next to each card in `frontend/apps/`. Cypress only opens the pages (`Smoke.cy.ts`).
+- **Links**: never clicked in an e2e spec. External URLs built by the frontend are unit-tested in `frontend/components/lib/external-links.test.ts`, an internal link by its `href` in Vitest, an action that navigates by `router.state.location`, and a URL the API returns as is (e.g. CMC) in `cypress/api/`, built by `getUrlLink(fieldId, data)` (`pom/shared/Utils.ts`).
+- **Smoke tests**: one `Smoke.cy.ts` per domain (e.g. `e2e/CaseEntity/Variants/Smoke.cy.ts`), one `it` per page or entity tab: open the page against QA and check that at least one real row shows. Keep them fast: open the page by its URL, tab included (`?tab=files`), and assert once. No click, no `setLang`, no `showAllColumns`; the only interaction allowed is opening a modal that has no URL.
 - **API retries**: `cy.apiCall()` auto-retries 500 errors (3 attempts). For async batch operations, poll until processed.

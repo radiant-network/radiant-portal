@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import type { ListBodyWithCriteria, VariantCasesFilters, VariantUninterpretedCase } from '@/api/api';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
@@ -10,6 +10,7 @@ import { worker } from '@/components/tests/setup-browser';
 import { selectFilterOption } from '@/components/tests/table-filters';
 import { sortBy as sortTableBy } from '@/components/tests/table-sort';
 
+import { mockCaseDrawer } from './slider/case-sheet-mocks';
 import UninterpretedCasesTable from './uninterpreted-cases-table';
 
 const CASE = {
@@ -124,5 +125,17 @@ describe('Uninterpreted cases table filters request', () => {
       { field: 'diagnosis_lab_code', value: ['LDM-CHUSJ'] },
       { field: 'zygosity', value: ['HET'] },
     ]);
+  });
+});
+
+describe('Uninterpreted cases drawer', () => {
+  it('opens the drawer of the case clicked', async () => {
+    const drawer = mockCaseDrawer();
+    await renderTable();
+
+    await userEvent.click(page.getByRole('button', { name: `${CASE.case_id}` }));
+
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    await drawer.caseRequested(CASE.case_id);
   });
 });
