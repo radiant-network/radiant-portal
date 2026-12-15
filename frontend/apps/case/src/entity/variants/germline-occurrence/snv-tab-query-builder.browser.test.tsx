@@ -19,6 +19,7 @@ import {
   mockQueryBuilderQueries,
   openFacet,
   openMoreActions,
+  openSidebarGroup,
 } from '@/components/tests/query-builder';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { recordRequests } from '@/components/tests/request-recorder';
@@ -39,6 +40,7 @@ const CONFIG: PortalConfig = {
         items: [
           { key: 'variant_class', translation_key: 'variant_class', type: FilterTypes.MULTIPLE },
           { key: 'chromosome', translation_key: 'chromosome', type: FilterTypes.MULTIPLE },
+          { key: 'symbol', translation_key: 'symbol', type: FilterTypes.MULTIPLE, facetHidden: true },
           {
             key: 'start',
             translation_key: 'start',
@@ -65,7 +67,7 @@ const activeOperator = () =>
 
 beforeEach(() => {
   list = recordRequests<ListBodyWithSqon>('post', `${OCCURRENCES_API}/list`, [
-    { locus_id: '1', hgvsg: 'chr1:g.1000A>G' },
+    { locus_id: '1', hgvsg: 'chr1:g.1000A>G', symbol: 'BRCA1' },
   ]);
   mockFacets(OCCURRENCES_API, {
     variant_class: [{ key: 'SNV', count: 10 }],
@@ -269,16 +271,120 @@ describe('Query builder pills', () => {
     expect(activePills()).toHaveLength(1);
   });
 
-  it('keeps the label of a numerical pill when the labels are turned off', async () => {
+  it('hides the labels of the pills but a numerical one, and shows them back', async () => {
     mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome, start])]);
     await renderTab();
+    const CHROMOSOME_LABEL = 'Chromosome';
+    const POSITION_LABEL = 'Position';
     const pillTexts = () => Array.from(activePills(), pill => pill.textContent);
-    expect(pillTexts()).toEqual([expect.stringContaining('Chromosome'), expect.stringContaining('Position')]);
+    expect(pillTexts()).toEqual([expect.stringContaining(CHROMOSOME_LABEL), expect.stringContaining(POSITION_LABEL)]);
 
     await clickDataCy('labels-switch');
 
-    await expect.poll(() => pillTexts()[0]).not.toContain('Chromosome');
-    expect(pillTexts()[1]).toContain('Position');
+    await expect.poll(() => pillTexts()[0]).not.toContain(CHROMOSOME_LABEL);
+    expect(pillTexts()[1]).toContain(POSITION_LABEL);
+
+    await clickDataCy('labels-switch');
+
+    await expect.poll(() => pillTexts()[0]).toContain(CHROMOSOME_LABEL);
+  });
+});
+
+describe('Facet list', () => {
+  const VARIANT_FACET_COUNT = 3;
+  const ALL_CLOSED = Array(VARIANT_FACET_COUNT).fill('facet-state-closed');
+  const ALL_OPEN = Array(VARIANT_FACET_COUNT).fill('facet-state-open');
+  const facetStates = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-cy^="facet-state-"]'), facet => facet.dataset.cy);
+
+  it('expands every facet of the group, then collapses them all', async () => {
+    await renderTab();
+    await openSidebarGroup('Variant');
+    await expect.poll(facetStates).toEqual(ALL_CLOSED);
+
+    await clickDataCy('expand-collapse-button');
+    await expect.poll(facetStates).toEqual(ALL_OPEN);
+
+    await clickDataCy('expand-collapse-button');
+    await expect.poll(facetStates).toEqual(ALL_CLOSED);
+  });
+});
+
+describe('Query builder panel', () => {
+  const panelToggle = () => document.querySelector<HTMLElement>('[data-cy="query-builder-header"] h3 button')!;
+  const pillVisible = () => activePills()[0]?.checkVisibility() ?? false;
+
+  it('collapses and expands the queries', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+    expect(panelToggle()).toHaveAttribute('data-state', 'open');
+    expect(pillVisible()).toBe(true);
+
+    await userEvent.click(panelToggle());
+
+    await expect.poll(pillVisible).toBe(false);
+    expect(panelToggle()).toHaveAttribute('data-state', 'closed');
+
+    await userEvent.click(panelToggle());
+
+    await expect.poll(pillVisible).toBe(true);
+    expect(panelToggle()).toHaveAttribute('data-state', 'open');
+  });
+});
+
+describe('Query builder from the table', () => {
+  it('adds the gene of a row to the query with its +', async () => {
+    const screen = await renderTab();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add BRCA1 to the query' }));
+
+    await expect.poll(listSqon).toEqual({
+      op: BooleanOperators.And,
+      content: [{ content: { field: 'symbol', value: ['BRCA1'] }, op: TermOperators.In }],
+    });
+    expect(Array.from(activePills(), pill => pill.textContent)).toEqual([expect.stringContaining('BRCA1')]);
+  });
+});
+
+describe('Query builder save filter button', () => {
+  const UNSAVED_CLASS = 'text-yellow-500';
+  const saveButton = () => page.getByRole('button', { name: 'Save filter' });
+  const SAVED_FILTER = {
+    id: 'f1',
+    name: 'Chromosome 1',
+    type: APP_ID,
+    queries: [query('q1', [chromosome])],
+  };
+
+  it('is disabled while the query has no pill', async () => {
+    await renderTab();
+
+    await expect.element(saveButton()).toBeDisabled();
+  });
+
+  it('offers to save pills that are not a saved filter', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    await renderTab();
+
+    await expect.element(saveButton()).toBeEnabled();
+    await expect.element(saveButton()).not.toHaveClass(UNSAVED_CLASS);
+  });
+
+  it('is disabled for an unchanged saved filter, and marks its changes as unsaved', async () => {
+    worker.use(http.get('*/api/users/saved_filters', () => HttpResponse.json([SAVED_FILTER])));
+    await renderTab();
+
+    await clickDataCy('my-filters-button');
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'Chromosome 1' }));
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [chromosome] });
+    await expect.element(saveButton()).toBeDisabled();
+
+    await openFacet('Variant', 'variant_class');
+    await checkFirstFacetValue('variant_class');
+    await clickDataCy('facet-apply-button-variant_class');
+
+    await expect.element(saveButton()).toBeEnabled();
+    await expect.element(saveButton()).toHaveClass(UNSAVED_CLASS);
   });
 });
 
@@ -316,6 +422,7 @@ describe('Query builder queries', () => {
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
     await clickDataCy('query-delete-cancel');
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     expect(queryBars()).toHaveLength(2);
 
     await userEvent.click(inQueryBar(0, 'query-delete-button'));
@@ -330,6 +437,7 @@ describe('Query builder queries', () => {
 
     await clickDataCy('clear-all-button');
     await clickDataCy('clear-all-cancel');
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
     expect(queryBars()).toHaveLength(2);
 
     await clickDataCy('clear-all-button');

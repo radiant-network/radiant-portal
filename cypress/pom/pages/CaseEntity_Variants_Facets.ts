@@ -1,5 +1,4 @@
 /// <reference types="cypress"/>
-import { CommonTexts } from 'pom/shared/Texts';
 import { CommonSelectors } from '../shared/Selectors';
 import { findFacetData } from 'pom/shared/Utils';
 
@@ -1254,103 +1253,22 @@ const generateFacetsActionsFunctions = (tableFacets: any[] = []) => ({
     cy.get(CommonSelectors.facetApplyButton(facetData.apiField)).clickAndWait({ force: true });
   },
   /**
-   * Clicks the collapse all button to collapse all facets.
-   */
-  clickCollapseAllButton() {
-    cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.collapseAll)).clickAndWait({ force: true });
-  },
-  /**
-   * Clicks the expand all button to expand all facets.
-   */
-  clickExpandAllButton() {
-    cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.expandAll)).clickAndWait({ force: true });
-  },
-  /**
    * Clicks the sidebar section to display its facets.
    * @param section The section name to open (e.g., 'Variant', 'Gene', 'Pathogenicity').
    */
   clickSidebarSection(section: string) {
     cy.get(CommonSelectors.sidebarSection(section)).clickAndWait({ force: true });
   },
-  /**
-   * Opens the upload-list modal.
-   */
-  openUploadListModal() {
-    cy.get(CommonSelectors.uploadListButton).clickAndWait({ force: true });
-  },
-});
-
-const generateFacetsValidationsFunctions = (tableFacets: any[], clickSidebarSectionAction: (section: string) => void) => ({
-  /**
-   * Validates that facets can be expanded and collapsed correctly.
-   * Tests both expand all and collapse all functionality for all sections.
-   */
-  shouldExpandAndCollapse() {
-    tableFacets.forEach(section => {
-      clickSidebarSectionAction(section.section);
-
-      cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.expandAll)).clickAndWait({ force: true });
-      cy.get(`${CommonSelectors.facetState('open')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('exist');
-      cy.get(`${CommonSelectors.facetState('closed')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('not.exist');
-
-      cy.get(CommonSelectors.expandCollapseButton(CommonTexts.en.collapseAll)).clickAndWait({ force: true });
-      cy.get(`${CommonSelectors.facetState('closed')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('exist');
-      cy.get(`${CommonSelectors.facetState('open')} ${CommonSelectors.facetHeader('' /*all facets*/)}`).should('not.exist');
-    });
-  },
-  /**
-   * Validates the show more / show less toggle: 'show more' reveals additional values,
-   * 'show less' collapses back to the default visible count.
-   * Applicable only to facets rendering more than the default visible items.
-   * @param section The section name (e.g., 'Variant', 'Gene', 'Pathogenicity').
-   * @param facet The facet id to test (e.g., 'chromosome', 'consequence').
-   */
-  shouldShowMoreAndLess(section: string, facet: string) {
-    clickSidebarSectionAction(section);
-    const facetData = findFacetData(tableFacets, section, facet);
-    cy.get(CommonSelectors.facetHeader(facetData.apiField)).clickAndWait({ force: true });
-
-    cy.get(CommonSelectors.facetShowMore(facetData.apiField)).should('exist');
-    cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).then($visible => {
-      const visibleCount = $visible.length;
-      cy.get(CommonSelectors.facetShowMore(facetData.apiField)).click({ force: true });
-      cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).its('length').should('be.gt', visibleCount);
-
-      cy.get(CommonSelectors.facetShowLess(facetData.apiField)).should('exist').click({ force: true });
-      cy.get(CommonSelectors.facetCheckbox(facetData.apiField, '')).its('length').should('eq', visibleCount);
-    });
-  },
 });
 
 export const CaseEntity_Variants_Facets = {
   snv: {
     actions: generateFacetsActionsFunctions(tableSNVFacets),
-    validations: (() => {
-      const actions = generateFacetsActionsFunctions(tableSNVFacets);
-      const baseValidations = generateFacetsValidationsFunctions(tableSNVFacets, actions.clickSidebarSection);
-      return {
-        ...baseValidations,
-      };
-    })(),
   },
   cnv: {
     actions: generateFacetsActionsFunctions(tableCNVFacets),
-    validations: (() => {
-      const actions = generateFacetsActionsFunctions(tableCNVFacets);
-      const baseValidations = generateFacetsValidationsFunctions(tableCNVFacets, actions.clickSidebarSection);
-      return {
-        ...baseValidations,
-      };
-    })(),
   },
   somatic: {
     actions: generateFacetsActionsFunctions(tableSomaticFacets),
-    validations: (() => {
-      const actions = generateFacetsActionsFunctions(tableSomaticFacets);
-      const baseValidations = generateFacetsValidationsFunctions(tableSomaticFacets, actions.clickSidebarSection);
-      return {
-        ...baseValidations,
-      };
-    })(),
   },
 };

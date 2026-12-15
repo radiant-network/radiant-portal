@@ -31,7 +31,7 @@ Core Cypress invocation patterns (the `--spec` glob targets any folder/file unde
 ```bash
 npx cypress open                                          # interactive UI
 npx cypress run                                           # all tests headless
-npx cypress run --spec "cypress/e2e/Cases/Columns.cy.ts"  # a single spec
+npx cypress run --spec "cypress/e2e/Cases/Smoke.cy.ts"  # a single spec
 npx cypress run --spec "cypress/api/**/*.cy.ts"           # a subtree (e.g. API only)
 ```
 
@@ -69,7 +69,7 @@ export default {
 ```
 
 Shared POM utilities in `pom/shared/`:
-- **`Selectors.ts`** — 60+ reusable CSS/data-cy selectors (`CommonSelectors`)
+- **`Selectors.ts`** — about 60 reusable CSS/data-cy selectors (`CommonSelectors`)
 - **`Data.ts`** — Test data constants (case IDs, patient info, expected values)
 - **`Utils.ts`** — Helpers: `buildBilingualRegExp()`, `getColumnPosition()`, `getDateTime()`, etc.
 - **`Texts.ts`** — Bilingual EN/FR text constants for validation
@@ -86,12 +86,10 @@ Shared POM utilities in `pom/shared/`:
 | `cy.visitAndIntercept(url, method, routeAlias)` | Navigate and set up API intercept. `url` is an app path without the tenant prefix (e.g. `/case`); the `api_tenant` segment is prepended automatically |
 | `cy.clickAndWait(selector)` | Click then wait for load spinner to disappear |
 | `cy.waitWhileLoad(ms)` | Poll for `.animate-pulse` disappearance |
-| `cy.pinColumn()` / `cy.unpinColumn()` | Pin/unpin table columns |
 | `cy.resetColumns()` | Reset column visibility and order |
-| `cy.hideColumn()` / `cy.showColumn()` | Toggle column visibility |
+| `cy.showColumn()` | Show a hidden column |
 | `cy.setLang('EN'\|'FR')` | Switch UI language |
 | `cy.validateTableFirstRowContent(colIdx, expected)` | Assert cell text content |
-| `cy.shouldBePinned(position)` | Assert a column's pin state |
 
 ### API Commands (`support/apiCommands.ts`)
 
@@ -231,10 +229,8 @@ shouldShowField(fieldId: string, dataVariant: any) {
 
 ### Hyperlinks
 
-- External link URLs built by the frontend are unit-tested in `frontend/components/lib/external-links.test.ts`; Cypress only keeps internal links (click and land on the page) and URLs that come from the API (e.g. CMC).
-- Build hrefs via `getUrlLink(fieldId, data)` in `pom/shared/Utils.ts` rather than hardcoding URLs in the POM. Add a new `case` to `getUrlLink` for any new link source — keep all variant-URL construction in one switch.
-- Same `fieldId` convention as `shouldShowField`: snake_case key that matches the data field.
-- Internal app routes (e.g. `/variants/entity/{locus_id}?tab=…`) are valid `getUrlLink` cases too — keeps everything URL-related in one place. Prefix them with `/${Cypress.expose('api_tenant')}`: every protected route carries a tenant segment, so the rendered `href` is `/<api_tenant>/variants/entity/…`.
+- Do not click a link in an e2e spec: external URLs built by the frontend are unit-tested in `frontend/components/lib/external-links.test.ts`, internal links by their `href` in Vitest, and a URL the API returns as is (e.g. CMC) in `cypress/api/`.
+- `getUrlLink(fieldId, data)` (`pom/shared/Utils.ts`) builds the URLs that the API returns as is, checked in `cypress/api/`. `fieldId` is the snake_case data field.
 
 ### Source code instrumentation
 
@@ -250,12 +246,12 @@ Wrapping with an extra `<span>` (or any layout-irrelevant element) pollutes the 
 
 ## Conventions
 
-- **File naming**: PascalCase for page objects (`CasesTable.ts`), PascalCase for specs (`Columns.cy.ts`)
+- **File naming**: PascalCase for page objects (`CasesTable.ts`), PascalCase for specs (`Smoke.cy.ts`)
 - **Selectors**: Prefer `data-cy` attributes. `data-cy` values must be kebab-case (e.g. `data-cy="case-id-cell"`). Centralize reusable selectors in `CommonSelectors`.
 - **Component test-hook prop naming**: when a custom component needs an *explicit* prop to receive its test hook (i.e. it does not transparently spread `...props` onto a single root DOM node — see Source code instrumentation §2), name that prop `dataCy` (camelCase) and apply it internally on the DOM as `data-cy={dataCy}`. Never declare a literal `'data-cy'` prop on a component. Reference pattern: `components/base/data-table/display-table.tsx`. For a prop bag that is spread onto a DOM-bound component (e.g. `alertDialog` `actionProps`/`cancelProps`), type it with `dataCy` and destructure it out to apply `data-cy` at the boundary — do not spread a `dataCy` key onto the DOM. Apply this convention consistently across all components.
 - **Bilingual tests**: Use `buildBilingualRegExp()` from Utils when validating text that could be EN or FR.
 - **Column testing**: Define column metadata in the POM (`tableColumns[]`), use `getColumnPosition()` to find columns dynamically rather than hardcoding indices.
-- **Column settings**: default visibility, order, pinnable and pinned-by-default columns, sortable columns, labels and tooltips are tested in the `*-table-settings.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/column-headers.tsx`). Cypress only keeps the "Hide and show column" and "Pin and unpin column" interactions.
+- **Column settings**: default visibility, order, pinnable and pinned-by-default columns, sortable columns, labels and tooltips are tested in the `*-table-settings.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/column-headers.tsx`).
 - **Information displayed**: what each cell shows (text, badge, color, external link, empty value) is tested in the `*-table-row.browser.test.tsx` next to each table's settings in `frontend/apps/` (helper `frontend/components/tests/table-row.tsx`).
 - **Sort**: clicking a header and checking the order against QA is not tested. In Vitest: a server-sorted table (`serverOptions.onSortingChange`) checks the sort request with MSW; a client-sorted table checks the row order of each sortable column (helper `frontend/components/tests/table-sort.ts`).
 - **Smoke tests**: one `Smoke.cy.ts` per domain (e.g. `e2e/CaseEntity/Variants/Smoke.cy.ts`), one `it` per page: open the page against QA and check that at least one real row shows. Keep them fast: open the page by its URL, tab included (`?tab=files`), and assert once. No click, no `setLang`, no `showAllColumns`; the only interaction allowed is opening a modal that has no URL.

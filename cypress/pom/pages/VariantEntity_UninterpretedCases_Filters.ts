@@ -1,6 +1,4 @@
 /// <reference types="cypress"/>
-import { CommonSelectors } from '../shared/Selectors';
-
 export const filters = [
   {
     key: 'diagnosis_lab_code',
@@ -39,34 +37,3 @@ export const filters = [
     isVisibleByDefault: false,
   },
 ];
-
-export const VariantEntity_UninterpretedCases_Filters = {
-  actions: {
-    /**
-     * Clicks the "More" button that reveals the filters hidden by default.
-     */
-    clickMoreButton() {
-      cy.get(CommonSelectors.filterMoreButton).clickAndWait({ force: true });
-    },
-    /**
-     * Reveals a filter hidden by default through the "More" button.
-     * @param filterKey The hidden filter key (e.g. 'analysis_catalog_code').
-     */
-    revealHiddenFilter(filterKey: string) {
-      VariantEntity_UninterpretedCases_Filters.actions.clickMoreButton();
-      cy.get(CommonSelectors.filterOption('more', filterKey)).clickAndWait({ force: true });
-    },
-  },
-
-  validations: {
-    /**
-     * Validates that a filter hidden by default is not rendered until revealed through "More".
-     * @param filterKey The hidden filter key to reveal (e.g. 'analysis_catalog_code').
-     */
-    shouldRevealHiddenFilter(filterKey: string) {
-      cy.get(CommonSelectors.filterButton(filterKey)).should('not.exist');
-      VariantEntity_UninterpretedCases_Filters.actions.revealHiddenFilter(filterKey);
-      cy.get(CommonSelectors.filterButton(filterKey)).should('exist');
-    },
-  },
-};

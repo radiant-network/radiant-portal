@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { hasVisibleText } from '../shared/Utils';
-import { getColumnName, getColumnPosition } from '../shared/Utils';
+import { getColumnPosition } from '../shared/Utils';
 
 const selectors = {
   tableCell: (dataCase: any) => `${CommonSelectors.tableRow()}:contains("${dataCase.case}") ${CommonSelectors.tableCellData}`,
@@ -166,28 +165,6 @@ export const CasesTable = {
       );
     },
     /**
-     * Hides a specific column in the table.
-     * @param columnID The ID of the column to hide.
-     */
-    hideColumn(columnID: string) {
-      cy.hideColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Pins a specific column in the table.
-     * @param columnID The ID of the column to pin.
-     */
-    pinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.pinColumn(position);
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
      * Select an object view with the table action button.
      * @param dataCase The case object.
      * @param object The object to view (case | variants).
@@ -206,48 +183,9 @@ export const CasesTable = {
         }
       });
     },
-    /**
-     * Shows a specific column in the table.
-     * @param columnID The ID of the column to show.
-     */
-    showColumn(columnID: string) {
-      cy.showColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Types in the search input.
-     * @param text The text to search.
-     * @param needIntercept Whether to use an intercept (default: true).
-     */
-    typeSearch(text: string, needIntercept: boolean = true) {
-      if (needIntercept) {
-        cy.intercept('GET', `**/cases/autocomplete?prefix=${text}**`).as('autocompleteRequest');
-        cy.get(CommonSelectors.searchInput).type(text);
-        cy.wait('@autocompleteRequest');
-      } else {
-        cy.get(CommonSelectors.searchInput).type(text);
-      }
-    },
-    /**
-     * Unpins a specific column in the table.
-     * @param columnID The ID of the column to unpin.
-     */
-    unpinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.unpinColumn(position);
-        })
-      );
-    },
   },
 
   validations: {
-    /**
-     * Checks that a specific column is displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
-    },
     /**
      * Validates the value of every row for a given column.
      * @param value The expected value (string or RegExp).
@@ -261,39 +199,6 @@ export const CasesTable = {
             .each($row => {
               cy.wrap($row).find(CommonSelectors.tableCellData).eq(position).contains(value).should('exist');
             });
-        })
-      );
-    },
-    /**
-     * Checks that a specific column is not displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldNotDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.false);
-    },
-    /**
-     * Validates that a specific column is pinned to the left side.
-     * @param columnID The ID of the column to check.
-     */
-    shouldPinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned('left');
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Validates that a specific column is unpinned.
-     * @param columnID The ID of the column to check.
-     */
-    shouldUnpinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned(null);
         })
       );
     },

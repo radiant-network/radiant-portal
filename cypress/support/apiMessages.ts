@@ -2,7 +2,6 @@ export const apiMessages = {
   DateEmpty: 'date cannot be empty',
   ImmediateError: (keyPrefix: string, field: string, tag: string) => `Key: '${keyPrefix}.${field}' Error:Field validation for '${field}' failed on the '${tag}' tag`,
   InternalServerError: 'Internal Server Error',
-  InvalidBatchUUID: (batchId: string) => `error retrieve batch by its ID: ERROR: invalid input syntax for type uuid: \"${batchId}\" (SQLSTATE 22P02)`,
   InvalidDateFormat: 'invalid date format, expected ISO8601 (e.g. 2020-01-31)',
   BatchIdNotFound: 'batch_id not found',
   CaseNotFound: 'case not found',

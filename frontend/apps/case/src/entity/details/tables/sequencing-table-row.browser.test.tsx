@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import type { CaseSequencingExperiment } from '@/api/api';
+import type { CaseSequencingExperiment, SequencingExperimentDetail } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import { recordRequests } from '@/components/tests/request-recorder';
 import { cellOf, renderTableRows } from '@/components/tests/table-row';
 
 import { getColumns } from './sequencing-table-settings';
@@ -104,10 +105,23 @@ describe('Sequencing table row', () => {
     await expect.element(cellOf(screen, 'status_code').getByText(label, { exact: true })).toHaveClass('bg-badge-green');
   });
 
-  it('offers the sequencing details', async () => {
+  it('opens the details of the sequencing of the row', async () => {
+    const DETAILS = {
+      seq_id: 1044,
+      patient_id: 1,
+      sequencer_id: 'NB551056',
+      protocol: 'TruSeq PCR-free',
+    } satisfies SequencingExperimentDetail;
+    const details = recordRequests('get', '*/api/:tenant/sequencing/:seqId/details', DETAILS);
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'actions').getByRole('button', { name: 'Details' })).toBeInTheDocument();
+    await userEvent.click(cellOf(screen, 'actions').getByRole('button', { name: 'Details' }));
+
+    const dialog = page.getByRole('dialog', { name: 'Sequencing Details' });
+    await expect.element(dialog.getByText(`Sequencing ID ${DETAILS.seq_id}`)).toBeVisible();
+    await expect.element(dialog.getByText(DETAILS.sequencer_id)).toBeVisible();
+    await expect.element(dialog.getByText(DETAILS.protocol)).toBeVisible();
+    expect(details.lastUrl()?.pathname).toMatch(new RegExp(`/sequencing/${DETAILS.seq_id}/details$`));
   });
 
   it.each(['sample_type_code', 'histology_code', 'experimental_strategy_code', 'status_code', 'updated_on'])(

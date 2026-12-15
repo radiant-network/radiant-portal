@@ -1,9 +1,6 @@
 /// <reference types="cypress"/>
-import { data } from 'pom/shared/Data';
 
 describe('Documents - Search - Paging', () => {
-  const dataCase = data.case;
-
   it('First 10 items', () => {
     const Auth = Cypress.expose('globalData').Authorization;
     const body: string = `{

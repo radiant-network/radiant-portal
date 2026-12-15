@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { getUrlLink, hasVisibleText } from '../shared/Utils';
-import { getColumnName, getColumnPosition } from '../shared/Utils';
+import { getColumnPosition } from '../shared/Utils';
 
 const selectors = {
   tableCell: (dataFile: any) => `${CommonSelectors.tableRow()}:contains("${dataFile.name}") ${CommonSelectors.tableCellData}`,
@@ -138,37 +137,6 @@ export const FilesTable = {
       );
     },
     /**
-     * Hides a specific column in the table.
-     * @param columnID The ID of the column to hide.
-     */
-    hideColumn(columnID: string) {
-      cy.hideColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Pins a specific column in the table.
-     * @param columnID The ID of the column to pin.
-     */
-    pinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.pinColumn(position);
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Select an object view with the table action button.
-     * @param dataFile The file object.
-     * @param object The object to view (file | variants).
-     */
-    selectAction(dataFile: any, object: string) {
-      cy.get(selectors.tableCell(dataFile)).last().find('button').clickAndWait({ force: true });
-      cy.get(`${CommonSelectors.menuPopper} ${CommonSelectors.menuItem(object)}`).clickAndWait({ force: true });
-    },
-    /**
      * Shows all columns in the table.
      */
     showAllColumns() {
@@ -177,83 +145,6 @@ export const FilesTable = {
           cy.showColumn(column.name);
         }
       });
-    },
-    /**
-     * Shows a specific column in the table.
-     * @param columnID The ID of the column to show.
-     */
-    showColumn(columnID: string) {
-      cy.showColumn(getColumnName(tableColumns, columnID));
-    },
-    /**
-     * Unpins a specific column in the table.
-     * @param columnID The ID of the column to unpin.
-     */
-    unpinColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.unpinColumn(position);
-        })
-      );
-    },
-  },
-
-  validations: {
-    /**
-     * Checks that a specific column is displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.true);
-    },
-    /**
-     * Validates the link in a specific table cell for a given file and column.
-     * @param dataFile The file object.
-     * @param columnID The ID of the column.
-     */
-    shouldHaveTableCellLink(dataFile: any, columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.get(selectors.tableCell(dataFile)).eq(position).find(CommonSelectors.link).should('have.attr', 'href', getUrlLink(columnID, dataFile));
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Checks that a specific column is not displayed.
-     * @param columnID The ID of the column to check.
-     */
-    shouldNotDisplayColumn(columnID: string) {
-      cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, getColumnName(tableColumns, columnID))).to.be.false);
-    },
-    /**
-     * Validates that a specific column is pinned to the left side.
-     * @param columnID The ID of the column to check.
-     */
-    shouldPinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned('left');
-          } else {
-            cy.handleColumnNotFound(columnID);
-          }
-        })
-      );
-    },
-    /**
-     * Validates that a specific column is unpinned.
-     * @param columnID The ID of the column to check.
-     */
-    shouldUnpinnedColumn(columnID: string) {
-      cy.then(() =>
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, columnID).then(position => {
-          cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinned(null);
-        })
-      );
     },
   },
 };

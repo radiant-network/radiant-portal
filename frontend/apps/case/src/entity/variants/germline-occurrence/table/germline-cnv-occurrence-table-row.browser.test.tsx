@@ -1,8 +1,14 @@
+import type { ComponentType, ReactNode } from 'react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
 import type { GermlineCNVOccurrence } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import { worker } from '@/components/tests/setup-browser';
 import { cellOf, renderTableRows } from '@/components/tests/table-row';
+
+import { CNVProfileProvider } from '../cnv-profile/cnv-profile-dialog';
 
 import { getGermlineCNVOccurrenceColumns } from './germline-cnv-occurrence-table-settings';
 
@@ -64,12 +70,20 @@ const EMPTY_OCCURRENCE = {
   length: 500,
 } as GermlineCNVOccurrence;
 
-function renderRows() {
+function renderRows(wrapper?: ComponentType<{ children: ReactNode }>) {
   return renderTableRows(
     getGermlineCNVOccurrenceColumns({ t: i18n.getFixedT('en') }),
     [OCCURRENCE, EMPTY_OCCURRENCE],
     COLUMNS,
-    { path: '/case/entity/:caseId', initialEntry: '/case/entity/1?seq_id=1' },
+    { path: '/case/entity/:caseId', initialEntry: '/case/entity/1?seq_id=1', wrapper },
+  );
+}
+
+function WithCNVProfile({ children }: { children: ReactNode }) {
+  return (
+    <CNVProfileProvider caseId={1} seqId={1} taskId={10} experimentalStrategy="wgs">
+      {children}
+    </CNVProfileProvider>
   );
 }
 
@@ -155,5 +169,33 @@ describe('Germline CNV occurrence table row', () => {
     const screen = await renderRows();
 
     await expect.element(cellOf(screen, id, 1).getByText('-', { exact: true })).toBeInTheDocument();
+  });
+});
+
+describe('Germline CNV occurrence table row, with the CNV profile available', () => {
+  const CNV_API = '*/api/:tenant/occurrences/germline/cnv/:caseId/:seqId/:taskId';
+
+  it.each([
+    ['symbol', 'GUSBP11, GUSBP11'],
+    ['cytoband', 'q11.23'],
+    ['name', 'DRAGEN:GAIN:chr22:23709336-23719924'],
+  ])('opens the CNV profile from %s', async (id, text) => {
+    worker.use(http.get(`${CNV_API}/profile`, () => new HttpResponse(null, { status: 404 })));
+    const screen = await renderRows(WithCNVProfile);
+
+    await userEvent.click(cellOf(screen, id).getByRole('button', { name: text, exact: true }));
+
+    await expect.element(page.getByRole('dialog', { name: 'CNV profile' })).toBeVisible();
+  });
+
+  it('opens the overlapping genes from # Genes', async () => {
+    worker.use(http.get(`${CNV_API}/:cnvId/genes_overlap`, () => HttpResponse.json([])));
+    const screen = await renderRows(WithCNVProfile);
+
+    await userEvent.click(cellOf(screen, 'nb_genes').getByRole('button', { name: '2', exact: true }));
+
+    await expect
+      .element(page.getByRole('dialog', { name: /^Overlapping Genes with CNV GAIN:chr22:23709335-23719924/ }))
+      .toBeVisible();
   });
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import type { RowData, TableColumnDef } from '@/components/base/data-table/data-table';
 import DisplayTable from '@/components/base/data-table/display-table';
@@ -40,19 +40,18 @@ function withTestCells<T extends RowData>(columns: TableColumnDef<T, any>[], ids
 }
 
 /**
- * Renders the real cells of the columns listed in `ids` for each row, in a table without settings. Read a cell with
- * `cellOf`.
+ * Renders the real cells of the columns listed in `ids` for each row, in a table without settings, inside `wrapper`
+ * when the cells read a context. Read a cell with `cellOf`.
  */
 export function renderTableRows<T extends RowData>(
   columns: TableColumnDef<T, any>[],
   rows: T[],
   ids: string[],
-  options?: RenderOptions,
+  { wrapper: Wrapper, ...options }: RenderOptions & { wrapper?: ComponentType<{ children: ReactNode }> } = {},
 ) {
+  const table = <DisplayTable columns={withTestCells(columns, ids)} data={rows} />;
   return renderWithProviders(
-    <TooltipProvider delayDuration={0}>
-      <DisplayTable columns={withTestCells(columns, ids)} data={rows} />
-    </TooltipProvider>,
+    <TooltipProvider delayDuration={0}>{Wrapper ? <Wrapper>{table}</Wrapper> : table}</TooltipProvider>,
     options,
   );
 }

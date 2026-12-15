@@ -18,7 +18,7 @@ import { SomaticVariantInterface } from '../constants';
 
 import SomaticSNVTab from './somatic-snv-tab';
 
-const OCCURRENCES = [{ locus_id: '1', hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
+const OCCURRENCES = [{ locus_id: '1', seq_id: 1044, task_id: 10, hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
 const OCCURRENCES_API = '*/api/:tenant/occurrences/somatic/snv/:caseId/:seqId/:taskId';
 
 let list: ReturnType<typeof recordRequests<ListBodyWithSqon>>;
@@ -144,5 +144,39 @@ describe('Somatic SNV TN facets request', () => {
         op: 'and',
         content: [{ content: { field: 'start', value: [1, 1] }, op: RangeOperators.Between }],
       });
+  });
+});
+
+describe.each(TABLES)('Somatic %s variant drawer', cohort => {
+  it('opens the drawer of the variant clicked', async () => {
+    const expanded = recordRequests(
+      'get',
+      `${OCCURRENCES_API}/:locusId/expanded`,
+      () => new Response(null, { status: 404 }),
+    );
+    worker.use(http.get('*/api/:tenant/cases/:caseId', () => new HttpResponse(null, { status: 404 })));
+    await renderTab(cohort);
+
+    await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
+
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    const { seq_id, task_id, locus_id } = OCCURRENCES[0];
+    await expect
+      .poll(() => expanded.lastUrl()?.pathname)
+      .toMatch(new RegExp(`/1225/${seq_id}/${task_id}/${locus_id}/expanded$`));
+  });
+});
+
+describe.each(TABLES)('Somatic %s query builder from the table', cohort => {
+  it('adds the gene of a row to the query with its +', async () => {
+    const GENE = 'BRCA1';
+    list = recordRequests<ListBodyWithSqon>('post', `${OCCURRENCES_API}/list`, [{ ...OCCURRENCES[0], symbol: GENE }]);
+    const screen = await renderTab(cohort);
+
+    await userEvent.click(screen.getByRole('button', { name: `Add ${GENE} to the query` }));
+
+    await expect
+      .poll(() => list.lastBody()?.sqon?.content)
+      .toEqual([{ content: { field: 'symbol', value: [GENE] }, op: TermOperators.In }]);
   });
 });

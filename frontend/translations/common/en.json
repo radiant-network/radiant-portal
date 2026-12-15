@@ -946,8 +946,8 @@
         "created_on_tooltip": "Date of case creation (yyyy-mm-dd)"
       },
       "pin": {
-        "left": "Pin Left",
-        "right": "Pin Right",
+        "left": "Pin left",
+        "right": "Pin right",
         "unpin": "Unpin"
       },
       "sort": {
