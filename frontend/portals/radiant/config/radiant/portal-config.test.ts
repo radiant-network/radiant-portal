@@ -81,7 +81,7 @@ const GERMLINE_WXS_FREQUENCIES = [
   'germline_pf_wxs_affected < WXS tooltip',
   'germline_pf_wxs_not_affected < WXS tooltip',
 ];
-const PUBLIC_FREQUENCIES = ['gnomad_af <', 'topmed_af <', 'thousand_genome_af <'];
+const PUBLIC_FREQUENCIES = ['gnomad_af < tooltip', 'topmed_af < tooltip', 'thousand_genome_af < tooltip'];
 const SNV_VARIANT = ['variant_class dictionary', 'consequence dictionary', 'chromosome dictionary', 'start between'];
 const SNV_GENE = [
   'biotype dictionary',
@@ -141,7 +141,7 @@ describe('Radiant portal facets', () => {
         'exomiser_acmg_classification tooltip',
         'exomiser_acmg_evidence',
       ],
-      frequency: ['gnomad_sf <', 'gnomad_sc <'],
+      frequency: ['gnomad_sf < tooltip', 'gnomad_sc < tooltip'],
       occurrence: ['parental_origin', 'transmission_mode dictionary tooltip'],
       metric_qc: ['filter', 'quality >', 'pe < tooltip', 'sm < tooltip'],
     });
