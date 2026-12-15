@@ -469,13 +469,13 @@ const globalData = {
           field: 'gnomad_sf',
           value: '0.5',
           op: '<',
-          count: 151,
+          count: 638,
         },
         {
           field: 'gnomad_sc',
           value: '10000',
           op: '<',
-          count: 69,
+          count: 556,
         },
       ],
       'Metric QC': [
