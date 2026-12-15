@@ -2,6 +2,8 @@ package types
 
 import "time"
 
+// Patient is a patient record of an organization. Its identity fields are read from its person:
+// writing them goes through PatientsRepository.
 type Patient struct {
 	ID                     int `gorm:"unique;primaryKey;autoIncrement"`
 	SubmitterPatientId     string
@@ -9,25 +11,31 @@ type Patient struct {
 	OrganizationCode       string
 	TenantCode             string
 	Organization           Organization `gorm:"foreignKey:OrganizationCode,TenantCode;references:Code,TenantCode"`
-	SexCode                string
+	PersonID               int          `json:"-"`
+	SexCode                string       `gorm:"->"`
 	LifeStatusCode         string
-	FirstName              string    `json:"first_name,omitempty"`
-	LastName               string    `json:"last_name,omitempty"`
-	Jhn                    string    `json:"jhn,omitempty"`
-	Sex                    Sex       `gorm:"foreignKey:Code;references:SexCode"`
-	DateOfBirth            time.Time `gorm:"type:DATE"`
+	FirstName              string    `json:"first_name,omitempty" gorm:"->"`
+	LastName               string    `json:"last_name,omitempty" gorm:"->"`
+	Jhn                    string    `json:"jhn,omitempty" gorm:"->"`
+	DateOfBirth            time.Time `gorm:"type:DATE;->"`
 }
 
+// patientWithPerson has the columns of the tenant view patient, for the reads that bind no tenant.
+const patientWithPerson = "(SELECT patient.*, person.jhn, person.first_name, person.last_name, person.sex_code, person.date_of_birth " +
+	"FROM radiant_jdbc.public.patient patient JOIN radiant_jdbc.public.person person ON person.id = patient.person_id)"
+
 var PatientTable = Table{
-	Name:           "patient",
-	FederationName: "radiant_jdbc.public.patient",
-	Alias:          "p",
+	Name:             "patient",
+	FederationName:   "radiant_jdbc.public.patient",
+	FederationSource: patientWithPerson,
+	Alias:            "p",
 }
 
 var ProbandTable = Table{
-	Name:           "patient",
-	FederationName: "radiant_jdbc.public.patient",
-	Alias:          "pro",
+	Name:             "patient",
+	FederationName:   "radiant_jdbc.public.patient",
+	FederationSource: patientWithPerson,
+	Alias:            "pro",
 }
 
 func (Patient) TableName() string {

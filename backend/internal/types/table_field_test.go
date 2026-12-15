@@ -38,6 +38,12 @@ func Test_Table_TenantQualifiedName_Federated(t *testing.T) {
 	assert.Equal(t, tbl.TenantQualifiedName(ContextWithTenant(context.Background(), "tenant1")), "tenant1_tenant.cases")
 }
 
+func Test_Table_TenantQualifiedName_FederationSourceOnlyWithoutTenant(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, PatientTable.TenantQualifiedName(context.Background()), patientWithPerson)
+	assert.Equal(t, PatientTable.TenantQualifiedName(ContextWithTenant(context.Background(), "tenant1")), "tenant1_tenant.patient")
+}
+
 func Test_Table_TenantQualifiedName_PerTenant(t *testing.T) {
 	t.Parallel()
 	tbl := Table{Name: "germline__snv__occurrence", PerTenant: true}

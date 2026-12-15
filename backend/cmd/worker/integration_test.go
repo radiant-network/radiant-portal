@@ -214,12 +214,12 @@ func Test_ProcessBatch_Patient_All_Codes(t *testing.T) {
 		warnings := []types.BatchMessage{
 			{
 				Code:    "PATIENT-002",
-				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different sex_code (male <> female).",
+				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different sex_code.",
 				Path:    "patient[2].sex_code",
 			},
 			{
 				Code:    "PATIENT-002",
-				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different date_of_birth (1970-01-30 00:00:00 +0000 UTC <> 2025-01-30 00:00:00 +0000 UTC).",
+				Message: "A patient with same ids (CHUSJ / MRN-283774) has been found but with a different date_of_birth.",
 				Path:    "patient[2].date_of_birth",
 			},
 		}
@@ -1682,9 +1682,8 @@ func insertPayloadAndProcessBatchForTenant(db *gorm.DB, payload string, status t
 // Test_ProcessBatch_Patient_TenantIsolation_CreatesSeparatePatientPerTenant reproduces CLIN-6157:
 // (organization_code, submitter_patient_id) is not unique across tenants, so a patient batch for
 // tenant_b must not resolve to a patient already created under the same natural key by "radiant".
-// The payload also carries a jhn shared by both tenants: patient_jhn_key was global (no
-// tenant_code) until it was widened, so without that fix tenant_b's insert would fail outright on
-// a raw duplicate-key error instead of creating its own patient row.
+// The payload also carries a jhn and a date of birth shared by both tenants: a person is never
+// shared across tenants, while another organization of the same tenant is linked to it silently.
 func Test_ProcessBatch_Patient_TenantIsolation_CreatesSeparatePatientPerTenant(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		const orgCode = "TENANT-ISO-ORG"
@@ -1710,17 +1709,20 @@ func Test_ProcessBatch_Patient_TenantIsolation_CreatesSeparatePatientPerTenant(t
 		defer env.Postgres.Exec(`DELETE FROM organization WHERE code = ?`, orgCode)
 		defer env.Postgres.Exec(`DELETE FROM patient WHERE organization_code = ? AND submitter_patient_id = ?`, orgCode, submitterPatientId)
 
-		payload := fmt.Sprintf(`[
-			{
-				"submitter_patient_id": %q,
-				"submitter_patient_id_type": "mrn",
-				"patient_organization_code": %q,
-				"jhn": %q,
-				"sex_code": "female",
-				"life_status_code": "alive",
-				"date_of_birth": "2010-05-15"
-			}
-		]`, submitterPatientId, orgCode, sharedJhn)
+		patientPayload := func(org, mrn string) string {
+			return fmt.Sprintf(`[
+				{
+					"submitter_patient_id": %q,
+					"submitter_patient_id_type": "mrn",
+					"patient_organization_code": %q,
+					"jhn": %q,
+					"sex_code": "female",
+					"life_status_code": "alive",
+					"date_of_birth": "2010-05-15"
+				}
+			]`, mrn, org, sharedJhn)
+		}
+		payload := patientPayload(orgCode, submitterPatientId)
 
 		idA := insertPayloadAndProcessBatchForTenant(env.Postgres, payload, types.BatchStatusPending, types.CreatePatientBatchType, false, "user999", "2025-10-09", types.DefaultTenantCode)
 		batchA := postgres.Batch{}
@@ -1732,6 +1734,21 @@ func Test_ProcessBatch_Patient_TenantIsolation_CreatesSeparatePatientPerTenant(t
 		if err := env.Postgres.Table("patient").Where("submitter_patient_id = ? AND organization_code = ? AND tenant_code = ?", submitterPatientId, orgCode, types.DefaultTenantCode).First(&patientA).Error; err != nil {
 			t.Fatal("failed to find patient created for tenant radiant:", err)
 		}
+
+		// Same tenant, another organization: linked to the same person, reported like a creation.
+		const linkedPatientId = "MRN-TENANT-ISO-2"
+		defer env.Postgres.Exec(`DELETE FROM patient WHERE organization_code = 'CHOP' AND submitter_patient_id = ?`, linkedPatientId)
+		idLinked := insertPayloadAndProcessBatchForTenant(env.Postgres, patientPayload("CHOP", linkedPatientId), types.BatchStatusPending, types.CreatePatientBatchType, false, "user999", "2025-10-09", types.DefaultTenantCode)
+		batchLinked := postgres.Batch{}
+		env.Postgres.Table("batch").Where("id = ?", idLinked).Scan(&batchLinked)
+		assert.Equal(t, batchA.Status, batchLinked.Status)
+		assert.Equal(t, batchA.Summary, batchLinked.Summary, "nothing tells a linked patient apart from a created one")
+		assert.Equal(t, batchA.Report, batchLinked.Report)
+		var linked postgres.Patient
+		if err := env.Postgres.Table("patient").Where("submitter_patient_id = ? AND organization_code = 'CHOP' AND tenant_code = ?", linkedPatientId, types.DefaultTenantCode).First(&linked).Error; err != nil {
+			t.Fatal("failed to find the linked patient:", err)
+		}
+		assert.Equal(t, patientA.PersonID, linked.PersonID, "another organization of the same tenant shares the person")
 
 		// Same (organization_code, submitter_patient_id), a different tenant: must create a new
 		// patient, not silently resolve to tenant "radiant"'s row.
@@ -1747,6 +1764,7 @@ func Test_ProcessBatch_Patient_TenantIsolation_CreatesSeparatePatientPerTenant(t
 			t.Fatal("failed to find patient created for tenant tenant_b:", err)
 		}
 		assert.NotEqual(t, patientA.ID, patientB.ID, "each tenant must get its own patient row")
+		assert.NotEqual(t, patientA.PersonID, patientB.PersonID, "each tenant must get its own person")
 
 		// Non-regression: resubmitting within the SAME tenant must still reuse the existing row.
 		idB2 := insertPayloadAndProcessBatchForTenant(env.Postgres, payload, types.BatchStatusPending, types.CreatePatientBatchType, false, "user999", "2025-10-09", "tenant_b")
@@ -1881,8 +1899,9 @@ func Test_ProcessBatch_UpdateSample_TenantIsolation_DoesNotModifyAnotherTenantsS
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		const submitterSampleId = "S-UPDATE-TENANT-ISO"
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO patient (id, organization_code, tenant_code, sex_code, life_status_code, submitter_patient_id, submitter_patient_id_type)
-			VALUES (1060, 'TENANT_B_ORG', 'tenant_b', 'male', 'alive', 'P-UPDATE-TENANT-ISO', 'mrn')
+			WITH person AS (INSERT INTO person (id, tenant_code, sex_code) VALUES (1060, 'tenant_b', 'male'))
+			INSERT INTO patient (id, organization_code, tenant_code, life_status_code, submitter_patient_id, submitter_patient_id_type, person_id)
+			VALUES (1060, 'TENANT_B_ORG', 'tenant_b', 'alive', 'P-UPDATE-TENANT-ISO', 'mrn', 1060)
 		`).Error)
 		require.NoError(t, env.Postgres.Exec(`
 			INSERT INTO sample (id, type_code, tissue_site, histology_code, submitter_sample_id, patient_id, organization_code, tenant_code)

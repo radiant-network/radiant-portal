@@ -18,6 +18,7 @@ export const apiMessages = {
     const identifier = aliquot ? `${code} / ${id} / ${aliquot}` : `${code} / ${id}`;
     return `A ${type} with same ids (${identifier}) has been found but with a different ${field} (${originValue} <> ${newValue}).`;
   },
+  ProcessWorkerErrorDiffIdentityField: (field: string, code: string, id: string) => `A patient with same ids (${code} / ${id}) has been found but with a different ${field}.`,
   ProcessWorkerErrorMultiple: (type: string, code: string, id: string, aliquot?: string) => {
     const identifier = aliquot ? `${code} / ${id} / ${aliquot}` : `${code} / ${id}`;
     return `${type} (${identifier}) appears multiple times in the batch.`;

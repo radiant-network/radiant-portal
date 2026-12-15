@@ -5,7 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/radiant-network/radiant-api/internal/database"
+	"github.com/radiant-network/radiant-api/internal/repository/postgres"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -81,12 +84,14 @@ func Test_BuildViewStatements_EmptyColumns_OnlyCreatesDatabase(t *testing.T) {
 // --- BuildViewStatements: templated path (patient) ---------------------------
 
 func Test_BuildViewStatements_PatientUsesTemplateWithMaskingAndTenantFilter(t *testing.T) {
-	stmts, err := BuildViewStatements("demo", map[string][]string{"patient": {"id", "organization_code"}})
+	stmts, err := BuildViewStatements("demo", map[string][]string{"patient": {"id", "organization_code", "person_id"}})
 	require.NoError(t, err)
 	joined := strings.Join(stmts, "\n")
 
 	assert.Contains(t, joined, "CREATE OR REPLACE VIEW `demo_tenant`.`patient` AS")
-	assert.Contains(t, joined, "SELECT `id`, `organization_code`,")
+	assert.Contains(t, joined, "SELECT `id`, `organization_code`, jhn, first_name, last_name, sex_code, date_of_birth,",
+		"the identity comes from the person")
+	assert.NotContains(t, joined, "`person_id`", "person_id would link the patients of one person across organizations")
 	assert.Contains(t, joined, "AS can_read_pii", "patient view exposes the masking flag")
 	assert.Contains(t, joined, "g.tenant_code = 'demo'", "mask subquery scoped to the tenant")
 	// Both correlated references are qualified: unqualified, they would silently rebind to the
@@ -96,7 +101,37 @@ func Test_BuildViewStatements_PatientUsesTemplateWithMaskingAndTenantFilter(t *t
 	assert.Contains(t, joined, "l.patient_id = patient.id")
 	assert.Contains(t, joined, "l.tenant_code = 'demo'", "the lab path is scoped to the tenant too")
 	assert.Contains(t, joined, "FROM radiant_jdbc.public.patient")
-	assert.Contains(t, joined, "WHERE tenant_code = 'demo'")
+	assert.Contains(t, joined, "FROM radiant_jdbc.public.person\n      WHERE tenant_code = 'demo') person ON person.person_ref = patient.person_id")
+	assert.Contains(t, joined, "WHERE patient.tenant_code = 'demo'")
+}
+
+// Fixture patient 1 is Juliette Gagnon, female, JHN GAG1202030277.
+func Test_EnsureClinicalViews_PatientViewReadsTheIdentityOfItsPerson(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
+		columns, err := postgres.NewTenantRepository(database.PostgresDB{DB: env.Postgres}).FederatableColumns(t.Context(), []string{"patient"})
+		require.NoError(t, err)
+		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
+		require.NoError(t, repo.EnsureAuthDatabase(t.Context()))
+		require.NoError(t, repo.EnsureClinicalViews(t.Context(), types.DefaultTenantCode, columns))
+
+		var patient struct {
+			FirstName string
+			Jhn       string
+			SexCode   string
+		}
+		require.NoError(t, env.Starrocks.Raw("SELECT first_name, jhn, sex_code FROM radiant_tenant.patient WHERE id = 1").Scan(&patient).Error)
+		assert.Equal(t, "Juliette", patient.FirstName)
+		assert.Equal(t, "GAG1202030277", patient.Jhn)
+		assert.Equal(t, "female", patient.SexCode)
+
+		rows, err := env.Starrocks.Raw("SELECT * FROM radiant_tenant.patient LIMIT 1").Rows()
+		require.NoError(t, err)
+		viewColumns, err := rows.Columns()
+		require.NoError(t, rows.Close())
+		require.NoError(t, err)
+		assert.NotContains(t, viewColumns, "person_id")
+		assert.NotContains(t, viewColumns, "person_ref")
+	})
 }
 
 // --- BuildViewStatements: generic path ---------------------------------------

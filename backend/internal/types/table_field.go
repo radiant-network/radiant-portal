@@ -14,8 +14,11 @@ type Table struct {
 	Name           string // Name of the table
 	Alias          string // Alias of the table to use in query
 	FederationName string // FederationName name through Starrocks federation
-	PerTenant      bool   // If the table lives in the tenant DB (true) or the shared DB (false).
-	CaseSemiJoin   bool
+	// FederationSource replaces the federated table when no tenant is bound, for a table whose tenant
+	// view joins other tables.
+	FederationSource string
+	PerTenant        bool // If the table lives in the tenant DB (true) or the shared DB (false).
+	CaseSemiJoin     bool
 }
 
 // In qualifies the table by a StarRocks schema (database), e.g.
@@ -29,6 +32,8 @@ func (t Table) In(schema string) string {
 // TenantQualifiedName returns the qualified (tenant or shared) table name to write into SQL for the request.
 func (t Table) TenantQualifiedName(ctx context.Context) string {
 	switch {
+	case t.FederationSource != "" && TenantSchema(ctx) == FederationSchema:
+		return t.FederationSource
 	case t.FederationName != "":
 		return t.In(TenantSchema(ctx))
 	case t.PerTenant:

@@ -343,9 +343,15 @@ func Test_ValidateExistingPatient_DifferentValues(t *testing.T) {
 	assert.Len(t, rec.Infos, 0)
 	// All 6 differing fields should produce 6 warnings
 	assert.Len(t, rec.Warnings, 6)
+	messages := map[string]string{}
 	for _, w := range rec.Warnings {
 		assert.Equal(t, PatientExistingPatientDifferentFieldCode, w.Code)
+		messages[w.Path] = w.Message
 	}
+	assert.Equal(t, "A patient with same ids (CHUSJ / id3) has been found but with a different life_status_code (alive <> deceased).",
+		messages["patient[0].life_status_code"])
+	assert.Equal(t, "A patient with same ids (CHUSJ / id3) has been found but with a different first_name.",
+		messages["patient[0].first_name"], "the stored identity may be another organization's")
 }
 
 func Test_Persist_Batch_And_Patient_Records_Rollback_On_Error(t *testing.T) {
@@ -539,8 +545,12 @@ func Test_Persist_Batch_And_Update_Patient_Records(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		db := env.Postgres
 		require.NoError(t, db.Exec(`
-			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn)
-			VALUES (1001, 'MRN-WORKER-UPDATE-1', 'mrn', 'CHUSJ', 'radiant', 'male', '2000-01-01', 'alive', 'Original', 'Name', 'JHN-ORIGINAL')
+			WITH person AS (
+				INSERT INTO person (id, tenant_code, sex_code, date_of_birth, first_name, last_name, jhn)
+				VALUES (1001, 'radiant', 'male', '2000-01-01', 'Original', 'Name', 'JHN-ORIGINAL')
+			)
+			INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, person_id)
+			VALUES (1001, 'MRN-WORKER-UPDATE-1', 'mrn', 'CHUSJ', 'radiant', 'alive', 1001)
 		`).Error)
 
 		var id string
@@ -577,9 +587,9 @@ func Test_Persist_Batch_And_Update_Patient_Records(t *testing.T) {
 		patient, err := repo.GetPatientByOrgCodeAndSubmitterPatientId(t.Context(), "CHUSJ", "MRN-WORKER-UPDATE-1", types.DefaultTenantCode)
 		require.NoError(t, err)
 		require.NotNil(t, patient)
-		assert.Equal(t, "female", patient.SexCode)
 		assert.Equal(t, "deceased", patient.LifeStatusCode)
-		assert.Equal(t, "Updated", patient.FirstName)
+		assert.Equal(t, "male", patient.SexCode, "the identity sent is ignored")
+		assert.Equal(t, "Original", patient.FirstName)
 	})
 }
 

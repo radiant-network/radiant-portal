@@ -1,5 +1,4 @@
-INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn)
-VALUES
+WITH fixture (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, sex_code, date_of_birth, life_status_code, first_name, last_name, jhn) AS (VALUES
     (1, 'MRN-283773','mrn','CHUSJ','radiant','female', '2012-02-03', 'alive', 'Juliette', 'Gagnon', 'GAG1202030277'),
     (2, 'MRN-283774','mrn','CHUSJ','radiant','male', '1970-01-30', 'alive', 'Antoine', 'Lefebvre', 'LEF7001303889'),
     (3, 'MRN-283775','mrn','CHUSJ','radiant','male', '1973-03-23', 'alive', 'Marie', 'Lambert', 'LAM7303233380'),
@@ -67,6 +66,14 @@ VALUES
     (64, 'MRN-283836','mrn','CHUSJ','radiant','female', '1988-11-02', 'alive', 'Rosalie', 'Girard', 'GIR8811026621'),
     (65, 'MRN-283837','mrn','CHUSJ','radiant','female', '1990-06-15', 'alive', 'Léa', 'Bernier', 'BER9006157788'),
     (66, 'MRN-283838','mrn','CHUSJ','radiant','male', '1987-02-20', 'alive', 'Nicolas', 'Fortin', 'FOR8702204321')
+), persons AS (
+    INSERT INTO person (id, tenant_code, jhn, date_of_birth, first_name, last_name, sex_code)
+    SELECT id, tenant_code, jhn, date_of_birth::date, first_name, last_name, sex_code FROM fixture
+    ON CONFLICT (id) DO NOTHING
+)
+INSERT INTO patient (id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, person_id)
+SELECT id, submitter_patient_id, submitter_patient_id_type, organization_code, tenant_code, life_status_code, id FROM fixture
 ON CONFLICT (id) DO NOTHING;
 
+ALTER TABLE person ALTER COLUMN id RESTART WITH 1000;
 ALTER TABLE patient ALTER COLUMN id RESTART WITH 1000;

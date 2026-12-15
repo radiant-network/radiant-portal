@@ -11,7 +11,8 @@ import (
 // PostPatientBatchHandler
 // @Summary Create a new patient batch
 // @Id postPatientBatch
-// @Description Create a new patient batch
+// @Description Create a new patient batch.
+// @Description A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
 // @Tags patients
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
@@ -76,6 +77,7 @@ func PostPatientBatchHandler(repo batchCreator, auth utils.Auth) gin.HandlerFunc
 // @Id putPatientBatch
 // @Description Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id).
 // @Description A patient not found is reported as a validation error and left untouched.
+// @Description The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
 // @Tags patients
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"

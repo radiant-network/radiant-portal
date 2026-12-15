@@ -3846,7 +3846,7 @@ class PatientsApi:
     ) -> CreateBatchResponse:
         """Create a new patient batch
 
-        Create a new patient batch
+        Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -3925,7 +3925,7 @@ class PatientsApi:
     ) -> ApiResponse[CreateBatchResponse]:
         """Create a new patient batch
 
-        Create a new patient batch
+        Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -4004,7 +4004,7 @@ class PatientsApi:
     ) -> RESTResponseType:
         """Create a new patient batch
 
-        Create a new patient batch
+        Create a new patient batch. A patient whose JHN and date of birth match a person of the tenant is linked to that person: its stored identity is kept, and the first name, last name and sex sent are ignored. A JHN already used is not rejected.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -4164,7 +4164,7 @@ class PatientsApi:
     ) -> CreateBatchResponse:
         """Update existing patients (batch)
 
-        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -4243,7 +4243,7 @@ class PatientsApi:
     ) -> ApiResponse[CreateBatchResponse]:
         """Update existing patients (batch)
 
-        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -4322,7 +4322,7 @@ class PatientsApi:
     ) -> RESTResponseType:
         """Update existing patients (batch)
 
-        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched.
+        Update existing patients — each patient is looked up by (patient_organization_code, submitter_patient_id). A patient not found is reported as a validation error and left untouched. The identity fields (JHN, names, sex, date of birth) are ignored: they belong to the person, which patients of other organizations may share.
 
         :param tenant: Tenant code (required)
         :type tenant: str
