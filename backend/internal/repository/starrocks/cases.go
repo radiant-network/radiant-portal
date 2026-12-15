@@ -159,7 +159,7 @@ func (r *CasesRepository) GetCasesFilters(ctx context.Context) (*CaseFilters, er
 		return nil, err
 	}
 
-	project, err := utils.GetFilter(db, types.ProjectTable, "name", nil)
+	study, err := utils.GetFilter(db, types.StudyTable, "name", nil)
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +202,7 @@ func (r *CasesRepository) GetCasesFilters(ctx context.Context) (*CaseFilters, er
 		Status:               status,
 		Priority:             priority,
 		AnalysisCatalog:      analysisCatalog,
-		Project:              project,
+		Study:                study,
 		DiagnosisLab:         diagnosisLab,
 		OrderingOrganization: orderingOrg,
 		CaseCategory:         caseCategory,
@@ -249,7 +249,7 @@ func prepareQuery(ctx context.Context, userQuery types.Query, r *CasesRepository
 	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s %s", types.CaseTable.TenantQualifiedName(ctx), types.CaseTable.Alias))
 	tx = r.joiner.CaseWithProband(tx, userQuery)
 	tx = r.joiner.CaseWithAnalysisCatalog(tx)
-	tx = r.joiner.CaseWithProject(tx)
+	tx = r.joiner.CaseWithStudy(tx)
 	tx = r.joiner.CaseWithProbandSample(tx)
 	if userQuery != nil {
 		utils.AddWhereWithCaseSearchSQL(userQuery, tx, types.CaseSemiJoinRows{types.CaseMemberRunTable.Alias: r.joiner.CaseMemberRuns(tx), types.CaseAssigneeTable.Alias: r.joiner.CaseAssignees(tx)}, types.CaseComputedColumns{types.CaseTypeField.GetAlias(): caseTypeExpression})
@@ -299,8 +299,8 @@ func (r *CasesRepository) retrieveCaseLevelData(ctx context.Context, caseId int)
 	txCase = r.joiner.CaseWithMondoTerm(txCase)
 	txCase = r.joiner.CaseWithDiagnosisLab(txCase)
 	txCase = r.joiner.CaseWithOrderingOrganization(txCase)
-	txCase = r.joiner.CaseWithProject(txCase)
-	txCase = txCase.Select("c.id as case_id, c.proband_id, c.case_type_code as case_type_code, ca.code as analysis_catalog_code, " + types.LocalizedName(ctx, types.AnalysisCatalogTable.Alias) + " as analysis_catalog_name, c.created_on, c.updated_on, c.note, c.diagnosis_hypothesis, c.case_category_code, case_cat.name_en as case_category_name, mondo.id as primary_condition_id, mondo.name as primary_condition_name, lab.code as diagnosis_lab_code, lab.name as diagnosis_lab_name, c.status_code, order_org.code as ordering_organization_code, order_org.name as ordering_organization_name, c.priority_code, c.ordering_physician as prescriber, prj.code as project_code, prj.name as project_name, panel.code as panel_code, " + types.LocalizedName(ctx, types.PanelTable.Alias) + " as panel_name")
+	txCase = r.joiner.CaseWithStudy(txCase)
+	txCase = txCase.Select("c.id as case_id, c.proband_id, c.case_type_code as case_type_code, ca.code as analysis_catalog_code, " + types.LocalizedName(ctx, types.AnalysisCatalogTable.Alias) + " as analysis_catalog_name, c.created_on, c.updated_on, c.note, c.diagnosis_hypothesis, c.case_category_code, case_cat.name_en as case_category_name, mondo.id as primary_condition_id, mondo.name as primary_condition_name, lab.code as diagnosis_lab_code, lab.name as diagnosis_lab_name, c.status_code, order_org.code as ordering_organization_code, order_org.name as ordering_organization_name, c.priority_code, c.ordering_physician as prescriber, study.code as study_code, study.name as study_name, panel.code as panel_code, " + types.LocalizedName(ctx, types.PanelTable.Alias) + " as panel_name")
 	txCase = txCase.Where("c.id = ?", caseId)
 	if err := txCase.Take(&caseEntity).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {

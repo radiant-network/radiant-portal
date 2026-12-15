@@ -32,6 +32,13 @@ func Test_StarrocksReadOnlyGuard_RejectsADropOtherThanAnMV(t *testing.T) {
 	})
 }
 
+func Test_StarrocksReadOnlyGuard_RejectsADropOfAViewNotRemoved(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		err := env.Starrocks.Exec("DROP VIEW IF EXISTS `guard_probe_tenant`.`panel`").Error
+		assert.ErrorIs(t, err, testutils.ErrStarrocksReadOnly)
+	})
+}
+
 func Test_StarrocksReadOnlyGuard_AllowsRead(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		var count int64

@@ -37,7 +37,7 @@ var TextRegExpCompiled = regexp.MustCompile(TextRegExp)
 const (
 	CaseAlreadyExists               = "CASE-001"
 	CaseInvalidField                = "CASE-002"
-	CaseUnknownProject              = "CASE-003"
+	CaseUnknownStudy                = "CASE-003"
 	CaseUnknownDiagnosticLab        = "CASE-004"
 	CaseUnknownAnalysisCode         = "CASE-005"
 	CaseUnknownOrderingOrganization = "CASE-006"
@@ -126,11 +126,6 @@ var SingleAliquotTaskTypes = map[string]struct{}{
 	types.AlignmentSomaticVariantCallingTaskTypeCode:  {},
 }
 
-type CaseKey struct {
-	ProjectCode     string
-	SubmitterCaseID string
-}
-
 type DocumentRelation struct {
 	TaskID int
 	Type   string
@@ -165,7 +160,7 @@ type CaseValidationRecord struct {
 	batchval.BaseValidationRecord
 	Case                       types.CaseBatch
 	CaseID                     *int
-	ProjectID                  *int
+	StudyID                    *int
 	SubmitterCaseID            string
 	AnalysisCatalogID          *int
 	OrderingOrganizationExists bool
@@ -194,7 +189,7 @@ type CaseValidationRecord struct {
 	OutputDocuments map[string]struct{}
 
 	// TenantCode is the tenant of the batch being processed. Every natural-key lookup this record
-	// makes must be scoped to it — none of those keys (project code, analysis code, organization
+	// makes must be scoped to it — none of those keys (study code, analysis code, organization
 	// code, submitter patient/sample ids, aliquot, document URL) is unique across tenants.
 	TenantCode string
 
@@ -433,13 +428,16 @@ func (r *CaseValidationRecord) fetchTaskTypeCodes(ctx context.Context) error {
 	return nil
 }
 
-func (r *CaseValidationRecord) fetchProject(ctx context.Context) error {
-	p, err := r.Cache.GetProjectByCode(ctx, r.Case.ProjectCode, r.TenantCode)
-	if err != nil {
-		return fmt.Errorf("get project by code %q: %w", r.Case.ProjectCode, err)
+func (r *CaseValidationRecord) fetchStudy(ctx context.Context) error {
+	if r.Case.StudyCode == "" {
+		return nil
 	}
-	if p != nil {
-		r.ProjectID = &p.ID
+	s, err := r.Cache.GetStudyByCode(ctx, r.Case.StudyCode, r.TenantCode)
+	if err != nil {
+		return fmt.Errorf("get study by code %q: %w", r.Case.StudyCode, err)
+	}
+	if s != nil {
+		r.StudyID = &s.ID
 	}
 	return nil
 }
@@ -640,8 +638,8 @@ func (cr *CaseValidationRecord) fetchTasksOwningOutputDocuments(ctx context.Cont
 }
 
 func (cr *CaseValidationRecord) fetchValidationInfos(ctx context.Context) error {
-	if err := cr.fetchProject(ctx); err != nil {
-		return fmt.Errorf("failed to resolve project: %w", err)
+	if err := cr.fetchStudy(ctx); err != nil {
+		return fmt.Errorf("failed to resolve study: %w", err)
 	}
 	if err := cr.fetchAnalysisCatalog(ctx); err != nil {
 		return fmt.Errorf("failed to resolve analysis catalog: %w", err)
@@ -1007,24 +1005,24 @@ func (cr *CaseValidationRecord) validateCase(ctx context.Context) error {
 
 	path := batchval.FormatPath(cr, "")
 
-	// Validate case uniqueness in DB
-	if cr.ProjectID != nil && cr.Case.SubmitterCaseId != "" {
-		c, err := cr.Cache.GetCaseBySubmitterCaseIdAndProjectId(ctx, cr.Case.SubmitterCaseId, *cr.ProjectID, cr.TenantCode)
+	// Validate case uniqueness in DB, whatever the study
+	if cr.Case.SubmitterCaseId != "" {
+		c, err := cr.Cache.GetCaseBySubmitterCaseId(ctx, cr.Case.SubmitterCaseId, cr.TenantCode)
 		if err != nil {
-			return fmt.Errorf("error checking for existing case with submitter_case_id %q and project_id %d: %w", cr.Case.SubmitterCaseId, *cr.ProjectID, err)
+			return fmt.Errorf("error checking for existing case with submitter_case_id %q: %w", cr.Case.SubmitterCaseId, err)
 		}
 		if c != nil {
 			cr.Skipped = true
-			message := fmt.Sprintf("Case (%d / %s) already exists, skipped.", *cr.ProjectID, cr.Case.SubmitterCaseId)
-			cr.AddInfos(message, CaseAlreadyExists, path) // CASE-001
+			message := fmt.Sprintf("Case %s already exists.", cr.Case.SubmitterCaseId)
+			cr.AddErrors(message, CaseAlreadyExists, batchval.FormatPath(cr, "submitter_case_id")) // CASE-001
 			return nil
 		}
 	}
 
 	// Validate data in DB
-	if cr.ProjectID == nil {
-		message := fmt.Sprintf("Project %s for case %d does not exist.", cr.Case.ProjectCode, cr.Index)
-		cr.AddErrors(message, CaseUnknownProject, path) // CASE-003
+	if cr.Case.StudyCode != "" && cr.StudyID == nil {
+		message := fmt.Sprintf("Study %s for case %d does not exist.", cr.Case.StudyCode, cr.Index)
+		cr.AddErrors(message, CaseUnknownStudy, path) // CASE-003
 	}
 
 	cr.validateCaseCommonFields(path)
@@ -1592,10 +1590,6 @@ func persistBatchAndCaseRecords(ctx context.Context, db *gorm.DB, batch *types.B
 }
 
 func persistCase(ctx context.Context, sc *StorageContext, cr *CaseValidationRecord) error {
-	if cr.ProjectID == nil {
-		return fmt.Errorf("project ID is nil for case %d", cr.Index)
-	}
-
 	if cr.AnalysisCatalogID == nil {
 		return fmt.Errorf("analysis catalog ID is nil for case %q", cr.Case.SubmitterCaseId)
 	}
@@ -1618,7 +1612,7 @@ func persistCase(ctx context.Context, sc *StorageContext, cr *CaseValidationReco
 
 	c := types.Case{
 		ProbandID:                proband.ID,
-		ProjectID:                *cr.ProjectID,
+		StudyID:                  cr.StudyID,
 		AnalysisCatalogID:        *cr.AnalysisCatalogID,
 		CaseTypeCode:             cr.Case.Type,
 		CaseCategoryCode:         cr.Case.CategoryCode,
@@ -1904,16 +1898,12 @@ func validateCaseBatch(ctx context.Context, bv *batchval.BatchValidationContext,
 	var records []*CaseValidationRecord
 	cache := batchval.NewBatchValidationCache(bv)
 
-	visited := map[CaseKey]struct{}{}
+	visited := map[string]struct{}{}
 	seenFetuses := map[FetusKey]struct{}{}
 
 	for idx, c := range cases {
 		if err := ctx.Err(); err != nil {
 			return nil, err
-		}
-		key := CaseKey{
-			ProjectCode:     c.ProjectCode,
-			SubmitterCaseID: c.SubmitterCaseId,
 		}
 
 		record, err := validateCaseRecord(ctx, bv, cache, c, idx, seenFetuses, tenantCode)
@@ -1921,8 +1911,8 @@ func validateCaseBatch(ctx context.Context, bv *batchval.BatchValidationContext,
 			return nil, fmt.Errorf("error during case validation: %w", err)
 		}
 
-		if c.ProjectCode != "" && c.SubmitterCaseId != "" {
-			batchval.ValidateUniquenessInBatch(record, key, visited, CaseIdenticalInBatch, []string{c.ProjectCode, c.SubmitterCaseId})
+		if c.SubmitterCaseId != "" {
+			batchval.ValidateUniquenessInBatch(record, c.SubmitterCaseId, visited, CaseIdenticalInBatch, []string{c.SubmitterCaseId})
 		}
 		records = append(records, record)
 	}

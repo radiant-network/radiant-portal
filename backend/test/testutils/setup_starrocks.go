@@ -130,14 +130,27 @@ func registerReadOnlyGuard(db *gorm.DB) {
 			if strings.HasPrefix(upper, "INSERT") ||
 				strings.HasPrefix(upper, "UPDATE") ||
 				strings.HasPrefix(upper, "DELETE") ||
-				// The fixture loader creates no MV: EnsureGenePanelMV drops the outdated one of a test's own tenant.
-				(strings.HasPrefix(upper, "DROP") && !strings.HasPrefix(upper, "DROP MATERIALIZED VIEW")) ||
+				// The fixture loader creates no MV and no removed view: EnsureGenePanelMV drops the outdated MV
+				// of a test's own tenant, EnsureClinicalViews the leftover views of types.RemovedViewTables.
+				(strings.HasPrefix(upper, "DROP") && !strings.HasPrefix(upper, "DROP MATERIALIZED VIEW") && !dropsRemovedView(upper)) ||
 				strings.HasPrefix(upper, "ALTER") ||
 				strings.HasPrefix(upper, "TRUNCATE") {
 				db.AddError(ErrStarrocksReadOnly)
 			}
 		}
 	})
+}
+
+func dropsRemovedView(upperSQL string) bool {
+	if !strings.HasPrefix(upperSQL, "DROP VIEW IF EXISTS ") {
+		return false
+	}
+	for _, t := range types.RemovedViewTables {
+		if strings.HasSuffix(upperSQL, ".`"+strings.ToUpper(t)+"`") {
+			return true
+		}
+	}
+	return false
 }
 
 // loadFixtureFolder is run exactly once per fixture folder per process. It

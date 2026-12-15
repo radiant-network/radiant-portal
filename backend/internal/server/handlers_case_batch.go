@@ -82,7 +82,7 @@ func PostCaseBatchHandler(repo batchCreator, auth utils.Auth) gin.HandlerFunc {
 // @Summary Partially update existing cases (batch)
 // @Id patchCaseBatch
 // @Description Partially updates existing cases — see the request body for updatable fields.
-// @Description Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found.
+// @Description Each case is looked up by submitter_case_id; CASE-012 is returned if not found.
 // @Description Array fields are appended, not replaced.
 // @Tags cases
 // @Security bearerauth
@@ -149,7 +149,7 @@ func PatchCaseBatchHandler(repo batchCreator, auth utils.Auth) gin.HandlerFunc {
 // @Summary Update existing cases (batch)
 // @Id putCaseBatch
 // @Description Replaces a case's scalar fields and clinical patient data (family, observations,
-// @Description family history). Each case is looked up by (project_code, submitter_case_id);
+// @Description family history). Each case is looked up by submitter_case_id;
 // @Description CASE-013 is returned if not found. Sequencing experiments and tasks are
 // @Description merge-if-present: attached when the body carries them, left untouched when omitted.
 // @Tags cases

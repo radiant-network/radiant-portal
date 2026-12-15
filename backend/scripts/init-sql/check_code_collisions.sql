@@ -16,7 +16,7 @@ DECLARE
 BEGIN
     FOR rel, scoped IN
         SELECT * FROM (VALUES
-            ('organization', true), ('project', true), ('panel', true),
+            ('organization', true), ('study', true), ('panel', true),
             ('exam', true), ('role', true), ('analysis_catalog', true),
 
             ('tenant', false),

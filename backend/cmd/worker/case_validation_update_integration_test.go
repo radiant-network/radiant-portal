@@ -18,7 +18,6 @@ import (
 func updateCaseForBase(submitterCaseId string) []types.UpdateCaseBatch {
 	return []types.UpdateCaseBatch{
 		{
-			ProjectCode:              "N1",
 			SubmitterCaseId:          submitterCaseId,
 			Type:                     "germline",
 			StatusCode:               "completed",
@@ -55,7 +54,7 @@ func Test_ProcessBatch_UpdateCase_ReplacesClinicalData_LeavesSeqExpAndTasks(t *t
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
 		var before types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&before)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&before)
 		assert.NotZero(t, before.ID)
 
 		var seqExpsBefore []types.CaseHasSequencingExperiment
@@ -174,7 +173,7 @@ func Test_ProcessBatch_UpdateCase_AttachesSeqAndTasks_WhenPresent(t *testing.T) 
 
 		// Scalar + clinical replace still applied.
 		var after types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&after)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&after)
 		assert.Equal(t, "completed", after.StatusCode)
 		assert.Equal(t, "updated by PUT", after.Note)
 
@@ -194,6 +193,30 @@ func Test_ProcessBatch_UpdateCase_AttachesSeqAndTasks_WhenPresent(t *testing.T) 
 	})
 }
 
+// A PUT finds a case without study by its submitter_case_id and leaves it without study.
+func Test_ProcessBatch_UpdateCase_CaseWithoutStudy(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
+		ctx, client, db := env.Ctx, env.ObjectStore.Client, env.Postgres
+		const submitterCaseId = "CASE-UPDATE-NO-STUDY"
+
+		base := createBaseCasePayload(submitterCaseId)
+		base[0].StudyCode = ""
+		createDocumentsForBatch(ctx, client, base)
+		baseBytes, _ := json.Marshal(base)
+		seedID := insertPayloadAndProcessBatch(db, string(baseBytes), types.BatchStatusPending, types.CreateCaseBatchType, false, "user123", "2025-12-04")
+		assertBatchProcessing(t, db, seedID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		updateBytes, _ := json.Marshal(updateCaseForBase(submitterCaseId))
+		id := insertPayloadAndProcessBatch(db, string(updateBytes), types.BatchStatusPending, types.UpdateCaseBatchType, false, "user123", "2025-12-06")
+		assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		var after types.Case
+		db.Table("cases").Where("submitter_case_id = ?", submitterCaseId).First(&after)
+		assert.Equal(t, "updated by PUT", after.Note)
+		assert.Nil(t, after.StudyID)
+	})
+}
+
 // A PUT against a case that does not exist fails the whole batch atomically with
 // CASE-013 — no case scalar update, no clinical replace.
 func Test_ProcessBatch_UpdateCase_MissingCase_NoPersistence(t *testing.T) {
@@ -208,7 +231,7 @@ func Test_ProcessBatch_UpdateCase_MissingCase_NoPersistence(t *testing.T) {
 		errors := []types.BatchMessage{
 			{
 				Code:    CaseNotFoundForUpdate,
-				Message: "Case (N1 / CASE-UPDATE-MISSING) does not exist, cannot update.",
+				Message: "Case CASE-UPDATE-MISSING does not exist, cannot update.",
 				Path:    "update_case[0]",
 			},
 		}
@@ -216,7 +239,7 @@ func Test_ProcessBatch_UpdateCase_MissingCase_NoPersistence(t *testing.T) {
 		assertBatchProcessing(t, db, id, types.BatchStatusError, false, "user123", emptyMsgs, emptyMsgs, errors)
 
 		var count int64
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).Count(&count)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).Count(&count)
 		assert.Zero(t, count)
 	})
 }
@@ -229,7 +252,7 @@ func Test_ProcessBatch_UpdateCase_UpdatesDiagnosisHypothesis(t *testing.T) {
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
 		var seeded types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&seeded)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&seeded)
 		assert.NotZero(t, seeded.ID)
 
 		updates := updateCaseForBase(submitterCaseId)
@@ -255,7 +278,7 @@ func Test_ProcessBatch_UpdateCase_StoresConditionObservation(t *testing.T) {
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
 		var seeded types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&seeded)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&seeded)
 		assert.NotZero(t, seeded.ID)
 
 		updates := updateCaseForBase(submitterCaseId)

@@ -40,21 +40,12 @@ func validatePatchCaseRecord(ctx context.Context, bv *batchval.BatchValidationCo
 		SequencingExperiments: make(map[int]*types.SequencingExperiment),
 	}
 
-	project, err := cache.GetProjectByCode(ctx, patch.ProjectCode, tenantCode)
+	c, err := cache.GetCaseBySubmitterCaseId(ctx, patch.SubmitterCaseId, tenantCode)
 	if err != nil {
-		return nil, fmt.Errorf("get project by code %q: %w", patch.ProjectCode, err)
-	}
-	if project == nil {
-		r.AddErrors(fmt.Sprintf("Project %s for patch case %d does not exist.", patch.ProjectCode, index), CaseUnknownProject, r.path())
-		return r, nil
-	}
-
-	c, err := cache.GetCaseBySubmitterCaseIdAndProjectId(ctx, patch.SubmitterCaseId, project.ID, tenantCode)
-	if err != nil {
-		return nil, fmt.Errorf("get case by submitter_case_id %q and project_id %d: %w", patch.SubmitterCaseId, project.ID, err)
+		return nil, fmt.Errorf("get case by submitter_case_id %q: %w", patch.SubmitterCaseId, err)
 	}
 	if c == nil {
-		r.AddErrors(fmt.Sprintf("Case (%s / %s) does not exist; cannot attach sequencing experiments.", patch.ProjectCode, patch.SubmitterCaseId), CaseNotFoundForAttach, r.path())
+		r.AddErrors(fmt.Sprintf("Case %s does not exist; cannot attach sequencing experiments.", patch.SubmitterCaseId), CaseNotFoundForAttach, r.path())
 		return r, nil
 	}
 	r.CaseID = &c.ID
@@ -66,7 +57,7 @@ func validatePatchCaseRecord(ctx context.Context, bv *batchval.BatchValidationCo
 		}
 		if lab == nil {
 			r.AddErrors(
-				fmt.Sprintf("Diagnostic lab %q for case (%s / %s) does not exist.", patch.DiagnosticLabCode, patch.ProjectCode, patch.SubmitterCaseId),
+				fmt.Sprintf("Diagnostic lab %q for case %s does not exist.", patch.DiagnosticLabCode, patch.SubmitterCaseId),
 				CaseUnknownDiagnosticLab, // CASE-004 — same code the POST path uses for an unknown lab.
 				fmt.Sprintf("%s.diagnostic_lab_code", r.path()),
 			)
@@ -128,7 +119,7 @@ func validatePatchTasks(ctx context.Context, bv *batchval.BatchValidationContext
 	if r.CaseID == nil {
 		return nil // case missing — CASE-012 already raised; nothing to attach tasks to.
 	}
-	taskRecord, err := validateCaseTaskAttachments(ctx, bv, cache, patch.SubmitterCaseId, patch.ProjectCode, *r.CaseID, patch.SequencingExperiments, patch.Tasks, index, tenantCode)
+	taskRecord, err := validateCaseTaskAttachments(ctx, bv, cache, patch.SubmitterCaseId, *r.CaseID, patch.SequencingExperiments, patch.Tasks, index, tenantCode)
 	if err != nil {
 		return err
 	}
@@ -147,7 +138,7 @@ func validatePatchTasks(ctx context.Context, bv *batchval.BatchValidationContext
 // and those already attached to the case. Returns the synthetic record (whose Errors/Warnings/Infos
 // the caller merges, and which the persist phase reuses via persistTask), or nil when there are no
 // tasks to attach. Shared by the PATCH and PUT (merge-if-present) case flows.
-func validateCaseTaskAttachments(ctx context.Context, bv *batchval.BatchValidationContext, cache *batchval.BatchValidationCache, submitterCaseId, projectCode string, caseID int, incomingSeqExps []*types.CaseSequencingExperimentBatch, incomingTasks []*types.CaseTaskBatch, index int, tenantCode string) (*CaseValidationRecord, error) {
+func validateCaseTaskAttachments(ctx context.Context, bv *batchval.BatchValidationContext, cache *batchval.BatchValidationCache, submitterCaseId string, caseID int, incomingSeqExps []*types.CaseSequencingExperimentBatch, incomingTasks []*types.CaseTaskBatch, index int, tenantCode string) (*CaseValidationRecord, error) {
 	// Drop null array entries up front — binding is omitempty,dive (no element-level required),
 	// so the validators below (which assume non-nil) stay safe.
 	tasks := make([]*types.CaseTaskBatch, 0, len(incomingTasks))
@@ -184,7 +175,6 @@ func validateCaseTaskAttachments(ctx context.Context, bv *batchval.BatchValidati
 	// looks at Case.SequencingExperiments).
 	taskCase := types.CaseBatch{
 		SubmitterCaseId:       submitterCaseId,
-		ProjectCode:           projectCode,
 		SequencingExperiments: seqExps,
 		Tasks:                 tasks,
 	}

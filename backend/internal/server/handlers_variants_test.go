@@ -738,7 +738,7 @@ func Test_GetGermlineVariantInternalFrequenciesHandler(t *testing.T) {
 	router := gin.Default()
 	router.GET("/:tenant/variants/germline/:locus_id/internal_frequencies", GetGermlineVariantInternalFrequenciesHandler(repo))
 
-	req, _ := http.NewRequest("GET", "/radiant/variants/germline/1000/internal_frequencies?split=project", bytes.NewBuffer([]byte("{}")))
+	req, _ := http.NewRequest("GET", "/radiant/variants/germline/1000/internal_frequencies?split=study", bytes.NewBuffer([]byte("{}")))
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
@@ -820,7 +820,7 @@ func Test_GetGermlineVariantGlobalInternalFrequenciesHandler_EmptySequencingType
 }
 
 func Test_GetGermlineVariantInternalFrequenciesHandler_Wxs(t *testing.T) {
-	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=project&sequencing_type=wxs")
+	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=study&sequencing_type=wxs")
 
 	expected := `{
 		"split_rows":[
@@ -834,14 +834,14 @@ func Test_GetGermlineVariantInternalFrequenciesHandler_Wxs(t *testing.T) {
 }
 
 func Test_GetGermlineVariantInternalFrequenciesHandler_BadSequencingType(t *testing.T) {
-	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=project&sequencing_type=wes")
+	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=study&sequencing_type=wes")
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	assert.JSONEq(t, `{"status": 400, "message": "incorrect sequencing_type"}`, w.Body.String())
 }
 
 func Test_GetGermlineVariantInternalFrequenciesHandler_EmptySequencingType(t *testing.T) {
-	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=project&sequencing_type=")
+	w := getInternalFrequencies("/radiant/variants/germline/1000/internal_frequencies?split=study&sequencing_type=")
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	assert.JSONEq(t, `{"status": 400, "message": "incorrect sequencing_type"}`, w.Body.String())

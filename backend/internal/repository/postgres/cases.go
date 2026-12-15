@@ -61,7 +61,7 @@ func (r *CasesRepository) UpdateCaseDiagnosisLabCode(ctx context.Context, caseID
 }
 
 // UpdateCase replaces a case's scalar fields (used by PUT /cases/batch). It leaves
-// proband_id, project_id, submitter_case_id and tenant_code untouched — those are the
+// proband_id, study_id, submitter_case_id and tenant_code untouched — those are the
 // natural key + immutable identity, not updatable fields.
 //
 // priority_code is a FK-backed, DB-defaulted column; unlike the plain text fields, writing an
@@ -176,15 +176,15 @@ func (r *CasesRepository) GetCaseAnalysisCatalogIdByCode(ctx context.Context, co
 	return &analysisCatalog, nil
 }
 
-func (r *CasesRepository) GetCaseBySubmitterCaseIdAndProjectId(ctx context.Context, submitterCaseId string, projectId int, tenantCode string) (*Case, error) {
+func (r *CasesRepository) GetCaseBySubmitterCaseId(ctx context.Context, submitterCaseId string, tenantCode string) (*Case, error) {
 	var c Case
 	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s %s", types.CaseTable.Name, types.CaseTable.Alias))
-	tx = tx.Where("c.submitter_case_id = ? AND c.project_id = ? AND c.tenant_code = ?", submitterCaseId, projectId, tenantCode)
+	tx = tx.Where("c.submitter_case_id = ? AND c.tenant_code = ?", submitterCaseId, tenantCode)
 	if err := tx.First(&c).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("error fetching case by submitter_case_id and project_id: %w", err)
+		return nil, fmt.Errorf("error fetching case by submitter_case_id: %w", err)
 	}
 	return &c, nil
 }

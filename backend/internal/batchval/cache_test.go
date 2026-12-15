@@ -52,24 +52,24 @@ func (m *mockValueSetsRepo) GetRelationToProbandCodes(_ context.Context) ([]stri
 	return m.GetRelationToProbandCodesFunc()
 }
 
-type mockProjectRepo struct {
-	GetByCodeFunc func(code string, tenantCode string) (*types.Project, error)
+type mockStudyRepo struct {
+	GetByCodeFunc func(code string, tenantCode string) (*types.Study, error)
 }
 
-func (m *mockProjectRepo) GetProjectByCode(_ context.Context, code string, tenantCode string) (*types.Project, error) {
+func (m *mockStudyRepo) GetStudyByCode(_ context.Context, code string, tenantCode string) (*types.Study, error) {
 	return m.GetByCodeFunc(code, tenantCode)
 }
 
 type mockCasesRepo struct {
 	GetAnalysisCatalogFunc func(code string, tenantCode string) (*types.AnalysisCatalog, error)
-	GetCaseBySubmitterFunc func(submitterCaseId string, projectId int, tenantCode string) (*types.Case, error)
+	GetCaseBySubmitterFunc func(submitterCaseId string, tenantCode string) (*types.Case, error)
 }
 
 func (m *mockCasesRepo) GetCaseAnalysisCatalogIdByCode(_ context.Context, code string, tenantCode string) (*types.AnalysisCatalog, error) {
 	return m.GetAnalysisCatalogFunc(code, tenantCode)
 }
-func (m *mockCasesRepo) GetCaseBySubmitterCaseIdAndProjectId(_ context.Context, submitterCaseId string, projectId int, tenantCode string) (*types.Case, error) {
-	return m.GetCaseBySubmitterFunc(submitterCaseId, projectId, tenantCode)
+func (m *mockCasesRepo) GetCaseBySubmitterCaseId(_ context.Context, submitterCaseId string, tenantCode string) (*types.Case, error) {
+	return m.GetCaseBySubmitterFunc(submitterCaseId, tenantCode)
 }
 
 type mockPatientRepo struct {
@@ -229,32 +229,32 @@ func TestBatchValidationCache_GetRelationToProbandCodes(t *testing.T) {
 	assert.Equal(t, codes, result)
 }
 
-func TestBatchValidationCache_GetProjectByCode(t *testing.T) {
-	mockRepo := &mockProjectRepo{}
-	ctx := &BatchValidationContext{ProjectRepo: mockRepo}
+func TestBatchValidationCache_GetStudyByCode(t *testing.T) {
+	mockRepo := &mockStudyRepo{}
+	ctx := &BatchValidationContext{StudyRepo: mockRepo}
 	cache := NewBatchValidationCache(ctx)
 
-	project := &types.Project{ID: 42, Code: "PROJ1"}
+	study := &types.Study{ID: 42, Code: "PROJ1"}
 
 	// Test cache miss
-	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Project, error) {
+	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Study, error) {
 		assert.Equal(t, "PROJ1", code)
 		assert.Equal(t, types.DefaultTenantCode, tenantCode)
-		return project, nil
+		return study, nil
 	}
-	result, err := cache.GetProjectByCode(t.Context(), "PROJ1", types.DefaultTenantCode)
+	result, err := cache.GetStudyByCode(t.Context(), "PROJ1", types.DefaultTenantCode)
 	assert.NoError(t, err)
-	assert.Equal(t, project, result)
-	assert.Equal(t, project, cache.Projects[ProjectKey{Code: "PROJ1", TenantCode: types.DefaultTenantCode}])
+	assert.Equal(t, study, result)
+	assert.Equal(t, study, cache.Studies[StudyKey{Code: "PROJ1", TenantCode: types.DefaultTenantCode}])
 
 	// Test cache hit
-	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Project, error) {
+	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Study, error) {
 		t.Fatal("Repo should not be called on cache hit")
 		return nil, nil
 	}
-	result, err = cache.GetProjectByCode(t.Context(), "PROJ1", types.DefaultTenantCode)
+	result, err = cache.GetStudyByCode(t.Context(), "PROJ1", types.DefaultTenantCode)
 	assert.NoError(t, err)
-	assert.Equal(t, project, result)
+	assert.Equal(t, study, result)
 }
 
 func TestBatchValidationCache_GetPatientByOrgCodeAndSubmitterPatientId(t *testing.T) {
@@ -396,32 +396,31 @@ func TestBatchValidationCache_GetCaseAnalysisCatalogByCode(t *testing.T) {
 	assert.Equal(t, ac, result)
 }
 
-func TestBatchValidationCache_GetCaseBySubmitterCaseIdAndProjectId(t *testing.T) {
+func TestBatchValidationCache_GetCaseBySubmitterCaseId(t *testing.T) {
 	mockRepo := &mockCasesRepo{}
 	ctx := &BatchValidationContext{CasesRepo: mockRepo}
 	cache := NewBatchValidationCache(ctx)
 
-	cs := &types.Case{ID: 1, SubmitterCaseID: "CASE1", ProjectID: 42}
-	key := CaseKey{ProjectId: 42, SubmitterCaseId: "CASE1", TenantCode: types.DefaultTenantCode}
+	cs := &types.Case{ID: 1, SubmitterCaseID: "CASE1"}
+	key := CaseKey{SubmitterCaseId: "CASE1", TenantCode: types.DefaultTenantCode}
 
 	// Test cache miss
-	mockRepo.GetCaseBySubmitterFunc = func(id string, pid int, tenantCode string) (*types.Case, error) {
+	mockRepo.GetCaseBySubmitterFunc = func(id string, tenantCode string) (*types.Case, error) {
 		assert.Equal(t, "CASE1", id)
-		assert.Equal(t, 42, pid)
 		assert.Equal(t, types.DefaultTenantCode, tenantCode)
 		return cs, nil
 	}
-	result, err := cache.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE1", 42, types.DefaultTenantCode)
+	result, err := cache.GetCaseBySubmitterCaseId(t.Context(), "CASE1", types.DefaultTenantCode)
 	assert.NoError(t, err)
 	assert.Equal(t, cs, result)
 	assert.Equal(t, cs, cache.Cases[key])
 
 	// Test cache hit
-	mockRepo.GetCaseBySubmitterFunc = func(id string, pid int, tenantCode string) (*types.Case, error) {
+	mockRepo.GetCaseBySubmitterFunc = func(id string, tenantCode string) (*types.Case, error) {
 		t.Fatal("Repo should not be called on cache hit")
 		return nil, nil
 	}
-	result, err = cache.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE1", 42, types.DefaultTenantCode)
+	result, err = cache.GetCaseBySubmitterCaseId(t.Context(), "CASE1", types.DefaultTenantCode)
 	assert.NoError(t, err)
 	assert.Equal(t, cs, result)
 }
@@ -653,20 +652,20 @@ func TestBatchValidationCache_GetOrganizationByCode_TenantScoped(t *testing.T) {
 	assert.Equal(t, "cypress", cypress.TenantCode)
 }
 
-func TestBatchValidationCache_GetProjectByCode_TenantScoped(t *testing.T) {
-	mockRepo := &mockProjectRepo{}
-	ctx := &BatchValidationContext{ProjectRepo: mockRepo}
+func TestBatchValidationCache_GetStudyByCode_TenantScoped(t *testing.T) {
+	mockRepo := &mockStudyRepo{}
+	ctx := &BatchValidationContext{StudyRepo: mockRepo}
 	cache := NewBatchValidationCache(ctx)
 
-	// types.Project carries no tenant_code column, so the tenant's row is identified by its id.
+	// types.Study carries no tenant_code column, so the tenant's row is identified by its id.
 	ids := map[string]int{"radiant": 1, "cypress": 2}
-	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Project, error) {
-		return &types.Project{ID: ids[tenantCode], Code: code}, nil
+	mockRepo.GetByCodeFunc = func(code string, tenantCode string) (*types.Study, error) {
+		return &types.Study{ID: ids[tenantCode], Code: code}, nil
 	}
 
-	radiant, err := cache.GetProjectByCode(t.Context(), "PROJ1", "radiant")
+	radiant, err := cache.GetStudyByCode(t.Context(), "PROJ1", "radiant")
 	assert.NoError(t, err)
-	cypress, err := cache.GetProjectByCode(t.Context(), "PROJ1", "cypress")
+	cypress, err := cache.GetStudyByCode(t.Context(), "PROJ1", "cypress")
 	assert.NoError(t, err)
 	assert.Equal(t, 1, radiant.ID)
 	assert.Equal(t, 2, cypress.ID)
@@ -706,18 +705,18 @@ func TestBatchValidationCache_GetDocumentByUrl_TenantScoped(t *testing.T) {
 	assert.Equal(t, "cypress", cypress.TenantCode)
 }
 
-func TestBatchValidationCache_GetCaseBySubmitterCaseIdAndProjectId_TenantScoped(t *testing.T) {
+func TestBatchValidationCache_GetCaseBySubmitterCaseId_TenantScoped(t *testing.T) {
 	mockRepo := &mockCasesRepo{}
 	ctx := &BatchValidationContext{CasesRepo: mockRepo}
 	cache := NewBatchValidationCache(ctx)
 
-	mockRepo.GetCaseBySubmitterFunc = func(id string, pid int, tenantCode string) (*types.Case, error) {
-		return &types.Case{SubmitterCaseID: id, ProjectID: pid, TenantCode: tenantCode}, nil
+	mockRepo.GetCaseBySubmitterFunc = func(id string, tenantCode string) (*types.Case, error) {
+		return &types.Case{SubmitterCaseID: id, TenantCode: tenantCode}, nil
 	}
 
-	radiant, err := cache.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE1", 42, "radiant")
+	radiant, err := cache.GetCaseBySubmitterCaseId(t.Context(), "CASE1", "radiant")
 	assert.NoError(t, err)
-	cypress, err := cache.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE1", 42, "cypress")
+	cypress, err := cache.GetCaseBySubmitterCaseId(t.Context(), "CASE1", "cypress")
 	assert.NoError(t, err)
 	assert.Equal(t, "radiant", radiant.TenantCode)
 	assert.Equal(t, "cypress", cypress.TenantCode)

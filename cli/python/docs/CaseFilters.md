@@ -14,8 +14,8 @@ Name | Type | Description | Notes
 **ordering_organization_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
 **panel_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
 **priority_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
-**project_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
 **status_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
+**study_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
 
 ## Example
 

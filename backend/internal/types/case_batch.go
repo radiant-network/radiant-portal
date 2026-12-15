@@ -25,10 +25,12 @@ func ObservationRequiresOnsetAndInterpretation(code string) bool {
 }
 
 type CaseBatch struct {
-	SubmitterCaseId            string                           `json:"submitter_case_id,omitempty" toml:"submitter_case_id"`
-	Type                       string                           `json:"type" toml:"type" binding:"required,oneof=germline somatic"`
-	StatusCode                 string                           `json:"status_code" toml:"status_code" binding:"required"`
-	ProjectCode                string                           `json:"project_code" toml:"project_code" binding:"required"`
+	SubmitterCaseId string `json:"submitter_case_id,omitempty" toml:"submitter_case_id"`
+	Type            string `json:"type" toml:"type" binding:"required,oneof=germline somatic"`
+	StatusCode      string `json:"status_code" toml:"status_code" binding:"required"`
+	StudyCode       string `json:"study_code,omitempty" toml:"study_code"`
+	// Refused when sent, so a client still sending its study as project_code gets a 400 rather than a case without study.
+	ProjectCode                string                           `json:"project_code,omitempty" toml:"-" binding:"isdefault" swaggerignore:"true"`
 	DiagnosticLabCode          string                           `json:"diagnostic_lab_code" toml:"diagnostic_lab_code" binding:"required"`
 	PrimaryConditionCodeSystem string                           `json:"primary_condition_code_system,omitempty" toml:"primary_condition_code_system"`
 	PrimaryConditionValue      string                           `json:"primary_condition_value,omitempty" toml:"primary_condition_value"`
@@ -128,7 +130,6 @@ type CreateCaseBatchBody struct {
 }
 
 type CaseBatchPatch struct {
-	ProjectCode           string                           `json:"project_code" toml:"project_code" binding:"required"`
 	SubmitterCaseId       string                           `json:"submitter_case_id" toml:"submitter_case_id" binding:"required"`
 	DiagnosticLabCode     string                           `json:"diagnostic_lab_code,omitempty" toml:"diagnostic_lab_code"`
 	SequencingExperiments []*CaseSequencingExperimentBatch `json:"sequencing_experiments,omitempty" toml:"sequencing_experiments" binding:"omitempty,dive"`
@@ -144,7 +145,6 @@ type PatchCaseBatchBody struct {
 // the payload carries them they are attached like the POST path does; when omitted/empty they
 // are left untouched (never cleared) — see PutCaseBatchHandler.
 type UpdateCaseBatch struct {
-	ProjectCode                string              `json:"project_code" toml:"project_code" binding:"required"`
 	SubmitterCaseId            string              `json:"submitter_case_id" toml:"submitter_case_id" binding:"required"`
 	Type                       string              `json:"type" toml:"type" binding:"required,oneof=germline somatic"`
 	StatusCode                 string              `json:"status_code" toml:"status_code" binding:"required"`

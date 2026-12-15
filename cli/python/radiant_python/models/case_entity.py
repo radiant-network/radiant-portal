@@ -53,13 +53,13 @@ class CaseEntity(BaseModel):
     primary_condition_id: Optional[StrictStr] = None
     primary_condition_name: Optional[StrictStr] = None
     priority_code: Optional[StrictStr] = None
-    project_code: Optional[StrictStr] = None
-    project_name: Optional[StrictStr] = None
     sequencing_experiments: List[CaseSequencingExperiment]
     status_code: CaseStatus
+    study_code: Optional[StrictStr] = None
+    study_name: Optional[StrictStr] = None
     tasks: List[CaseTask]
     updated_on: StrictStr
-    __properties: ClassVar[List[str]] = ["analysis_catalog_code", "analysis_catalog_name", "assignees", "case_category_code", "case_category_name", "case_id", "case_type", "created_on", "diagnosis_hypothesis", "diagnosis_lab_code", "diagnosis_lab_name", "has_igv_files", "members", "note", "ordering_organization_code", "ordering_organization_name", "panel_code", "panel_name", "prescriber", "primary_condition_id", "primary_condition_name", "priority_code", "project_code", "project_name", "sequencing_experiments", "status_code", "tasks", "updated_on"]
+    __properties: ClassVar[List[str]] = ["analysis_catalog_code", "analysis_catalog_name", "assignees", "case_category_code", "case_category_name", "case_id", "case_type", "created_on", "diagnosis_hypothesis", "diagnosis_lab_code", "diagnosis_lab_name", "has_igv_files", "members", "note", "ordering_organization_code", "ordering_organization_name", "panel_code", "panel_name", "prescriber", "primary_condition_id", "primary_condition_name", "priority_code", "sequencing_experiments", "status_code", "study_code", "study_name", "tasks", "updated_on"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -162,10 +162,10 @@ class CaseEntity(BaseModel):
             "primary_condition_id": obj.get("primary_condition_id"),
             "primary_condition_name": obj.get("primary_condition_name"),
             "priority_code": obj.get("priority_code"),
-            "project_code": obj.get("project_code"),
-            "project_name": obj.get("project_name"),
             "sequencing_experiments": [CaseSequencingExperiment.from_dict(_item) for _item in obj["sequencing_experiments"]] if obj.get("sequencing_experiments") is not None else None,
             "status_code": obj.get("status_code"),
+            "study_code": obj.get("study_code"),
+            "study_name": obj.get("study_name"),
             "tasks": [CaseTask.from_dict(_item) for _item in obj["tasks"]] if obj.get("tasks") is not None else None,
             "updated_on": obj.get("updated_on")
         })

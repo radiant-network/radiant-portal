@@ -47,7 +47,7 @@ func seedPrenatalCase(t *testing.T, env *testutils.Env, submitterCaseId string) 
 	assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 	var c types.Case
-	db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&c)
+	db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&c)
 	require.NotZero(t, c.ID, "the prenatal case must have been created")
 	return &c
 }

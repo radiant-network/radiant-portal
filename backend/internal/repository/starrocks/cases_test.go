@@ -642,7 +642,7 @@ func Test_GetCasesFilters(t *testing.T) {
 		assert.Equal(t, 11, len((*filters).Status))
 		assert.Equal(t, len((*filters).Priority), 4)
 		assert.Equal(t, len((*filters).AnalysisCatalog), 4)
-		assert.Equal(t, len((*filters).Project), 2)
+		assert.Equal(t, len((*filters).Study), 2)
 		assert.Equal(t, len((*filters).DiagnosisLab), 2)
 		assert.Equal(t, len((*filters).OrderingOrganization), 4)
 		assert.Equal(t, 3, len((*filters).LifeStatus))
@@ -731,10 +731,29 @@ func Test_RetrieveCaseLevelData(t *testing.T) {
 		assert.Equal(t, "MONDO:0700092", (*caseEntity).PrimaryConditionID)
 		assert.Equal(t, "neurodevelopmental disorder", (*caseEntity).PrimaryConditionName)
 		assert.Equal(t, "Administrative comment", (*caseEntity).Note)
-		assert.Equal(t, "N1", (*caseEntity).ProjectCode)
-		assert.Equal(t, "NeuroDev Phase I", (*caseEntity).ProjectName)
+		assert.Equal(t, "N1", (*caseEntity).StudyCode)
+		assert.Equal(t, "NeuroDev Phase I", (*caseEntity).StudyName)
 		assert.Equal(t, "EPILEP", (*caseEntity).PanelCode)
 		assert.Equal(t, "Epilepsy", (*caseEntity).PanelName)
+	})
+}
+
+func Test_CaseWithoutStudy_ListedAndReadWithEmptyStudy(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		require.NoError(t, env.Postgres.Exec(`
+			INSERT INTO cases (id, proband_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			VALUES (1124, 3, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'CASE-WITHOUT-STUDY')
+		`).Error)
+		defer env.Postgres.Exec("DELETE FROM cases WHERE id = 1124")
+		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		assert.Empty(t, searchCaseById(t, repo, 1124).StudyCode)
+
+		caseEntity, err := repo.retrieveCaseLevelData(t.Context(), 1124)
+		require.NoError(t, err)
+		require.NotNil(t, caseEntity)
+		assert.Empty(t, caseEntity.StudyCode)
+		assert.Empty(t, caseEntity.StudyName)
 	})
 }
 
@@ -1387,7 +1406,7 @@ func Test_SearchCases_ProbandSubmitterSampleIds_PrenatalShowsMotherSample(t *tes
 func Test_SearchCases_ProbandSubmitterSampleIds_EmptyArrayWithoutProbandSample(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1100, 3, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'PROBAND-SAMPLE-NONE'),
 			       (1101, 62, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'somatic', 'postnatal', 'CHUSJ', 'PROBAND-SAMPLE-NORMAL-ONLY')
 		`).Error)
@@ -1409,7 +1428,7 @@ func Test_SearchCases_ProbandSubmitterSampleIds_EmptyArrayWithoutProbandSample(t
 func insertProbandSampleCase(t *testing.T, env *testutils.Env, id int, submitterSampleID string, runDate any) func() {
 	t.Helper()
 	require.NoError(t, env.Postgres.Exec(`
-		INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+		INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 		VALUES (?, 3, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', ?)
 	`, id, submitterSampleID).Error)
 	require.NoError(t, env.Postgres.Exec(`
@@ -1465,7 +1484,7 @@ func Test_SearchCases_ProbandSubmitterSampleIds_SomaticShowsEveryTumoralSample(t
 		defer env.Postgres.Exec("DELETE FROM sequencing_experiment WHERE id = 1103")
 		defer env.Postgres.Exec("DELETE FROM case_has_sequencing_experiment WHERE case_id = 1103")
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1103, 62, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'somatic', 'postnatal', 'CHUSJ', 'PROBAND-SAMPLE-TWO-TUMORS')
 		`).Error)
 		require.NoError(t, env.Postgres.Exec(`
@@ -1532,7 +1551,7 @@ func Test_SearchCases_OnProbandSubmitterSampleIds_AnySampleMatches(t *testing.T)
 func Test_SearchCases_NotInProbandSubmitterSampleIds_KeepsCasesWithoutSample(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1100, 3, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'PROBAND-SAMPLE-NONE')
 		`).Error)
 		defer env.Postgres.Exec("DELETE FROM cases WHERE id = 1100")
@@ -1610,7 +1629,7 @@ func Test_CaseWithRuns_SomaticCase_ListsEveryTumoralRun(t *testing.T) {
 		defer env.Postgres.Exec("DELETE FROM sequencing_experiment WHERE id = 1115")
 		defer env.Postgres.Exec("DELETE FROM case_has_sequencing_experiment WHERE case_id = 1115")
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1115, 62, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'somatic', 'postnatal', 'CHUSJ', 'CASE-RUN-TWO-TUMORS')
 		`).Error)
 		require.NoError(t, env.Postgres.Exec(`
@@ -1675,7 +1694,7 @@ func Test_CaseWithRuns_RunSharedBySequencings_ListedOnce(t *testing.T) {
 func Test_CaseWithRuns_EmptyArrayWithoutRun(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1114, 3, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'CASE-RUN-NONE')
 		`).Error)
 		defer env.Postgres.Exec("DELETE FROM cases WHERE id = 1114")
@@ -1829,7 +1848,7 @@ func Test_SearchCases_RunName_Contains_FindsCase(t *testing.T) {
 func Test_SearchCases_RunName_NotIn_ExcludesCaseWithRunAndKeepsCaseWithoutRun(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		require.NoError(t, env.Postgres.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
 			VALUES (1120, 3, 1, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'CASE-MEMBER-RUN-NONE')
 		`).Error)
 		defer env.Postgres.Exec("DELETE FROM cases WHERE id = 1120")

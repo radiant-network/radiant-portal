@@ -272,12 +272,12 @@ func Test_SearchDocumentsFilterOnTaskId(t *testing.T) {
 	})
 }
 
-func Test_SearchDocumentsFilterOnProjectCode(t *testing.T) {
+func Test_SearchDocumentsFilterOnStudyCode(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
 		searchCriteria := []types.SearchCriterion{
 			{
-				FieldName: types.ProjectCodeField.GetAlias(),
+				FieldName: types.StudyCodeField.GetAlias(),
 				Value:     []interface{}{"N1"},
 			},
 		}
@@ -441,12 +441,12 @@ func Test_Documents_SearchById(t *testing.T) {
 	})
 }
 
-func Test_GetDocumentsFilters_WithLabAndProject(t *testing.T) {
+func Test_GetDocumentsFilters_WithLabAndStudy(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
 		filters, err := repo.GetDocumentsFilters(t.Context(), true)
 		assert.NoError(t, err)
-		assert.Equal(t, 2, len((*filters).Project))
+		assert.Equal(t, 2, len((*filters).Study))
 		assert.Equal(t, 2, len((*filters).DiagnosisLab))
 		assert.Equal(t, 33, len((*filters).RelationshipToProband))
 		assert.Equal(t, 16, len((*filters).Format))
@@ -454,12 +454,12 @@ func Test_GetDocumentsFilters_WithLabAndProject(t *testing.T) {
 	})
 }
 
-func Test_GetDocumentsFilters_WithoutLabAndProject(t *testing.T) {
+func Test_GetDocumentsFilters_WithoutLabAndStudy(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
 		filters, err := repo.GetDocumentsFilters(t.Context(), false)
 		assert.NoError(t, err)
-		assert.Nil(t, (*filters).Project)
+		assert.Nil(t, (*filters).Study)
 		assert.Nil(t, (*filters).DiagnosisLab)
 		assert.Equal(t, 33, len((*filters).RelationshipToProband))
 		assert.Equal(t, 16, len((*filters).Format))

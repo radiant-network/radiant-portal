@@ -29,11 +29,10 @@ class CaseBatchPatch(BaseModel):
     CaseBatchPatch
     """ # noqa: E501
     diagnostic_lab_code: Optional[StrictStr] = None
-    project_code: StrictStr
     sequencing_experiments: Optional[List[CaseSequencingExperimentBatch]] = None
     submitter_case_id: StrictStr
     tasks: Optional[List[CaseTaskBatch]] = None
-    __properties: ClassVar[List[str]] = ["diagnostic_lab_code", "project_code", "sequencing_experiments", "submitter_case_id", "tasks"]
+    __properties: ClassVar[List[str]] = ["diagnostic_lab_code", "sequencing_experiments", "submitter_case_id", "tasks"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,7 +100,6 @@ class CaseBatchPatch(BaseModel):
 
         _obj = cls.model_validate({
             "diagnostic_lab_code": obj.get("diagnostic_lab_code"),
-            "project_code": obj.get("project_code"),
             "sequencing_experiments": [CaseSequencingExperimentBatch.from_dict(_item) for _item in obj["sequencing_experiments"]] if obj.get("sequencing_experiments") is not None else None,
             "submitter_case_id": obj.get("submitter_case_id"),
             "tasks": [CaseTaskBatch.from_dict(_item) for _item in obj["tasks"]] if obj.get("tasks") is not None else None

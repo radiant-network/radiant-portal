@@ -8,8 +8,8 @@ Name | Type | Description | Notes
 **data_type_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
 **diagnosis_lab_code** | [**List[FiltersValue]**](FiltersValue.md) |  | [optional] 
 **format_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
-**project_code** | [**List[FiltersValue]**](FiltersValue.md) |  | [optional] 
 **relationship_to_proband_code** | [**List[FiltersValue]**](FiltersValue.md) |  | 
+**study_code** | [**List[FiltersValue]**](FiltersValue.md) |  | [optional] 
 
 ## Example
 

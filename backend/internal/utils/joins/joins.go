@@ -68,8 +68,8 @@ func (j Joiner) AnalysisCatalogWithPanel(tx *gorm.DB) *gorm.DB {
 	return tx.Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.panel_id=%s.id", j.name(types.PanelTable, tx), types.PanelTable.Alias, types.AnalysisCatalogTable.Alias, types.PanelTable.Alias))
 }
 
-func (j Joiner) CaseWithProject(tx *gorm.DB) *gorm.DB {
-	return tx.Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.project_id=%s.id", j.name(types.ProjectTable, tx), types.ProjectTable.Alias, types.CaseTable.Alias, types.ProjectTable.Alias))
+func (j Joiner) CaseWithStudy(tx *gorm.DB) *gorm.DB {
+	return tx.Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.study_id=%s.id", j.name(types.StudyTable, tx), types.StudyTable.Alias, types.CaseTable.Alias, types.StudyTable.Alias))
 }
 
 func (j Joiner) CaseWithDiagnosisLab(tx *gorm.DB) *gorm.DB {

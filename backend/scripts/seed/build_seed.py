@@ -130,11 +130,11 @@ def portal_rows(pg):
     case_rows = []
     for (cid, pid, catalog, status, lab, condition, created, updated, priority, ctype, category, physician, ordering, submitter,
          hypothesis) in pg["cases"]:
-        case_rows.append(f"({cid}, {pid}, (SELECT id FROM project WHERE code = 'CBTN' AND tenant_code = '{TENANT}'), "
+        case_rows.append(f"({cid}, {pid}, (SELECT id FROM study WHERE code = 'CBTN' AND tenant_code = '{TENANT}'), "
                          f"(SELECT id FROM analysis_catalog WHERE code = '{catalog}' AND tenant_code = '{TENANT}'), {pg_q(status)}, {pg_q(lab)}, "
                          f"'{TENANT}', {pg_q(condition)}, 'mondo', {pg_q(created)}, {pg_q(updated)}, {pg_q(priority)}, {pg_q(ctype)}, "
                          f"{pg_q(category)}, {pg_q(physician)}, {pg_q(ordering)}, {pg_q(submitter)}, {pg_q(hypothesis)})")
-    out.append("INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, "
+    out.append("INSERT INTO cases (id, proband_id, study_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, "
                "primary_condition, condition_code_system, created_on, updated_on, priority_code, case_type_code, case_category_code, "
                "ordering_physician, ordering_organization_code, submitter_case_id, diagnosis_hypothesis) VALUES\n    "
                + ",\n    ".join(case_rows) + ";" if case_rows else "/* cases: no rows */")
@@ -176,7 +176,7 @@ def sequence_resets():
             for seq, table in [("patient_id_seq", "patient"), ("person_id_seq", "person"), ("fetus_id_seq", "fetus"), ("sample_id_seq", "sample"), ("sequencing_experiment_id_seq", "sequencing_experiment"),
                                ("case_id_seq", "cases"), ("family_id_seq", "family"), ("task_id_seq", "task"), ("document_id_seq", "document"),
                                ("observation_coding_id_seq", "obs_categorical"), ("obs_string_id_seq", "obs_string"),
-                               ("family_history_id_seq", "family_history"), ("project_id_seq", "project")]]
+                               ("family_history_id_seq", "family_history"), ("study_id_seq", "study")]]
 
 
 VAR_COLS = ["locus_id", "chromosome", "start", "end", "reference", "alternate", "locus", "hgvsg", "hgvsc", "hgvsp", "dna_change", "aa_change",
@@ -519,7 +519,7 @@ BEGIN;"""]
 tenant_tables = ["occurrence_note", "occurrence_flag", "interpretation_germline", "interpretation_somatic", "obs_categorical",
                  "obs_string", "task_has_document", "task_context", "case_has_sequencing_experiment", "family_history", "family",
                  "cases", "task", "document", "sequencing_experiment", "sample", "fetus", "patient", "person", "analysis_catalog",
-                 "project"]
+                 "study"]
 for table in tenant_tables + ([] if QA else ["user_role", "role_action", "role", "organization"]):
     if table == "task_has_document":
         P.append(f"DELETE FROM task_has_document WHERE task_id IN (SELECT id FROM task WHERE tenant_code = '{TENANT}');")
@@ -532,9 +532,9 @@ for table in tenant_tables + ([] if QA else ["user_role", "role_action", "role",
 P.append(f"INSERT INTO tenant (code, name) VALUES ('{TENANT}', {pg_q(TENANT_NAME)}) ON CONFLICT (code) DO NOTHING;")
 P.append(organization_rows(providers))
 # The migrations insert analysis_catalog rows with explicit ids without moving the sequence.
-for table in ("project", "analysis_catalog"):
+for table in ("study", "analysis_catalog"):
     P.append(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), (SELECT COALESCE(MAX(id), 1) FROM {table}));")
-P.append(insert("project", ["code", "name", "description", "tenant_code"],
+P.append(insert("study", ["code", "name", "description", "tenant_code"],
                 [["CBTN", "Children's Brain Tumor Network", "Pediatric CNS tumor cohort, tumor-normal and germline", TENANT]], pg_q))
 P.append(insert("analysis_catalog", ["code", "name_en", "tenant_code"],
                 [["CBTN-SOM", "Pediatric CNS tumor, tumor-normal", TENANT], ["CBTN-GERM", "Pediatric cancer predisposition, germline", TENANT]], pg_q))

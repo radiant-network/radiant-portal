@@ -82,7 +82,7 @@ func Test_ProcessBatch_Case_Dry_Run(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, true, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var count int64
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Dry_Run").Count(&count)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Dry_Run").Count(&count)
 		assert.Equal(t, int64(0), count)
 	})
 }
@@ -97,12 +97,12 @@ func Test_ProcessBatch_Case_Not_Dry_Run(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run").First(&ca)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run").First(&ca)
 
 		assert.NotNil(t, ca)
 		assert.Equal(t, 1000, ca.ID)
 		assert.Equal(t, 1, ca.ProbandID)
-		assert.Equal(t, 1, ca.ProjectID)
+		assert.Equal(t, utils.IntPtr(1), ca.StudyID)
 		assert.Equal(t, "Dr. Test", ca.OrderingPhysician)
 
 		var chse []*types.CaseHasSequencingExperiment
@@ -197,7 +197,7 @@ func Test_ProcessBatch_Case_AncestryObservation_PersistsWithNullOnsetAndInterpre
 		assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Ancestry_Obs").First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Ancestry_Obs").First(&ca)
 		assert.NotNil(t, ca)
 
 		var ancestry *types.ObsCategorical
@@ -220,18 +220,18 @@ func Test_ProcessBatch_Case_AncestryObservation_PersistsWithNullOnsetAndInterpre
 // resolve it across tenants.
 func Test_ProcessBatch_Case_TenantIsolation_DoesNotResolveAnotherTenantsPatient(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		// project.id is a plain IDENTITY column and fixtures insert explicit low ids (1, 2)
+		// study.id is a plain IDENTITY column and fixtures insert explicit low ids (1, 2)
 		// without advancing the sequence, so an unqualified INSERT can collide with them —
 		// use an explicit high id, matching the id >= 1000 convention used elsewhere.
-		const projectID = 9000
+		const studyID = 9000
 		if err := env.Postgres.Exec(`
-			INSERT INTO project (id, code, name, description, tenant_code)
-			VALUES (?, 'TENANT-ISO-PROJ', 'Tenant Isolation Test Project', '', 'tenant_b')
+			INSERT INTO study (id, code, name, description, tenant_code)
+			VALUES (?, 'TENANT-ISO-STUDY', 'Tenant Isolation Test Study', '', 'tenant_b')
 			ON CONFLICT (id) DO NOTHING;
-		`, projectID).Error; err != nil {
-			t.Fatal("failed to insert tenant_b project:", err)
+		`, studyID).Error; err != nil {
+			t.Fatal("failed to insert tenant_b study:", err)
 		}
-		defer env.Postgres.Exec(`DELETE FROM project WHERE id = ?`, projectID)
+		defer env.Postgres.Exec(`DELETE FROM study WHERE id = ?`, studyID)
 
 		// The analysis catalog is tenant-scoped too, so tenant_b needs its own 'WGA' row —
 		// otherwise the batch also fails on CASE-005 and the patient check never runs.
@@ -248,7 +248,7 @@ func Test_ProcessBatch_Case_TenantIsolation_DoesNotResolveAnotherTenantsPatient(
 		payload := []types.CaseBatch{{
 			Type:                     "germline",
 			StatusCode:               "in_progress",
-			ProjectCode:              "TENANT-ISO-PROJ",
+			StudyCode:                "TENANT-ISO-STUDY",
 			CategoryCode:             "postnatal",
 			AnalysisCode:             "WGA",
 			SubmitterCaseId:          "TENANT-ISO-CASE",
@@ -275,7 +275,7 @@ func Test_ProcessBatch_Case_TenantIsolation_DoesNotResolveAnotherTenantsPatient(
 		}
 
 		var count int64
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", projectID, "TENANT-ISO-CASE").Count(&count)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", studyID, "TENANT-ISO-CASE").Count(&count)
 		assert.Equal(t, int64(0), count, "the case must not be created when its proband cannot be resolved for this tenant")
 	})
 }
@@ -312,7 +312,7 @@ func Test_ProcessBatch_Case_Fetuses_Twins_CreatesTwoFetusAndFamilyRows(t *testin
 		assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Fetus_Twins").First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Fetus_Twins").First(&ca)
 		assert.NotNil(t, ca)
 
 		var fetuses []*types.Fetus
@@ -394,7 +394,7 @@ func Test_ProcessBatch_Case_ExamObservationCategorical_PersistsWithExamCodeAndIn
 		assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Exam_Obs_Cat").First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Exam_Obs_Cat").First(&ca)
 		assert.NotNil(t, ca)
 
 		var exam *types.ObsCategorical
@@ -430,7 +430,7 @@ func Test_ProcessBatch_Case_Not_Dry_Run_No_SubmitterCaseId(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca []*types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND ordering_physician = ?", 1, "Not Dry Run No SubmitterCaseId").Find(&ca)
+		env.Postgres.Table("cases").Where("study_id = ? AND ordering_physician = ?", 1, "Not Dry Run No SubmitterCaseId").Find(&ca)
 
 		assert.NotNil(t, ca)
 		assert.Len(t, ca, 2)
@@ -460,7 +460,7 @@ func Test_ProcessBatch_Case_Not_Dry_Run_SubmitterCaseId_Collision(t *testing.T) 
 		errors := []types.BatchMessage{
 			{
 				Code:    "CASE-011",
-				Message: "Case (N1 / SUBMITTER_CASE_ID_COLLISION) appears multiple times in the batch.",
+				Message: "Case SUBMITTER_CASE_ID_COLLISION appears multiple times in the batch.",
 				Path:    "case[1]",
 			},
 		}
@@ -915,17 +915,15 @@ func Test_ProcessBatch_Case_TopLevelCase_Codes(t *testing.T) {
 		payload, _ := json.Marshal(scenario.Cases)
 		id := insertPayloadAndProcessBatch(env.Postgres, string(payload), types.BatchStatusPending, types.CreateCaseBatchType, false, "user123", "2025-10-10")
 
-		infos := []types.BatchMessage{
-			{
-				Code:    "CASE-001",
-				Message: "Case (1 / 1:1) already exists, skipped.",
-				Path:    "case[0]",
-			},
-		}
 		errors := []types.BatchMessage{
 			{
+				Code:    "CASE-001",
+				Message: "Case 1:1 already exists.",
+				Path:    "case[0].submitter_case_id",
+			},
+			{
 				Code:    "CASE-003",
-				Message: "Project non_existing_project for case 1 does not exist.",
+				Message: "Study non_existing_study for case 1 does not exist.",
 				Path:    "case[1]",
 			},
 			{
@@ -984,6 +982,11 @@ func Test_ProcessBatch_Case_TopLevelCase_Codes(t *testing.T) {
 				Path:    "case[2].patients",
 			},
 			{
+				Code:    "CASE-011",
+				Message: "Case CASE-12345 appears multiple times in the batch.",
+				Path:    "case[2]",
+			},
+			{
 				Code:    "CASE-005",
 				Message: "Analysis \"\" for case 3 does not exist.",
 				Path:    "case[3]",
@@ -995,11 +998,16 @@ func Test_ProcessBatch_Case_TopLevelCase_Codes(t *testing.T) {
 			},
 			{
 				Code:    "CASE-011",
-				Message: "Case (N1 / CASE-12345) appears multiple times in the batch.",
+				Message: "Case CASE-12345 appears multiple times in the batch.",
 				Path:    "case[3]",
 			},
+			{
+				Code:    "CASE-001",
+				Message: "Case 1:2 already exists.",
+				Path:    "case[4].submitter_case_id",
+			},
 		}
-		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", infos, emptyMsgs, errors)
+		assertBatchProcessing(t, env.Postgres, id, "ERROR", false, "user123", emptyMsgs, emptyMsgs, errors)
 	})
 }
 
@@ -1407,14 +1415,14 @@ func Test_ProcessBatch_Case_Not_Dry_Run_Empty_Tasks(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca0 []*types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run_No_Tasks").Find(&ca0)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run_No_Tasks").Find(&ca0)
 
 		assert.NotNil(t, ca0)
 		assert.Len(t, ca0, 1)
 		assert.GreaterOrEqual(t, ca0[0].ID, 1000)
 
 		var ca1 []*types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run_No_Task_ReUse_SequencingExperiments_From_Existing_Case").Find(&ca1)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Not_Dry_Run_No_Task_ReUse_SequencingExperiments_From_Existing_Case").Find(&ca1)
 
 		assert.NotNil(t, ca1)
 		assert.Len(t, ca1, 1)
@@ -1443,7 +1451,7 @@ func Test_ProcessBatch_Case_AnnotationTasks_WithExomiserOutputs(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "RAD-116-EXOMISER").First(&ca)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "RAD-116-EXOMISER").First(&ca)
 
 		type exomiserOutput struct {
 			URL          string
@@ -1500,7 +1508,7 @@ func Test_ProcessBatch_Case_ClinicalReportTask_IsLinkedToCase(t *testing.T) {
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Clinical_Report").First(&ca)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Clinical_Report").First(&ca)
 
 		var task *types.Task
 		env.Postgres.Table("task").Where("task_type_code = ?", types.ClinicalReportTaskTypeCode).First(&task)
@@ -1552,7 +1560,7 @@ func Test_ProcessBatch_Case_QualityControlMetricsTask_IsLinkedToCase(t *testing.
 		assertBatchProcessing(t, env.Postgres, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca *types.Case
-		env.Postgres.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, "Quality_Control").First(&ca)
+		env.Postgres.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, "Quality_Control").First(&ca)
 
 		var task *types.Task
 		env.Postgres.Table("task").Where("task_type_code = ?", types.QualityControlMetricsTaskTypeCode).First(&task)

@@ -24,7 +24,7 @@ import (
 
 type CaseValidationMockRepo struct {
 	CodesMockRepo
-	GetCaseBySubmitterCaseIdAndProjectIdFunc func(submitterCaseId string, projectId int) (*types.Case, error)
+	GetCaseBySubmitterCaseIdFunc func(submitterCaseId string) (*types.Case, error)
 }
 
 func (m *CaseValidationMockRepo) GetTaskTypeCodes() ([]types.TaskType, error) {
@@ -114,12 +114,12 @@ func (m *CaseValidationMockRepo) GetCaseType(caseID int) (string, error) {
 	return "", nil
 }
 
-func (m *CaseValidationMockRepo) GetCaseBySubmitterCaseIdAndProjectId(_ context.Context, submitterCaseId string, projectId int, tenantCode string) (*types.Case, error) {
+func (m *CaseValidationMockRepo) GetCaseBySubmitterCaseId(_ context.Context, submitterCaseId string, tenantCode string) (*types.Case, error) {
 	if tenantCode != types.DefaultTenantCode {
 		return nil, nil
 	}
-	if m.GetCaseBySubmitterCaseIdAndProjectIdFunc != nil {
-		return m.GetCaseBySubmitterCaseIdAndProjectIdFunc(submitterCaseId, projectId)
+	if m.GetCaseBySubmitterCaseIdFunc != nil {
+		return m.GetCaseBySubmitterCaseIdFunc(submitterCaseId)
 	}
 	return nil, nil
 }
@@ -143,7 +143,7 @@ func (m *CaseValidationMockRepo) GetDocumentByUrl(_ context.Context, url string,
 	return nil, nil // Not found
 }
 
-func (m *CaseValidationMockRepo) GetDocumentsFilters(withProjectAndLab bool) (*types.DocumentFilters, error) {
+func (m *CaseValidationMockRepo) GetDocumentsFilters(withStudyAndLab bool) (*types.DocumentFilters, error) {
 	return nil, nil
 }
 
@@ -176,7 +176,7 @@ func (m *CaseValidationMockRepo) GetPatientByOrgCodeAndSubmitterPatientId(_ cont
 	return nil, nil
 }
 
-func (m *CaseValidationMockRepo) GetProjectByCode(_ context.Context, code string, tenantCode string) (*types.Project, error) {
+func (m *CaseValidationMockRepo) GetStudyByCode(_ context.Context, code string, tenantCode string) (*types.Study, error) {
 	if strings.Contains(code, "ERROR") {
 		return nil, fmt.Errorf("database connection failed")
 	}
@@ -184,7 +184,7 @@ func (m *CaseValidationMockRepo) GetProjectByCode(_ context.Context, code string
 		return nil, nil
 	}
 	if code == "PROJ-1" {
-		return &types.Project{ID: 42, Code: code, Name: "PROJ-1", Description: "Project #1"}, nil
+		return &types.Study{ID: 42, Code: code, Name: "PROJ-1", Description: "Study #1"}, nil
 	}
 	return nil, nil
 }
@@ -889,10 +889,10 @@ func Test_fetchTaskTypeCodes_OK(t *testing.T) {
 	}, mockRecord.TaskTypeCodes)
 }
 
-func Test_fetchProject_OK(t *testing.T) {
+func Test_fetchStudy_OK(t *testing.T) {
 	mockRepo := CaseValidationMockRepo{}
 	mockContext := batchval.BatchValidationContext{
-		ProjectRepo: &mockRepo,
+		StudyRepo: &mockRepo,
 	}
 
 	record := CaseValidationRecord{
@@ -902,20 +902,20 @@ func Test_fetchProject_OK(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(&mockContext),
 		},
 		Case: types.CaseBatch{
-			ProjectCode: "PROJ-1",
+			StudyCode: "PROJ-1",
 		},
 	}
 
-	err := record.fetchProject(t.Context())
+	err := record.fetchStudy(t.Context())
 	assert.NoError(t, err)
-	assert.NotNil(t, record.ProjectID)
-	assert.Equal(t, 42, *record.ProjectID)
+	assert.NotNil(t, record.StudyID)
+	assert.Equal(t, 42, *record.StudyID)
 }
 
-func Test_fetchProject_NotFound(t *testing.T) {
+func Test_fetchStudy_NotFound(t *testing.T) {
 	mockRepo := CaseValidationMockRepo{}
 	mockContext := batchval.BatchValidationContext{
-		ProjectRepo: &mockRepo,
+		StudyRepo: &mockRepo,
 	}
 
 	record := CaseValidationRecord{
@@ -925,19 +925,36 @@ func Test_fetchProject_NotFound(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(&mockContext),
 		},
 		Case: types.CaseBatch{
-			ProjectCode: "PROJ-2",
+			StudyCode: "PROJ-2",
 		},
 	}
 
-	err := record.fetchProject(t.Context())
+	err := record.fetchStudy(t.Context())
 	assert.NoError(t, err)
-	assert.Nil(t, record.ProjectID)
+	assert.Nil(t, record.StudyID)
 }
 
-func Test_fetchProject_Error(t *testing.T) {
+func Test_fetchStudy_Empty_NoLookup(t *testing.T) {
+	// No StudyRepo: a lookup would panic.
+	mockContext := batchval.BatchValidationContext{}
+
+	record := CaseValidationRecord{
+		TenantCode: types.DefaultTenantCode,
+		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel,
+			Context: &mockContext,
+			Cache:   batchval.NewBatchValidationCache(&mockContext),
+		},
+	}
+
+	err := record.fetchStudy(t.Context())
+	assert.NoError(t, err)
+	assert.Nil(t, record.StudyID)
+}
+
+func Test_fetchStudy_Error(t *testing.T) {
 	mockRepo := CaseValidationMockRepo{}
 	mockContext := batchval.BatchValidationContext{
-		ProjectRepo: &mockRepo,
+		StudyRepo: &mockRepo,
 	}
 
 	record := CaseValidationRecord{
@@ -947,13 +964,13 @@ func Test_fetchProject_Error(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(&mockContext),
 		},
 		Case: types.CaseBatch{
-			ProjectCode: "PROJ-ERROR",
+			StudyCode: "PROJ-ERROR",
 		},
 	}
 
-	err := record.fetchProject(t.Context())
+	err := record.fetchStudy(t.Context())
 	assert.Error(t, err)
-	assert.Nil(t, record.ProjectID)
+	assert.Nil(t, record.StudyID)
 }
 
 func Test_fetchAnalysisCatalog_OK(t *testing.T) {
@@ -1256,14 +1273,14 @@ func Test_fetchValidationInfos_OK(t *testing.T) {
 	mockRepo := CaseValidationMockRepo{}
 	mockContext := batchval.BatchValidationContext{
 		CasesRepo:   &mockRepo,
-		ProjectRepo: &mockRepo,
+		StudyRepo:   &mockRepo,
 		PatientRepo: &mockRepo,
 		SeqExpRepo:  &mockRepo,
 		OrgRepo:     &mockRepo,
 		TaskRepo:    &mockRepo,
 	}
 	caseBatch := types.CaseBatch{}
-	caseBatch.ProjectCode = "PROJ-1"
+	caseBatch.StudyCode = "PROJ-1"
 	caseBatch.AnalysisCode = "WGA"
 	caseBatch.DiagnosticLabCode = "LAB-2"
 	caseBatch.OrderingOrganizationCode = "LAB-1"
@@ -1284,7 +1301,7 @@ func Test_fetchValidationInfos_OK(t *testing.T) {
 	record := NewCaseValidationRecord(&mockContext, cache, caseBatch, 0, types.DefaultTenantCode)
 	err := record.fetchValidationInfos(t.Context())
 	assert.NoError(t, err)
-	assert.Equal(t, 42, *record.ProjectID)
+	assert.Equal(t, 42, *record.StudyID)
 	assert.Equal(t, 1, *record.AnalysisCatalogID)
 	assert.True(t, record.OrderingOrganizationExists)
 	assert.True(t, record.DiagnosisLabExists)
@@ -1300,15 +1317,15 @@ func Test_fetchValidationInfos_OK(t *testing.T) {
 func Test_fetchValidationInfos_Error(t *testing.T) {
 	mockRepo := CaseValidationMockRepo{}
 	mockContext := batchval.BatchValidationContext{
-		ProjectRepo: &mockRepo,
+		StudyRepo: &mockRepo,
 	}
 	cache := batchval.NewBatchValidationCache(&mockContext)
 	caseBatch := types.CaseBatch{}
-	caseBatch.ProjectCode = "PROJ-ERROR"
+	caseBatch.StudyCode = "PROJ-ERROR"
 	record := NewCaseValidationRecord(&mockContext, cache, caseBatch, 0, types.DefaultTenantCode)
 	err := record.fetchValidationInfos(t.Context())
 	assert.Error(t, err)
-	assert.Nil(t, record.ProjectID)
+	assert.Nil(t, record.StudyID)
 	assert.Nil(t, record.AnalysisCatalogID)
 	assert.False(t, record.OrderingOrganizationExists)
 	assert.False(t, record.DiagnosisLabExists)
@@ -1680,7 +1697,7 @@ func Test_validateStatusCode_Invalid(t *testing.T) {
 // -----------------------------------------------------------------------------
 
 func Test_validateCase_Valid(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1694,7 +1711,7 @@ func Test_validateCase_Valid(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -1724,7 +1741,7 @@ func Test_validateCase_Valid(t *testing.T) {
 	assert.False(t, cr.Skipped)
 }
 
-func Test_validateCase_MissingProject(t *testing.T) {
+func Test_validateCase_UnknownStudy(t *testing.T) {
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1738,7 +1755,7 @@ func Test_validateCase_MissingProject(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  nil,
+		StudyID:                    nil,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -1749,7 +1766,7 @@ func Test_validateCase_MissingProject(t *testing.T) {
 		Case: types.CaseBatch{
 			SubmitterCaseId: "CASE-1",
 			StatusCode:      "completed",
-			ProjectCode:     "UNKNOWN-PROJ",
+			StudyCode:       "UNKNOWN-PROJ",
 			PriorityCode:    "routine",
 			CategoryCode:    "clinical",
 			AnalysisCode:    "WGA",
@@ -1760,15 +1777,13 @@ func Test_validateCase_MissingProject(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.Len(t, cr.Errors, 1)
-	assert.Contains(t, cr.Errors[0].Message, "Project")
-	assert.Contains(t, cr.Errors[0].Message, "UNKNOWN-PROJ")
-	assert.Contains(t, cr.Errors[0].Message, "does not exist")
-	assert.Equal(t, CaseUnknownProject, cr.Errors[0].Code)
+	assert.Equal(t, "Study UNKNOWN-PROJ for case 0 does not exist.", cr.Errors[0].Message)
+	assert.Equal(t, CaseUnknownStudy, cr.Errors[0].Code)
 	assert.Equal(t, "case[0]", cr.Errors[0].Path)
 }
 
 func Test_validateCase_MissingDiagnosticLab(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1782,7 +1797,7 @@ func Test_validateCase_MissingDiagnosticLab(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         false,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -1811,7 +1826,7 @@ func Test_validateCase_MissingDiagnosticLab(t *testing.T) {
 }
 
 func Test_validateCase_MissingAnalysisCatalog(t *testing.T) {
-	projectID := 42
+	studyID := 42
 
 	ctx := &batchval.BatchValidationContext{}
 	mockRepo := &CaseValidationMockRepo{}
@@ -1824,7 +1839,7 @@ func Test_validateCase_MissingAnalysisCatalog(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          nil,
 		OrderingOrganizationExists: true,
@@ -1852,7 +1867,7 @@ func Test_validateCase_MissingAnalysisCatalog(t *testing.T) {
 }
 
 func Test_validateCase_MissingOrderingOrganization(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1866,7 +1881,7 @@ func Test_validateCase_MissingOrderingOrganization(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: false,
@@ -1895,7 +1910,7 @@ func Test_validateCase_MissingOrderingOrganization(t *testing.T) {
 }
 
 func Test_validateCase_InvalidStatusCode(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1909,7 +1924,7 @@ func Test_validateCase_InvalidStatusCode(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -1936,7 +1951,7 @@ func Test_validateCase_InvalidStatusCode(t *testing.T) {
 }
 
 func Test_validateCase_InvalidFieldFormat(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -1950,7 +1965,7 @@ func Test_validateCase_InvalidFieldFormat(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -1978,13 +1993,13 @@ func Test_validateCase_InvalidFieldFormat(t *testing.T) {
 }
 
 func Test_validateCase_CaseAlreadyExists(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	mockRepo := &CaseValidationMockRepo{
-		GetCaseBySubmitterCaseIdAndProjectIdFunc: func(submitterCaseId string, projectId int) (*types.Case, error) {
-			if submitterCaseId == "CASE-1" && projectId == 42 {
-				return &types.Case{ID: 100, SubmitterCaseID: "CASE-1"}, nil
+		GetCaseBySubmitterCaseIdFunc: func(submitterCaseId string) (*types.Case, error) {
+			if submitterCaseId == "CASE-1" {
+				return &types.Case{ID: 100, SubmitterCaseID: "CASE-1", StudyID: &studyID}, nil
 			}
 			return nil, nil
 		},
@@ -2000,7 +2015,7 @@ func Test_validateCase_CaseAlreadyExists(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -2009,21 +2024,24 @@ func Test_validateCase_CaseAlreadyExists(t *testing.T) {
 		Case: types.CaseBatch{
 			SubmitterCaseId: "CASE-1",
 			StatusCode:      "completed",
+			StudyCode:       "PROJ-1",
 		},
 	}
 
 	err := cr.validateCase(t.Context())
 
+	// Even in the same study: a resent case is refused, not skipped.
 	assert.NoError(t, err)
-	assert.Len(t, cr.Infos, 1)
-	assert.Contains(t, cr.Infos[0].Message, "already exists")
-	assert.Equal(t, CaseAlreadyExists, cr.Infos[0].Code)
+	assert.Empty(t, cr.Infos)
+	require.Len(t, cr.Errors, 1)
+	assert.Equal(t, "Case CASE-1 already exists.", cr.Errors[0].Message)
+	assert.Equal(t, CaseAlreadyExists, cr.Errors[0].Code)
+	assert.Equal(t, "case[0].submitter_case_id", cr.Errors[0].Path)
 	assert.True(t, cr.Skipped)
-	assert.Equal(t, "case[0]", cr.Infos[0].Path)
 }
 
 func Test_validateCase_MultipleErrors(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -2037,7 +2055,7 @@ func Test_validateCase_MultipleErrors(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         false,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -2071,7 +2089,7 @@ func Test_validateCase_MultipleErrors(t *testing.T) {
 }
 
 func Test_validateCase_OptionalSubmitterCaseId(t *testing.T) {
-	projectID := 42
+	studyID := 42
 	analysisID := 1
 
 	ctx := &batchval.BatchValidationContext{}
@@ -2085,7 +2103,7 @@ func Test_validateCase_OptionalSubmitterCaseId(t *testing.T) {
 			Cache:   batchval.NewBatchValidationCache(ctx),
 			Index:   0,
 		},
-		ProjectID:                  &projectID,
+		StudyID:                    &studyID,
 		DiagnosisLabExists:         true,
 		AnalysisCatalogID:          &analysisID,
 		OrderingOrganizationExists: true,
@@ -2142,7 +2160,7 @@ func Test_validateCaseBatch_OK(t *testing.T) {
 	}
 	mockContext := batchval.BatchValidationContext{
 		CasesRepo:     &mockRepo,
-		ProjectRepo:   &mockRepo,
+		StudyRepo:     &mockRepo,
 		PatientRepo:   &mockPatients,
 		SeqExpRepo:    &mockRepo,
 		OrgRepo:       &mockRepo,
@@ -2153,7 +2171,7 @@ func Test_validateCaseBatch_OK(t *testing.T) {
 
 	vr, err := validateCaseBatch(t.Context(), &mockContext, []types.CaseBatch{
 		{
-			ProjectCode:                "PROJ-1",
+			StudyCode:                  "PROJ-1",
 			AnalysisCode:               "WGA",
 			SubmitterCaseId:            "CASE-1",
 			Type:                       "germline",
@@ -2210,7 +2228,7 @@ func Test_validateCaseBatch_Duplicates(t *testing.T) {
 	}
 	mockContext := batchval.BatchValidationContext{
 		CasesRepo:     &mockRepo,
-		ProjectRepo:   &mockRepo,
+		StudyRepo:     &mockRepo,
 		PatientRepo:   &mockPatients,
 		SeqExpRepo:    &mockRepo,
 		OrgRepo:       &mockRepo,
@@ -2219,7 +2237,7 @@ func Test_validateCaseBatch_Duplicates(t *testing.T) {
 		TaskRepo:      &mockRepo,
 	}
 	batch := types.CaseBatch{
-		ProjectCode:                "PROJ-1",
+		StudyCode:                  "PROJ-1",
 		AnalysisCode:               "WGA",
 		SubmitterCaseId:            "CASE-1",
 		Type:                       "germline",
@@ -2247,7 +2265,11 @@ func Test_validateCaseBatch_Duplicates(t *testing.T) {
 		},
 	}
 
-	vr, err := validateCaseBatch(t.Context(), &mockContext, []types.CaseBatch{batch, batch}, types.DefaultTenantCode)
+	// The same submitter_case_id without study is still a duplicate.
+	withoutStudy := batch
+	withoutStudy.StudyCode = ""
+
+	vr, err := validateCaseBatch(t.Context(), &mockContext, []types.CaseBatch{batch, withoutStudy}, types.DefaultTenantCode)
 	assert.NoError(t, err)
 	assert.Empty(t, vr[0].Infos)
 	assert.Empty(t, vr[0].Warnings)
@@ -2255,7 +2277,7 @@ func Test_validateCaseBatch_Duplicates(t *testing.T) {
 	assert.Empty(t, vr[1].Infos)
 	assert.Empty(t, vr[1].Warnings)
 	assert.Equal(t, vr[1].Errors[0].Code, "CASE-011")
-	assert.Equal(t, vr[1].Errors[0].Message, "Case (PROJ-1 / CASE-1) appears multiple times in the batch.")
+	assert.Equal(t, vr[1].Errors[0].Message, "Case CASE-1 appears multiple times in the batch.")
 	assert.Equal(t, vr[1].Errors[0].Path, "case[1]")
 }
 
@@ -2269,7 +2291,7 @@ func Test_validateFamilyMemberCode_Valid(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2296,7 +2318,7 @@ func Test_validateFamilyMemberCode_Unlisted(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2326,7 +2348,7 @@ func Test_validateFamilyMemberCode_WrongCase(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		FamilyMemberCodes:    []string{"mother", "mgrmth"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2353,7 +2375,7 @@ func Test_validateCondition_Valid(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2379,7 +2401,7 @@ func Test_validateCondition_AcceptsAnyCharacter(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2405,7 +2427,7 @@ func Test_validateCondition_TooLong(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2434,7 +2456,7 @@ func Test_validateFamilyHistory_NoHistory(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2456,7 +2478,7 @@ func Test_validateFamilyHistory_MultipleEntries(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		FamilyMemberCodes:    []string{"mother", "father"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2487,7 +2509,7 @@ func Test_validateFamilyHistory_WithErrors(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		FamilyMemberCodes:    []string{"mother", "father"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2521,7 +2543,7 @@ func Test_validateObservationsCategorical_Valid(t *testing.T) {
 		OnsetCodes:           []string{"childhood", "juvenile"},
 		InterpretationCodes:  []string{"positive", "negative"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2561,7 +2583,7 @@ func Test_validateObservationsCategorical_MultipleErrors(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		InterpretationCodes:  []string{"positive", "negative"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2592,7 +2614,7 @@ func Test_validateObservationsCategorical_NoObservations(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2614,7 +2636,7 @@ func Test_validateObsTextValue_Valid(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2640,7 +2662,7 @@ func Test_validateObsTextValue_AcceptsAnyCharacter(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2666,7 +2688,7 @@ func Test_validateObsTextValue_TooLong(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2696,7 +2718,7 @@ func Test_validateObservationsText_Valid(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		ObservationCodes:     []string{"phenotype", "note"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2727,7 +2749,7 @@ func Test_validateObservationsText_MultipleErrors(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2754,7 +2776,7 @@ func Test_validateObservationsText_NoObservations(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2780,7 +2802,7 @@ func Test_validatePatient_PatientExists(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2806,7 +2828,7 @@ func Test_validatePatient_PatientNotFound(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2830,7 +2852,7 @@ func Test_validatePatient_MultiplePatients(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2880,7 +2902,7 @@ func Test_validateCasePatients_NoProband(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2922,7 +2944,7 @@ func Test_validateCasePatients_MultipleProbands(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -2974,7 +2996,7 @@ func Test_validateCasePatients_DuplicatePatient(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -3065,7 +3087,7 @@ func Test_validateCasePatients_Valid(t *testing.T) {
 		ObservationCodes:     []string{"phenotype", "condition"},
 		InterpretationCodes:  []string{"positive", "negative"},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients:        patientsBatch,
 		},
@@ -3102,7 +3124,7 @@ func Test_validateCasePatients_WithErrors(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			Patients: []*types.CasePatientBatch{
 				{
@@ -3175,7 +3197,7 @@ func Test_validateSeqExp_SeqExpExists(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3206,7 +3228,7 @@ func Test_validateSeqExp_SeqExpNotFound(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3254,7 +3276,7 @@ func Test_validateSeqExpSample_Valid(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3292,7 +3314,7 @@ func Test_validateSeqExpSample_SampleNotFound(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3322,7 +3344,7 @@ func Test_validateCaseSequencingExperiments_NoSeqExps(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:           "PROJ-1",
+			StudyCode:             "PROJ-1",
 			SubmitterCaseId:       "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{},
 		},
@@ -3347,7 +3369,7 @@ func Test_validateCaseSequencingExperiments_MultipleSeqExps(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3394,7 +3416,7 @@ func Test_validateCaseSequencingExperiments_WithErrors(t *testing.T) {
 			Index:   0,
 		},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3441,7 +3463,7 @@ func Test_validateSeqExpPatientInCase_Valid(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3474,7 +3496,7 @@ func Test_validateSeqExpPatientInCase_PatientNotFound(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3504,7 +3526,7 @@ func Test_validateSeqExpPatientInCase_EmptyPatientsList(t *testing.T) {
 		TenantCode:           types.DefaultTenantCode,
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3528,7 +3550,7 @@ func Test_validateSeqExpCaseType_GermlineWithGermlineSample(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
 			Type:            "germline",
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3557,7 +3579,7 @@ func Test_validateSeqExpCaseType_GermlineWithTumoralSample(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
 			Type:            "germline",
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3590,7 +3612,7 @@ func Test_validateSeqExpCaseType_SomaticWithTumoralSample(t *testing.T) {
 		BaseValidationRecord: batchval.BaseValidationRecord{ResourceType: caseResourceLabel, Index: 0},
 		Case: types.CaseBatch{
 			Type:            "somatic",
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{
@@ -3647,7 +3669,7 @@ func Test_validateCaseSequencingExperiments_WithCaseTypeValidation(t *testing.T)
 		},
 		Case: types.CaseBatch{
 			Type:            "germline",
-			ProjectCode:     "PROJ-1",
+			StudyCode:       "PROJ-1",
 			SubmitterCaseId: "CASE-1",
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{

@@ -22,7 +22,6 @@ type SequencingExperimentKey struct {
 }
 
 type CaseKey struct {
-	ProjectId       int
 	SubmitterCaseId string
 	TenantCode      string
 }
@@ -38,7 +37,7 @@ type OrganizationKey struct {
 	TenantCode string
 }
 
-type ProjectKey struct {
+type StudyKey struct {
 	Code       string
 	TenantCode string
 }
@@ -73,7 +72,7 @@ type BatchValidationCache struct {
 	// Tasks, TaskContext, TaskHasDocuments, TaskHasDocumentsByTask) need no tenant — the id was
 	// resolved within one.
 	OrganizationsByCode            map[OrganizationKey]*types.Organization                 // Key: code + tenant
-	Projects                       map[ProjectKey]*types.Project                           // Key: code + tenant
+	Studies                        map[StudyKey]*types.Study                               // Key: code + tenant
 	Patients                       map[PatientKey]*types.Patient                           // Key: org_code + submitter_id + tenant
 	SamplesById                    map[int]*types.Sample                                   // Key: ID
 	SamplesByKey                   map[SampleKey]*types.Sample                             // Key: org_code + submitter_sample_id + tenant
@@ -86,7 +85,7 @@ type BatchValidationCache struct {
 	TaskHasDocuments               map[int][]*types.TaskHasDocument                        // Key: document ID
 	TaskHasDocumentsByTask         map[int][]*types.TaskHasDocument                        // Key: task ID
 	AnalysisCatalogs               map[AnalysisCatalogKey]*types.AnalysisCatalog           // Key: code + tenant
-	Cases                          map[CaseKey]*types.Case                                 // Key: project_id + submitter_case_id + tenant
+	Cases                          map[CaseKey]*types.Case                                 // Key: submitter_case_id + tenant
 }
 
 func NewBatchValidationCache(context *BatchValidationContext) *BatchValidationCache {
@@ -95,7 +94,7 @@ func NewBatchValidationCache(context *BatchValidationContext) *BatchValidationCa
 		ValueSets:                      make(map[postgres.ValueSetType][]string),
 		ExamCodes:                      make(map[string][]string),
 		OrganizationsByCode:            make(map[OrganizationKey]*types.Organization),
-		Projects:                       make(map[ProjectKey]*types.Project),
+		Studies:                        make(map[StudyKey]*types.Study),
 		Patients:                       make(map[PatientKey]*types.Patient),
 		SamplesById:                    make(map[int]*types.Sample),
 		SamplesByKey:                   make(map[SampleKey]*types.Sample),
@@ -133,13 +132,13 @@ func (c *BatchValidationCache) GetCaseAnalysisCatalogByCode(ctx context.Context,
 	return ac, nil
 }
 
-func (c *BatchValidationCache) GetCaseBySubmitterCaseIdAndProjectId(ctx context.Context, submitterCaseId string, projectId int, tenantCode string) (*types.Case, error) {
-	key := CaseKey{ProjectId: projectId, SubmitterCaseId: submitterCaseId, TenantCode: tenantCode}
+func (c *BatchValidationCache) GetCaseBySubmitterCaseId(ctx context.Context, submitterCaseId string, tenantCode string) (*types.Case, error) {
+	key := CaseKey{SubmitterCaseId: submitterCaseId, TenantCode: tenantCode}
 	if cs, ok := c.Cases[key]; ok {
 		return cs, nil
 	}
 
-	cs, err := c.Context.CasesRepo.GetCaseBySubmitterCaseIdAndProjectId(ctx, submitterCaseId, projectId, tenantCode)
+	cs, err := c.Context.CasesRepo.GetCaseBySubmitterCaseId(ctx, submitterCaseId, tenantCode)
 	if err != nil {
 		return nil, err
 	}
@@ -205,22 +204,22 @@ func (c *BatchValidationCache) GetPatientByOrgCodeAndSubmitterPatientId(ctx cont
 	return patient, nil
 }
 
-func (c *BatchValidationCache) GetProjectByCode(ctx context.Context, code string, tenantCode string) (*types.Project, error) {
-	key := ProjectKey{Code: code, TenantCode: tenantCode}
-	if project, ok := c.Projects[key]; ok {
-		return project, nil
+func (c *BatchValidationCache) GetStudyByCode(ctx context.Context, code string, tenantCode string) (*types.Study, error) {
+	key := StudyKey{Code: code, TenantCode: tenantCode}
+	if study, ok := c.Studies[key]; ok {
+		return study, nil
 	}
 
-	project, err := c.Context.ProjectRepo.GetProjectByCode(ctx, code, tenantCode)
+	study, err := c.Context.StudyRepo.GetStudyByCode(ctx, code, tenantCode)
 	if err != nil {
 		return nil, err
 	}
 
-	if project != nil {
-		c.Projects[key] = project
+	if study != nil {
+		c.Studies[key] = study
 	}
 
-	return project, nil
+	return study, nil
 }
 
 func (c *BatchValidationCache) GetSampleById(ctx context.Context, id int) (*types.Sample, error) {

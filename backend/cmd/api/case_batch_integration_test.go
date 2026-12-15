@@ -34,7 +34,7 @@ func Test_PostCaseBatch_OK(t *testing.T) {
 				SubmitterCaseId:          "CASE-IT-1",
 				Type:                     "germline",
 				StatusCode:               "submitted",
-				ProjectCode:              "QLIN",
+				StudyCode:                "QLIN",
 				CategoryCode:             "postnatal",
 				AnalysisCode:             "WGA",
 				DiagnosticLabCode:        "LDM-CHUSJ",
@@ -83,7 +83,6 @@ func Test_PatchCaseBatch_OK(t *testing.T) {
 
 		body := types.PatchCaseBatchBody{
 			Cases: []*types.CaseBatchPatch{{
-				ProjectCode:     "QLIN",
 				SubmitterCaseId: "CASE-IT-1",
 				SequencingExperiments: []*types.CaseSequencingExperimentBatch{{
 					Aliquot:                "ALIQ-IT-1",
@@ -124,7 +123,7 @@ func Test_PatchCaseBatch_RejectsMissingCaseKeyFields(t *testing.T) {
 		router := tenantRouter()
 		router.PATCH("/:tenant/cases/batch", server.PatchCaseBatchHandler(repo, &auth))
 
-		// Missing project_code + submitter_case_id → binding:"required" rejects the request.
+		// Missing submitter_case_id → binding:"required" rejects the request.
 		body := `{"cases":[{"sequencing_experiments":[{"aliquot":"A","submitter_sample_id":"S","sample_organization_code":"LDM"}]}]}`
 		req, _ := http.NewRequest(http.MethodPatch, "/radiant/cases/batch", bytes.NewBuffer([]byte(body)))
 		w := httptest.NewRecorder()

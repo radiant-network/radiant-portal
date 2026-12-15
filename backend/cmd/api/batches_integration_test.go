@@ -224,7 +224,6 @@ func Test_PutCaseBatch_OK(t *testing.T) {
 
 		body := types.UpdateCaseBatchBody{
 			Cases: []*types.UpdateCaseBatch{{
-				ProjectCode:              "N1",
 				SubmitterCaseId:          "CASE-PUT-IT-1",
 				Type:                     "germline",
 				StatusCode:               "in_progress",

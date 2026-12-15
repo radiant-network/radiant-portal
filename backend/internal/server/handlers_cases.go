@@ -25,7 +25,7 @@ type assigneeFilterReader interface {
 
 type caseDocumentsReader interface {
 	SearchDocuments(ctx context.Context, userQuery types.ListQuery) (*[]types.DocumentResult, *int64, error)
-	GetDocumentsFilters(ctx context.Context, withProjectAndLab bool) (*types.DocumentFilters, error)
+	GetDocumentsFilters(ctx context.Context, withStudyAndLab bool) (*types.DocumentFilters, error)
 }
 
 // caseAssignmentsReader loads the users assigned to a set of cases. Assignments live in

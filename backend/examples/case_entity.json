@@ -18,8 +18,8 @@
   "primary_condition_name": "Neurodevelopmental disorder",
   "note": "Germline trio analysis for epilepsy workup",
   "diagnosis_hypothesis": "Suspected early-onset epileptic encephalopathy",
-  "project_code": "N1",
-  "project_name": "Project N1",
+  "study_code": "N1",
+  "study_name": "Study N1",
   "panel_code": "EPILEP",
   "panel_name": "Epilepsy",
   "sequencing_experiments": [

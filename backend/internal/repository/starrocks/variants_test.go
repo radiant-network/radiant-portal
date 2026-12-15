@@ -571,9 +571,9 @@ func Test_GetVariantGlobalInternalFrequencies_IncorrectSequencingType(t *testing
 func Test_GetVariantInternalFrequenciesSplitBy_WxsCountsWxsSequencingsOnly(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
-		// The WXS sequencings are the fetal ones of cases 73 and 74 (project N1, affected status unknown);
+		// The WXS sequencings are the fetal ones of cases 73 and 74 (study N1, affected status unknown);
 		// only case 73's is a HOM carrier at locus 2000. The WGS carrier of case 16 is left out.
-		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 2000, types.SPLIT_BY_PROJECT, types.SequencingTypeWXS)
+		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 2000, types.SPLIT_BY_STUDY, types.SequencingTypeWXS)
 		assert.NoError(t, err)
 		require.NotNil(t, splitRows)
 		require.Len(t, *splitRows, 1)
@@ -592,54 +592,75 @@ func Test_GetVariantInternalFrequenciesSplitBy_WxsCountsWxsSequencingsOnly(t *te
 func Test_GetVariantInternalFrequenciesSplitBy_IncorrectSequencingType(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
-		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 1000, types.SPLIT_BY_PROJECT, "wes")
+		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 1000, types.SPLIT_BY_STUDY, "wes")
 		assert.Nil(t, splitRows)
 		assert.Error(t, err)
 	})
 }
 
-func Test_GetVariantInternalFrequenciesSplitBy_ByProject(t *testing.T) {
+func Test_GetVariantInternalFrequenciesSplitBy_ByStudy_CasesWithoutStudyLeftOut(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		// The cases of study N2 lose their study.
+		n2Cases := []int{7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}
+		require.NoError(t, env.Postgres.Exec("UPDATE cases SET study_id = NULL WHERE id IN ?", n2Cases).Error)
+		defer env.Postgres.Exec("UPDATE cases SET study_id = 2 WHERE id IN ?", n2Cases)
+		repo := NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
+
+		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 1000, types.SPLIT_BY_STUDY, types.SequencingTypeWGS)
+		require.NoError(t, err)
+		require.Len(t, *splitRows, 1)
+		assert.Equal(t, "N1", (*splitRows)[0].SplitValueCode)
+		assert.Equal(t, 9, *(*splitRows)[0].Frequencies.PnAll)
+
+		// The global frequency comes from snv__variant, which does not read the study.
+		global, err := repo.GetGermlineVariantGlobalInternalFrequencies(t.Context(), 1000, types.SequencingTypeWGS)
+		require.NoError(t, err)
+		assert.Equal(t, 3, *global.PcAll)
+	})
+}
+
+func Test_GetVariantInternalFrequenciesSplitBy_ByStudy(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
-		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 1000, types.SPLIT_BY_PROJECT, types.SequencingTypeWGS)
+		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 1000, types.SPLIT_BY_STUDY, types.SequencingTypeWGS)
 		assert.NoError(t, err)
 		assert.NotNil(t, splitRows)
 		assert.Len(t, *splitRows, 2)
 
-		project1 := (*splitRows)[0]
-		project2 := (*splitRows)[1]
+		study1 := (*splitRows)[0]
+		study2 := (*splitRows)[1]
 
-		assert.Equal(t, "N1", project1.SplitValueCode)
-		assert.Equal(t, "NeuroDev Phase I", project1.SplitValueName)
+		assert.Equal(t, "N1", study1.SplitValueCode)
+		assert.Equal(t, "NeuroDev Phase I", study1.SplitValueName)
 		// pn counts every staged individual of the split, with or without an occurrence at locus 1000:
 		// the prenatal mother + fetus and the DRAGEN-only probands of cases 2 and 8 included.
-		assert.Equal(t, 5, *(project1.Frequencies.PcAll))
-		assert.Equal(t, 9, *(project1.Frequencies.PnAll))
-		assert.Equal(t, 5.0/9.0, *(project1.Frequencies.PfAll))
-		assert.Equal(t, 2, *(project1.Frequencies.HomAll))
-		assert.Equal(t, 4, *(project1.Frequencies.PcAffected))
-		assert.Equal(t, 8, *(project1.Frequencies.PnAffected))
-		assert.Equal(t, 4.0/8.0, *(project1.Frequencies.PfAffected))
-		assert.Equal(t, 1, *(project1.Frequencies.HomAffected))
-		assert.Equal(t, 1, *(project1.Frequencies.PcNonAffected))
-		assert.Equal(t, 1, *(project1.Frequencies.PnNonAffected))
-		assert.Equal(t, 1.0, *(project1.Frequencies.PfNonAffected))
-		assert.Equal(t, 1, *(project1.Frequencies.HomNonAffected))
+		assert.Equal(t, 5, *(study1.Frequencies.PcAll))
+		assert.Equal(t, 9, *(study1.Frequencies.PnAll))
+		assert.Equal(t, 5.0/9.0, *(study1.Frequencies.PfAll))
+		assert.Equal(t, 2, *(study1.Frequencies.HomAll))
+		assert.Equal(t, 4, *(study1.Frequencies.PcAffected))
+		assert.Equal(t, 8, *(study1.Frequencies.PnAffected))
+		assert.Equal(t, 4.0/8.0, *(study1.Frequencies.PfAffected))
+		assert.Equal(t, 1, *(study1.Frequencies.HomAffected))
+		assert.Equal(t, 1, *(study1.Frequencies.PcNonAffected))
+		assert.Equal(t, 1, *(study1.Frequencies.PnNonAffected))
+		assert.Equal(t, 1.0, *(study1.Frequencies.PfNonAffected))
+		assert.Equal(t, 1, *(study1.Frequencies.HomNonAffected))
 
-		assert.Equal(t, "N2", project2.SplitValueCode)
-		assert.Equal(t, "NeuroDev Phase II", project2.SplitValueName)
-		assert.Equal(t, 1, *(project2.Frequencies.PcAll))
-		assert.Equal(t, 2, *(project2.Frequencies.PnAll))
-		assert.Equal(t, 0.5, *(project2.Frequencies.PfAll))
-		assert.Equal(t, 0, *(project2.Frequencies.HomAll))
-		assert.Equal(t, 1, *(project2.Frequencies.PcAffected))
-		assert.Equal(t, 1, *(project2.Frequencies.PnAffected))
-		assert.Equal(t, 1.0, *(project2.Frequencies.PfAffected))
-		assert.Equal(t, 0, *(project2.Frequencies.HomAffected))
-		assert.Equal(t, 0, *(project2.Frequencies.PcNonAffected))
-		assert.Equal(t, 1, *(project2.Frequencies.PnNonAffected))
-		assert.Equal(t, 0.0, *(project2.Frequencies.PfNonAffected))
-		assert.Equal(t, 0, *(project2.Frequencies.HomNonAffected))
+		assert.Equal(t, "N2", study2.SplitValueCode)
+		assert.Equal(t, "NeuroDev Phase II", study2.SplitValueName)
+		assert.Equal(t, 1, *(study2.Frequencies.PcAll))
+		assert.Equal(t, 2, *(study2.Frequencies.PnAll))
+		assert.Equal(t, 0.5, *(study2.Frequencies.PfAll))
+		assert.Equal(t, 0, *(study2.Frequencies.HomAll))
+		assert.Equal(t, 1, *(study2.Frequencies.PcAffected))
+		assert.Equal(t, 1, *(study2.Frequencies.PnAffected))
+		assert.Equal(t, 1.0, *(study2.Frequencies.PfAffected))
+		assert.Equal(t, 0, *(study2.Frequencies.HomAffected))
+		assert.Equal(t, 0, *(study2.Frequencies.PcNonAffected))
+		assert.Equal(t, 1, *(study2.Frequencies.PnNonAffected))
+		assert.Equal(t, 0.0, *(study2.Frequencies.PfNonAffected))
+		assert.Equal(t, 0, *(study2.Frequencies.HomNonAffected))
 	})
 }
 
@@ -739,9 +760,9 @@ func Test_GetVariantInternalFrequenciesSplitBy_MotherAndFetusCountAsTwoDistinctI
 		// Locus 3000 is reached only by case 72: once via seq_exp 75 (fetus 1) and once via
 		// seq_exp 78 (the mother's own sequencing). Both share patient_id 63 but differ by
 		// sample.fetus_id, so they must count as 2. pn covers every sequenced individual in the
-		// project, hence baseline 7 plus these 2; only pc/hom are locus-specific. The mother's call
+		// study, hence baseline 7 plus these 2; only pc/hom are locus-specific. The mother's call
 		// has ad_alt = 3, the lowest value that counts (RAD-57: it used to take ad_alt > 3).
-		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 3000, types.SPLIT_BY_PROJECT, types.SequencingTypeWGS)
+		splitRows, err := repo.GetGermlineVariantInternalFrequenciesSplitBy(t.Context(), 3000, types.SPLIT_BY_STUDY, types.SequencingTypeWGS)
 		assert.NoError(t, err)
 		require.NotNil(t, splitRows)
 
@@ -751,7 +772,7 @@ func Test_GetVariantInternalFrequenciesSplitBy_MotherAndFetusCountAsTwoDistinctI
 				n1 = &(*splitRows)[i]
 			}
 		}
-		require.NotNil(t, n1, "project N1 must be present")
+		require.NotNil(t, n1, "study N1 must be present")
 		assert.Equal(t, "NeuroDev Phase I", n1.SplitValueName)
 		require.NotNil(t, n1.Frequencies.PnAll)
 		assert.Equal(t, 9, *n1.Frequencies.PnAll)
