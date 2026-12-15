@@ -300,6 +300,7 @@ var GermlineCNVGnomadAF = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         GermlineCNVOccurrenceTable,
 }
@@ -309,6 +310,7 @@ var GermlineCNVGnomadSC = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         GermlineCNVOccurrenceTable,
 }
@@ -318,6 +320,7 @@ var GermlineCNVGnomadSN = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         GermlineCNVOccurrenceTable,
 }
@@ -327,6 +330,7 @@ var GermlineCNVGnomadSF = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          DecimalType,
 	Table:         GermlineCNVOccurrenceTable,
 }
@@ -336,6 +340,7 @@ var GermlineCNVGnomadAC = Field{
 	CanBeSelected: true,
 	CanBeFiltered: true,
 	CanBeSorted:   true,
+	NullAsZero:    true,
 	Type:          IntegerType,
 	Table:         GermlineCNVOccurrenceTable,
 }

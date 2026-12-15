@@ -769,6 +769,37 @@ func Test_ComparisonNode_ToSQL_ComputedColumn_InPlaceOfTheColumn(t *testing.T) {
 	assert.Equal(t, []interface{}{"germline", "somatic"}, params)
 }
 
+var nullAsZeroField = Field{Name: "af", CanBeFiltered: true, NullAsZero: true, Type: DecimalType, Table: Table{Alias: "v"}}
+
+func Test_ComparisonNode_ToSQL_NullAsZeroField_LessThan_CoalescesTheColumn(t *testing.T) {
+	t.Parallel()
+	node := ComparisonNode{Operator: "<", Value: 0.01, Field: nullAsZeroField}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, "COALESCE(v.af, 0) < ?", sqlQuery)
+	assert.Equal(t, []interface{}{0.01}, params)
+}
+
+func Test_ComparisonNode_ToSQL_NullAsZeroField_BetweenUnderNot_CoalescesTheColumn(t *testing.T) {
+	t.Parallel()
+	node := NotNode{Child: &ComparisonNode{Operator: "between", Value: []interface{}{0, 0.01}, Field: nullAsZeroField}}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, "NOT (COALESCE(v.af, 0) BETWEEN ? AND ?)", sqlQuery)
+	assert.Equal(t, []interface{}{0, 0.01}, params)
+}
+
+func Test_PopulationFrequencyFields_NullAsZero(t *testing.T) {
+	t.Parallel()
+	for _, f := range []Field{GnomadAfField, TopmedAfField, ThousandGenomesAfField,
+		GermlineCNVGnomadAF, GermlineCNVGnomadSF, GermlineCNVGnomadSC, GermlineCNVGnomadAC, GermlineCNVGnomadSN,
+		SomaticCNVGnomadAF, SomaticCNVGnomadSF, SomaticCNVGnomadSC, SomaticCNVGnomadAC, SomaticCNVGnomadSN} {
+		assert.True(t, f.NullAsZero, "%s.%s", f.Table.Name, f.GetAlias())
+	}
+}
+
 func Test_CasesFields_CaseType_FilteredAndSortedNotSelected(t *testing.T) {
 	t.Parallel()
 	assert.Contains(t, CasesFields, CaseTypeField)
