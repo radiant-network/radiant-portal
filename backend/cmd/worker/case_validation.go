@@ -1022,7 +1022,7 @@ func (cr *CaseValidationRecord) validateCase(ctx context.Context) error {
 	// Validate data in DB
 	if cr.Case.StudyCode != "" && cr.StudyID == nil {
 		message := fmt.Sprintf("Study %s for case %d does not exist.", cr.Case.StudyCode, cr.Index)
-		cr.AddErrors(message, CaseUnknownStudy, path) // CASE-003
+		cr.AddErrors(message, CaseUnknownStudy, batchval.FormatPath(cr, "study_code")) // CASE-003
 	}
 
 	cr.validateCaseCommonFields(path)

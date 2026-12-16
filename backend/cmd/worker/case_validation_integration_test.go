@@ -924,7 +924,7 @@ func Test_ProcessBatch_Case_TopLevelCase_Codes(t *testing.T) {
 			{
 				Code:    "CASE-003",
 				Message: "Study non_existing_study for case 1 does not exist.",
-				Path:    "case[1]",
+				Path:    "case[1].study_code",
 			},
 			{
 				Code:    "CASE-004",

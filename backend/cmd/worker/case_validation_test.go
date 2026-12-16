@@ -1779,7 +1779,7 @@ func Test_validateCase_UnknownStudy(t *testing.T) {
 	assert.Len(t, cr.Errors, 1)
 	assert.Equal(t, "Study UNKNOWN-PROJ for case 0 does not exist.", cr.Errors[0].Message)
 	assert.Equal(t, CaseUnknownStudy, cr.Errors[0].Code)
-	assert.Equal(t, "case[0]", cr.Errors[0].Path)
+	assert.Equal(t, "case[0].study_code", cr.Errors[0].Path)
 }
 
 func Test_validateCase_MissingDiagnosticLab(t *testing.T) {
