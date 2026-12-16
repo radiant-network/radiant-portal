@@ -50,7 +50,7 @@ export const addMissingDefaultColumns = ({
   defaultColumnSettings,
 }: AddMissingDefaultColumnsProps): ColumnSettingsWithDefaults => {
   const defaults = [...defaultColumnSettings].sort((a, b) => a.index - b.index);
-  const savedOrder = columnOrder ?? [];
+  const savedOrder = [...new Set(columnOrder ?? [])];
 
   const orderWithDefaults = [...savedOrder];
   defaults.forEach((setting, position) => {
