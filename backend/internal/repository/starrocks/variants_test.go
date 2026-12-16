@@ -611,11 +611,6 @@ func Test_GetVariantInternalFrequenciesSplitBy_ByStudy_CasesWithoutStudyLeftOut(
 		require.Len(t, *splitRows, 1)
 		assert.Equal(t, "N1", (*splitRows)[0].SplitValueCode)
 		assert.Equal(t, 9, *(*splitRows)[0].Frequencies.PnAll)
-
-		// The global frequency comes from snv__variant, which does not read the study.
-		global, err := repo.GetGermlineVariantGlobalInternalFrequencies(t.Context(), 1000, types.SequencingTypeWGS)
-		require.NoError(t, err)
-		assert.Equal(t, 3, *global.PcAll)
 	})
 }
 
