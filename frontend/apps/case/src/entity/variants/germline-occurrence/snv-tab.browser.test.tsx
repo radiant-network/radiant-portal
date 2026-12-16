@@ -144,7 +144,7 @@ describe('Germline SNV variant drawer', () => {
       `${OCCURRENCES_API}/:locusId/expanded`,
       () => new Response(null, { status: 404 }),
     );
-    worker.use(http.get('*/api/:tenant/cases/:caseId', () => new HttpResponse(null, { status: 404 })));
+    const caseEntity = recordRequests('get', '*/api/:tenant/cases/:caseId', () => new Response(null, { status: 404 }));
     await renderTab();
 
     await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
@@ -154,5 +154,7 @@ describe('Germline SNV variant drawer', () => {
     await expect
       .poll(() => expanded.lastUrl()?.pathname)
       .toMatch(new RegExp(`/1225/${seq_id}/${task_id}/${locus_id}/expanded$`));
+    // A drawer request still in flight when the handlers reset would fail the next test.
+    await expect.poll(() => caseEntity.lastUrl()?.pathname).toMatch(/\/cases\/1225$/);
   });
 });

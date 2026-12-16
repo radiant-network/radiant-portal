@@ -5,6 +5,7 @@ import { GripVerticalIcon } from 'lucide-react';
 
 import type { ColumnSettings } from '@/components/base/data-table/data-table';
 import VisibilityColumnSetting from '@/components/base/data-table/data-table-column-visibility-settings';
+import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/lib/utils';
 
 /**
@@ -25,6 +26,7 @@ function TableSortableColumnSetting({
   handleCheckboxChange,
   sortEnabled,
 }: SortableColumnSettingProps) {
+  const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -47,7 +49,11 @@ function TableSortableColumnSetting({
 
   return (
     <div key={id} ref={setNodeRef} style={style} className={cn('flex items-center gap-[8xp] mt-[8px] mr-[8px]')}>
-      <div {...attributes} {...listeners}>
+      <div
+        {...attributes}
+        {...listeners}
+        aria-label={t('a11y.data_table.reorder_column', { column: column.label ? t(column.label) : id })}
+      >
         <GripVerticalIcon className="mr-[4px]" size={14} />
       </div>
       <VisibilityColumnSetting

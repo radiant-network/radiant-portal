@@ -63,6 +63,7 @@
       "loading": "Loading",
       "pin_column": "Pin column",
       "pin_row": "Pin row",
+      "reorder_column": "Reorder {{column}}",
       "select_page_rows": "Select all rows on this page",
       "select_row": "Select row",
       "sort": "Sort",

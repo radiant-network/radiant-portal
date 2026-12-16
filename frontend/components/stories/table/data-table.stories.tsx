@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SearchIcon } from 'lucide-react';
-import { http, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
@@ -16,6 +15,7 @@ import { Card, CardContent } from '@/components/base/shadcn/card';
 import { Input } from '@/components/base/shadcn/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
 
+import { noUserPreferenceHandlers } from '../api/api-user-preference';
 import { StorySection } from '../story-section';
 
 import { data, mockColumns, mockDefaultColumnSettings, type TableMockData } from './table-mock';
@@ -32,40 +32,50 @@ const headerCell = (canvasElement: HTMLElement, label: string) =>
 const bodyRows = (canvasElement: HTMLElement) => Array.from(canvasElement.querySelectorAll('tbody tr'));
 const hasButton = (element: HTMLElement, name: string) => within(element).queryByRole('button', { name }) !== null;
 
-/** Opens the column settings menu and returns each listed column with its checkbox state, then closes it. */
-async function readColumnSettingsMenu(canvasElement: HTMLElement, name: string) {
+const COLUMN_SETTINGS_MENU = '#data-table-column-settings-dropdown';
+
+async function openColumnSettingsMenu(canvasElement: HTMLElement, name: string) {
   await userEvent.click(within(canvasElement).getByRole('button', { name }));
-  const menu = await waitFor(() => {
-    const element = document.querySelector('#data-table-column-settings-dropdown');
+  return waitFor(() => {
+    const element = document.querySelector<HTMLElement>(COLUMN_SETTINGS_MENU);
     expect(element).not.toBeNull();
     return element!;
   });
-  const columns = Array.from(menu.querySelectorAll('label')).map(label => ({
+}
+
+// Closing returns the focus to the settings button, which opens its tooltip.
+async function closeColumnSettingsMenu() {
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(document.querySelector(COLUMN_SETTINGS_MENU)).toBeNull());
+  (document.activeElement as HTMLElement | null)?.blur();
+  await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+}
+
+const menuColumns = (menu: HTMLElement) =>
+  Array.from(menu.querySelectorAll('label')).map(label => ({
     label: label.textContent?.trim(),
     checked: document.getElementById(label.htmlFor)?.getAttribute('data-state') === 'checked',
   }));
-  await userEvent.keyboard('{Escape}');
-  await waitFor(() => expect(document.querySelector('#data-table-column-settings-dropdown')).toBeNull());
-  (document.activeElement as HTMLElement | null)?.blur();
-  await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+
+const menuCheckbox = (menu: HTMLElement, column: string) => {
+  const label = Array.from(menu.querySelectorAll('label')).find(element => element.textContent?.trim() === column)!;
+  return document.getElementById(label.htmlFor)!;
+};
+
+/** Opens the column settings menu and returns each listed column with its checkbox state, then closes it. */
+async function readColumnSettingsMenu(canvasElement: HTMLElement, name: string) {
+  const columns = menuColumns(await openColumnSettingsMenu(canvasElement, name));
+  await closeColumnSettingsMenu();
   return columns;
 }
 
 async function toggleColumnInSettingsMenu(canvasElement: HTMLElement, name: string, column: string) {
-  await userEvent.click(within(canvasElement).getByRole('button', { name }));
-  const menu = await waitFor(() => {
-    const element = document.querySelector('#data-table-column-settings-dropdown');
-    expect(element).not.toBeNull();
-    return element!;
-  });
-  const label = Array.from(menu.querySelectorAll('label')).find(element => element.textContent?.trim() === column)!;
-  await userEvent.click(document.getElementById(label.htmlFor)!);
-  await userEvent.keyboard('{Escape}');
-  await waitFor(() => expect(document.querySelector('#data-table-column-settings-dropdown')).toBeNull());
-  (document.activeElement as HTMLElement | null)?.blur();
+  await userEvent.click(menuCheckbox(await openColumnSettingsMenu(canvasElement, name), column));
+  await closeColumnSettingsMenu();
 }
 
 const TOGGLED_COLUMN = 'Status';
+const FIXED_COLUMN = 'First Name';
 
 async function expectHideAndShowColumn(canvasElement: HTMLElement, columnSettings: string) {
   await within(canvasElement).findByText('tanner');
@@ -100,6 +110,32 @@ async function expectPinAndUnpinColumn(
 
   await choosePinAction(canvasElement, TOGGLED_COLUMN, pin, unpin);
   await waitFor(() => expect(headerCell(canvasElement, TOGGLED_COLUMN)).not.toHaveAttribute('data-cy'));
+}
+
+async function expectColumnSettingsAndReset(
+  canvasElement: HTMLElement,
+  { columnSettings, reset, reorder }: { columnSettings: string; reset: string; reorder: string },
+) {
+  await within(canvasElement).findByText('tanner');
+  await expect(headerLabels(canvasElement)).toEqual(COLUMN_LABELS);
+
+  const menu = await openColumnSettingsMenu(canvasElement, columnSettings);
+  const resetButton = within(menu).getByRole('button', { name: reset });
+  await expect(menuColumns(menu)).toEqual(
+    COLUMN_LABELS.filter(label => label !== FIXED_COLUMN).map(label => ({ label, checked: true })),
+  );
+  await expect(within(menu).getByRole('button', { name: reorder })).toBeInTheDocument();
+  await expect(resetButton).toBeDisabled();
+
+  await userEvent.click(menuCheckbox(menu, TOGGLED_COLUMN));
+  await waitFor(() => expect(headerLabels(canvasElement)).not.toContain(TOGGLED_COLUMN));
+  await expect(resetButton).toBeEnabled();
+
+  await userEvent.click(resetButton);
+  await waitFor(() => expect(headerLabels(canvasElement)).toEqual(COLUMN_LABELS));
+  await expect(menuCheckbox(menu, TOGGLED_COLUMN)).toHaveAttribute('data-state', 'checked');
+  await expect(resetButton).toBeDisabled();
+  await closeColumnSettingsMenu();
 }
 
 async function expectDefaultTable(
@@ -156,12 +192,7 @@ const meta = {
   },
   parameters: {
     screenshot: { fullWidth: true },
-    msw: {
-      handlers: [
-        http.get('*/api/users/preferences/:key', () => new HttpResponse(null, { status: 404 })),
-        http.post('*/api/users/preferences/:key', () => HttpResponse.json({})),
-      ],
-    },
+    msw: { handlers: noUserPreferenceHandlers },
   },
   decorators: [
     Story => (
@@ -443,6 +474,56 @@ export const PinAndUnpinColumnFrench: Story = {
       pin: 'Épingler la colonne',
       pinLeft: 'Épingler à gauche',
       unpin: 'Désépingler',
+    });
+  },
+};
+
+export const ColumnSettings: Story = {
+  args: {
+    id: 'storybook-column-settings',
+    data: data.slice(0, 10),
+    enableColumnOrdering: true,
+    columns: [
+      columnHelper.accessor('firstName', { id: 'firstName', header: 'First Name' }),
+      columnHelper.accessor('lastName', { id: 'lastName', header: 'Last Name' }),
+      columnHelper.accessor('age', { id: 'age', header: 'Age' }),
+      columnHelper.accessor('visits', { id: 'visits', header: 'Visits' }),
+      columnHelper.accessor('status', { id: 'status', header: 'Status' }),
+      columnHelper.accessor('progress', { id: 'progress', header: 'Profile Progress' }),
+    ] as TableColumnDef<TableMockData, any>[],
+    defaultColumnSettings: createColumnSettings([
+      { id: 'firstName', visible: true, label: 'First Name', pinningPosition: 'start', fixed: true },
+      { id: 'lastName', visible: true, label: 'Last Name' },
+      { id: 'age', visible: true, label: 'Age' },
+      { id: 'visits', visible: true, label: 'Visits' },
+      { id: 'status', visible: true, label: 'Status' },
+      { id: 'progress', visible: true, label: 'Profile Progress', pinningPosition: 'end' },
+    ]),
+  },
+  render: args => (
+    <DataTableStory
+      args={args}
+      title="Column settings"
+      description="A fixed column cannot be hidden: the column settings do not list it. Reset is disabled until a setting changes, and restores the default settings."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectColumnSettingsAndReset(canvasElement, {
+      columnSettings: 'Column settings',
+      reset: 'Reset',
+      reorder: 'Reorder Status',
+    });
+  },
+};
+
+export const ColumnSettingsFrench: Story = {
+  ...ColumnSettings,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectColumnSettingsAndReset(canvasElement, {
+      columnSettings: 'Paramètres des colonnes',
+      reset: 'Réinitialiser',
+      reorder: 'Réordonner Status',
     });
   },
 };
