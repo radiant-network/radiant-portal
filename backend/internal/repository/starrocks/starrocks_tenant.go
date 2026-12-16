@@ -50,12 +50,21 @@ func (r *StarrocksTenantRepository) EnsureClinicalViews(ctx context.Context, ten
 	if err != nil {
 		return err
 	}
+	stmts = append(stmts, removedViewStatements(types.TenantDatabase(tenantCode))...)
 	for _, stmt := range stmts {
 		if err := r.db.WithContext(ctx).Exec(stmt).Error; err != nil {
 			return fmt.Errorf("ensure views for %q: %w", tenantCode, err)
 		}
 	}
 	return nil
+}
+
+func removedViewStatements(db string) []string {
+	stmts := make([]string, 0, len(types.RemovedViewTables))
+	for _, t := range types.RemovedViewTables {
+		stmts = append(stmts, fmt.Sprintf("DROP VIEW IF EXISTS `%s`.`%s`", db, t))
+	}
+	return stmts
 }
 
 // EnsureGenePanelMV creates the tenant's gene panel MV, re-creates it when its definition is not the

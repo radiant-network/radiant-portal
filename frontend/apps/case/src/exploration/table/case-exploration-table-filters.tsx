@@ -36,7 +36,7 @@ const CRITERIAS = {
   case_type: { key: 'case_type', weight: 3, visible: true },
   diagnosis_lab_code: { key: 'diagnosis_lab_code', weight: 4, visible: true },
   analysis_catalog_code: { key: 'analysis_catalog_code', weight: 5, visible: true },
-  project_code: { key: 'project_code', visible: false },
+  study_code: { key: 'study_code', visible: false },
   ordering_organization_code: { key: 'ordering_organization_code', visible: false },
   panel_code: { key: 'panel_code', visible: false },
   life_status_code: { key: 'proband_life_status_code', visible: false },
@@ -48,7 +48,7 @@ export const FILTER_DEFAULTS = {
   priority_code: [],
   status_code: [],
   case_type: [],
-  project_code: [],
+  study_code: [],
   analysis_catalog_code: [],
   diagnosis_lab_code: [],
   ordering_organization_code: [],
@@ -166,7 +166,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
             showKey: true,
             withTooltip: true,
           };
-        case 'project_code':
+        case 'study_code':
         case 'ordering_organization_code':
         case 'panel_code':
           return {

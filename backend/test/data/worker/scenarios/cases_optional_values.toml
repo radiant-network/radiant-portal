@@ -4,7 +4,7 @@
 [[cases]]
 type = "germline"
 status_code = "in_progress"
-project_code = "N1"
+study_code = "N1"
 category_code = "postnatal"
 analysis_code = "WGA"
 diagnostic_lab_code = "CQGC"
@@ -33,7 +33,7 @@ ordering_organization_code = "CHUSJ"
 [[cases]]
 type = "germline"
 status_code = "in_progress"
-project_code = "N1"
+study_code = "N1"
 category_code = "postnatal"
 analysis_code = "WGA"
 submitter_case_id = ""

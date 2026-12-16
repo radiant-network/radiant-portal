@@ -18,8 +18,8 @@
   "primary_condition_name": "Myotonic dystrophy type 1",
   "note": "Triplet pregnancy, prenatal workup requested at 18 weeks",
   "diagnosis_hypothesis": "Suspected congenital myotonic dystrophy, maternal transmission",
-  "project_code": "N1",
-  "project_name": "Project N1",
+  "study_code": "N1",
+  "study_name": "Study N1",
   "panel_code": "NEUROMUSC",
   "panel_name": "Neuromuscular disorders",
   "sequencing_experiments": [

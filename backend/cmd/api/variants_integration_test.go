@@ -483,23 +483,23 @@ func assertGetGermlineVariantInternalFrequencies(t *testing.T, data string, locu
 	})
 }
 
-func Test_GetGermlineVariantInternalFrequenciesHandler_SplitByProject(t *testing.T) {
+func Test_GetGermlineVariantInternalFrequenciesHandler_SplitByStudy(t *testing.T) {
 	expected := `{
 		"split_rows":[
 			{"split_value_code":"N1", "split_value_name": "NeuroDev Phase I", "frequencies":{"pc_all": 5, "pn_all": 9, "pf_all": 0.5555555555555556, "hom_all": 2, "pc_affected": 4, "pn_affected": 8, "pf_affected": 0.5, "hom_affected": 1, "pc_non_affected": 1, "pn_non_affected": 1, "pf_non_affected": 1.0, "hom_non_affected": 1}},
 			{"split_value_code":"N2", "split_value_name": "NeuroDev Phase II", "frequencies":{"pc_all": 1, "pn_all": 2, "pf_all": 0.5, "hom_all": 0, "pc_affected": 1, "pn_affected": 1, "pf_affected": 1.0, "hom_affected": 0, "pc_non_affected": 0, "pn_non_affected": 1, "pf_non_affected": 0.0, "hom_non_affected": 0}}
 		] 
 	}`
-	assertGetGermlineVariantInternalFrequencies(t, "simple", 1000, "split="+types.SPLIT_BY_PROJECT, http.StatusOK, expected)
+	assertGetGermlineVariantInternalFrequencies(t, "simple", 1000, "split="+types.SPLIT_BY_STUDY, http.StatusOK, expected)
 }
 
-func Test_GetGermlineVariantInternalFrequenciesHandler_SplitByProjectWxs(t *testing.T) {
+func Test_GetGermlineVariantInternalFrequenciesHandler_SplitByStudyWxs(t *testing.T) {
 	expected := `{
 		"split_rows":[
 			{"split_value_code":"N1", "split_value_name": "NeuroDev Phase I", "frequencies":{"pc_all": 1, "pn_all": 2, "pf_all": 0.5, "hom_all": 1}}
 		]
 	}`
-	assertGetGermlineVariantInternalFrequencies(t, "simple", 2000, "split="+types.SPLIT_BY_PROJECT+"&sequencing_type=wxs", http.StatusOK, expected)
+	assertGetGermlineVariantInternalFrequencies(t, "simple", 2000, "split="+types.SPLIT_BY_STUDY+"&sequencing_type=wxs", http.StatusOK, expected)
 }
 
 func Test_GetGermlineVariantInternalFrequenciesHandler_SplitByPrimaryCondition(t *testing.T) {

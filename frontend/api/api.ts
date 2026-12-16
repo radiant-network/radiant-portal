@@ -1004,12 +1004,6 @@ export interface CaseBatch {
     'priority_code'?: string;
     /**
      * 
-     * @type {string}
-     * @memberof CaseBatch
-     */
-    'project_code': string;
-    /**
-     * 
      * @type {Array<CaseSequencingExperimentBatch>}
      * @memberof CaseBatch
      */
@@ -1020,6 +1014,12 @@ export interface CaseBatch {
      * @memberof CaseBatch
      */
     'status_code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseBatch
+     */
+    'study_code'?: string;
     /**
      * 
      * @type {string}
@@ -1065,12 +1065,6 @@ export interface CaseBatchPatch {
      * @memberof CaseBatchPatch
      */
     'diagnostic_lab_code'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CaseBatchPatch
-     */
-    'project_code': string;
     /**
      * 
      * @type {Array<CaseSequencingExperimentBatch>}
@@ -1230,18 +1224,6 @@ export interface CaseEntity {
     'priority_code'?: string;
     /**
      * 
-     * @type {string}
-     * @memberof CaseEntity
-     */
-    'project_code'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CaseEntity
-     */
-    'project_name'?: string;
-    /**
-     * 
      * @type {Array<CaseSequencingExperiment>}
      * @memberof CaseEntity
      */
@@ -1252,6 +1234,18 @@ export interface CaseEntity {
      * @memberof CaseEntity
      */
     'status_code': CaseStatus;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseEntity
+     */
+    'study_code'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseEntity
+     */
+    'study_name'?: string;
     /**
      * 
      * @type {Array<CaseTask>}
@@ -1472,13 +1466,13 @@ export interface CaseFilters {
      * @type {Array<FiltersValue>}
      * @memberof CaseFilters
      */
-    'project_code': Array<FiltersValue>;
+    'status_code': Array<FiltersValue>;
     /**
      * 
      * @type {Array<FiltersValue>}
      * @memberof CaseFilters
      */
-    'status_code': Array<FiltersValue>;
+    'study_code': Array<FiltersValue>;
 }
 /**
  * Values the tenant template was rendered with, echoed so a pipeline log explains the email.
@@ -1993,18 +1987,6 @@ export interface CaseResult {
     'proband_submitter_sample_ids': Array<string>;
     /**
      * 
-     * @type {string}
-     * @memberof CaseResult
-     */
-    'project_code'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CaseResult
-     */
-    'project_name'?: string;
-    /**
-     * 
      * @type {Array<string>}
      * @memberof CaseResult
      */
@@ -2015,6 +1997,18 @@ export interface CaseResult {
      * @memberof CaseResult
      */
     'status_code': CaseStatus;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseResult
+     */
+    'study_code'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseResult
+     */
+    'study_name'?: string;
     /**
      * 
      * @type {string}
@@ -2877,13 +2871,13 @@ export interface DocumentFilters {
      * @type {Array<FiltersValue>}
      * @memberof DocumentFilters
      */
-    'project_code'?: Array<FiltersValue>;
+    'relationship_to_proband_code': Array<FiltersValue>;
     /**
      * 
      * @type {Array<FiltersValue>}
      * @memberof DocumentFilters
      */
-    'relationship_to_proband_code': Array<FiltersValue>;
+    'study_code'?: Array<FiltersValue>;
 }
 /**
  * 
@@ -10434,12 +10428,6 @@ export interface UpdateCaseBatch {
     'priority_code'?: string;
     /**
      * 
-     * @type {string}
-     * @memberof UpdateCaseBatch
-     */
-    'project_code': string;
-    /**
-     * 
      * @type {Array<CaseSequencingExperimentBatch>}
      * @memberof UpdateCaseBatch
      */
@@ -12876,7 +12864,7 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found. Array fields are appended, not replaced.
+         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by submitter_case_id; CASE-012 is returned if not found. Array fields are appended, not replaced.
          * @summary Partially update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {PatchCaseBatchBody} patchCaseBatchBody Attach Body
@@ -13066,7 +13054,7 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by (project_code, submitter_case_id); CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
+         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by submitter_case_id; CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
          * @summary Update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {UpdateCaseBatchBody} updateCaseBatchBody Update Body
@@ -13295,7 +13283,7 @@ export const CasesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found. Array fields are appended, not replaced.
+         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by submitter_case_id; CASE-012 is returned if not found. Array fields are appended, not replaced.
          * @summary Partially update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {PatchCaseBatchBody} patchCaseBatchBody Attach Body
@@ -13354,7 +13342,7 @@ export const CasesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by (project_code, submitter_case_id); CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
+         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by submitter_case_id; CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
          * @summary Update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {UpdateCaseBatchBody} updateCaseBatchBody Update Body
@@ -13492,7 +13480,7 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.patchCase(tenant, caseId, patchCase, options).then((request) => request(axios, basePath));
         },
         /**
-         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found. Array fields are appended, not replaced.
+         * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by submitter_case_id; CASE-012 is returned if not found. Array fields are appended, not replaced.
          * @summary Partially update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {PatchCaseBatchBody} patchCaseBatchBody Attach Body
@@ -13539,7 +13527,7 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.putCaseAssignments(tenant, caseId, updateCaseAssignmentsRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by (project_code, submitter_case_id); CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
+         * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by submitter_case_id; CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
          * @summary Update existing cases (batch)
          * @param {string} tenant Tenant code
          * @param {UpdateCaseBatchBody} updateCaseBatchBody Update Body
@@ -13687,7 +13675,7 @@ export class CasesApi extends BaseAPI {
     }
 
     /**
-     * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found. Array fields are appended, not replaced.
+     * Partially updates existing cases — see the request body for updatable fields. Each case is looked up by submitter_case_id; CASE-012 is returned if not found. Array fields are appended, not replaced.
      * @summary Partially update existing cases (batch)
      * @param {string} tenant Tenant code
      * @param {PatchCaseBatchBody} patchCaseBatchBody Attach Body
@@ -13742,7 +13730,7 @@ export class CasesApi extends BaseAPI {
     }
 
     /**
-     * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by (project_code, submitter_case_id); CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
+     * Replaces a case\'s scalar fields and clinical patient data (family, observations, family history). Each case is looked up by submitter_case_id; CASE-013 is returned if not found. Sequencing experiments and tasks are merge-if-present: attached when the body carries them, left untouched when omitted.
      * @summary Update existing cases (batch)
      * @param {string} tenant Tenant code
      * @param {UpdateCaseBatchBody} updateCaseBatchBody Update Body
@@ -24346,7 +24334,7 @@ export type GetGermlineVariantGlobalInternalFrequenciesSequencingTypeEnum = type
  * @export
  */
 export const GetGermlineVariantInternalFrequenciesSplitEnum = {
-    Project: 'project',
+    Study: 'study',
     PrimaryCondition: 'primary_condition',
     Analysis: 'analysis'
 } as const;

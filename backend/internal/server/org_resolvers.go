@@ -18,7 +18,7 @@ type caseOrgLookup interface {
 	OrgsForCase(ctx context.Context, tenantCode string, caseID int) ([]string, error)
 	OrgsForNote(ctx context.Context, tenantCode, noteID string) ([]string, error)
 	OrgsForDocument(ctx context.Context, tenantCode string, documentID int) ([]string, error)
-	OrgsForSubmitterCases(ctx context.Context, tenantCode string, pairs [][2]string) (map[[2]string]string, error)
+	OrgsForSubmitterCases(ctx context.Context, tenantCode string, submitterCaseIDs []string) (map[string]string, error)
 }
 
 // OrgFromCaseParam resolves the org from the :case_id the route already names — occurrence
@@ -120,12 +120,11 @@ func orgsForCase(c *gin.Context, repo caseOrgLookup, caseID int) ([]string, erro
 // POST, PUT and PATCH bodies alike — only PATCH may omit the lab.
 type caseBatchRecord struct {
 	DiagnosticLabCode string `json:"diagnostic_lab_code"`
-	ProjectCode       string `json:"project_code"`
 	SubmitterCaseID   string `json:"submitter_case_id"`
 }
 
 // OrgsFromCaseBatchBody resolves the labs a case-batch payload touches, for the all-of gate.
-// A POST record is checked at its stated lab: the worker skips an existing case. A PUT or PATCH
+// A POST record is checked at its stated lab: the worker refuses an existing case. A PUT or PATCH
 // record can move the case it names, so that case must exist and its current lab is checked too.
 func OrgsFromCaseBatchBody(repo caseOrgLookup) OrgResolver {
 	return func(c *gin.Context) ([]string, error) {
@@ -145,8 +144,8 @@ func OrgsFromCaseBatchBody(repo caseOrgLookup) OrgResolver {
 		}
 
 		orgs := map[string]bool{}
-		pairs := [][2]string{}
-		seen := map[[2]string]bool{}
+		submitterCaseIDs := []string{}
+		seen := map[string]bool{}
 		for _, record := range body.Cases {
 			if record.DiagnosticLabCode != "" {
 				orgs[record.DiagnosticLabCode] = true
@@ -154,23 +153,22 @@ func OrgsFromCaseBatchBody(repo caseOrgLookup) OrgResolver {
 					continue
 				}
 			}
-			if record.ProjectCode == "" || record.SubmitterCaseID == "" {
+			if record.SubmitterCaseID == "" {
 				return nil, nil
 			}
-			pair := [2]string{record.ProjectCode, record.SubmitterCaseID}
-			if !seen[pair] {
-				seen[pair] = true
-				pairs = append(pairs, pair)
+			if !seen[record.SubmitterCaseID] {
+				seen[record.SubmitterCaseID] = true
+				submitterCaseIDs = append(submitterCaseIDs, record.SubmitterCaseID)
 			}
 		}
 
-		if len(pairs) > 0 {
-			resolved, err := repo.OrgsForSubmitterCases(c.Request.Context(), *tenant, pairs)
+		if len(submitterCaseIDs) > 0 {
+			resolved, err := repo.OrgsForSubmitterCases(c.Request.Context(), *tenant, submitterCaseIDs)
 			if err != nil {
 				return nil, err
 			}
-			for _, pair := range pairs {
-				lab, found := resolved[pair]
+			for _, submitterCaseID := range submitterCaseIDs {
+				lab, found := resolved[submitterCaseID]
 				if !found {
 					return nil, nil
 				}

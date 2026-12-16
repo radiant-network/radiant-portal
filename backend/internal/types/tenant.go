@@ -35,7 +35,7 @@ var ViewTables = []string{
 	"interpretation_germline", "interpretation_germline_history",
 	"interpretation_somatic", "interpretation_somatic_history",
 	"obs_categorical", "obs_string", "occurrence_flag", "occurrence_note",
-	"panel", "project", "task", "case_group", "case_assignment",
+	"panel", "study", "task", "case_group", "case_assignment",
 	// Junctions.
 	"case_has_sequencing_experiment", "case_group_case", "task_context", "task_has_document",
 	// Reference / value-set tables.
@@ -45,3 +45,7 @@ var ViewTables = []string{
 	"organization_category", "panel_type", "platform", "priority",
 	"sample_type", "sequencing_read_technology", "sex", "status", "task_type",
 }
+
+// RemovedViewTables are former ViewTables whose leftover tenant view the refresh drops: it would
+// fail on every read, its PostgreSQL table being renamed or gone.
+var RemovedViewTables = []string{"project"}

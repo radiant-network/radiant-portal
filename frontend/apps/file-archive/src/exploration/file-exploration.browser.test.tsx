@@ -15,7 +15,7 @@ import App from './file-exploration';
 const FILES = { list: [{ document_id: 1, name: 'S13224.cram' }], count: 100 };
 
 const FILTERS: DocumentFilters = {
-  project_code: [{ key: 'N1', label: 'NeuroDev Phase I' }],
+  study_code: [{ key: 'N1', label: 'NeuroDev Phase I' }],
   diagnosis_lab_code: [],
   relationship_to_proband_code: [],
   format_code: [{ key: 'cram', label: 'CRAM' }],
@@ -74,25 +74,25 @@ describe('Files page request', () => {
     }
   });
 
-  it('requests the files of the selected project', async () => {
+  it('requests the files of the selected study', async () => {
     await renderPage();
 
-    await selectFilterOption('project_code', 'N1');
+    await selectFilterOption('study_code', 'N1');
 
-    await expect.poll(() => search.lastBody()?.search_criteria).toEqual([{ field: 'project_code', value: ['N1'] }]);
+    await expect.poll(() => search.lastBody()?.search_criteria).toEqual([{ field: 'study_code', value: ['N1'] }]);
   });
 
   it('requests the files matching two filters', async () => {
     await renderPage();
 
-    await selectFilterOption('project_code', 'N1');
+    await selectFilterOption('study_code', 'N1');
     await selectFilterOption('format_code', 'cram');
 
     await expect
       .poll(() => search.lastBody()?.search_criteria)
       .toEqual([
         { field: 'format_code', value: ['cram'] },
-        { field: 'project_code', value: ['N1'] },
+        { field: 'study_code', value: ['N1'] },
       ]);
   });
 });

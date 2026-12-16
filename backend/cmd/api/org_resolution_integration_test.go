@@ -211,19 +211,18 @@ func Test_OrgResolution_UnknownDocumentDenied(t *testing.T) {
 
 // --- case batches: the action is required at EVERY lab the payload names ------------------
 
-// Case 1 is submitter case "1:1" of project N1, and its diagnosis lab is CQGC. A PATCH record
+// Case 1 is submitter case "1:1", and its diagnosis lab is CQGC. A PATCH record
 // may omit diagnostic_lab_code (POST and PUT require it), and such a record is authorized
-// against the lab of the case its project_code + submitter_case_id point at — so
+// against the lab of the case its submitter_case_id points at — so
 // casePatchWithoutLab below resolves to CQGC.
 const (
-	caseBatchAtCQGC         = `{"cases":[{"project_code":"N1","submitter_case_id":"1:1","diagnostic_lab_code":"CQGC"}]}`
-	caseBatchAtCQGCAndCHUSJ = `{"cases":[{"project_code":"N1","submitter_case_id":"1:1","diagnostic_lab_code":"CQGC"},` +
-		`{"project_code":"N1","submitter_case_id":"1:2","diagnostic_lab_code":"CHUSJ"}]}`
-	caseBatchMovesCQGCCaseToCHOP = `{"cases":[{"project_code":"N1","submitter_case_id":"1:1","diagnostic_lab_code":"CHOP"}]}`
-	caseBatchNewCaseAtCHOP       = `{"cases":[{"project_code":"N1","submitter_case_id":"not-yet-a-case","diagnostic_lab_code":"CHOP"}]}`
-	casePatchWithoutLab          = `{"cases":[{"project_code":"N1","submitter_case_id":"1:1"}]}`
-	casePatchUnknownCase         = `{"cases":[{"project_code":"N1","submitter_case_id":"no-such-case"}]}`
-	casePatchUnknownProj         = `{"cases":[{"project_code":"NOPE","submitter_case_id":"1:1"}]}`
+	caseBatchAtCQGC         = `{"cases":[{"submitter_case_id":"1:1","diagnostic_lab_code":"CQGC"}]}`
+	caseBatchAtCQGCAndCHUSJ = `{"cases":[{"submitter_case_id":"1:1","diagnostic_lab_code":"CQGC"},` +
+		`{"submitter_case_id":"1:2","diagnostic_lab_code":"CHUSJ"}]}`
+	caseBatchMovesCQGCCaseToCHOP = `{"cases":[{"submitter_case_id":"1:1","diagnostic_lab_code":"CHOP"}]}`
+	caseBatchNewCaseAtCHOP       = `{"cases":[{"submitter_case_id":"not-yet-a-case","diagnostic_lab_code":"CHOP"}]}`
+	casePatchWithoutLab          = `{"cases":[{"submitter_case_id":"1:1"}]}`
+	casePatchUnknownCase         = `{"cases":[{"submitter_case_id":"no-such-case"}]}`
 	caseBatchEmpty               = `{"cases":[]}`
 )
 
@@ -291,7 +290,15 @@ func Test_CaseBatch_IngestorAtOneLab(t *testing.T) {
 
 		t.Run("a record with no lab is checked against its target case's lab", func(t *testing.T) {
 			assert.Equal(t, http.StatusOK, serveCaseBatchProbe(repo, userID, http.MethodPatch, casePatchWithoutLab).Code,
-				"N1/1:1 is case 1, whose lab is CQGC")
+				"1:1 is case 1, whose lab is CQGC")
+		})
+
+		t.Run("a case without study is found by its submitter case id", func(t *testing.T) {
+			require.NoError(t, env.Postgres.Exec(`
+				INSERT INTO cases (id, proband_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+				VALUES (1200, 3, 1, 'in_progress', 'CQGC', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'CHUSJ', 'ORG-RESOLUTION-NO-STUDY')`).Error)
+			defer env.Postgres.Exec("DELETE FROM cases WHERE id = 1200")
+			assert.Equal(t, http.StatusOK, serveCaseBatchProbe(repo, userID, http.MethodPatch, `{"cases":[{"submitter_case_id":"ORG-RESOLUTION-NO-STUDY"}]}`).Code)
 		})
 	})
 }
@@ -314,7 +321,7 @@ func Test_CaseBatch_IngestorAtAnotherLab(t *testing.T) {
 		assert.Equal(t, http.StatusOK, serveCaseBatchProbe(repo, userID, http.MethodPost, caseBatchNewCaseAtCHOP).Code,
 			"a new case is checked against the lab it states only")
 		assert.Equal(t, http.StatusOK, serveCaseBatchProbe(repo, userID, http.MethodPost, caseBatchMovesCQGCCaseToCHOP).Code,
-			"a POST never writes an existing case: the worker skips it")
+			"a POST never writes an existing case: the worker refuses it")
 
 		require.NoError(t, env.Postgres.Exec(`
 			INSERT INTO user_role (user_id, tenant_code, org_code, role_code, granted_by)
@@ -337,7 +344,6 @@ func Test_CaseBatch_WithoutIngestActionDenied(t *testing.T) {
 func Test_CaseBatch_UnresolvableRecordsDenied(t *testing.T) {
 	for name, body := range map[string]string{
 		"unknown submitter case":         casePatchUnknownCase,
-		"unknown project":                casePatchUnknownProj,
 		"unknown case with a stated lab": caseBatchNewCaseAtCHOP,
 		"no cases":                       caseBatchEmpty,
 		"malformed body":                 "not json",

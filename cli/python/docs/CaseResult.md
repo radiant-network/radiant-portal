@@ -32,10 +32,10 @@ Name | Type | Description | Notes
 **proband_last_name** | **str** |  | [optional] 
 **proband_life_status_code** | **str** |  | [optional] 
 **proband_submitter_sample_ids** | **List[str]** |  | 
-**project_code** | **str** |  | [optional] 
-**project_name** | **str** |  | [optional] 
 **run_names** | **List[str]** |  | [optional] 
 **status_code** | [**CaseStatus**](CaseStatus.md) |  | 
+**study_code** | **str** |  | [optional] 
+**study_name** | **str** |  | [optional] 
 **submitter_proband_id** | **str** |  | [optional] 
 **updated_on** | **str** |  | 
 

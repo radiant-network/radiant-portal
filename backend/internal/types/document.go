@@ -53,7 +53,7 @@ var DocumentFields = []Field{
 	DocumentCreatedOnField,
 	DocumentHashField,
 	FamilyRelationshipToProbandCodeField,
-	ProjectCodeField,
+	StudyCodeField,
 	SampleSubmitterSampleIdField,
 	SampleIdField,
 	SequencingExperimentIdField,
@@ -159,7 +159,7 @@ func (Document) TableName() string {
 var NotQCMetricsJSON = fmt.Sprintf("NOT (%[1]s.data_type_code = 'aggqc' AND %[1]s.format_code = 'json')", DocumentTable.Alias)
 
 type DocumentFilters struct {
-	Project               []FiltersValue `json:"project_code,omitempty"`
+	Study                 []FiltersValue `json:"study_code,omitempty"`
 	DiagnosisLab          []FiltersValue `json:"diagnosis_lab_code,omitempty"`
 	RelationshipToProband []FiltersValue `json:"relationship_to_proband_code" validate:"required"`
 	Format                []FiltersValue `json:"format_code" validate:"required"`

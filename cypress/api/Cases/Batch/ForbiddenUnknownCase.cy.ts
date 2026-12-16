@@ -1,11 +1,10 @@
 /// <reference types="cypress"/>
 import { apiMessages } from '@/apiMessages';
 
-// The lab and project of Valid.cy.ts, where the account may ingest: only the unknown case refuses the batch.
+// The lab of Valid.cy.ts, where the account may ingest: only the unknown case refuses the batch.
 const body = `{
   "cases": [
     {
-      "project_code": "Cypress",
       "submitter_case_id": "NotFoundCase",
       "diagnostic_lab_code": "CHUSJ"
     }
@@ -43,7 +42,6 @@ describe.skip('Cases - Batch - Forbidden case of another lab', () => {
   const caseOfAnotherLab = `{
     "cases": [
       {
-        "project_code": "NO_PROJECT_OTHER_LAB",
         "submitter_case_id": "NO_CASE_OTHER_LAB",
         "diagnostic_lab_code": "CHUSJ"
       }

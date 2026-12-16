@@ -12,8 +12,8 @@ type Case struct {
 	ID                       int `gorm:"unique;primaryKey;autoIncrement"`
 	ProbandID                int
 	Proband                  Patient `gorm:"foreignKey:ID;references:ProbandID"`
-	ProjectID                int
-	Project                  Project `gorm:"foreignKey:ID;references:ProjectID"`
+	StudyID                  *int
+	Study                    Study `gorm:"foreignKey:ID;references:StudyID"`
 	AnalysisCatalogID        int
 	AnalysisCatalog          AnalysisCatalog `gorm:"foreignKey:ID;references:AnalysisCatalogID"`
 	CaseTypeCode             string
@@ -234,8 +234,8 @@ type CaseResult struct {
 	PrimaryConditionName      string                  `json:"primary_condition_name,omitempty"`
 	OrderingOrganizationCode  string                  `json:"ordering_organization_code,omitempty"`
 	OrderingOrganizationName  string                  `json:"ordering_organization_name,omitempty"`
-	ProjectCode               string                  `json:"project_code,omitempty"`
-	ProjectName               string                  `json:"project_name,omitempty"`
+	StudyCode                 string                  `json:"study_code,omitempty"`
+	StudyName                 string                  `json:"study_name,omitempty"`
 	CreatedOn                 time.Time               `json:"created_on" validate:"required"`
 	UpdatedOn                 time.Time               `json:"updated_on" validate:"required"`
 	Prescriber                string                  `json:"prescriber,omitempty"`
@@ -279,8 +279,8 @@ type CaseEntity struct {
 	PrimaryConditionName     string                                    `json:"primary_condition_name,omitempty"`
 	Note                     string                                    `json:"note,omitempty"`
 	DiagnosisHypothesis      string                                    `json:"diagnosis_hypothesis,omitempty"`
-	ProjectCode              string                                    `json:"project_code,omitempty"`
-	ProjectName              string                                    `json:"project_name,omitempty"`
+	StudyCode                string                                    `json:"study_code,omitempty"`
+	StudyName                string                                    `json:"study_name,omitempty"`
 	PanelCode                string                                    `json:"panel_code,omitempty"`
 	PanelName                string                                    `json:"panel_name,omitempty"`
 	SequencingExperiments    JsonArray[CaseSequencingExperiment]       `json:"sequencing_experiments" validate:"required"`
@@ -419,8 +419,8 @@ var CasesFields = []Field{
 	AnalysisCatalogNameField,
 	CasePrimaryConditionIdField,
 	CasePrimaryConditionNameField,
-	ProjectCodeField,
-	ProjectNameField,
+	StudyCodeField,
+	StudyNameField,
 	CaseCreatedOnField,
 	CaseUpdatedOnField,
 	CaseOrderingPhysicianField,
@@ -457,8 +457,8 @@ var CasesDefaultFields = []Field{
 	CaseOrderingOrganizationNameField,
 	CaseProbandSubmitterSampleIdsField,
 	CaseDiagnosisLabCodeField,
-	ProjectCodeField,
-	ProjectNameField,
+	StudyCodeField,
+	StudyNameField,
 	CaseCreatedOnField,
 	CaseUpdatedOnField,
 }
@@ -643,7 +643,7 @@ type CaseFilters struct {
 	Status               []FiltersValue `json:"status_code" validate:"required"`
 	Priority             []FiltersValue `json:"priority_code" validate:"required"`
 	AnalysisCatalog      []FiltersValue `json:"analysis_catalog_code" validate:"required"`
-	Project              []FiltersValue `json:"project_code" validate:"required"`
+	Study                []FiltersValue `json:"study_code" validate:"required"`
 	DiagnosisLab         []FiltersValue `json:"diagnosis_lab_code" validate:"required"`
 	OrderingOrganization []FiltersValue `json:"ordering_organization_code" validate:"required"`
 	Panel                []FiltersValue `json:"panel_code" validate:"required"`

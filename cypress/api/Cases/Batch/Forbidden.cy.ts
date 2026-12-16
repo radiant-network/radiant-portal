@@ -12,7 +12,7 @@ describe('Cases - Batch - Forbidden', () => {
         "submitter_case_id": "NotFoundCase",
         "type": "germline",
         "status_code": "completed",
-        "project_code": "Cypress",
+        "study_code": "Cypress",
         "primary_condition_code_system": "Cypress",
         "primary_condition_value": "Cypress",
         "priority_code": "Cypress",

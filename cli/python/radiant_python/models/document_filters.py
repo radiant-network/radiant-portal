@@ -30,9 +30,9 @@ class DocumentFilters(BaseModel):
     data_type_code: List[FiltersValue]
     diagnosis_lab_code: Optional[List[FiltersValue]] = None
     format_code: List[FiltersValue]
-    project_code: Optional[List[FiltersValue]] = None
     relationship_to_proband_code: List[FiltersValue]
-    __properties: ClassVar[List[str]] = ["data_type_code", "diagnosis_lab_code", "format_code", "project_code", "relationship_to_proband_code"]
+    study_code: Optional[List[FiltersValue]] = None
+    __properties: ClassVar[List[str]] = ["data_type_code", "diagnosis_lab_code", "format_code", "relationship_to_proband_code", "study_code"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,13 +94,6 @@ class DocumentFilters(BaseModel):
                 if _item_format_code:
                     _items.append(_item_format_code.to_dict())
             _dict['format_code'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in project_code (list)
-        _items = []
-        if self.project_code:
-            for _item_project_code in self.project_code:
-                if _item_project_code:
-                    _items.append(_item_project_code.to_dict())
-            _dict['project_code'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in relationship_to_proband_code (list)
         _items = []
         if self.relationship_to_proband_code:
@@ -108,6 +101,13 @@ class DocumentFilters(BaseModel):
                 if _item_relationship_to_proband_code:
                     _items.append(_item_relationship_to_proband_code.to_dict())
             _dict['relationship_to_proband_code'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in study_code (list)
+        _items = []
+        if self.study_code:
+            for _item_study_code in self.study_code:
+                if _item_study_code:
+                    _items.append(_item_study_code.to_dict())
+            _dict['study_code'] = _items
         return _dict
 
     @classmethod
@@ -123,8 +123,8 @@ class DocumentFilters(BaseModel):
             "data_type_code": [FiltersValue.from_dict(_item) for _item in obj["data_type_code"]] if obj.get("data_type_code") is not None else None,
             "diagnosis_lab_code": [FiltersValue.from_dict(_item) for _item in obj["diagnosis_lab_code"]] if obj.get("diagnosis_lab_code") is not None else None,
             "format_code": [FiltersValue.from_dict(_item) for _item in obj["format_code"]] if obj.get("format_code") is not None else None,
-            "project_code": [FiltersValue.from_dict(_item) for _item in obj["project_code"]] if obj.get("project_code") is not None else None,
-            "relationship_to_proband_code": [FiltersValue.from_dict(_item) for _item in obj["relationship_to_proband_code"]] if obj.get("relationship_to_proband_code") is not None else None
+            "relationship_to_proband_code": [FiltersValue.from_dict(_item) for _item in obj["relationship_to_proband_code"]] if obj.get("relationship_to_proband_code") is not None else None,
+            "study_code": [FiltersValue.from_dict(_item) for _item in obj["study_code"]] if obj.get("study_code") is not None else None
         })
         return _obj
 

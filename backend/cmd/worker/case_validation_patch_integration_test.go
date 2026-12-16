@@ -10,6 +10,7 @@ import (
 	"github.com/radiant-network/radiant-api/internal/utils"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 )
 
@@ -20,11 +21,10 @@ import (
 // type_code is alignment_germline_variant_calling: single-aliquot, NOT case-related
 // and does NOT require input documents — so a single output document is a complete,
 // valid task with no extra fixtures.
-func patchCaseWithTask(submitterCaseId, projectCode, outURL, outName string, outSize int64) []types.CaseBatchPatch {
+func patchCaseWithTask(submitterCaseId, outURL, outName string, outSize int64) []types.CaseBatchPatch {
 	size := outSize
 	return []types.CaseBatchPatch{
 		{
-			ProjectCode:     projectCode,
 			SubmitterCaseId: submitterCaseId,
 			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
 				{Aliquot: "NA12891", SampleOrganizationCode: "CQGC", SubmitterSampleId: "S13225"},
@@ -95,7 +95,7 @@ func Test_ProcessBatch_PatchCase_AttachTask_Success(t *testing.T) {
 
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
-		patches := patchCaseWithTask(submitterCaseId, "N1", outURL, outName, 11)
+		patches := patchCaseWithTask(submitterCaseId, outURL, outName, 11)
 		uploadPatchTaskDocuments(ctx, client, patches)
 		patchBytes, _ := json.Marshal(patches)
 
@@ -129,6 +129,40 @@ func Test_ProcessBatch_PatchCase_AttachTask_Success(t *testing.T) {
 	})
 }
 
+func Test_ProcessBatch_PatchCase_CaseWithoutStudy_AttachTask_Success(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
+		ctx, client, db := env.Ctx, env.ObjectStore.Client, env.Postgres
+		const submitterCaseId = "CASE-PATCH-NO-STUDY"
+		const outURL = "s3://test-bucket/CASE-PATCH-NO-STUDY.patch.recal.cram"
+
+		base := createBaseCasePayload(submitterCaseId)
+		base[0].StudyCode = ""
+		createDocumentsForBatch(ctx, client, base)
+		baseBytes, _ := json.Marshal(base)
+		seedID := insertPayloadAndProcessBatch(db, string(baseBytes), types.BatchStatusPending, types.CreateCaseBatchType, false, "user123", "2025-12-04")
+		assertBatchProcessing(t, db, seedID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		var ca types.Case
+		require.NoError(t, db.Table("cases").Where("submitter_case_id = ?", submitterCaseId).First(&ca).Error)
+		assert.Nil(t, ca.StudyID)
+
+		resendID := insertPayloadAndProcessBatch(db, string(baseBytes), types.BatchStatusPending, types.CreateCaseBatchType, false, "user123", "2025-12-04")
+		resendErrors := []types.BatchMessage{{Code: CaseAlreadyExists, Message: "Case CASE-PATCH-NO-STUDY already exists.", Path: "case[0].submitter_case_id"}}
+		assertBatchProcessing(t, db, resendID, types.BatchStatusError, false, "user123", emptyMsgs, emptyMsgs, resendErrors)
+
+		patches := patchCaseWithTask(submitterCaseId, outURL, "CASE-PATCH-NO-STUDY.patch.recal.cram", 11)
+		uploadPatchTaskDocuments(ctx, client, patches)
+		patchBytes, _ := json.Marshal(patches)
+
+		patchID := insertPayloadAndProcessBatch(db, string(patchBytes), types.BatchStatusPending, types.PatchCaseBatchType, false, "user123", "2025-12-05")
+		assertBatchProcessing(t, db, patchID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		var docs int64
+		db.Table("document").Where("url = ?", outURL).Count(&docs)
+		assert.Equal(t, int64(1), docs, "the patch output document is persisted")
+	})
+}
+
 // PATCH appends tasks; it does NOT dedup them. The base case already carries an
 // alignment_germline_variant_calling task on NA12891 (from the POST seed); a PATCH that
 // re-sends that experiment plus a same-type task on the same aliquot ends up with TWO such
@@ -152,7 +186,7 @@ func Test_ProcessBatch_PatchCase_AppendsDuplicateTask_ExperimentAttachIdempotent
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
 		var ca types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
 		assert.NotZero(t, ca.ID)
 
 		// Resolve the experiment attached to this case, then count tasks wired to it via
@@ -166,7 +200,7 @@ func Test_ProcessBatch_PatchCase_AppendsDuplicateTask_ExperimentAttachIdempotent
 		db.Table("case_has_sequencing_experiment").Where("case_id = ?", ca.ID).Count(&attachedBefore)
 		db.Table("task_context").Where("sequencing_experiment_id = ?", seqExpID).Count(&tasksBefore)
 
-		patches := patchCaseWithTask(submitterCaseId, "N1", outURL, outName, 11)
+		patches := patchCaseWithTask(submitterCaseId, outURL, outName, 11)
 		uploadPatchTaskDocuments(ctx, client, patches)
 		patchBytes, _ := json.Marshal(patches)
 
@@ -206,7 +240,7 @@ func Test_ProcessBatch_PatchCase_TasksOnly_AliquotFromAlreadyAttachedExperiment(
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
 
 		var ca types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
 		var seqExpID int
 		db.Table("case_has_sequencing_experiment").Where("case_id = ?", ca.ID).Select("sequencing_experiment_id").Scan(&seqExpID)
 		assert.NotZero(t, seqExpID, "base case should have its experiment attached")
@@ -217,7 +251,6 @@ func Test_ProcessBatch_PatchCase_TasksOnly_AliquotFromAlreadyAttachedExperiment(
 		size := int64(11)
 		patches := []types.CaseBatchPatch{
 			{
-				ProjectCode:     "N1",
 				SubmitterCaseId: submitterCaseId,
 				Tasks: []*types.CaseTaskBatch{
 					{
@@ -274,7 +307,7 @@ func Test_ProcessBatch_PatchCase_IdenticalTaskReSentWithNewTask_OnlyNewTaskPersi
 		assertBatchProcessing(t, db, seedID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
 
 		var ca types.Case
-		db.Table("cases").Where("project_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
 		var seqExpID int
 		db.Table("case_has_sequencing_experiment chse").
 			Joins("JOIN sequencing_experiment se ON se.id = chse.sequencing_experiment_id").
@@ -284,7 +317,7 @@ func Test_ProcessBatch_PatchCase_IdenticalTaskReSentWithNewTask_OnlyNewTaskPersi
 		var tasksBefore int64
 		db.Table("task_context").Where("sequencing_experiment_id = ?", seqExpID).Count(&tasksBefore)
 
-		patches := patchCaseWithTask(submitterCaseId, "N1", outURL, outName, 11)
+		patches := patchCaseWithTask(submitterCaseId, outURL, outName, 11)
 		uploadPatchTaskDocuments(ctx, client, patches)
 		patches[0].Tasks = append([]*types.CaseTaskBatch{base[0].Tasks[0]}, patches[0].Tasks...)
 		patchBytes, _ := json.Marshal(patches)

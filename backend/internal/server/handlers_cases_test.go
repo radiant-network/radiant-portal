@@ -35,8 +35,8 @@ func (m *MockRepository) SearchCases(ctx context.Context, userQuery types.ListQu
 			PrimaryConditionName:      "neurodevelopmental disorder",
 			OrderingOrganizationCode:  "CHUSJ",
 			OrderingOrganizationName:  "Centre hospitalier universitaire Sainte-Justine",
-			ProjectCode:               "N1",
-			ProjectName:               "NeuroDev Phase I",
+			StudyCode:                 "N1",
+			StudyName:                 "NeuroDev Phase I",
 			CreatedOn: time.Date(
 				2000, 1, 1, 0, 0, 0, 0, time.UTC),
 			UpdatedOn: time.Date(
@@ -91,7 +91,7 @@ func (m *MockRepository) GetCasesFilters(ctx context.Context) (*types.CaseFilter
 			{Key: "WGA", Label: "Whole Genome Analysis"},
 			{Key: "IDGD", Label: "Intellectual Deficiency and Global Developmental Delay"},
 		},
-		Project: []types.FiltersValue{
+		Study: []types.FiltersValue{
 			{Key: "N1", Label: "NeuroDev Phase I"},
 			{Key: "N2", Label: "NeuroDev Phase II"},
 		},
@@ -147,8 +147,8 @@ func (m *MockRepository) GetCaseEntity(ctx context.Context, caseId int) (*types.
 		PrimaryConditionName:     "neurodevelopmental disorder",
 		OrderingOrganizationCode: "CHUSJ",
 		OrderingOrganizationName: "Centre hospitalier universitaire Sainte-Justine",
-		ProjectCode:              "N1",
-		ProjectName:              "NeuroDev Phase I",
+		StudyCode:                "N1",
+		StudyName:                "NeuroDev Phase I",
 		PanelCode:                "EPILEP",
 		PanelName:                "Epilepsy",
 		SequencingExperiments: types.JsonArray[types.CaseSequencingExperiment]{
@@ -202,8 +202,8 @@ func Test_SearchCasesHandler(t *testing.T) {
 			"primary_condition_id":"MONDO:0700092",
 			"primary_condition_name":"neurodevelopmental disorder",
 			"priority_code":"routine",
-			"project_code":"N1",
-			"project_name":"NeuroDev Phase I",
+			"study_code":"N1",
+			"study_name":"NeuroDev Phase I",
 			"organization_code":"CHUSJ",
 			"organization_name":"Centre hospitalier universitaire Sainte-Justine",
 			"status_code":"in_progress",
@@ -277,7 +277,7 @@ func Test_CasesFiltersHandler(t *testing.T) {
 			{"key":"routine", "label":"Routine"},
 			{"key":"asap", "label":"Asap"},
 			{"key":"stat", "label":"Stat"}
-		], "project_code":[
+		], "study_code":[
 			{"key":"N1", "label":"NeuroDev Phase I"},
 			{"key":"N2", "label":"NeuroDev Phase II"}
 		], "ordering_organization_code":[
@@ -410,8 +410,8 @@ func Test_CaseEntityHandler(t *testing.T) {
 		"prescriber":"Felix Laflamme",
 		"primary_condition_id":"MONDO:0700092",
 		"primary_condition_name":"neurodevelopmental disorder",
-		"project_code": "N1",
-		"project_name": "NeuroDev Phase I",
+		"study_code": "N1",
+		"study_name": "NeuroDev Phase I",
 		"ordering_organization_code":"CHUSJ",
 		"ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine",
 		"status_code":"",
@@ -607,7 +607,7 @@ func Test_CaseEntityDocumentsFiltersHandler(t *testing.T) {
 			{"key":"CHOP", "label":"Children Hospital of Philadelphia"},
 			{"key":"CHUSJ", "label":"Centre hospitalier universitaire Sainte-Justine"}
 		],
-		"project_code":[
+		"study_code":[
 			{"key":"N1", "label":"NeuroDev Phase I"},
 			{"key":"N2", "label":"NeuroDev Phase II"}
 		],

@@ -457,7 +457,7 @@ func GetGermlineVariantExternalFrequenciesHandler(repo variantsReader) gin.Handl
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Param locus_id path string true "Locus ID"
-// @Param split query string true "split type" Enums(project, primary_condition, analysis)
+// @Param split query string true "split type" Enums(study, primary_condition, analysis)
 // @Param sequencing_type query string false "sequencing type" Enums(wgs, wxs) default(wgs)
 // @Param Accept-Language header string false "Language of the analysis names of the analysis split: fr, otherwise en"
 // @Produce json

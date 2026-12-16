@@ -1141,7 +1141,6 @@
         "germline_pf_wxs_tooltip": "Frequency across all patients of the network (WXS)",
         "polyphen2_hvar_pred": "PolyPhen-2 HVAR",
         "polyphen2_hvar_pred_tooltip": "Polymorphism Phenotyping v2 HumVar",
-        "project_code": "Project",
         "revel_score": "REVEL",
         "revel_score_tooltip": "Rare Exome Variant Ensemble Learner",
         "search_by_symbol": "Search by gene",
@@ -1919,10 +1918,10 @@
       "diagnosis_lab": "Diagnostic Lab",
       "ordering_organization": "Prescribing Institution",
       "priority_code": "Priority",
-      "project_code": "Project",
       "search_by_id": "Search by ID",
       "search_placeholder": "Case, patient, MRN, sample or run",
-      "status_code": "Status"
+      "status_code": "Status",
+      "study_code": "Study"
     },
     "priority": {
       "asap": "ASAP",
@@ -1982,8 +1981,8 @@
         "ordering_organization_code": "Prescribing Institution",
         "panel_code": "Panel",
         "priority_code": "Priority",
-        "project_code": "Project",
         "status_code": "Status",
+        "study_code": "Study",
         "unassigned": "Unassigned"
       },
       "headers": {
@@ -2004,7 +2003,7 @@
         "proband_submitter_sample_ids_tooltip": "Proband's sample ID (tumor sample for somatic cases)",
         "run_names": "Run",
         "run_names_tooltip": "Run ID for the proband's sample",
-        "project_code": "Project",
+        "study_code": "Study",
         "updated_on": "Updated",
         "updated_on_tooltip": "Date of last case modification (yyyy-mm-dd)",
         "prescriber": "Prescriber",
@@ -2040,7 +2039,7 @@
     "filters": {
       "data_type_code": "File Type",
       "format_code": "Format",
-      "project_code": "Project",
+      "study_code": "Study",
       "diagnosis_lab_code": "Diagnostic Lab",
       "relationship_to_proband_code": "Relationship"
     }
@@ -3006,7 +3005,6 @@
       "prescribing_inst_tooltip": "Prescribing institution",
       "primary_condition": "Primary Condition",
       "priority": "Priority",
-      "project_code": "Project",
       "protocol": "Protocol",
       "read_technology": "Read Technology",
       "requested_analysis": "Requested Analysis",
@@ -3035,6 +3033,7 @@
         "submitted": "Submitted",
         "unknown": "Unknown"
       },
+      "study_code": "Study",
       "task_id": "Task",
       "tissue_site": "Tissue Site",
       "title": "Details",
@@ -3303,7 +3302,7 @@
         "title": "My Network",
         "description": "Frequencies within the network showing the number of variant carriers within each category, along with the number of homozygous individuals for the alternate allele.",
         "primary_condition": "Primary Condition",
-        "project": "Project",
+        "study": "Study",
         "analysis": "Analysis",
         "global_frequencies": {
           "all_patients": "Global",

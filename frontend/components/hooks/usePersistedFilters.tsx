@@ -23,7 +23,8 @@ function usePersistedFilters<T extends StringArrayRecord>(
   const [state, setState] = useState<T>(() => {
     if (typeof window === 'undefined') return initialValue;
     try {
-      const item = localStorage.getItem(key);
+      // Stored filters can still name the study project_code.
+      const item = localStorage.getItem(key)?.replaceAll('"project_code"', '"study_code"');
       return item ? pruneUnknownKeys(JSON.parse(item) as StringArrayRecord, initialValue) : initialValue;
     } catch {
       return initialValue;

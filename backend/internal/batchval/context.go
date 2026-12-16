@@ -18,7 +18,7 @@ type batchProcessor interface {
 
 type casesReader interface {
 	GetCaseAnalysisCatalogIdByCode(ctx context.Context, code string, tenantCode string) (*types.AnalysisCatalog, error)
-	GetCaseBySubmitterCaseIdAndProjectId(ctx context.Context, submitterCaseId string, projectId int, tenantCode string) (*types.Case, error)
+	GetCaseBySubmitterCaseId(ctx context.Context, submitterCaseId string, tenantCode string) (*types.Case, error)
 }
 
 type documentsReader interface {
@@ -57,8 +57,8 @@ type patientReader interface {
 	GetPatientByOrgCodeAndSubmitterPatientId(ctx context.Context, organizationCode string, submitterPatientId string, tenantCode string) (*types.Patient, error)
 }
 
-type projectReader interface {
-	GetProjectByCode(ctx context.Context, code string, tenantCode string) (*types.Project, error)
+type studyReader interface {
+	GetStudyByCode(ctx context.Context, code string, tenantCode string) (*types.Study, error)
 }
 
 type sampleReader interface {
@@ -81,7 +81,7 @@ type BatchValidationContext struct {
 	FetusRepo     fetusReader
 	OrgRepo       organizationReader
 	PatientRepo   patientReader
-	ProjectRepo   projectReader
+	StudyRepo     studyReader
 	SampleRepo    sampleReader
 	SeqExpRepo    sequencingExperimentReader
 	TaskRepo      taskReader
@@ -102,7 +102,7 @@ func NewBatchValidationContext(db *gorm.DB) (*BatchValidationContext, error) {
 		BatchRepo:     postgres.NewBatchRepository(postgresDB),
 		OrgRepo:       postgres.NewOrganizationRepository(postgresDB),
 		PatientRepo:   postgres.NewPatientsRepository(postgresDB),
-		ProjectRepo:   postgres.NewProjectRepository(postgresDB),
+		StudyRepo:     postgres.NewStudyRepository(postgresDB),
 		SampleRepo:    postgres.NewSamplesRepository(postgresDB),
 		SeqExpRepo:    postgres.NewSequencingExperimentRepository(postgresDB),
 		ValueSetsRepo: postgres.NewValueSetsRepository(postgresDB),

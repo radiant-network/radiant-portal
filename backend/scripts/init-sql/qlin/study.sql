@@ -1,4 +1,4 @@
-INSERT INTO project (code, name, tenant_code) VALUES
+INSERT INTO study (code, name, tenant_code) VALUES
     ('QLIN',             'QLIN',             'qlin'),
     ('PRAGMatIQ',        'PRAGMatIQ',        'qlin'),
     ('Care4Rare-Expand', 'Care4Rare-Expand', 'qlin')

@@ -196,6 +196,11 @@ func Test_BuildViewStatements_CoversEveryViewTable(t *testing.T) {
 	}
 }
 
+func Test_removedViewStatements_DropsOnlyRemovedViews(t *testing.T) {
+	assert.Equal(t, []string{"DROP VIEW IF EXISTS `demo_tenant`.`project`"}, removedViewStatements("demo_tenant"),
+		"only the listed former view is dropped; the PCX, patient and auth views are never named")
+}
+
 // --- BuildViewStatements: idempotency & validation ---------------------------
 
 func Test_BuildViewStatements_ViewsAreCreateOrReplaceWithNoDrop(t *testing.T) {

@@ -251,7 +251,7 @@ func Test_GetDocumentsFilters(t *testing.T) {
 			{"key":"LDM-CHOP", "label":"Molecular Diagnostic Laboratory, CHOP"}, 
 			{"key":"LDM-CHUSJ", "label":"Laboratoire de diagnostic moléculaire, CHU Sainte-Justine"}
 		], 
-		"project_code":[
+		"study_code":[
 			{"key":"N1", "label":"NeuroDev Phase I"}, 
 			{"key":"N2", "label":"NeuroDev Phase II"}
 		], 

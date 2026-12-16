@@ -40,9 +40,9 @@ func (m *MockRepository) SearchDocuments(ctx context.Context, userQuery types.Li
 	}, &count, nil
 }
 
-func (m *MockRepository) GetDocumentsFilters(ctx context.Context, withLabAndProject bool) (*types.DocumentFilters, error) {
+func (m *MockRepository) GetDocumentsFilters(ctx context.Context, withLabAndStudy bool) (*types.DocumentFilters, error) {
 	var result = types.DocumentFilters{
-		Project: []types.FiltersValue{
+		Study: []types.FiltersValue{
 			{Key: "N1", Label: "NeuroDev Phase I"},
 			{Key: "N2", Label: "NeuroDev Phase II"},
 		},
@@ -162,7 +162,7 @@ func Test_DocumentsFiltersHandler(t *testing.T) {
 			{"key":"CHOP", "label":"Children Hospital of Philadelphia"}, 
 			{"key":"CHUSJ", "label":"Centre hospitalier universitaire Sainte-Justine"}
 		], 
-		"project_code":[
+		"study_code":[
 			{"key":"N1", "label":"NeuroDev Phase I"}, 
 			{"key":"N2", "label":"NeuroDev Phase II"}
 		], 

@@ -40,7 +40,7 @@ func TestPostCaseBatchHandler_Success(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -115,7 +115,7 @@ func TestPostCaseBatchHandler_EmptyTasks(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -161,7 +161,7 @@ func TestPostCaseBatchHandler_ObservationInvalidInterpretation_BadRequest(t *tes
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -195,6 +195,41 @@ func TestPostCaseBatchHandler_ObservationInvalidInterpretation_BadRequest(t *tes
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
+func TestPostCaseBatchHandler_ProjectCode_BadRequest(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	repo := &MockBatchRepository{}
+	auth := &testutils.MockAuth{}
+
+	router := tenantRouter()
+	router.POST("/:tenant/cases/batch", PostCaseBatchHandler(repo, auth))
+	body := `{
+		"cases": [{
+			"submitter_case_id": "case1",
+			"type": "germline",
+			"status_code": "active",
+			"project_code": "proj1",
+			"category_code": "postnatal",
+			"analysis_code": "WGA",
+			"diagnostic_lab_code": "lab1",
+			"ordering_organization_code": "org1",
+			"patients": [{
+				"affected_status_code": "affected",
+				"submitter_patient_id": "p1",
+				"patient_organization_code": "org1",
+				"relation_to_proband_code": "proband"
+			}],
+			"tasks": []
+		}]
+	}`
+	req, _ := http.NewRequest(http.MethodPost, "/radiant/cases/batch", bytes.NewBuffer([]byte(body)))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.JSONEq(t, `{"status":400,"message":"Key: 'CreateCaseBatchBody.Cases[0].ProjectCode' Error:Field validation for 'ProjectCode' failed on the 'isdefault' tag"}`, w.Body.String())
+}
+
 func TestPostCaseBatchHandler_ObservationWithoutOnset_Accepted(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	repo := &MockBatchRepository{
@@ -220,7 +255,7 @@ func TestPostCaseBatchHandler_ObservationWithoutOnset_Accepted(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -275,7 +310,7 @@ func TestPostCaseBatchHandler_ObservationCategoricalExamAbnormal_Accepted(t *tes
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -332,7 +367,7 @@ func TestPostCaseBatchHandler_ObservationTextExamNormal_Accepted(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -378,7 +413,7 @@ func TestPostCaseBatchHandler_MissingRequiredFields(t *testing.T) {
 			"submitter_case_id": "",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [{
 				"affected_status_code": "affected",
@@ -413,7 +448,7 @@ func TestPostCaseBatchHandler_InvalidType(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "invalid_type",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [{
 				"affected_status_code": "affected",
@@ -448,7 +483,7 @@ func TestPostCaseBatchHandler_InvalidCategory(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "invalid_category",
 			"patients": [{
 				"affected_status_code": "affected",
@@ -483,7 +518,7 @@ func TestPostCaseBatchHandler_MissingPatients(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"sequencing_experiments": [{
 				"aliquot": "alq1",
@@ -512,7 +547,7 @@ func TestPostCaseBatchHandler_EmptyPatients(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [],
 			"sequencing_experiments": [{
@@ -542,7 +577,7 @@ func TestPostCaseBatchHandler_MissingRequiredFieldInSequencingExperiments(t *tes
 			"submitter_case_id": "asdasd",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [{
 				"affected_status_code": "affected",
@@ -583,7 +618,7 @@ func TestPostCaseBatchHandler_MissingSequencingExperiments(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -621,7 +656,7 @@ func TestPostCaseBatchHandler_EmptySequencingExperiments(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"analysis_code": "WGA",
 			"diagnostic_lab_code": "lab1",
@@ -659,7 +694,6 @@ func TestPatchCaseBatchHandler_Success(t *testing.T) {
 	router.PATCH("/:tenant/cases/batch", PatchCaseBatchHandler(repo, auth))
 	body := `{
 		"cases": [{
-			"project_code": "proj1",
 			"submitter_case_id": "case1",
 			"sequencing_experiments": [{
 				"aliquot": "alq1",
@@ -679,7 +713,7 @@ func TestPatchCaseBatchHandler_Success(t *testing.T) {
 	assert.Equal(t, types.PatchCaseBatchType, response.BatchType)
 }
 
-// PATCH requires project_code, submitter_case_id, and at least one sequencing experiment.
+// PATCH requires submitter_case_id.
 func TestPatchCaseBatchHandler_MissingFields(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	repo := &MockBatchRepository{}
@@ -689,7 +723,6 @@ func TestPatchCaseBatchHandler_MissingFields(t *testing.T) {
 	router.PATCH("/:tenant/cases/batch", PatchCaseBatchHandler(repo, auth))
 	body := `{
 		"cases": [{
-			"submitter_case_id": "case1",
 			"sequencing_experiments": []
 		}]
 	}`
@@ -713,7 +746,7 @@ func TestPostCaseBatchHandler_MissingTasks(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [{
 				"affected_status_code": "affected",
@@ -751,7 +784,6 @@ func TestPutCaseBatchHandler_Success(t *testing.T) {
 	router.PUT("/:tenant/cases/batch", PutCaseBatchHandler(repo, auth))
 	body := `{
 		"cases": [{
-			"project_code": "proj1",
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
@@ -780,7 +812,7 @@ func TestPutCaseBatchHandler_Success(t *testing.T) {
 	assert.Equal(t, types.BatchStatusPending, response.Status)
 }
 
-// PUT requires project_code, submitter_case_id, the scalar fields, and at least one patient —
+// PUT requires submitter_case_id, the scalar fields, and at least one patient —
 // it never carries tasks or sequencing_experiments.
 func TestPutCaseBatchHandler_MissingRequiredFields(t *testing.T) {
 	gin.SetMode(gin.TestMode)
@@ -820,7 +852,6 @@ func TestPutCaseBatchHandler_EmptyPatients(t *testing.T) {
 	router.PUT("/:tenant/cases/batch", PutCaseBatchHandler(repo, auth))
 	body := `{
 		"cases": [{
-			"project_code": "proj1",
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
@@ -852,7 +883,6 @@ func TestPutCaseBatchHandler_RepoError(t *testing.T) {
 	router.PUT("/:tenant/cases/batch", PutCaseBatchHandler(repo, auth))
 	body := `{
 		"cases": [{
-			"project_code": "proj1",
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
@@ -889,7 +919,7 @@ func TestPostCaseBatchHandler_NoTasks(t *testing.T) {
 			"submitter_case_id": "case1",
 			"type": "germline",
 			"status_code": "active",
-			"project_code": "proj1",
+			"study_code": "proj1",
 			"category_code": "postnatal",
 			"patients": [{
 				"affected_status_code": "affected",

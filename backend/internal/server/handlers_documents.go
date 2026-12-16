@@ -13,7 +13,7 @@ import (
 type documentsReader interface {
 	SearchDocuments(ctx context.Context, userQuery types.ListQuery) (*[]types.DocumentResult, *int64, error)
 	SearchById(ctx context.Context, prefix string, limit int) (*[]types.AutocompleteResult, error)
-	GetDocumentsFilters(ctx context.Context, withProjectAndLab bool) (*types.DocumentFilters, error)
+	GetDocumentsFilters(ctx context.Context, withStudyAndLab bool) (*types.DocumentFilters, error)
 	GetById(ctx context.Context, id int) (*types.Document, error)
 }
 

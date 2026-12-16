@@ -49,8 +49,8 @@ func (r *UpdateCaseValidationRecord) path() string {
 	return fmt.Sprintf("%s[%d]", r.GetResourceType(), r.Index)
 }
 
-// validateUpdateCaseRecord looks up the project and case directly (mirroring
-// validatePatchCaseRecord — a missing project/case is reported against the update_case[N]
+// validateUpdateCaseRecord looks up the case directly (mirroring
+// validatePatchCaseRecord — a missing case is reported against the update_case[N]
 // path, terminally), then reuses the POST /cases/batch validators — via a synthetic
 // CaseValidationRecord — for the scalar field formats and clinical patient data (family,
 // observations, family history), which apply identically whether the case is being
@@ -61,21 +61,12 @@ func validateUpdateCaseRecord(ctx context.Context, bv *batchval.BatchValidationC
 		Update:               update,
 	}
 
-	project, err := cache.GetProjectByCode(ctx, update.ProjectCode, tenantCode)
+	c, err := cache.GetCaseBySubmitterCaseId(ctx, update.SubmitterCaseId, tenantCode)
 	if err != nil {
-		return nil, fmt.Errorf("get project by code %q: %w", update.ProjectCode, err)
-	}
-	if project == nil {
-		r.AddErrors(fmt.Sprintf("Project %s for update case %d does not exist.", update.ProjectCode, index), CaseUnknownProject, r.path())
-		return r, nil
-	}
-
-	c, err := cache.GetCaseBySubmitterCaseIdAndProjectId(ctx, update.SubmitterCaseId, project.ID, tenantCode)
-	if err != nil {
-		return nil, fmt.Errorf("get case by submitter_case_id %q and project_id %d: %w", update.SubmitterCaseId, project.ID, err)
+		return nil, fmt.Errorf("get case by submitter_case_id %q: %w", update.SubmitterCaseId, err)
 	}
 	if c == nil {
-		r.AddErrors(fmt.Sprintf("Case (%s / %s) does not exist, cannot update.", update.ProjectCode, update.SubmitterCaseId), CaseNotFoundForUpdate, r.path())
+		r.AddErrors(fmt.Sprintf("Case %s does not exist, cannot update.", update.SubmitterCaseId), CaseNotFoundForUpdate, r.path())
 		r.Skipped = true
 		return r, nil
 	}
@@ -85,7 +76,6 @@ func validateUpdateCaseRecord(ctx context.Context, bv *batchval.BatchValidationC
 		SubmitterCaseId:            update.SubmitterCaseId,
 		Type:                       update.Type,
 		StatusCode:                 update.StatusCode,
-		ProjectCode:                update.ProjectCode,
 		DiagnosticLabCode:          update.DiagnosticLabCode,
 		PrimaryConditionCodeSystem: update.PrimaryConditionCodeSystem,
 		PrimaryConditionValue:      update.PrimaryConditionValue,
@@ -100,7 +90,6 @@ func validateUpdateCaseRecord(ctx context.Context, bv *batchval.BatchValidationC
 		Fetuses:                    update.Fetuses,
 	}
 	cr := NewCaseValidationRecord(bv, cache, syntheticCase, index, tenantCode)
-	cr.ProjectID = &project.ID
 	cr.CaseID = r.CaseID
 
 	if err := cr.fetchCodeInfos(ctx); err != nil {
@@ -177,7 +166,7 @@ func validateUpdateCaseRecord(ctx context.Context, bv *batchval.BatchValidationC
 	r.SequencingExperiments = seqExps
 
 	if len(update.Tasks) > 0 {
-		taskRecord, err := validateCaseTaskAttachments(ctx, bv, cache, update.SubmitterCaseId, update.ProjectCode, *r.CaseID, update.SequencingExperiments, update.Tasks, index, tenantCode)
+		taskRecord, err := validateCaseTaskAttachments(ctx, bv, cache, update.SubmitterCaseId, *r.CaseID, update.SequencingExperiments, update.Tasks, index, tenantCode)
 		if err != nil {
 			return nil, err
 		}
@@ -195,7 +184,7 @@ func validateUpdateCaseRecord(ctx context.Context, bv *batchval.BatchValidationC
 func validateUpdateCaseBatch(ctx context.Context, bv *batchval.BatchValidationContext, updates []types.UpdateCaseBatch, tenantCode string) ([]*UpdateCaseValidationRecord, error) {
 	var records []*UpdateCaseValidationRecord
 	cache := batchval.NewBatchValidationCache(bv)
-	visited := map[CaseKey]struct{}{}
+	visited := map[string]struct{}{}
 	seenFetuses := map[FetusKey]struct{}{}
 
 	for idx, u := range updates {
@@ -208,8 +197,7 @@ func validateUpdateCaseBatch(ctx context.Context, bv *batchval.BatchValidationCo
 			return nil, fmt.Errorf("error during update case validation: %w", err)
 		}
 
-		key := CaseKey{ProjectCode: u.ProjectCode, SubmitterCaseID: u.SubmitterCaseId}
-		batchval.ValidateUniquenessInBatch(record, key, visited, CaseIdenticalInBatch, []string{u.ProjectCode, u.SubmitterCaseId})
+		batchval.ValidateUniquenessInBatch(record, u.SubmitterCaseId, visited, CaseIdenticalInBatch, []string{u.SubmitterCaseId})
 		records = append(records, record)
 	}
 	return records, nil

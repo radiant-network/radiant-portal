@@ -14,7 +14,6 @@ import (
 
 func newCacheUpdate(repo *CaseValidationMockRepo) (*batchval.BatchValidationCache, *batchval.BatchValidationContext) {
 	ctx := &batchval.BatchValidationContext{
-		ProjectRepo: repo,
 		CasesRepo:   repo,
 		OrgRepo:     repo,
 		PatientRepo: repo,
@@ -28,7 +27,6 @@ func newCacheUpdate(repo *CaseValidationMockRepo) (*batchval.BatchValidationCach
 
 func validCaseUpdate() types.UpdateCaseBatch {
 	return types.UpdateCaseBatch{
-		ProjectCode:              "PROJ-1",
 		SubmitterCaseId:          "CASE-1",
 		Type:                     "germline",
 		StatusCode:               "in_progress",
@@ -47,9 +45,9 @@ func validCaseUpdate() types.UpdateCaseBatch {
 
 func Test_validateUpdateCaseRecord_Success(t *testing.T) {
 	mockRepo := &CaseValidationMockRepo{
-		GetCaseBySubmitterCaseIdAndProjectIdFunc: func(submitterCaseId string, projectId int) (*types.Case, error) {
-			if submitterCaseId == "CASE-1" && projectId == 42 {
-				return &types.Case{ID: 100, SubmitterCaseID: "CASE-1", ProjectID: projectId}, nil
+		GetCaseBySubmitterCaseIdFunc: func(submitterCaseId string) (*types.Case, error) {
+			if submitterCaseId == "CASE-1" {
+				return &types.Case{ID: 100, SubmitterCaseID: "CASE-1"}, nil
 			}
 			return nil, nil
 		},
@@ -66,22 +64,9 @@ func Test_validateUpdateCaseRecord_Success(t *testing.T) {
 	assert.Equal(t, rec.CaseID, rec.Record.CaseID)
 }
 
-func Test_validateUpdateCaseRecord_UnknownProject(t *testing.T) {
-	mockRepo := &CaseValidationMockRepo{}
-	cache, ctx := newCacheUpdate(mockRepo)
-
-	update := validCaseUpdate()
-	update.ProjectCode = "PROJ-UNKNOWN"
-
-	rec, err := validateUpdateCaseRecord(t.Context(), ctx, cache, update, 0, map[FetusKey]struct{}{}, types.DefaultTenantCode)
-	assert.NoError(t, err)
-	assert.True(t, hasErrorCode(rec.Errors, CaseUnknownProject))
-	assert.Nil(t, rec.CaseID)
-}
-
 func Test_validateUpdateCaseRecord_CaseNotFound(t *testing.T) {
 	mockRepo := &CaseValidationMockRepo{
-		GetCaseBySubmitterCaseIdAndProjectIdFunc: func(submitterCaseId string, projectId int) (*types.Case, error) {
+		GetCaseBySubmitterCaseIdFunc: func(submitterCaseId string) (*types.Case, error) {
 			return nil, nil // case missing
 		},
 	}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/radiant-network/radiant-api/internal/database"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/internal/utils"
 	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,7 +23,7 @@ func Test_CreateCases(t *testing.T) {
 		newCase := &types.Case{
 			ID:                       999,
 			ProbandID:                3,
-			ProjectID:                1,
+			StudyID:                  utils.IntPtr(1),
 			StatusCode:               "in_progress",
 			PrimaryCondition:         "MONDO:0000001",
 			DiagnosisLabCode:         &labCode,
@@ -61,7 +62,7 @@ func Test_UpdateCase_OK(t *testing.T) {
 		original := &types.Case{
 			ID:                       100010,
 			ProbandID:                1,
-			ProjectID:                1,
+			StudyID:                  utils.IntPtr(1),
 			StatusCode:               "in_progress",
 			PrimaryCondition:         "MONDO:0000001",
 			DiagnosisLabCode:         &diagLab,
@@ -112,7 +113,7 @@ func Test_UpdateCase_OK(t *testing.T) {
 
 		// Immutable identity fields untouched.
 		assert.Equal(t, 1, result.ProbandID)
-		assert.Equal(t, 1, result.ProjectID)
+		assert.Equal(t, utils.IntPtr(1), result.StudyID)
 		assert.Equal(t, types.DefaultTenantCode, result.TenantCode)
 	})
 }
@@ -145,7 +146,7 @@ func Test_CreateDuplicateSubmitterCaseId_Error(t *testing.T) {
 		newCase := &types.Case{
 			ID:                       1000,
 			ProbandID:                3,
-			ProjectID:                1,
+			StudyID:                  utils.IntPtr(2), // case 1:1 is in study 1: unique per tenant, whatever the study
 			StatusCode:               "in_progress",
 			PrimaryCondition:         "MONDO:0000001",
 			DiagnosisLabCode:         &diagLab,
@@ -180,7 +181,7 @@ func Test_CreateEmptySubmitterCaseId_Ok(t *testing.T) {
 		newCase := &types.Case{
 			ID:                       1000,
 			ProbandID:                3,
-			ProjectID:                1,
+			StudyID:                  utils.IntPtr(1),
 			StatusCode:               "in_progress",
 			PrimaryCondition:         "MONDO:0000001",
 			DiagnosisLabCode:         &diagLab,
@@ -213,7 +214,7 @@ func seedCaseForStatus(t *testing.T, repo *CasesRepository, db *gorm.DB, caseID 
 	require.NoError(t, repo.CreateCase(t.Context(), &types.Case{
 		ID:                       caseID,
 		ProbandID:                1,
-		ProjectID:                1,
+		StudyID:                  utils.IntPtr(1),
 		StatusCode:               status,
 		DiagnosisLabCode:         &diagLab,
 		OrderingOrganizationCode: &orgCode,
@@ -538,15 +539,10 @@ func Test_GetCaseAnalysisCatalogIdByCode_OtherTenantRow_NotReturned(t *testing.T
 	})
 }
 
-func Test_GetCaseBySubmitterCaseIdAndProjectId_OtherTenantRow_NotReturned(t *testing.T) {
+func Test_GetCaseBySubmitterCaseId_OtherTenantRow_NotReturned(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		db := env.Postgres
 		repo := NewCasesRepository(database.PostgresDB{DB: db})
-		require.NoError(t, db.Exec(`
-			INSERT INTO project (id, code, name, description, tenant_code)
-			VALUES (9021, 'PROJ-CASE-TENANT-ISO', 'Tenant Isolation Project', '', 'tenant_b')
-		`).Error)
-		defer db.Exec(`DELETE FROM project WHERE id = 9021`)
 		require.NoError(t, db.Exec(`
 			INSERT INTO analysis_catalog (id, code, name_en, tenant_code)
 			VALUES (9021, 'WGA-ISO', 'Whole Genome Analysis', 'tenant_b')
@@ -558,24 +554,25 @@ func Test_GetCaseBySubmitterCaseIdAndProjectId_OtherTenantRow_NotReturned(t *tes
 			VALUES (1050, 'TENANT_B_ORG', 'tenant_b', 'alive', 'P-CASE-TENANT-ISO', 'MR', 1050)
 		`).Error)
 		require.NoError(t, db.Exec(`
-			INSERT INTO cases (id, proband_id, project_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
-			VALUES (1050, 1050, 9021, 9021, 'in_progress', 'TENANT_B_ORG', 'tenant_b', now(), now(), 'routine', 'germline', 'postnatal', 'TENANT_B_ORG', 'CASE-TENANT-ISO')
+			INSERT INTO cases (id, proband_id, analysis_catalog_id, status_code, diagnosis_lab_code, tenant_code, created_on, updated_on, priority_code, case_type_code, case_category_code, ordering_organization_code, submitter_case_id)
+			VALUES (1050, 1050, 9021, 'in_progress', 'TENANT_B_ORG', 'tenant_b', now(), now(), 'routine', 'germline', 'postnatal', 'TENANT_B_ORG', 'CASE-TENANT-ISO')
 		`).Error)
 
-		c, err := repo.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE-TENANT-ISO", 9021, types.DefaultTenantCode)
+		c, err := repo.GetCaseBySubmitterCaseId(t.Context(), "CASE-TENANT-ISO", types.DefaultTenantCode)
 		assert.NoError(t, err)
 		assert.Nil(t, c, "a case that exists only in tenant_b must not resolve for radiant")
 
-		c, err = repo.GetCaseBySubmitterCaseIdAndProjectId(t.Context(), "CASE-TENANT-ISO", 9021, "tenant_b")
+		c, err = repo.GetCaseBySubmitterCaseId(t.Context(), "CASE-TENANT-ISO", "tenant_b")
 		assert.NoError(t, err)
 		require.NotNil(t, c)
 		assert.Equal(t, 1050, c.ID)
+		assert.Nil(t, c.StudyID)
 	})
 }
 
-func Test_CreateCase_CrossTenantProject_Rejected(t *testing.T) {
-	// Migration 000036 makes (project_id, tenant_code) a compound FK, so a case can no longer be
-	// attached to another tenant's project even if a lookup ever hands one over.
+func Test_CreateCase_CrossTenantStudy_Rejected(t *testing.T) {
+	// (study_id, tenant_code) is a compound FK, so a case can no longer be
+	// attached to another tenant's study even if a lookup ever hands one over.
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		db := env.Postgres
 		repo := NewCasesRepository(database.PostgresDB{DB: db})
@@ -591,11 +588,11 @@ func Test_CreateCase_CrossTenantProject_Rejected(t *testing.T) {
 		defer db.Exec(`DELETE FROM analysis_catalog WHERE id = 9030`)
 
 		orgCode := "TENANT_B_ORG"
-		// project id 1 belongs to radiant (test/data/clinical fixtures).
+		// study id 1 belongs to radiant (test/data/clinical fixtures).
 		err := repo.CreateCase(t.Context(), &types.Case{
 			ID:                       1070,
 			ProbandID:                1070,
-			ProjectID:                1,
+			StudyID:                  utils.IntPtr(1),
 			AnalysisCatalogID:        9030,
 			TenantCode:               "tenant_b",
 			StatusCode:               "in_progress",
@@ -607,7 +604,7 @@ func Test_CreateCase_CrossTenantProject_Rejected(t *testing.T) {
 			SubmitterCaseID:          "CASE-CROSS-TENANT",
 		})
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "cases_project_tenant_fkey")
+		assert.Contains(t, err.Error(), "cases_study_tenant_fkey")
 	})
 }
 

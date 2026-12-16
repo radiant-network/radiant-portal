@@ -723,7 +723,7 @@ void (empty response body)
 Partially update existing cases (batch)
 
 Partially updates existing cases — see the request body for updatable fields.
-Each case is looked up by (project_code, submitter_case_id); CASE-012 is returned if not found.
+Each case is looked up by submitter_case_id; CASE-012 is returned if not found.
 Array fields are appended, not replaced.
 
 ### Example
@@ -1076,7 +1076,7 @@ void (empty response body)
 Update existing cases (batch)
 
 Replaces a case's scalar fields and clinical patient data (family, observations,
-family history). Each case is looked up by (project_code, submitter_case_id);
+family history). Each case is looked up by submitter_case_id;
 CASE-013 is returned if not found. Sequencing experiments and tasks are
 merge-if-present: attached when the body carries them, left untouched when omitted.
 

@@ -12,7 +12,7 @@ describe('Cases - Batch - Missing fields - Int fields', () => {
         "submitter_case_id": "Cypress0001",
         "type": "germline",
         "status_code": "completed",
-        "project_code": "Cypress",
+        "study_code": "Cypress",
         "diagnostic_lab_code": "CHUSJ",
         "category_code": "postnatal",
         "analysis_code": "Cypress",

@@ -28,10 +28,10 @@ Name | Type | Description | Notes
 **primary_condition_id** | **str** |  | [optional] 
 **primary_condition_name** | **str** |  | [optional] 
 **priority_code** | **str** |  | [optional] 
-**project_code** | **str** |  | [optional] 
-**project_name** | **str** |  | [optional] 
 **sequencing_experiments** | [**List[CaseSequencingExperiment]**](CaseSequencingExperiment.md) |  | 
 **status_code** | [**CaseStatus**](CaseStatus.md) |  | 
+**study_code** | **str** |  | [optional] 
+**study_name** | **str** |  | [optional] 
 **tasks** | [**List[CaseTask]**](CaseTask.md) |  | 
 **updated_on** | **str** |  | 
 

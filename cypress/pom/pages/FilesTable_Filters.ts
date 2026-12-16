@@ -1,9 +1,9 @@
 /// <reference types="cypress"/>
 export const filters = [
   {
-    key: 'project_code',
-    label: 'Project',
-    field: 'project_code',
+    key: 'study_code',
+    label: 'Study',
+    field: 'study_code',
     isVisibleByDefault: true,
   },
   {

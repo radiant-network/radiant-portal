@@ -80,7 +80,7 @@ func seedLabCase(t *testing.T, env *testutils.Env, caseID int) {
 	repo := postgres.NewCasesRepository(database.PostgresDB{DB: env.Postgres})
 	lab := "LDM-CHUSJ"
 	require.NoError(t, repo.CreateCase(t.Context(), &types.Case{
-		ID: caseID, ProbandID: 1, ProjectID: 1, StatusCode: "in_progress", DiagnosisLabCode: &lab, OrderingOrganizationCode: &lab,
+		ID: caseID, ProbandID: 1, StatusCode: "in_progress", DiagnosisLabCode: &lab, OrderingOrganizationCode: &lab,
 		AnalysisCatalogID: 1, PriorityCode: "stat", CaseTypeCode: "germline", CaseCategoryCode: "postnatal",
 		SubmitterCaseID: fmt.Sprintf("notify-%d", caseID), TenantCode: types.DefaultTenantCode,
 	}))

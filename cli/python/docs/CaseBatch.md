@@ -17,9 +17,9 @@ Name | Type | Description | Notes
 **primary_condition_code_system** | **str** |  | [optional] 
 **primary_condition_value** | **str** |  | [optional] 
 **priority_code** | **str** |  | [optional] 
-**project_code** | **str** |  | 
 **sequencing_experiments** | [**List[CaseSequencingExperimentBatch]**](CaseSequencingExperimentBatch.md) |  | 
 **status_code** | **str** |  | 
+**study_code** | **str** |  | [optional] 
 **submitter_case_id** | **str** |  | [optional] 
 **tasks** | [**List[CaseTaskBatch]**](CaseTaskBatch.md) |  | 
 **type** | **str** |  | 

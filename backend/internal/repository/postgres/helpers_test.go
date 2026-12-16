@@ -10,7 +10,7 @@ import (
 )
 
 // createTestCase inserts a minimal, valid case row under the given id (reusing existing
-// seed project/analysis_catalog/proband ids) so clinical-child delete-by-case-id tests have
+// seed analysis_catalog/proband ids) so clinical-child delete-by-case-id tests have
 // a case to satisfy the FK on case_id, and registers its cleanup.
 func createTestCase(t *testing.T, db *gorm.DB, id int) {
 	t.Helper()
@@ -19,7 +19,6 @@ func createTestCase(t *testing.T, db *gorm.DB, id int) {
 	require.NoError(t, repo.CreateCase(t.Context(), &types.Case{
 		ID:                       id,
 		ProbandID:                1,
-		ProjectID:                1,
 		StatusCode:               "in_progress",
 		AnalysisCatalogID:        1,
 		CaseTypeCode:             "germline",

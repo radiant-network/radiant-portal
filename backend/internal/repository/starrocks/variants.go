@@ -462,15 +462,15 @@ func (r *VariantsRepository) GetGermlineVariantInternalFrequenciesSplitBy(ctx co
 	sequencingExperiment := types.SequencingExperimentTable.TenantQualifiedName(ctx)
 	sample := types.SampleTable.TenantQualifiedName(ctx)
 	occurrence := types.GermlineSNVOccurrenceTable.TenantQualifiedName(ctx)
-	project := types.ProjectTable.TenantQualifiedName(ctx)
+	study := types.StudyTable.TenantQualifiedName(ctx)
 	analysisCatalog := types.AnalysisCatalogTable.TenantQualifiedName(ctx)
 
 	switch splitType {
-	case types.SPLIT_BY_PROJECT:
-		splitCodeColumn = "p.code"
-		splitNameColumn = "p.name"
-		joinToRetrieveSplitCode = fmt.Sprintf("JOIN %s p ON p.id = c.project_id", project)
-		joinToRetrieveSplitName = fmt.Sprintf("JOIN %s p ON p.code = split_code", project)
+	case types.SPLIT_BY_STUDY:
+		splitCodeColumn = "s.code"
+		splitNameColumn = "s.name"
+		joinToRetrieveSplitCode = fmt.Sprintf("JOIN %s s ON s.id = c.study_id", study)
+		joinToRetrieveSplitName = fmt.Sprintf("JOIN %s s ON s.code = split_code", study)
 	case types.SPLIT_BY_PRIMARY_CONDITION:
 		splitCodeColumn = "c.primary_condition"
 		splitNameColumn = "m.name"

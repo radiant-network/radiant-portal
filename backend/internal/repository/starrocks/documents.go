@@ -100,18 +100,18 @@ func (r *DocumentsRepository) SearchById(ctx context.Context, prefix string, lim
 	return &autocompleteResult, nil
 }
 
-func (r *DocumentsRepository) GetDocumentsFilters(ctx context.Context, withProjectAndLab bool) (*DocumentFilters, error) {
+func (r *DocumentsRepository) GetDocumentsFilters(ctx context.Context, withStudyAndLab bool) (*DocumentFilters, error) {
 
 	db := r.db.WithContext(ctx)
-	var project []types.FiltersValue
+	var study []types.FiltersValue
 	var diagnosisLab []types.FiltersValue
 	var relationship []types.FiltersValue
 	var format []types.FiltersValue
 	var dataType []types.FiltersValue
 	var err error
 
-	if withProjectAndLab {
-		project, err = utils.GetFilter(db, types.ProjectTable, "name", nil)
+	if withStudyAndLab {
+		study, err = utils.GetFilter(db, types.StudyTable, "name", nil)
 		if err != nil {
 			return nil, err
 		}
@@ -140,7 +140,7 @@ func (r *DocumentsRepository) GetDocumentsFilters(ctx context.Context, withProje
 	}
 
 	return &DocumentFilters{
-		Project:               project,
+		Study:                 study,
 		DiagnosisLab:          diagnosisLab,
 		RelationshipToProband: relationship,
 		Format:                format,
@@ -160,8 +160,8 @@ func prepareDocumentsQuery(ctx context.Context, userQuery types.Query, r *Docume
 	tx = r.joiner.CaseWithDiagnosisLab(tx)
 	tx = r.joiner.SeqExpWithSample(tx)
 
-	if userQuery.HasFieldFromTables(types.ProjectTable) {
-		tx = r.joiner.CaseWithProject(tx)
+	if userQuery.HasFieldFromTables(types.StudyTable) {
+		tx = r.joiner.CaseWithStudy(tx)
 	}
 
 	tx = r.joiner.SampleAndCaseHasSeqExpWithFamily(tx)

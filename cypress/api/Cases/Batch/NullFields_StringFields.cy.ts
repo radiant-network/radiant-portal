@@ -12,7 +12,6 @@ describe('Cases - Batch - Null fields - String fields', () => {
         "submitter_case_id": null,
         "type": "germline",
         "status_code": null,
-        "project_code": null,
         "diagnostic_lab_code": "CHUSJ",
         "category_code": null,
         "analysis_code": null,
@@ -90,7 +89,6 @@ describe('Cases - Batch - Null fields - String fields', () => {
 
   it('Message', () => {
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'StatusCode', 'required'));
-    cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'ProjectCode', 'required'));
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'CategoryCode', 'required'));
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'AnalysisCode', 'required'));
     cy.validateMessage(response, apiMessages.ImmediateError('CreateCaseBatchBody.Cases[0]', 'OrderingOrganizationCode', 'required'));

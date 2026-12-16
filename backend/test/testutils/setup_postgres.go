@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/golang-migrate/migrate/v4"
 	"github.com/radiant-network/radiant-api/internal/database"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -106,6 +107,29 @@ func initPostgresDb() (*gorm.DB, error) {
 // with no test data. The database is dropped after the test.
 func MigratedEmptyPostgres(t *testing.T, name string) *gorm.DB {
 	t.Helper()
+	return emptyPostgres(t, name, func(host, port string) {
+		database.MigrateWithParams("file://"+filepath.Join(ModuleRoot(), "scripts", "init-sql", "migrations"), host, port, name, "radiant", "radiant", "disable", "")
+	})
+}
+
+// PostgresMigratedTo is MigratedEmptyPostgres stopped at a migration version, to test the migration after it.
+func PostgresMigratedTo(t *testing.T, name string, version uint) *gorm.DB {
+	t.Helper()
+	return emptyPostgres(t, name, func(host, port string) {
+		m, err := migrate.New("file://"+filepath.Join(ModuleRoot(), "scripts", "init-sql", "migrations"),
+			fmt.Sprintf("postgres://radiant:radiant@%s:%s/%s?sslmode=disable", host, port, name))
+		if err != nil {
+			t.Fatalf("init migrations: %v", err)
+		}
+		defer m.Close()
+		if err := m.Migrate(version); err != nil {
+			t.Fatalf("migrate %s to %d: %v", name, version, err)
+		}
+	})
+}
+
+func emptyPostgres(t *testing.T, name string, migrateDB func(host, port string)) *gorm.DB {
+	t.Helper()
 	shared, err := initPostgresDb()
 	if err != nil {
 		t.Fatalf("init shared postgres: %v", err)
@@ -125,7 +149,7 @@ func MigratedEmptyPostgres(t *testing.T, name string) *gorm.DB {
 	if err := shared.Exec(fmt.Sprintf("CREATE DATABASE %q", name)).Error; err != nil {
 		t.Fatalf("create database %s: %v", name, err)
 	}
-	database.MigrateWithParams("file://"+filepath.Join(ModuleRoot(), "scripts", "init-sql", "migrations"), host, port.Port(), name, "radiant", "radiant", "disable", "")
+	migrateDB(host, port.Port())
 
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s", host, "radiant", "radiant", name, port.Port(), "disable")
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})

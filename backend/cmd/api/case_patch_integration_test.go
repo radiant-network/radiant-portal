@@ -34,7 +34,6 @@ func seedCase(t *testing.T, db *gorm.DB, caseID int, status string) {
 	require.NoError(t, repo.CreateCase(t.Context(), &types.Case{
 		ID:                       caseID,
 		ProbandID:                1,
-		ProjectID:                1,
 		StatusCode:               status,
 		DiagnosisLabCode:         &diagLab,
 		OrderingOrganizationCode: &orgCode,

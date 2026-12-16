@@ -37,9 +37,9 @@ class CaseFilters(BaseModel):
     ordering_organization_code: List[FiltersValue]
     panel_code: List[FiltersValue]
     priority_code: List[FiltersValue]
-    project_code: List[FiltersValue]
     status_code: List[FiltersValue]
-    __properties: ClassVar[List[str]] = ["analysis_catalog_code", "assignee_id", "case_category_code", "case_type", "diagnosis_lab_code", "life_status_code", "ordering_organization_code", "panel_code", "priority_code", "project_code", "status_code"]
+    study_code: List[FiltersValue]
+    __properties: ClassVar[List[str]] = ["analysis_catalog_code", "assignee_id", "case_category_code", "case_type", "diagnosis_lab_code", "life_status_code", "ordering_organization_code", "panel_code", "priority_code", "status_code", "study_code"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -143,13 +143,6 @@ class CaseFilters(BaseModel):
                 if _item_priority_code:
                     _items.append(_item_priority_code.to_dict())
             _dict['priority_code'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in project_code (list)
-        _items = []
-        if self.project_code:
-            for _item_project_code in self.project_code:
-                if _item_project_code:
-                    _items.append(_item_project_code.to_dict())
-            _dict['project_code'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in status_code (list)
         _items = []
         if self.status_code:
@@ -157,6 +150,13 @@ class CaseFilters(BaseModel):
                 if _item_status_code:
                     _items.append(_item_status_code.to_dict())
             _dict['status_code'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in study_code (list)
+        _items = []
+        if self.study_code:
+            for _item_study_code in self.study_code:
+                if _item_study_code:
+                    _items.append(_item_study_code.to_dict())
+            _dict['study_code'] = _items
         return _dict
 
     @classmethod
@@ -178,8 +178,8 @@ class CaseFilters(BaseModel):
             "ordering_organization_code": [FiltersValue.from_dict(_item) for _item in obj["ordering_organization_code"]] if obj.get("ordering_organization_code") is not None else None,
             "panel_code": [FiltersValue.from_dict(_item) for _item in obj["panel_code"]] if obj.get("panel_code") is not None else None,
             "priority_code": [FiltersValue.from_dict(_item) for _item in obj["priority_code"]] if obj.get("priority_code") is not None else None,
-            "project_code": [FiltersValue.from_dict(_item) for _item in obj["project_code"]] if obj.get("project_code") is not None else None,
-            "status_code": [FiltersValue.from_dict(_item) for _item in obj["status_code"]] if obj.get("status_code") is not None else None
+            "status_code": [FiltersValue.from_dict(_item) for _item in obj["status_code"]] if obj.get("status_code") is not None else None,
+            "study_code": [FiltersValue.from_dict(_item) for _item in obj["study_code"]] if obj.get("study_code") is not None else None
         })
         return _obj
 
