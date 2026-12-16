@@ -64,6 +64,7 @@ describe('yac proxy', () => {
           'Content-Type': 'application/json',
           'X-Conversation-Id': 'conv-1',
           'X-OpenAI-Key': 'sk-user',
+          'X-Trace-Content': 'redacted',
           Cookie: 'session=abc',
         },
         body: '{}',
@@ -72,6 +73,7 @@ describe('yac proxy', () => {
     expect(received.headers.authorization).toBe(`Bearer ${sessionToken}`);
     expect(received.headers['x-conversation-id']).toBe('conv-1');
     expect(received.headers['x-openai-key']).toBe('sk-user');
+    expect(received.headers['x-trace-content']).toBe('redacted');
     expect(received.headers.cookie).toBeUndefined();
   });
 
