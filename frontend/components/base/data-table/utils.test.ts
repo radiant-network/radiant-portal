@@ -89,6 +89,17 @@ describe('addMissingDefaultColumns', () => {
     expect(columnVisibility.removed).toBe(true);
   });
 
+  it('keeps a column saved twice once, at its first position', () => {
+    const { columnOrder, columnVisibility } = addMissingDefaultColumns({
+      columnOrder: ['sf', 'name', 'sf', 'type', 'calls'],
+      columnVisibility: savedVisibility,
+      defaultColumnSettings,
+    });
+
+    expect(columnOrder).toEqual(['sf', 'af', 'name', 'type', 'calls', 'ac']);
+    expect(columnVisibility).toMatchObject(savedVisibility);
+  });
+
   it('does not reorder the default settings it is given', () => {
     const shuffled = [defaultColumnSettings[2], defaultColumnSettings[0], defaultColumnSettings[1]];
     addMissingDefaultColumns({ columnOrder: [], columnVisibility: {}, defaultColumnSettings: shuffled });

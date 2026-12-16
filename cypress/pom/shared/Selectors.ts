@@ -1,7 +1,6 @@
 /// <reference types="cypress"/>
 export const CommonSelectors = {
   actionButton: '[class*="lucide-ellipsis-vertical"]',
-  activeTab: '[data-active="true"]',
   animateIn: '[class*="data-[state=open]:animate-in"]',
   checkIcon: '[class*="lucide-check"]',
   closeButton: '[data-cy="close-button"]',
@@ -35,7 +34,6 @@ export const CommonSelectors = {
   linkButton: 'button[class*="hover:underline"]',
   listItemAction: (name: string) => `[data-cy="list-item-action-${name}"]`,
   loadIndicator: '[data-cy="load-indicator"]',
-  logo: '[data-cy="logo-desktop"]',
   logoutIcon: '[class*="lucide-log-out"]',
   menuItem: (text: string) => `[data-cy="menu-item-${text}"]`,
   menuPopper: '[data-cy="menu-popper"]',
@@ -47,7 +45,6 @@ export const CommonSelectors = {
   savedListDropdown: '[data-cy="saved-filter-content"]',
   savedListItem: '[role="menuitemradio"]',
   saveIcon: '[class*="lucide-save"]',
-  settingsCheckbox: (value: string) => `[class*="radix-dropdown-menu-content"] [class*="items"]:contains("${value}") [role="checkbox"]`,
   settingsIcon: '[class*="lucide-settings"]',
   settingsPopper: '[class*="radix-dropdown-menu-content"]',
   sidebarSection: (section: string) => `[data-sidebar="menu-item"]:contains("${section}") svg`,

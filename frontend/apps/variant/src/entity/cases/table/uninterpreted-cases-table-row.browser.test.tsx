@@ -17,6 +17,7 @@ const COLUMNS = [
   'updated_on',
   'analysis_catalog_code',
   'patient_id',
+  'actions',
 ];
 
 const CASE = {
@@ -33,6 +34,8 @@ const CASE = {
   analysis_catalog_code: 'WGA',
   analysis_catalog_name: 'Whole Genome Analysis',
 } as unknown as VariantUninterpretedCase;
+
+const CASE_PATH = '/radiant/case/entity/1225';
 
 const EMPTY_CASE = {
   case_id: 1,
@@ -108,6 +111,18 @@ describe('Uninterpreted cases table row', () => {
     const screen = await renderRows();
 
     await expect.element(cellOf(screen, id).getByText(text, { exact: true })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['View Case', CASE_PATH, ''],
+    ['View Variants', CASE_PATH, `?tab=variants&seq_id=${CASE.seq_id}`],
+  ])('opens %s from the case actions', async (action, pathname, search) => {
+    const screen = await renderRows();
+
+    await userEvent.click(cellOf(screen, 'actions').getByRole('button', { name: 'Case actions' }));
+    await userEvent.click(page.getByRole('menuitem', { name: action }));
+
+    await expect.poll(() => screen.router.state.location).toMatchObject({ pathname, search });
   });
 
   it.each([

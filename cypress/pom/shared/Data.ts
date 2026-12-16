@@ -15,7 +15,6 @@ export const data = {
     primary_condition_id: 'MONDO:0700092',
     sample: 'S13224',
     run: '1617',
-    search_criteria: `[{"field": "case_id","value": ["${CASE_GERMLINE_VALUE}"]}]`,
     seq: {
       seq_id: '1044',
       sequencer_id: 'A00516',
@@ -57,7 +56,6 @@ export const data = {
     patient: PATIENT_GERMLINE_VALUE,
     task: '1000092',
     sequencing: '1044',
-    search_criteria: `[{"field":"format_code","value":["vcf"]},{"field":"data_type_code","value":["snv"]},{"field":"relationship_to_proband_code","value":["${REL_PROBAND_VALUE}"]}]`,
   },
   variantGermline: {
     locus_id: '-7757831234369093632',
@@ -68,38 +66,12 @@ export const data = {
       condition: 'Abnormal electroretinogram',
       hpo_id: 'HP:0000512',
     },
-    clinvar_classifications: ['Uncertain_significance'],
-    predictionScores: {
-      caddphred: '25.8',
-      caddraw: '0.71699',
-      dann: '0.97801495',
-      fathmm: 'Damaging (-1.74)',
-      loeuf: '0.65709',
-      lrt: null,
-      phylop17way: null,
-      pli: null,
-      polyphen2_hvar: 'Possibly Damaging 0.845',
-      revel: '0.731',
-      sift: 'Damaging (0.004)',
-      spliceai: 'AG',
-    },
-    uninterpreted: {
-      case: CASE_GERMLINE_VALUE,
-    },
     igv: {
       proband: 'S13224',
       father: 'S13226',
       mother: 'S13225',
     },
     sqon: '{"content":[{"content":{"field":"hgvsg","value":["chr5:g.90855813C>G"]},"op":"in"}],"op":"and"}',
-  },
-  // Carries the scores variantGermline has none of.
-  variantPredictionScores: {
-    locus_id: '-7458836471105978368',
-    predictionScores: {
-      lrt: 'Deleterious (0.000006)',
-      pli: '9.52e-1',
-    },
   },
   caseSomatic: {
     case: CASE_SOMATIC_VALUE,

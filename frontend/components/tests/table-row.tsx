@@ -11,7 +11,7 @@ type TableRowScreen = Awaited<ReturnType<typeof renderWithProviders>>;
 
 /**
  * Keeps the leaf columns listed in `ids`, in the order of the table, and wraps each cell in a test id
- * (`cell-<column id>-<row index>`). The other columns (row actions, interpretation…) are left out: they call the API.
+ * (`cell-<column id>-<row index>`). The other columns are left out, e.g. those that call the API (interpretation).
  */
 function withTestCells<T extends RowData>(columns: TableColumnDef<T, any>[], ids: string[]): TableColumnDef<T, any>[] {
   return columns.flatMap(column => {

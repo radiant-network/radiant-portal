@@ -56,6 +56,8 @@ const CASE = {
   has_variants: true,
 } as unknown as CaseResult;
 
+const CASE_PATH = '/radiant/case/entity/1225';
+
 const EMPTY_CASE = {
   case_id: 1,
   diagnosis_lab_code: 'LDM-CHUSJ',
@@ -89,7 +91,7 @@ describe('Cases table row', () => {
 
     await expect
       .element(cellOf(screen, 'case_id').getByRole('link', { name: '1225' }))
-      .toHaveAttribute('href', '/radiant/case/entity/1225');
+      .toHaveAttribute('href', CASE_PATH);
   });
 
   it.each([
@@ -165,10 +167,16 @@ describe('Cases table row', () => {
     }
   });
 
-  it('offers the case actions', async () => {
+  it.each([
+    ['View Case', CASE_PATH, ''],
+    ['View Variants', CASE_PATH, '?tab=variants'],
+  ])('opens %s from the case actions', async (action, pathname, search) => {
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'actions').getByRole('button', { name: 'Case actions' })).toBeInTheDocument();
+    await userEvent.click(cellOf(screen, 'actions').getByRole('button', { name: 'Case actions' }));
+    await userEvent.click(page.getByRole('menuitem', { name: action }));
+
+    await expect.poll(() => screen.router.state.location).toMatchObject({ pathname, search });
   });
 
   it.each([
