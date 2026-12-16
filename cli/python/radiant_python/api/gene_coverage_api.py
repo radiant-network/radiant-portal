@@ -65,7 +65,7 @@ class GeneCoverageApi:
     ) -> GeneCoverageSearchResponse:
         """List the gene coverage of a sample
 
-        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, case ignored, or `in`), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -149,7 +149,7 @@ class GeneCoverageApi:
     ) -> ApiResponse[GeneCoverageSearchResponse]:
         """List the gene coverage of a sample
 
-        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, case ignored, or `in`), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -233,7 +233,7 @@ class GeneCoverageApi:
     ) -> RESTResponseType:
         """List the gene coverage of a sample
 
-        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, case ignored, or `in`), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
 
         :param tenant: Tenant code (required)
         :type tenant: str

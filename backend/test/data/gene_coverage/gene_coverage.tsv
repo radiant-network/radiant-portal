@@ -1,4 +1,5 @@
 part	seq_id	task_id	symbol	chromosome	gene	ensembl_gene_id	size	average_coverage	coverage_5x	coverage_15x	coverage_30x	coverage_50x	coverage_100x	coverage_200x	coverage_300x	coverage_400x	coverage_500x	coverage_1000x
+1	1	1	BRCA1	17	ENSG00000888888.1	ENSG00000888888	1000	20	1	0.5	0.2	0.1	0	0	0	0	0	0
 1	1	1	BRCA1	17	BRCA1	ENSG00000012048	1000	142.3	1	0.999	0.996	0.5	0.25	0.1	0	0	0	0
 1	1	1	SCN1A	2	SCN1A	ENSG00000144285	2000	88.1	1	0.99	0.972	0.5	0.25	0.1	0	0	0	0
 1	1	1	MECP2	X	MECP2	ENSG00000169057	1000	75.4	1	0.99	0.9796	0.5	0.25	0.1	0	0	0	0

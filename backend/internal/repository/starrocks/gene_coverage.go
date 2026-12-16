@@ -163,7 +163,11 @@ func (r *GeneCoverageRepository) filteredGenes(ctx context.Context, sample types
 		tx = tx.Where(anyPrefix)
 	}
 	for _, genes := range query.Genes {
-		tx = tx.Where("gene IN ?", genes)
+		upperGenes := make([]string, len(genes))
+		for i, value := range genes {
+			upperGenes[i] = strings.ToUpper(value)
+		}
+		tx = tx.Where("(upper(gene) IN ? OR upper(ensembl_gene_id) IN ?)", upperGenes, upperGenes)
 	}
 	for _, panels := range query.Panels {
 		tx = tx.Where("gene IN (?)", db.Table(types.TenantGenePanelTable.TenantQualifiedName(ctx)).Select("symbol").Where("panel IN ?", panels))
@@ -176,14 +180,15 @@ func (r *GeneCoverageRepository) filteredGenes(ctx context.Context, sample types
 
 // sampleGenes gives one row per gene, its depth columns as percentages with one decimal. A gene
 // without a symbol, whose symbol column holds the raw ENSG name, goes by its Ensembl ID. A gene on
-// several chromosomes keeps the first one in string order: X for a pseudoautosomal gene.
+// several chromosomes keeps the first one in string order: X for a pseudoautosomal gene. Two genes of
+// a chromosome can share a symbol: the Ensembl ID then decides, so that every query keeps the same row.
 func (r *GeneCoverageRepository) sampleGenes(ctx context.Context, sample types.GeneCoverageSample, depths []int) *gorm.DB {
 	gc, task := types.GeneCoverageTable.Alias, types.TaskTable
 	gene := fmt.Sprintf("IF(starts_with(%[1]s.symbol, 'ENSG'), COALESCE(%[1]s.ensembl_gene_id, split_part(%[1]s.symbol, '.', 1)), %[1]s.symbol)", gc)
 	columns := []string{
 		gene + " AS gene",
 		fmt.Sprintf("%[1]s.ensembl_gene_id, %[1]s.chromosome, %[1]s.size, %[1]s.average_coverage", gc),
-		fmt.Sprintf("ROW_NUMBER() OVER (PARTITION BY %s ORDER BY %s.chromosome ASC NULLS LAST) AS gene_row", gene, gc),
+		fmt.Sprintf("ROW_NUMBER() OVER (PARTITION BY %[1]s ORDER BY %[2]s.chromosome ASC NULLS LAST, %[2]s.ensembl_gene_id ASC NULLS LAST, %[2]s.gene ASC) AS gene_row", gene, gc),
 	}
 	for _, depth := range depths {
 		column := types.GeneCoverageDepthColumn(depth)

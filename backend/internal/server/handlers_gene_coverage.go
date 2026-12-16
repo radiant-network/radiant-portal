@@ -24,8 +24,9 @@ type geneCoverageReader interface {
 // @Description
 // @Description `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.
 // @Description
-// @Description `search_criteria`, combined with AND: `gene` (`starts_with`, case ignored, or `in`), `tenant_gene_panel`
-// @Description (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.
+// @Description `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl
+// @Description IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a
+// @Description symbol goes by its Ensembl ID.
 // @Description
 // @Description `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to
 // @Description `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied

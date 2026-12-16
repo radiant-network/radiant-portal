@@ -108,6 +108,28 @@ func Test_ListGeneCoverage_SearchesByPrefix(t *testing.T) {
 	})
 }
 
+func Test_ListGeneCoverage_InMatchesSymbolOrEnsemblIDIgnoringCase(t *testing.T) {
+	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
+		genes, count := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{
+			criterion("gene", "in", "scn1a", "ensg00000169057", "BRCA"),
+			criterion("status", "in", "warning", "pass"),
+		}})
+
+		assert.Equal(t, int64(2), count)
+		assert.Equal(t, []string{"SCN1A", "MECP2"}, geneSymbols(genes))
+	})
+}
+
+// BRCA1 has two rows on chromosome 17, from two Ensembl genes.
+func Test_ListGeneCoverage_SameSymbolAndChromosome_KeepsTheFirstEnsemblID(t *testing.T) {
+	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
+		genes, _ := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{criterion("gene", "in", "BRCA1")}})
+
+		require.Len(t, genes, 1)
+		assert.Equal(t, "ENSG00000012048", genes[0].EnsemblGeneID)
+	})
+}
+
 func Test_ListGeneCoverage_CombinesFilters(t *testing.T) {
 	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
 		genes, count := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{
