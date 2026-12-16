@@ -96,6 +96,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/variants/germline/1/internal_frequencies",
 			"radiant/notes/1/1/1/10000",
 			"radiant/cases/1/1/tasks_with_occurrences?data_type=germline_snv",
+			"radiant/cases/1/1/gene_coverage/panels",
 		} {
 			resp, err = http.Get(fmt.Sprintf("http://localhost:%d/%s", randomPort, route))
 			assert.NoError(t, err)
@@ -110,6 +111,8 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/roles",
 			"radiant/users",
 			"radiant/cases/search",
+			"radiant/cases/1/1/gene_coverage/list",
+			"radiant/cases/1/1/gene_coverage/summary",
 			"radiant/patients/search",
 			"radiant/genes/search",
 			"radiant/interpretations/v2/germline/1/1/1/1",

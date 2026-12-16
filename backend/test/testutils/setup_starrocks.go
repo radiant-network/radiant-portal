@@ -56,6 +56,7 @@ var perTenantTables = map[string]bool{
 	types.VariantTable.Name:                     types.VariantTable.PerTenant,
 	types.VariantPartitionedTable.Name:          types.VariantPartitionedTable.PerTenant,
 	types.TenantGenePanelTable.Name:             types.TenantGenePanelTable.PerTenant,
+	types.GeneCoverageTable.Name:                types.GeneCoverageTable.PerTenant,
 	types.GermlineSNVComphetTable.Name:          types.GermlineSNVComphetTable.PerTenant,
 	types.GermlineCNVVariantFrequencyTable.Name: types.GermlineCNVVariantFrequencyTable.PerTenant,
 	types.SomaticCNVVariantFrequencyTable.Name:  types.SomaticCNVVariantFrequencyTable.PerTenant,

@@ -25,6 +25,7 @@ from radiant_python.api.case_groups_api import CaseGroupsApi
 from radiant_python.api.cases_api import CasesApi
 from radiant_python.api.config_api import ConfigApi
 from radiant_python.api.documents_api import DocumentsApi
+from radiant_python.api.gene_coverage_api import GeneCoverageApi
 from radiant_python.api.gene_panels_api import GenePanelsApi
 from radiant_python.api.genes_api import GenesApi
 from radiant_python.api.hpo_api import HpoApi
@@ -115,6 +116,7 @@ from radiant_python.models.clinvar_variant_conditions import ClinvarVariantCondi
 from radiant_python.models.comphet_gene import ComphetGene
 from radiant_python.models.count import Count
 from radiant_python.models.count_body_with_sqon import CountBodyWithSqon
+from radiant_python.models.coverage_status import CoverageStatus
 from radiant_python.models.create_batch_response import CreateBatchResponse
 from radiant_python.models.create_case_batch_body import CreateCaseBatchBody
 from radiant_python.models.create_occurrence_note_input import CreateOccurrenceNoteInput
@@ -135,6 +137,16 @@ from radiant_python.models.external_frequencies import ExternalFrequencies
 from radiant_python.models.facet import Facet
 from radiant_python.models.family_history_batch import FamilyHistoryBatch
 from radiant_python.models.filters_value import FiltersValue
+from radiant_python.models.gene_coverage import GeneCoverage
+from radiant_python.models.gene_coverage_applied_criteria import GeneCoverageAppliedCriteria
+from radiant_python.models.gene_coverage_applied_rule import GeneCoverageAppliedRule
+from radiant_python.models.gene_coverage_criteria import GeneCoverageCriteria
+from radiant_python.models.gene_coverage_list_body import GeneCoverageListBody
+from radiant_python.models.gene_coverage_panel import GeneCoveragePanel
+from radiant_python.models.gene_coverage_search_response import GeneCoverageSearchResponse
+from radiant_python.models.gene_coverage_summary import GeneCoverageSummary
+from radiant_python.models.gene_coverage_summary_body import GeneCoverageSummaryBody
+from radiant_python.models.gene_coverage_unmappable_limits import GeneCoverageUnmappableLimits
 from radiant_python.models.gene_panel_condition import GenePanelCondition
 from radiant_python.models.gene_panel_conditions import GenePanelConditions
 from radiant_python.models.gene_panel_upload_result import GenePanelUploadResult
