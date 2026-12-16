@@ -54,7 +54,7 @@ function MetricLine({ metric, values }: { metric: MetricRow; values: SampleValue
   const ruleText = format.rules(metric);
   const text = format.value(metric, values(metric.id));
 
-  if (verdict === 'pass') {
+  if (!verdict || verdict === 'pass') {
     return (
       <InformationField label={format.label(metric)} valueAlign="right" divider>
         {text}
@@ -87,9 +87,8 @@ function MetricLine({ metric, values }: { metric: MetricRow; values: SampleValue
 function MetricSection({ group, values }: { group: MetricGroup; values: SampleValues }) {
   const { c } = useQcCopy();
   const titleId = `qc-metrics-${group.id}`;
-  const metrics = [...group.metrics].sort(
-    (a, b) => SEVERITY[getMetricVerdict(b, values)] - SEVERITY[getMetricVerdict(a, values)],
-  );
+  const severity = (metric: MetricRow) => SEVERITY[getMetricVerdict(metric, values) ?? 'pass'];
+  const metrics = [...group.metrics].sort((a, b) => severity(b) - severity(a));
 
   return (
     <section className="flex w-full max-w-105 flex-col gap-2" aria-labelledby={titleId}>
@@ -97,7 +96,9 @@ function MetricSection({ group, values }: { group: MetricGroup; values: SampleVa
         <h3 id={titleId} className="text-base font-semibold">
           {c(`metrics.group.${group.id}` as CopyKey)}
         </h3>
-        <span className="text-xs text-muted-foreground">{group.source}</span>
+        <span className="text-xs text-muted-foreground">
+          {[group.source, group.sourceDetail && c(group.sourceDetail)].filter(Boolean).join(' · ')}
+        </span>
       </div>
       {metrics.map(metric => (
         <MetricLine key={metric.id} metric={metric} values={values} />
@@ -140,11 +141,10 @@ function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
   const { c } = useQcCopy();
   const format = useMetricFormat();
 
-  const limited = LIMITED_METRICS;
-  const flagged = limited.filter(metric => getMetricVerdict(metric, values) !== 'pass');
-  const verdict = worst(flagged.map(metric => getMetricVerdict(metric, values)));
-
-  const limitLines = format.limitLines();
+  // A check that can't run counts in neither number
+  const verdicts = LIMITED_METRICS.map(metric => getMetricVerdict(metric, values)).filter(verdict => !!verdict);
+  const met = verdicts.filter(verdict => verdict === 'pass').length;
+  const limitLines = format.limitLines(values);
 
   return (
     <Card>
@@ -153,9 +153,9 @@ function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {sampleSelect}
             <Separator className="h-7" orientation="vertical" />
-            <VerdictBadge verdict={verdict} />
+            <VerdictBadge verdict={worst(verdicts)} />
             <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-              {c('metrics.within_limits', { met: limited.length - flagged.length, total: limited.length })}
+              {c('metrics.within_limits', { met, total: verdicts.length })}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button

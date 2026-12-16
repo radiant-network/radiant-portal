@@ -1,5 +1,6 @@
 import type { ThresholdBarZone } from '@/components/base/threshold-bar/threshold-bar';
 
+import type { CopyKey } from './qc-hifi-copy';
 import { QUALITY_METRICS } from './qc-overview-mock';
 
 export type MetricUnit = 'x' | '%' | 'M' | '';
@@ -18,7 +19,7 @@ export type MetricRow = {
   sexCheck?: boolean;
 };
 
-export type MetricGroup = { id: string; source: string; metrics: MetricRow[] };
+export type MetricGroup = { id: string; source: string; sourceDetail?: CopyKey; metrics: MetricRow[] };
 
 export type SequencingRun = { runName: string; runDate: string; sequencer: string; captureKit: string };
 
@@ -59,7 +60,8 @@ const row = (id: string, unit: MetricUnit, proband: MetricValue, mother: MetricV
 export const METRIC_GROUPS: MetricGroup[] = [
   {
     id: 'coverage',
-    source: 'DRAGEN · QC region',
+    source: 'DRAGEN',
+    sourceDetail: 'metrics.source.qc_region',
     metrics: [
       fromOverview('mean-coverage', 'mean_coverage', 'x', { verdict: 'fail', operator: '<', value: 100 }),
       row('median_coverage', 'x', 163, 142, 117),

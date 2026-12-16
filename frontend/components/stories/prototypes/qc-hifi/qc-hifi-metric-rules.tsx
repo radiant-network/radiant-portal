@@ -68,10 +68,11 @@ export function getRuleVerdict(rules: MetricLimitRule[], value: number): Verdict
   return worst(rules.filter(rule => breaksRule(rule, value)).map(rule => rule.verdict));
 }
 
-export function getMetricVerdict(metric: MetricRow, values: SampleValues): Verdict {
+/** Undefined when the metric has no limit, or when its check can't run (see getSexCheck). */
+export function getMetricVerdict(metric: MetricRow, values: SampleValues): Verdict | undefined {
   const value = values(metric.id);
-  if (metric.sexCheck) return getSexCheck(value, values('reported_sex')) ?? 'pass';
-  if (!metric.limit || typeof value !== 'number') return 'pass';
+  if (metric.sexCheck) return getSexCheck(value, values('reported_sex'));
+  if (!metric.limit || typeof value !== 'number') return undefined;
   return getRuleVerdict(metric.limit.rules, value);
 }
 
@@ -95,8 +96,13 @@ export function useMetricFormat() {
           .map(rule => `${c(`status.${rule.verdict}`)} ${rule.operator} ${number(rule.value, metric.unit)}`)
           .join(' · ');
 
-  const limitLines = () =>
-    LIMITED_METRICS.map(metric => c('metrics.limit_line', { label: label(metric), rules: rules(metric) ?? '' }));
+  const limitLines = (values: SampleValues) =>
+    LIMITED_METRICS.map(metric =>
+      c('metrics.limit_line', {
+        label: label(metric),
+        rules: getMetricVerdict(metric, values) ? (rules(metric) ?? '') : c('metrics.not_checked'),
+      }),
+    );
 
   return { label, value, rules, limitLines };
 }

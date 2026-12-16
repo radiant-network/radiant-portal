@@ -18,6 +18,8 @@ import {
   DEFAULT_SCENARIO,
   FAMILY_MEMBERS,
   type FamilyId,
+  IDENTITY_CASES,
+  type IdentityCase,
   MEMBER_IDS,
   type MemberKey,
   type OverviewScenario,
@@ -107,7 +109,7 @@ type QcPrototypeProps = {
   geneCoverageState?: GeneCoverageState;
   /** Overview scenario, as the low-fi prototype's controls */
   family?: FamilyId;
-  identityFails?: boolean;
+  identity?: IdentityCase;
   fetal?: boolean;
   fetalSexReported?: boolean;
 };
@@ -116,7 +118,7 @@ function QcPrototype({
   initialSection = DEFAULT_QC_SECTION,
   geneCoverageState,
   family = DEFAULT_SCENARIO.family,
-  identityFails = DEFAULT_SCENARIO.identityFails,
+  identity = DEFAULT_SCENARIO.identity,
   fetal = DEFAULT_SCENARIO.fetal,
   fetalSexReported = DEFAULT_SCENARIO.fetalSexReported,
 }: QcPrototypeProps) {
@@ -127,8 +129,8 @@ function QcPrototype({
   const [identityFocus, setIdentityFocus] = useState(0);
 
   const scenario = useMemo(
-    () => ({ family, identityFails, fetal, fetalSexReported }),
-    [family, identityFails, fetal, fetalSexReported],
+    () => ({ family, identity, fetal, fetalSexReported }),
+    [family, identity, fetal, fetalSexReported],
   );
   // Only the family's members with a gene coverage and Metrics mock (the sister has none)
   const memberIds = FAMILY_MEMBERS[family].map(key => MEMBER_IDS[key]);
@@ -218,7 +220,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   argTypes: {
     family: { control: 'select', options: Object.keys(FAMILY_MEMBERS) },
-    identityFails: { control: 'boolean' },
+    identity: { control: 'select', options: IDENTITY_CASES },
     fetal: { control: 'boolean' },
     fetalSexReported: { control: 'boolean', if: { arg: 'fetal' } },
     initialSection: { control: false },
@@ -240,12 +242,20 @@ export const Default: Story = {};
 
 export const Overview: Story = { args: { initialSection: OVERVIEW_SECTION } };
 
-export const OverviewIdentityFail: Story = { args: { initialSection: OVERVIEW_SECTION, identityFails: true } };
+export const OverviewIdentityFail: Story = { args: { initialSection: OVERVIEW_SECTION, identity: 'one_sample' } };
+
+export const OverviewProbandSwapped: Story = {
+  args: { initialSection: OVERVIEW_SECTION, identity: 'proband_swapped' },
+};
+
+export const OverviewParentsRelated: Story = {
+  args: { initialSection: OVERVIEW_SECTION, identity: 'parents_related' },
+};
 
 export const OverviewSolo: Story = { args: { initialSection: OVERVIEW_SECTION, family: 'solo' } };
 
 export const OverviewPrenatal: Story = {
-  args: { initialSection: OVERVIEW_SECTION, family: 'solo', identityFails: true, fetal: true },
+  args: { initialSection: OVERVIEW_SECTION, family: 'solo', identity: 'one_sample', fetal: true },
 };
 
 export const GeneCoverage: Story = { args: { initialSection: GENE_COVERAGE_SECTION } };

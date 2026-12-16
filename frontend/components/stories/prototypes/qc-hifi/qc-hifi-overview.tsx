@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useState } from 'react';
-import { ArrowUpRightIcon, CircleAlertIcon, CircleMinusIcon, InfoIcon } from 'lucide-react';
+import { ArrowUpRightIcon, CircleAlertIcon, InfoIcon } from 'lucide-react';
 
 import DistributionBar from '@/components/base/distribution-bar/distribution-bar';
 import DistributionFilter from '@/components/base/distribution-bar/distribution-filter';
@@ -23,7 +23,7 @@ import { cn } from '@/components/lib/utils';
 
 import { SAMPLES } from './qc-gene-coverage-mock';
 import { DEFAULT_CUTOFF, DEFAULT_DEPTH } from './qc-gene-coverage-rules';
-import { useQcCopy } from './qc-hifi-copy';
+import { type CopyKey, useQcCopy } from './qc-hifi-copy';
 import { getDistributionItems } from './qc-hifi-gene-coverage';
 import {
   findMetric,
@@ -51,6 +51,8 @@ import {
   type MemberKey,
   type OverviewScenario,
   QUALITY_METRICS,
+  RELATED_MIN,
+  UNRELATED_MAX,
 } from './qc-overview-mock';
 
 // ---------- Model: one place that turns a scenario into verdicts, read by the cards and the alert ----------
@@ -65,8 +67,6 @@ const QUALITY_INDICATORS: { id: string; bar: string }[] = [
 
 const PROBAND_ID = MEMBER_IDS.proband;
 
-type Tone = Verdict | 'not_defined';
-
 type Member = {
   key: MemberKey;
   id: string;
@@ -80,12 +80,27 @@ type Member = {
 
 type Pair = KinshipPair & { status: KinshipStatus };
 
-const KINSHIP_ORDER: Record<KinshipStatus, number> = { fail: 0, not_defined: 1, pass: 2 };
+const KINSHIP_ORDER: Record<KinshipStatus, number> = { fail: 0, pass: 1 };
 
 const ruleVerdict = (metricId: string, value: MetricValue) => {
   const rules = findMetric(metricId).limit?.rules ?? [];
   return typeof value === 'number' ? getRuleVerdict(rules, value) : 'pass';
 };
+
+/**
+ * The sample behind the failed pairs: the only member they all share. When one pair fails, both members
+ * are shared, so a member with another related pair that passes is cleared (an unrelated pair proves nothing).
+ */
+function getMismatchedMember(pairs: Pair[], failedPairs: Pair[]): MemberKey | undefined {
+  if (!failedPairs.length) return undefined;
+  const shared = failedPairs[0].members.filter(key => failedPairs.every(pair => pair.members.includes(key)));
+  if (shared.length === 1) return shared[0];
+  const cleared = pairs
+    .filter(pair => pair.status === 'pass' && pair.expected !== 'unrelated')
+    .flatMap(pair => pair.members);
+  const suspects = shared.filter(key => !cleared.includes(key));
+  return suspects.length === 1 ? suspects[0] : undefined;
+}
 
 export function getOverviewModel(scenario: OverviewScenario) {
   const members: Member[] = FAMILY_MEMBERS[scenario.family].map(key => {
@@ -101,23 +116,18 @@ export function getOverviewModel(scenario: OverviewScenario) {
     .map(pair => ({ ...pair, status: getKinshipStatus(pair.expected, pair.relatedness) }))
     .sort((a, b) => KINSHIP_ORDER[a.status] - KINSHIP_ORDER[b.status]);
 
-  // A member is cleared by a related pair that passes (an unrelated pair proves nothing),
-  // so the culprit is whoever only appears in failed pairs.
-  const cleared = new Set(
-    pairs.filter(pair => pair.status === 'pass' && pair.expected !== 'unrelated').flatMap(pair => pair.members),
-  );
   const failedPairs = pairs.filter(pair => pair.status === 'fail');
+  const mismatched = getMismatchedMember(pairs, failedPairs);
   const culprits = members
-    .filter(
-      member =>
-        member.identity === 'fail' ||
-        (failedPairs.some(pair => pair.members.includes(member.key)) && !cleared.has(member.key)),
-    )
+    .filter(member => member.identity === 'fail' || member.key === mismatched)
     .map(member => member.key);
+  // No single sample explains these, so the alert names the pairs instead
+  const unclearPairs = mismatched ? [] : failedPairs;
 
   const identity = worst([...members.map(member => member.identity), failedPairs.length ? 'fail' : 'pass']);
+  const sexUnchecked = members.some(member => member.sex === undefined);
 
-  return { scenario, members, pairs, failedPairs, culprits, identity };
+  return { scenario, members, pairs, failedPairs, culprits, unclearPairs, identity, sexUnchecked };
 }
 
 type OverviewModel = ReturnType<typeof getOverviewModel>;
@@ -128,27 +138,23 @@ export function useNames(scenario: OverviewScenario) {
   const role = (key: MemberKey) =>
     key === 'proband' && scenario.fetal ? `${relation(key)} · ${t('common.relationships.fetus')}` : relation(key);
   const full = (key: MemberKey) => `${role(key)} (${MEMBER_IDS[key]})`;
-  return { relation, role, full };
+  const pair = ({ members }: KinshipPair) => members.map(relation).join(' – ');
+  return { relation, role, full, pair };
 }
 
 // ---------- Shared pieces ----------
 
-const TONE_BADGES: Record<Exclude<Tone, 'pass'>, 'amber' | 'red' | 'neutral'> = {
-  warning: 'amber',
-  fail: 'red',
-  not_defined: 'neutral',
-};
+const TONE_BADGES: Record<Exclude<Verdict, 'pass'>, 'amber' | 'red'> = { warning: 'amber', fail: 'red' };
 
 /** Plain value in the surrounding type, or a badge when flagged. Both are 20px high so values line up across a row. */
-function ValueChip({ tone, children }: { tone: Tone; children: string }) {
+function ValueChip({ tone, children }: { tone: Verdict; children: string }) {
   const { c } = useQcCopy();
   if (tone === 'pass') return <span className="inline-flex h-5 items-center">{children}</span>;
-  const Icon = tone === 'not_defined' ? CircleMinusIcon : FLAG_ICONS[tone];
-  const status = tone === 'not_defined' ? c('overview.not_defined') : c(`status.${tone}`);
+  const Icon = FLAG_ICONS[tone];
   return (
     <Badge variant={TONE_BADGES[tone]} className="h-5 py-0 text-sm">
       <Icon aria-hidden />
-      <span className="sr-only">{status}</span>
+      <span className="sr-only">{c(`status.${tone}`)}</span>
       {children}
     </Badge>
   );
@@ -158,7 +164,7 @@ type BarProps = {
   label: string;
   value: number;
   text: string;
-  tone: Tone;
+  tone: Verdict;
   zones: ThresholdBarZone[];
   min: number;
   max: number;
@@ -170,10 +176,9 @@ type BarProps = {
 function ValueBar({ label, value, text, tone, zones, min, max, ticks, formatTick, className }: BarProps) {
   const { c } = useQcCopy();
   // The badge above the marker is hidden from screen readers, so the status goes in the label
-  const status = tone === 'not_defined' ? c('overview.not_defined') : c(`status.${tone}`);
   return (
     <ThresholdBar
-      label={`${label} · ${status}`}
+      label={`${label} · ${c(`status.${tone}`)}`}
       value={value}
       zones={zones}
       min={min}
@@ -229,50 +234,79 @@ function SectionTitle({ children }: { children: ReactNode }) {
 
 export const IDENTITY_CARD_ID = 'qc-identity';
 
-function useAlertCause(model: OverviewModel, key: MemberKey) {
-  const { t } = useI18n();
-  const { c, number, isFrench } = useQcCopy();
-  const names = useNames(model.scenario);
-  const member = model.members.find(candidate => candidate.key === key);
+type AlertIssue = { subject: string; cause: string };
 
-  const pairs = model.failedPairs.filter(pair => pair.members.includes(key));
-  if (pairs.length) {
-    const others = pairs.map(pair => {
-      const other = pair.members.find(candidate => candidate !== key) ?? key;
-      const value = pair.relatedness.toFixed(2);
-      return `${names.relation(other)} (${isFrench ? value.replace('.', ',') : value})`;
-    });
-    return c('overview.alert_kinship', { pairs: others.join(', ') });
-  }
-  if (member?.sex === 'fail') {
+/** One issue per sample to blame, then one per failed pair that no single sample explains. */
+function useAlertIssues(model: OverviewModel): AlertIssue[] {
+  const { t } = useI18n();
+  const { c, number, relatedness } = useQcCopy();
+  const names = useNames(model.scenario);
+
+  const kinshipCauses = (key: MemberKey) => {
+    if (model.unclearPairs.length) return [];
+    const others = (pairs: Pair[]) =>
+      pairs
+        .map(
+          pair =>
+            `${names.relation(pair.members.find(other => other !== key) ?? key)} (${relatedness(pair.relatedness)})`,
+        )
+        .join(', ');
+    const failed = model.failedPairs.filter(pair => pair.members.includes(key));
+    const low = failed.filter(pair => pair.expected !== 'unrelated');
+    const high = failed.filter(pair => pair.expected === 'unrelated');
+    return [
+      low.length > 0 && c('overview.alert_kinship', { limit: relatedness(RELATED_MIN), pairs: others(low) }),
+      high.length > 0 && c('overview.alert_kinship_high', { limit: relatedness(UNRELATED_MAX), pairs: others(high) }),
+    ];
+  };
+
+  const sexCause = (member: Member) => {
     const reported = String(member.value('reported_sex'));
     return c('overview.alert_sex', {
       reported: t(`common.sex.${reported}`, reported).toLowerCase(),
       ploidy: String(member.value('ploidy')),
     });
-  }
-  const contamination = member?.value('contamination');
-  const text = c('overview.alert_contamination', {
-    value: typeof contamination === 'number' ? number(contamination, '%') : '',
+  };
+
+  const sampleIssues = model.members
+    .filter(member => model.culprits.includes(member.key))
+    .map(member => ({
+      subject: names.full(member.key),
+      cause: [
+        ...kinshipCauses(member.key),
+        member.sex === 'fail' && sexCause(member),
+        member.contamination === 'fail' &&
+          c('overview.alert_contamination', { value: number(Number(member.value('contamination')), '%') }),
+        member.contamination === 'fail' &&
+          model.scenario.fetal &&
+          member.key === 'proband' &&
+          c('overview.alert_fetal'),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    }));
+
+  const pairIssues = model.unclearPairs.map(pair => {
+    const high = pair.expected === 'unrelated';
+    return {
+      subject: names.pair(pair),
+      cause: c(high ? 'overview.alert_pair_high' : 'overview.alert_pair', {
+        value: relatedness(pair.relatedness),
+        limit: relatedness(high ? UNRELATED_MAX : RELATED_MIN),
+      }),
+    };
   });
-  return model.scenario.fetal && key === 'proband' ? `${text} ${c('overview.alert_fetal')}` : text;
+
+  return [...sampleIssues, ...pairIssues];
 }
 
 type IdentityAlertProps = { scenario: OverviewScenario; onOverview: boolean; onSeeChecks: () => void };
 
 export function IdentityAlert({ scenario, onOverview, onSeeChecks }: IdentityAlertProps) {
-  const model = useMemo(() => getOverviewModel(scenario), [scenario]);
-  const culprit = model.culprits[0];
-  if (!culprit) return null;
-  return <IdentityAlertContent model={model} culprit={culprit} onOverview={onOverview} onSeeChecks={onSeeChecks} />;
-}
-
-type IdentityAlertContentProps = Omit<IdentityAlertProps, 'scenario'> & { model: OverviewModel; culprit: MemberKey };
-
-function IdentityAlertContent({ model, culprit, onOverview, onSeeChecks }: IdentityAlertContentProps) {
   const { c } = useQcCopy();
-  const names = useNames(model.scenario);
-  const cause = useAlertCause(model, culprit);
+  const model = useMemo(() => getOverviewModel(scenario), [scenario]);
+  const issues = useAlertIssues(model);
+  if (model.identity !== 'fail') return null;
 
   return (
     <Alert variant="error" bordered>
@@ -280,8 +314,12 @@ function IdentityAlertContent({ model, culprit, onOverview, onSeeChecks }: Ident
         <CircleAlertIcon />
       </AlertIcon>
       <AlertContent>
-        <AlertTitle>{c('overview.alert_title', { sample: model.culprits.map(names.full).join(', ') })}</AlertTitle>
-        <AlertDescription>{cause}</AlertDescription>
+        <AlertTitle>{c('overview.alert_title', { sample: issues.map(issue => issue.subject).join(', ') })}</AlertTitle>
+        <AlertDescription>
+          {issues.map(issue => (
+            <p key={issue.subject}>{issues.length > 1 ? `${issue.subject} · ${issue.cause}` : issue.cause}</p>
+          ))}
+        </AlertDescription>
         {/* On the Overview the checks are right below, so no button */}
         {!onOverview && (
           <AlertActions>
@@ -303,6 +341,9 @@ function FamilyPedigree({ model }: { model: OverviewModel }) {
   const names = useNames(model.scenario);
   const { family, fetal } = model.scenario;
 
+  const isSuspect = (key: MemberKey) =>
+    model.culprits.includes(key) || model.unclearPairs.some(pair => pair.members.includes(key));
+
   const toMember = (key: MemberKey): PedigreeMember => {
     const member = model.members.find(candidate => candidate.key === key);
     const reported = member?.value('reported_sex');
@@ -315,7 +356,7 @@ function FamilyPedigree({ model }: { model: OverviewModel }) {
       isProband: key === 'proband',
       isAffected: key === 'proband',
       isSequenced: !!member,
-      status: model.culprits.includes(key) ? 'error' : undefined,
+      status: isSuspect(key) ? 'error' : undefined,
       pregnancy: key === 'proband' && fetal ? { outcome: 'ongoing' } : undefined,
     };
   };
@@ -333,15 +374,13 @@ function FamilyPedigree({ model }: { model: OverviewModel }) {
 
 /** The pairs behind the tree: who, what they should be, and the bar. The limits are in the section's tooltip. */
 function RelatednessList({ model }: { model: OverviewModel }) {
-  const { c, isFrench } = useQcCopy();
+  const { c, relatedness } = useQcCopy();
   const names = useNames(model.scenario);
-  // Two decimals, as the lab writes relatedness (0.20, not 0.2)
-  const format = (value: number) => (isFrench ? value.toFixed(2).replace('.', ',') : value.toFixed(2));
 
   return (
     <ul className="flex max-w-104 flex-col divide-y">
       {model.pairs.map((pair, index) => {
-        const label = pair.members.map(names.relation).join(' – ');
+        const label = names.pair(pair);
         const expected = c(`overview.expected.${pair.expected}`);
         return (
           <li key={pair.members.join('-')} className="flex items-start gap-4 py-3 first:pt-0 last:pb-0">
@@ -352,14 +391,14 @@ function RelatednessList({ model }: { model: OverviewModel }) {
             <ValueBar
               label={`${c('overview.relatedness')} ${label}`}
               value={pair.relatedness}
-              text={format(pair.relatedness)}
+              text={relatedness(pair.relatedness)}
               tone={pair.status}
               zones={KINSHIP_ZONES[pair.expected]}
               min={KINSHIP_SCALE.min}
               max={KINSHIP_SCALE.max}
               // The scale reads as an axis under the last row only
               ticks={index === model.pairs.length - 1 ? KINSHIP_SCALE.ticks : undefined}
-              formatTick={format}
+              formatTick={relatedness}
               className="max-w-64 flex-1"
             />
           </li>
@@ -371,8 +410,11 @@ function RelatednessList({ model }: { model: OverviewModel }) {
 
 /** One section: the tree draws the family, the list gives the numbers behind it. */
 function RelatednessSection({ model }: { model: OverviewModel }) {
-  const { c } = useQcCopy();
-  const lines = [c('overview.limits_related'), c('overview.limits_unrelated'), c('overview.limits_not_defined')];
+  const { c, relatedness } = useQcCopy();
+  const lines = [
+    c('overview.limits_related', { limit: relatedness(RELATED_MIN) }),
+    c('overview.limits_unrelated', { limit: relatedness(UNRELATED_MAX) }),
+  ];
   return (
     <section className="flex flex-col gap-2">
       <SectionTitle>
@@ -391,7 +433,6 @@ function SexContaminationTable({ model }: { model: OverviewModel }) {
   const { t } = useI18n();
   const { c, number } = useQcCopy();
   const names = useNames(model.scenario);
-  const undetermined = model.members.some(member => member.sex === undefined);
 
   return (
     <div className="flex flex-col gap-2">
@@ -437,7 +478,7 @@ function SexContaminationTable({ model }: { model: OverviewModel }) {
           })}
         </TableBody>
       </Table>
-      {undetermined && <p className="text-xs text-muted-foreground">{c('overview.no_sex_check')}</p>}
+      {model.sexUnchecked && <p className="text-xs text-muted-foreground">{c('overview.no_sex_check')}</p>}
     </div>
   );
 }
@@ -446,13 +487,21 @@ function useIdentitySummary(model: OverviewModel) {
   const { c, ratio } = useQcCopy();
   const solo = model.scenario.family === 'solo';
   if (model.identity === 'pass') {
-    return solo ? c('overview.identity_pass_solo') : c('overview.identity_pass', { count: model.members.length });
+    const vars = { count: model.members.length, note: c('overview.fetal_sex_not_checked') };
+    if (model.sexUnchecked) {
+      return c(solo ? 'overview.identity_pass_solo_no_sex' : 'overview.identity_pass_no_sex', vars);
+    }
+    return c(solo ? 'overview.identity_pass_solo' : 'overview.identity_pass', vars);
   }
-  const pairsMet = model.pairs.filter(pair => pair.status !== 'fail').length;
+  const pairsMet = model.pairs.filter(pair => pair.status === 'pass').length;
   const samplesMet = model.members.filter(member => member.identity === 'pass').length;
-  const parts = [ratio('overview.samples_pass_identity', samplesMet, model.members.length)];
-  if (!solo) parts.unshift(ratio('overview.pairs_as_expected', pairsMet, model.pairs.length));
-  return parts.join(' · ');
+  return [
+    !solo && ratio('overview.pairs_as_expected', pairsMet, model.pairs.length),
+    ratio('overview.samples_pass_identity', samplesMet, model.members.length),
+    model.sexUnchecked && c('overview.fetal_sex_not_checked_short'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 function IdentityCard({ model }: { model: OverviewModel }) {
@@ -586,7 +635,7 @@ function QualityCard({ model, onOpenMetrics }: QualityCardProps) {
                 return (
                   <TableHead key={id} className="h-auto py-2 align-top">
                     <span className="flex flex-col px-4">
-                      <span>{format.label(metric)}</span>
+                      <span>{c(`overview.column.${id}` as CopyKey)}</span>
                       <span className="text-xs font-normal text-muted-foreground">{format.rules(metric)}</span>
                     </span>
                   </TableHead>

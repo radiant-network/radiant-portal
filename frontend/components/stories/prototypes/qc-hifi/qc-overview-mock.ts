@@ -4,9 +4,14 @@ import type { ThresholdBarZone } from '@/components/base/threshold-bar/threshold
 
 export type FamilyId = 'solo' | 'trio' | 'quartet' | 'mother_sibling';
 
+/** Which identity check goes wrong. A case the family can't show (e.g. related parents in a solo) falls back to `one_sample`. */
+export const IDENTITY_CASES = ['pass', 'one_sample', 'proband_swapped', 'parents_related', 'between_limits'] as const;
+
+export type IdentityCase = (typeof IDENTITY_CASES)[number];
+
 export type OverviewScenario = {
   family: FamilyId;
-  identityFails: boolean;
+  identity: IdentityCase;
   fetal: boolean;
   /** Fetal only: late in a pregnancy the sex can be known, and is then checked like any other */
   fetalSexReported: boolean;
@@ -14,7 +19,7 @@ export type OverviewScenario = {
 
 export const DEFAULT_SCENARIO: OverviewScenario = {
   family: 'trio',
-  identityFails: false,
+  identity: 'pass',
   fetal: false,
   fetalSexReported: false,
 };
@@ -50,7 +55,7 @@ export const SISTER_VALUES: Record<string, number | string> = {
 export function getValueOverride(scenario: OverviewScenario, member: MemberKey, metricId: string) {
   const sexUnknown = scenario.fetal && !scenario.fetalSexReported;
   if (member === 'proband' && metricId === 'reported_sex' && sexUnknown) return 'unknown';
-  if (scenario.family !== 'solo' || !scenario.identityFails || member !== 'proband') return undefined;
+  if (scenario.family !== 'solo' || scenario.identity === 'pass' || member !== 'proband') return undefined;
   // Solo has no relatedness: a fetal sample fails on contamination (maternal cells), any other on sex.
   if (scenario.fetal) return metricId === 'contamination' ? 7.8 : undefined;
   return metricId === 'ploidy' ? 'XX' : undefined;
@@ -59,25 +64,20 @@ export function getValueOverride(scenario: OverviewScenario, member: MemberKey, 
 // Somalier relatedness per pair.
 export type KinshipExpected = 'parent_child' | 'siblings' | 'unrelated';
 
-export type KinshipStatus = 'pass' | 'fail' | 'not_defined';
+export type KinshipStatus = 'pass' | 'fail';
 
 export const RELATED_MIN = 0.35;
 export const UNRELATED_MAX = 0.2;
 
 export function getKinshipStatus(expected: KinshipExpected, value: number): KinshipStatus {
-  if (expected === 'unrelated') {
-    if (value < UNRELATED_MAX) return 'pass';
-    return value >= RELATED_MIN ? 'fail' : 'not_defined';
-  }
-  if (value >= RELATED_MIN) return 'pass';
-  return value < UNRELATED_MAX ? 'fail' : 'not_defined';
+  const passes = expected === 'unrelated' ? value < UNRELATED_MAX : value >= RELATED_MIN;
+  return passes ? 'pass' : 'fail';
 }
 
 export const KINSHIP_SCALE = { min: 0, max: 0.6, ticks: [UNRELATED_MAX, RELATED_MIN] };
 
 const RELATED_ZONES: ThresholdBarZone[] = [
-  { to: UNRELATED_MAX, variant: 'red' },
-  { to: RELATED_MIN, variant: 'grey' },
+  { to: RELATED_MIN, variant: 'red' },
   { to: KINSHIP_SCALE.max, variant: 'emerald' },
 ];
 
@@ -86,7 +86,6 @@ export const KINSHIP_ZONES: Record<KinshipExpected, ThresholdBarZone[]> = {
   siblings: RELATED_ZONES,
   unrelated: [
     { to: UNRELATED_MAX, variant: 'emerald' },
-    { to: RELATED_MIN, variant: 'grey' },
     { to: KINSHIP_SCALE.max, variant: 'red' },
   ],
 };
@@ -121,18 +120,35 @@ const KINSHIP_PAIRS: Record<FamilyId, KinshipPair[]> = {
   ],
 };
 
-/** A failed identity check: the father is not related to the children, or the sister to anyone. */
-const KINSHIP_FAILS: Record<FamilyId, Record<string, number>> = {
-  solo: {},
+type KinshipOverrides = Partial<Record<FamilyId, Record<string, number>>>;
+
+const ONE_SAMPLE: KinshipOverrides = {
   trio: { 'proband-father': 0.03 },
   quartet: { 'proband-father': 0.03, 'sister-father': 0.04 },
   mother_sibling: { 'sister-mother': 0.03, 'proband-sister': 0.04 },
 };
 
-export function getKinshipPairs({ family, identityFails }: OverviewScenario) {
+const KINSHIP_OVERRIDES: Record<IdentityCase, KinshipOverrides> = {
+  pass: {},
+  one_sample: ONE_SAMPLE,
+  proband_swapped: {
+    trio: { 'proband-mother': 0.02, 'proband-father': 0.03 },
+    quartet: { 'proband-mother': 0.02, 'proband-father': 0.03, 'proband-sister': 0.01 },
+    mother_sibling: { 'proband-mother': 0.02, 'proband-sister': 0.01 },
+  },
+  parents_related: { ...ONE_SAMPLE, trio: { 'mother-father': 0.5 }, quartet: { 'mother-father': 0.5 } },
+  between_limits: {
+    trio: { 'proband-father': 0.25 },
+    quartet: { 'proband-father': 0.25, 'sister-father': 0.27 },
+    mother_sibling: { 'sister-mother': 0.25, 'proband-sister': 0.27 },
+  },
+};
+
+export function getKinshipPairs({ family, identity }: OverviewScenario) {
+  const overrides = KINSHIP_OVERRIDES[identity][family] ?? {};
   return KINSHIP_PAIRS[family].map(pair => ({
     ...pair,
-    relatedness: (identityFails && KINSHIP_FAILS[family][pair.members.join('-')]) || pair.relatedness,
+    relatedness: overrides[pair.members.join('-')] ?? pair.relatedness,
   }));
 }
 

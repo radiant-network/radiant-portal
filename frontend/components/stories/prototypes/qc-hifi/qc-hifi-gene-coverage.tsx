@@ -107,6 +107,9 @@ const DISTRIBUTION_STATUSES: { status: CoverageStatus; color: DistributionBarCol
   { status: 'unmappable', color: 'grey' },
 ];
 
+// Stable reference: the table returns to this state whenever the object changes
+const PAGINATION = { type: 'locale' as const, state: { pageIndex: 0, pageSize: 10 } };
+
 const ALL_GENES = 'all';
 const OPEN_IN_LINKS = ['SNV', 'CNV', 'IGV'];
 
@@ -674,14 +677,14 @@ function GeneCoverageView({ sample, sampleSelect, initialStatuses, state = 'read
             )}
           </div>
           <DataTable
-            key={`${sample.id}-${showAllDepths}-${depth}-${copy.isFrench}`}
+            key={`${sample.id}-${copy.isFrench}`}
             id="qc-hifi-gene-coverage"
             columns={columns}
             defaultColumnSettings={columnSettings}
             data={isLoading ? [] : data}
             total={isLoading ? 0 : data.length}
             loadingStates={{ total: isLoading, list: isLoading }}
-            pagination={{ type: 'locale', state: { pageIndex: 0, pageSize: 10 } }}
+            pagination={PAGINATION}
             serverOptions={{ defaultSorting: DEFAULT_SORTING }}
             enableColumnOrdering={false}
             enableFullscreen
