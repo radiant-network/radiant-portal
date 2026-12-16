@@ -2813,7 +2813,24 @@
           "compound_het": "Hétérozygote Composite",
           "potential_compound_het": "Hétérozygote Composite Potentiel",
           "inheritance": "Héritabilité",
-          "parental_origin": "Origine parentale"
+          "parental_origin": "Origine parentale",
+          "mode": "Transmission",
+          "origin": "Origine",
+          "parental_origin_values": {
+            "denovo": "De novo",
+            "mother": "Maternel",
+            "father": "Paternel",
+            "both": "Biparental",
+            "ambiguous": "Non déterminé",
+            "possible_denovo": "De novo présumé",
+            "possible_mother": "Maternel présumé",
+            "possible_father": "Paternel présumé",
+            "unknown": "Inconnu"
+          }
+        },
+        "pedigree": {
+          "not_sequenced": "Non séquencé",
+          "not_sequenced_female": "Non séquencée"
         },
         "family": {
           "title": "Famille",
@@ -2830,6 +2847,7 @@
           "sq": "Qualité somatique",
           "aq": "Bruit systématique (AQ)",
           "genotype_quality": "Qualité de génotype",
+          "gq": "QG",
           "filter": "Filtre"
         }
       }

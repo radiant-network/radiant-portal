@@ -2812,7 +2812,23 @@
           "compound_het": "Compound Het.",
           "potential_compound_het": "Potential Compound Het.",
           "inheritance": "Inheritance",
-          "parental_origin": "Parental Origin"
+          "parental_origin": "Parental Origin",
+          "mode": "Mode",
+          "origin": "Origin",
+          "parental_origin_values": {
+            "denovo": "De Novo",
+            "mother": "Maternal",
+            "father": "Paternal",
+            "both": "Biparental",
+            "ambiguous": "Ambiguous",
+            "possible_denovo": "Suspected De Novo",
+            "possible_mother": "Suspected Maternal",
+            "possible_father": "Suspected Paternal",
+            "unknown": "Unknown"
+          }
+        },
+        "pedigree": {
+          "not_sequenced": "Not sequenced"
         },
         "family": {
           "title": "Family",
@@ -2829,6 +2845,7 @@
           "sq": "Somatic Quality",
           "aq": "Systematic Noise (AQ)",
           "genotype_quality": "Genotype Quality",
+          "gq": "GQ",
           "filter": "Filter"
         }
       }
