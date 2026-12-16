@@ -31,7 +31,8 @@ func Test_StudyMigration_RefusesDuplicateSubmitterCaseIdsThenRenamesKeepingRows(
 			       (2, 1, 2, 900, 'in_progress', 'LAB', 'radiant', now(), now(), 'routine', 'germline', 'postnatal', 'LAB', 'C1');
 			INSERT INTO user_preference (user_id, key, content) VALUES
 			    ('u1', 'data-table-case-exploration', '{"columnOrder": ["case_id", "project_code", "project_name"], "columnVisibility": {"project_code": true, "project_code_x": true}}'),
-			    ('u1', 'table_other', '{"columnOrder": ["project_code"]}');
+			    ('u1', 'table_other', '{"columnOrder": ["project_code"]}'),
+			    ('u1', 'data-table-project_tab', '{"columnOrder": ["split_name"]}');
 		`).Error)
 
 		err = db.Exec(string(migration)).Error
@@ -83,5 +84,8 @@ func Test_StudyMigration_RefusesDuplicateSubmitterCaseIdsThenRenamesKeepingRows(
 		require.NoError(t, db.Raw("SELECT content::text FROM user_preference WHERE key = 'table_other'").Scan(&otherTable).Error)
 		assert.JSONEq(t, `{"columnOrder": ["case_id", "study_code", "study_name"], "columnVisibility": {"study_code": true, "project_code_x": true}}`, caseTable)
 		assert.JSONEq(t, `{"columnOrder": ["project_code"]}`, otherTable)
+		var studyTabKeys []string
+		require.NoError(t, db.Raw("SELECT key FROM user_preference WHERE key LIKE 'data-table-%_tab'").Scan(&studyTabKeys).Error)
+		assert.Equal(t, []string{"data-table-study_tab"}, studyTabKeys, "the my network study tab keeps its saved columns")
 	})
 }

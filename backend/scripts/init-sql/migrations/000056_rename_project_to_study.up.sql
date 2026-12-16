@@ -43,3 +43,6 @@ UPDATE public.user_preference
 SET content = replace(replace(content::text, '"project_code"', '"study_code"'), '"project_name"', '"study_name"')::jsonb
 WHERE key = 'data-table-case-exploration'
   AND (content::text LIKE '%"project_code"%' OR content::text LIKE '%"project_name"%');
+
+-- The saved columns of the variant's My Network study tab, whose table id follows the split.
+UPDATE public.user_preference SET key = 'data-table-study_tab' WHERE key = 'data-table-project_tab';
