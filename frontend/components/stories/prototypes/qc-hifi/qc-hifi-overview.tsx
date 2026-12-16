@@ -31,6 +31,7 @@ import {
   getRuleVerdict,
   getSampleValues,
   getSexCheck,
+  TEXT_TONES,
   useMetricFormat,
   type Verdict,
   VerdictBadge,
@@ -152,7 +153,7 @@ function ValueChip({ tone, children }: { tone: Verdict; children: string }) {
   if (tone === 'pass') return <span className="inline-flex h-5 items-center">{children}</span>;
   const Icon = FLAG_ICONS[tone];
   return (
-    <Badge variant={TONE_BADGES[tone]} className="h-5 py-0 text-sm">
+    <Badge variant={TONE_BADGES[tone]}>
       <Icon aria-hidden />
       <span className="sr-only">{c(`status.${tone}`)}</span>
       {children}
@@ -216,6 +217,8 @@ function InfoTip({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
+type VerdictHeaderProps = { title: string; verdict: Verdict; children: ReactNode; action?: ReactNode };
+
 /** The verdict sits right after the title, so it stays in view on wide screens. */
 function TitleWithVerdict({ title, verdict }: { title: string; verdict?: Verdict }) {
   return (
@@ -223,6 +226,22 @@ function TitleWithVerdict({ title, verdict }: { title: string; verdict?: Verdict
       {title}
       {verdict && <VerdictBadge verdict={verdict} />}
     </CardTitle>
+  );
+}
+
+/**
+ * Card header on one line, as in Metrics: title, verdict, then what it means.
+ * CardHeader keeps a gap for a second row, which would show as extra space here.
+ */
+function VerdictHeader({ title, verdict, children, action }: VerdictHeaderProps) {
+  return (
+    <CardHeader style={{ rowGap: 0 }}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={action ? { minHeight: '2rem' } : undefined}>
+        <TitleWithVerdict title={title} verdict={verdict} />
+        <CardDescription className="flex flex-wrap items-center gap-x-2">{children}</CardDescription>
+      </div>
+      {action && <CardAction>{action}</CardAction>}
+    </CardHeader>
   );
 }
 
@@ -483,21 +502,22 @@ function SexContaminationTable({ model }: { model: OverviewModel }) {
   );
 }
 
+/**
+ * Not passed: the card is open, so a count is enough. Passed: the card is closed, so the line names the checks.
+ */
 function useIdentitySummary(model: OverviewModel) {
   const { c, ratio } = useQcCopy();
+  const checks = [
+    ...model.pairs.map(pair => pair.status),
+    ...model.members.flatMap(member => [member.sex, member.contamination]),
+  ].filter(verdict => !!verdict);
   const solo = model.scenario.family === 'solo';
-  if (model.identity === 'pass') {
-    const vars = { count: model.members.length, note: c('overview.fetal_sex_not_checked') };
-    if (model.sexUnchecked) {
-      return c(solo ? 'overview.identity_pass_solo_no_sex' : 'overview.identity_pass_no_sex', vars);
-    }
-    return c(solo ? 'overview.identity_pass_solo' : 'overview.identity_pass', vars);
-  }
-  const pairsMet = model.pairs.filter(pair => pair.status === 'pass').length;
-  const samplesMet = model.members.filter(member => member.identity === 'pass').length;
+  const passKey: CopyKey = model.sexUnchecked
+    ? `overview.identity_pass${solo ? '_solo' : ''}_no_sex`
+    : `overview.identity_pass${solo ? '_solo' : ''}`;
+  const notPassed = checks.filter(verdict => verdict !== 'pass').length;
   return [
-    !solo && ratio('overview.pairs_as_expected', pairsMet, model.pairs.length),
-    ratio('overview.samples_pass_identity', samplesMet, model.members.length),
+    notPassed ? ratio('overview.checks_not_passed', notPassed, checks.length) : c(passKey),
     model.sexUnchecked && c('overview.fetal_sex_not_checked_short'),
   ]
     .filter(Boolean)
@@ -513,15 +533,12 @@ function IdentityCard({ model }: { model: OverviewModel }) {
 
   return (
     <Card id={IDENTITY_CARD_ID} tabIndex={-1} className="outline-none">
-      <CardHeader>
-        <TitleWithVerdict title={c('overview.identity_title')} verdict={model.identity} />
-        <CardDescription className="flex flex-wrap items-center gap-x-2">
-          {summary}
-          <Button variant="link" size="sm" className="h-auto p-0" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? c('overview.hide_checks') : c('overview.show_checks')}
-          </Button>
-        </CardDescription>
-      </CardHeader>
+      <VerdictHeader title={c('overview.identity_title')} verdict={model.identity}>
+        {summary}
+        <Button variant="link" size="sm" className="h-auto p-0" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? c('overview.hide_checks') : c('overview.show_checks')}
+        </Button>
+      </VerdictHeader>
       {open && (
         <CardContent className="@container">
           {/* Side by side once each half fits its content, about a 1500px wide window */}
@@ -550,47 +567,34 @@ const HAS_METRICS = new Set(SAMPLES.map(sample => sample.id));
 
 type QualitySampleProps = { name: string; verdict: Verdict; onOpen?: () => void };
 
-/** Sample name, a link to its metrics. Flagged: the name sits in a badge, with the status icon on its right. */
+/** Sample name, a link to its metrics. Flagged: the link takes the status colour, with the status icon on its right. */
 function QualitySample({ name, verdict, onOpen }: QualitySampleProps) {
   const { c } = useQcCopy();
-  if (verdict === 'pass') {
-    if (!onOpen) return <span className="font-medium">{name}</span>;
+  const flagged = verdict !== 'pass';
+  const Icon = flagged ? FLAG_ICONS[verdict] : undefined;
+  const status = flagged ? c(`status.${verdict}`) : undefined;
+  const tone = flagged ? TEXT_TONES[verdict] : undefined;
+
+  if (!onOpen) {
     return (
-      <Button
-        variant="link"
-        size="sm"
-        className="h-auto p-0 text-foreground"
-        aria-label={c('overview.open_metrics', { sample: name })}
-        onClick={onOpen}
-      >
+      <span className={cn('inline-flex items-center gap-1 font-medium', tone)}>
         {name}
-      </Button>
+        {Icon && <Icon className="size-4" aria-hidden />}
+        {status && <span className="sr-only">{status}</span>}
+      </span>
     );
   }
-
-  const Icon = FLAG_ICONS[verdict];
-  const status = c(`status.${verdict}`);
-  const badge = (
-    <Badge
-      variant={TONE_BADGES[verdict]}
-      className="whitespace-nowrap py-1 text-sm [&_svg]:size-4"
-      clickable={!!onOpen}
-    >
-      {name}
-      <Icon aria-hidden />
-      <span className="sr-only">{status}</span>
-    </Badge>
-  );
-  if (!onOpen) return badge;
   return (
-    <button
-      type="button"
-      className="inline-flex rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      aria-label={`${c('overview.open_metrics', { sample: name })} · ${status}`}
+    <Button
+      variant="link"
+      size="sm"
+      className={cn('h-auto p-0', tone)}
+      aria-label={[c('overview.open_metrics', { sample: name }), status].filter(Boolean).join(' · ')}
       onClick={onOpen}
     >
-      {badge}
-    </button>
+      {name}
+      {Icon && <Icon aria-hidden />}
+    </Button>
   );
 }
 
@@ -600,7 +604,7 @@ function QualityCard({ model, onOpenMetrics }: QualityCardProps) {
   const { c, ratio } = useQcCopy();
   const format = useMetricFormat();
   const names = useNames(model.scenario);
-  const met = model.members.filter(member => member.quality === 'pass').length;
+  const outside = model.members.filter(member => member.quality !== 'pass').length;
   const limitLines = QUALITY_INDICATORS.map(({ id }) => {
     const metric = findMetric(id);
     return c('metrics.limit_line', { label: format.label(metric), rules: format.rules(metric) ?? '' });
@@ -608,23 +612,20 @@ function QualityCard({ model, onOpenMetrics }: QualityCardProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <TitleWithVerdict
-          title={c('overview.quality_title')}
-          verdict={worst(model.members.map(member => member.quality))}
-        />
-        <CardDescription className="flex items-center gap-1.5">
-          {ratio('overview.samples_within_limits', met, model.members.length)}
-          <InfoTip title={c('metrics.limits_title')} lines={limitLines} />
-        </CardDescription>
-        <CardAction>
+      <VerdictHeader
+        title={c('overview.quality_title')}
+        verdict={worst(model.members.map(member => member.quality))}
+        action={
           <Button variant="outline" size="sm" aria-label={c('overview.multiqc_a11y')} onClick={openMultiQcReport}>
             {c('overview.multiqc')}
             {/* Same icon and place as AnchorLink's external links */}
             <ArrowUpRightIcon />
           </Button>
-        </CardAction>
-      </CardHeader>
+        }
+      >
+        {outside ? ratio('overview.samples_outside_limits', outside, model.members.length) : c('overview.quality_pass')}
+        <InfoTip title={c('metrics.limits_title')} lines={limitLines} />
+      </VerdictHeader>
       <CardContent>
         <Table>
           <TableHeader>

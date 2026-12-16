@@ -138,12 +138,12 @@ function RunFooter({ sampleId }: { sampleId: string }) {
 type MetricsViewProps = { sample: MockSample; values: SampleValues; sampleSelect: ReactNode };
 
 function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
-  const { c } = useQcCopy();
+  const { c, ratio } = useQcCopy();
   const format = useMetricFormat();
 
   // A check that can't run counts in neither number
   const verdicts = LIMITED_METRICS.map(metric => getMetricVerdict(metric, values)).filter(verdict => !!verdict);
-  const met = verdicts.filter(verdict => verdict === 'pass').length;
+  const outside = verdicts.filter(verdict => verdict !== 'pass').length;
   const limitLines = format.limitLines(values);
 
   return (
@@ -155,7 +155,9 @@ function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
             <Separator className="h-7" orientation="vertical" />
             <VerdictBadge verdict={worst(verdicts)} />
             <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-              {c('metrics.within_limits', { met, total: verdicts.length })}
+              {outside
+                ? ratio('metrics.outside_limits', outside, verdicts.length)
+                : c('metrics.within_limits', { count: verdicts.length })}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -178,7 +180,7 @@ function MetricsView({ sample, values, sampleSelect }: MetricsViewProps) {
             </span>
           </div>
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             className="shrink-0"
             aria-label={c('metrics.download_report_a11y')}
