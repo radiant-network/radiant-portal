@@ -39,9 +39,9 @@ export const filters = [
     isVisibleByDefault: true,
   },
   {
-    key: 'project_code',
-    label: 'Project',
-    field: 'project_code',
+    key: 'study_code',
+    label: 'Study',
+    field: 'study_code',
     isVisibleByDefault: false,
   },
   {

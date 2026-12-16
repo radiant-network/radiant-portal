@@ -204,11 +204,11 @@ function getCaseExplorationColumns(t: TFunction<string, undefined>, onCaseChange
       minSize: 40,
       enableSorting: false,
     }),
-    // Project
-    columnHelper.accessor(row => row.project_code, {
-      id: 'project_code',
-      cell: info => <TextTooltipCell tooltipText={info.row.original.project_name}>{info.getValue()}</TextTooltipCell>,
-      header: t('case_exploration.case.headers.project_code'),
+    // Study
+    columnHelper.accessor(row => row.study_code, {
+      id: 'study_code',
+      cell: info => <TextTooltipCell tooltipText={info.row.original.study_name}>{info.getValue()}</TextTooltipCell>,
+      header: t('case_exploration.case.headers.study_code'),
       size: 124,
       minSize: 40,
     }),
@@ -391,9 +391,9 @@ const defaultSettings = createColumnSettings([
     additionalFields: ['run_names'],
   },
   {
-    id: 'project_code',
+    id: 'study_code',
     visible: false,
-    label: 'case_exploration.case.headers.project_code',
+    label: 'case_exploration.case.headers.study_code',
   },
   {
     id: 'created_on',

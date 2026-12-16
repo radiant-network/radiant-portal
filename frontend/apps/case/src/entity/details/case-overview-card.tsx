@@ -101,11 +101,13 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
                 </InformationField>
               )}
 
-              {data.project_code && (
-                <InformationField label={t('case_entity.details.project_code')}>
-                  {data.project_code} - {data.project_name}
-                </InformationField>
-              )}
+              <InformationField label={t('case_entity.details.study_code')}>
+                {data.study_code && (
+                  <>
+                    {data.study_code} - {data.study_name}
+                  </>
+                )}
+              </InformationField>
             </div>
           </div>
         </div>

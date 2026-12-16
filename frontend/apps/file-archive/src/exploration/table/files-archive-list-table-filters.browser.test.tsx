@@ -15,11 +15,11 @@ const DOCUMENT_FILTERS: DocumentFilters = {
   format_code: [bucket('cram'), bucket('vcf'), bucket('tsv')],
   relationship_to_proband_code: [bucket('proband')],
   diagnosis_lab_code: [bucket('LDM-CHUSJ', 'LDM CHU Sainte-Justine'), bucket('LDM-CHOP', 'LDM CHOP')],
-  project_code: [bucket('N1', 'NeuroDev Phase I')],
+  study_code: [bucket('N1', 'NeuroDev Phase I')],
 };
 
 const DEFAULT_FILTERS = [
-  'project_code',
+  'study_code',
   'diagnosis_lab_code',
   'relationship_to_proband_code',
   'format_code',

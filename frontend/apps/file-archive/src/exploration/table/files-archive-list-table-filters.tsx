@@ -20,13 +20,13 @@ type FilesTableFilters = {
 const FILTER_DEFAULTS = {
   data_type_code: [],
   format_code: [],
-  project_code: [],
+  study_code: [],
   diagnosis_lab_code: [],
   relationship_to_proband_code: [],
 };
 
 const CRITERIAS = {
-  project_code: { key: 'project_code', weight: 1, visible: true },
+  study_code: { key: 'study_code', weight: 1, visible: true },
   diagnosis_lab_code: { key: 'diagnosis_lab_code', weight: 2, visible: true },
   relationship_to_proband_code: { key: 'relationship_to_proband_code', weight: 3, visible: true },
   format_code: { key: 'format_code', weight: 4, visible: true },

@@ -1142,7 +1142,6 @@
         "germline_pf_wxs_tooltip": "Fréquence sur l’ensemble des patients du réseau (WXS)",
         "polyphen2_hvar_pred": "PolyPhen-2 HVAR",
         "polyphen2_hvar_pred_tooltip": "Polymorphism Phenotyping v2 HumVar",
-        "project_code": "Projet",
         "revel_score": "REVEL",
         "revel_score_tooltip": "Rare Exome Variant Ensemble Learner",
         "search_by_symbol": "Recherche par gène",
@@ -1920,10 +1919,10 @@
       "diagnosis_lab": "Laboratoire de diagnostic",
       "ordering_organization": "Établissement prescripteur",
       "priority_code": "Priorité",
-      "project_code": "Projet",
       "search_by_id": "Recherche par ID",
       "search_placeholder": "Cas, patient, MRN, échantillon, ou lot",
-      "status_code": "Statut"
+      "status_code": "Statut",
+      "study_code": "Étude"
     },
     "priority": {
       "asap": "ASAP",
@@ -1983,8 +1982,8 @@
         "ordering_organization_code": "Établissement prescripteur",
         "panel_code": "Panel",
         "priority_code": "Priorité",
-        "project_code": "Projet",
         "status_code": "Statut",
+        "study_code": "Étude",
         "unassigned": "Non assigné"
       },
       "headers": {
@@ -2005,7 +2004,7 @@
         "proband_submitter_sample_ids_tooltip": "Identifiant d'échantillon du cas index (échantillon tumoral pour les cas somatiques)",
         "run_names": "Lot",
         "run_names_tooltip": "Numéro de lot pour l'échantillon du cas index",
-        "project_code": "Projet",
+        "study_code": "Étude",
         "updated_on": "Dernière modification",
         "updated_on_tooltip": "Date de la dernière modification du cas (aaaa-mm-jj)",
         "prescriber": "Prescripteur",
@@ -2041,7 +2040,7 @@
     "filters": {
       "data_type_code": "Type de fichier",
       "format_code": "Format",
-      "project_code": "Projet",
+      "study_code": "Étude",
       "diagnosis_lab_code": "Laboratoire de diagnostic",
       "relationship_to_proband_code": "Parenté"
     }
@@ -3007,7 +3006,6 @@
       "prescribing_inst_tooltip": "Établissement prescripteur",
       "primary_condition": "Condition principale",
       "priority": "Priorité",
-      "project_code": "Projet",
       "protocol": "Protocole",
       "read_technology": "Technologie de lecture",
       "requested_analysis": "Analyse demandée",
@@ -3036,6 +3034,7 @@
         "submitted": "Soumis",
         "unknown": "Inconnu"
       },
+      "study_code": "Étude",
       "task_id": "Tâche",
       "tissue_site": "Site tissulaire",
       "title": "Détails",
@@ -3304,7 +3303,7 @@
         "title": "Mon réseau",
         "description": "Fréquences du réseau indiquant le nombre de patients porteurs du variant dans chaque catégorie, ainsi que le nombre d’individus homozygotes pour l’allèle alternatif.",
         "primary_condition": "Condition principale",
-        "project": "Projet",
+        "study": "Étude",
         "analysis": "Analyse",
         "global_frequencies": {
           "all_patients": "Globale",

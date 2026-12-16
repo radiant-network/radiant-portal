@@ -12,7 +12,7 @@ describe('Cases - Batch - Invalid values - Enum fields', () => {
         "submitter_case_id": "Cypress0001",
         "type": "InvalidValue",
         "status_code": "completed",
-        "project_code": "Cypress",
+        "study_code": "Cypress",
         "diagnostic_lab_code": "CHUSJ",
         "category_code": "InvalidValue",
         "analysis_code": "Cypress",

@@ -92,9 +92,9 @@ const tableColumns = [
     position: 11,
   },
   {
-    id: 'project',
-    name: 'Project',
-    apiField: 'project_code',
+    id: 'study',
+    name: 'Study',
+    apiField: 'study_code',
     isVisibleByDefault: false,
     position: 12,
   },

@@ -11,7 +11,7 @@ describe('Cases - Batch - Blank fields - Optional dive fields', () => {
           "submitter_case_id": "Cypress0001",
           "type": "germline",
           "status_code": "completed",
-          "project_code": "Cypress",
+          "study_code": "Cypress",
           "diagnostic_lab_code": "CHUSJ",
           "primary_condition_code_system": "Cypress",
           "primary_condition_value": "Cypress",

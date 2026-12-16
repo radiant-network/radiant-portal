@@ -37,7 +37,7 @@ const CASE_FILTERS: CaseFilters = {
   case_type: [bucket('germline_family'), bucket('somatic')],
   diagnosis_lab_code: [bucket('LDM-CHUSJ', 'LDM CHU Sainte-Justine')],
   analysis_catalog_code: [bucket('WGA', 'Whole Genome Analysis')],
-  project_code: [bucket('N1', 'NeuroDev Phase I'), bucket('N2', 'NeuroDev Phase II')],
+  study_code: [bucket('N1', 'NeuroDev Phase I'), bucket('N2', 'NeuroDev Phase II')],
   ordering_organization_code: [],
   panel_code: [],
   life_status_code: [],
@@ -119,23 +119,31 @@ describe('CaseExplorationTableFilters', () => {
     worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
     const screen = await renderFilters();
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Project' }));
-    await expect.poll(() => getFilterKeys(screen.container)).toContain('project_code');
+    await userEvent.click(screen.getByRole('option', { name: 'Study' }));
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('study_code');
 
     await screen.unmount();
     const returned = await renderFilters();
 
-    await expect.poll(() => getFilterKeys(returned.container)).toContain('project_code');
+    await expect.poll(() => getFilterKeys(returned.container)).toContain('study_code');
+  });
+
+  it('shows a stored project_code added filter as study_code', async () => {
+    worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
+    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['project_code'] }));
+    const screen = await renderFilters();
+
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('study_code');
   });
 
   it('does not bring back the cleared filters when adding another one', async () => {
     worker.use(http.get('*/api/:tenant/cases/filters', httpCaseFiltersApiResponse));
-    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['project_code'] }));
+    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['study_code'] }));
     const screen = await renderFilters();
-    await expect.poll(() => getFilterKeys(screen.container)).toContain('project_code');
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('study_code');
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    await expect.poll(() => getFilterKeys(screen.container)).not.toContain('project_code');
+    await expect.poll(() => getFilterKeys(screen.container)).not.toContain('study_code');
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
     await userEvent.click(screen.getByRole('option', { name: 'Prescribing Institution' }));
     await expect.poll(() => getFilterKeys(screen.container)).toContain('ordering_organization_code');
@@ -144,7 +152,7 @@ describe('CaseExplorationTableFilters', () => {
     const returned = await renderFilters();
 
     await expect.poll(() => getFilterKeys(returned.container)).toContain('ordering_organization_code');
-    expect(getFilterKeys(returned.container)).not.toContain('project_code');
+    expect(getFilterKeys(returned.container)).not.toContain('study_code');
   });
 });
 
@@ -174,17 +182,16 @@ describe('CaseExplorationTableFilters configuration', () => {
   });
 
   it('renders the options of a key-label filter as key - label', async () => {
-    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['project_code'] }));
+    localStorage.setItem(ADDED_FILTERS_STORAGE_KEY, JSON.stringify({ keys: ['study_code'] }));
     await renderCaseFilters();
 
-    await clickDataCy('filter-button-project_code');
+    await clickDataCy('filter-button-study_code');
 
-    for (const { key, label } of CASE_FILTERS.project_code) {
+    for (const { key, label } of CASE_FILTERS.study_code) {
       await expect
         .poll(
           () =>
-            document.querySelector(`[data-cy="filter-option-project_code-${key}"]`)?.closest('[cmdk-item]')
-              ?.textContent,
+            document.querySelector(`[data-cy="filter-option-study_code-${key}"]`)?.closest('[cmdk-item]')?.textContent,
         )
         .toContain(`${key} - ${label}`);
     }
@@ -223,6 +230,13 @@ describe('CaseExplorationTableFilters search criteria', () => {
 
     await expect.poll(lastCriteria).toEqual([]);
     expect(badge('status_code')).toBeNull();
+  });
+
+  it('sends a stored project_code filter as study_code', async () => {
+    localStorage.setItem('case-exploration-filters', JSON.stringify({ project_code: ['N1'] }));
+    const { lastCriteria } = await renderCaseFilters();
+
+    await expect.poll(lastCriteria).toEqual([{ field: 'study_code', value: ['N1'] }]);
   });
 
   it('sends the selected case type', async () => {

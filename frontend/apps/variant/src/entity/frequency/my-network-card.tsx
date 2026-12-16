@@ -73,9 +73,9 @@ const TABS_CONFIG = [
     tableId: 'primary-condition-table',
   },
   {
-    key: 'project_tab',
-    value: GetGermlineVariantInternalFrequenciesSplitEnum.Project,
-    tableId: 'project-table',
+    key: 'study_tab',
+    value: GetGermlineVariantInternalFrequenciesSplitEnum.Study,
+    tableId: 'study-table',
   },
   {
     key: 'analysis_tab',
@@ -251,11 +251,11 @@ function MyNetworkCard() {
               {t('variant_entity.frequency.my_network.primary_condition')}
             </TabsTrigger>
             <TabsTrigger
-              key="project_tab"
-              value={GetGermlineVariantInternalFrequenciesSplitEnum.Project}
+              key="study_tab"
+              value={GetGermlineVariantInternalFrequenciesSplitEnum.Study}
               disabled={hasNoSequencingType}
             >
-              {t('variant_entity.frequency.my_network.project')}
+              {t('variant_entity.frequency.my_network.study')}
             </TabsTrigger>
             <TabsTrigger
               key="analysis_tab"
