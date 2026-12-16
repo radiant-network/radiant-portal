@@ -74,7 +74,7 @@ export const findSectionData = <T extends { section: string; facets: unknown[] }
  * @param columnID The ID of the column.
  * @returns The column name, or 'undefined' if not found.
  */
-export const getColumnName = (columns: any, columnID: string) => {
+const getColumnName = (columns: any, columnID: string) => {
   const columnName: string | undefined = columns.find((col: { id: string }) => col.id === columnID)?.name;
   return columnName !== undefined ? columnName : 'undefined';
 };
@@ -110,7 +110,7 @@ export const getColumnPosition = (tableHead: string, columns: any, columnID: str
  * @param el The element.
  * @returns The text content shown on screen.
  */
-export const getVisibleText = (el: Element): string => {
+const getVisibleText = (el: Element): string => {
   if (el.closest('.sr-only')) {
     return '';
   }
@@ -149,45 +149,6 @@ export function getFilterIdByName(name: string): Cypress.Chainable<string> {
 }
 
 /**
- * Gets the display string associated with a prediction score.
- * @param prediction The prediction score (e.g., 'loeuf', 'revel', etc.).
- * @returns The display string.
- */
-export const getPredictionDisplay = (prediction: string) => {
-  const mapping: Record<string, string> = {
-    caddphred: 'CADD (Phred)',
-    caddraw: 'CADD (Raw)',
-    dann: 'DANN',
-    fathmm: 'FATHMM',
-    loeuf: 'LOEUF',
-    lrt: 'LRT',
-    phylop17way: 'PhyloP17Way',
-    pli: 'pLI',
-    polyphen2_hvar: 'PolyPhen-2 HVAR',
-    revel: 'REVEL',
-    sift: 'SIFT',
-    spliceai: 'SpliceAI',
-  };
-
-  return mapping[prediction];
-};
-
-/**
- * Returns a settings checkbox by matching its label with a string or RegExp.
- * @param value Text or RegExp to match in the label.
- * @returns Cypress chainable for the matching checkbox(es).
- */
-export function getSettingsCheckbox(value: string | RegExp) {
-  if (typeof value === 'string') {
-    return cy.get(CommonSelectors.settingsCheckbox(value));
-  }
-  return cy.get(CommonSelectors.settingsCheckbox('')).filter((_, el) => {
-    const text = el.closest('[class*="items"]')?.textContent || '';
-    return value.test(text);
-  });
-}
-
-/**
  * Returns the URL for a given columnID and data object.
  * @param columnID The column identifier (e.g., 'cmc').
  * @param data The data object containing the necessary fields.
@@ -200,19 +161,6 @@ export const getUrlLink = (columnID: string, data: any): string | undefined => {
     default:
       return undefined;
   }
-};
-
-/**
- * Returns true if a value is considered "empty" (null, undefined, '', [], {}).
- * @param value The value to check.
- * @returns true if empty, false otherwise.
- */
-export const isEmpty = (value: unknown): boolean => {
-  if (value === null || value === undefined || value === '') return true;
-  if (Array.isArray(value)) return value.length === 0;
-  if (value instanceof RegExp) return false;
-  if (typeof value === 'object') return Object.keys(value as object).length === 0;
-  return false;
 };
 
 /**
@@ -232,7 +180,7 @@ export const isFerlease = (): boolean => {
  * @param exact If true, adds ^ and $ to the pattern (default: false).
  * @returns The constructed RegExp.
  */
-export const stringToRegExp = (str: string, exact: boolean = false): RegExp => {
+const stringToRegExp = (str: string, exact: boolean = false): RegExp => {
   const replacedStr = str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regexpStr = exact ? `^${replacedStr}$` : replacedStr;
   return new RegExp(regexpStr);

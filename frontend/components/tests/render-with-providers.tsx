@@ -26,15 +26,21 @@ export type RenderOptions = {
   initialEntry?: string;
 };
 
-export function renderWithProviders(
+/** Also returns the `router`: an action that navigates is checked on `router.state.location`. */
+export async function renderWithProviders(
   ui: ReactElement,
   { config = TEST_PORTAL_CONFIG, routeId = 'root', loaderData = null, path = '/', initialEntry }: RenderOptions = {},
 ) {
-  const router = createMemoryRouter([{ id: routeId, path, loader: () => loaderData, element: ui }], {
-    initialEntries: [initialEntry ?? path],
-  });
+  // The `*` route lets an action navigate away; its marker shows in the DOM dump when `initialEntry` misses `path`.
+  const router = createMemoryRouter(
+    [
+      { id: routeId, path, loader: () => loaderData, element: ui },
+      { path: '*', element: <div data-testid="navigated-away" /> },
+    ],
+    { initialEntries: [initialEntry ?? path] },
+  );
 
-  return render(
+  const screen = await render(
     <I18nextProvider i18n={i18n}>
       <TenantContext.Provider
         value={{ tenant: TEST_TENANT, tenants: [], setTenant: async () => {}, refreshPermissions: async () => {} }}
@@ -52,4 +58,5 @@ export function renderWithProviders(
       </TenantContext.Provider>
     </I18nextProvider>,
   );
+  return Object.assign(screen, { router });
 }

@@ -1,19 +1,21 @@
 import { http, HttpResponse } from 'msw';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import type { ListBodyWithCriteria, VariantInterpretedCase } from '@/api/api';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
 import { sortBy as sortTableBy } from '@/components/tests/table-sort';
 
+import { mockCaseDrawer } from './slider/case-sheet-mocks';
 import { CasesFiltersProvider } from './table/filters/cases-filters-context';
 import InterpretedCasesTable from './interpreted-cases-table';
 
 const CASE = {
   case_id: 1225,
   patient_id: 1558,
+  seq_id: 1044,
   interpretation_updated_on: '2026-10-08T12:00:00Z',
   classification: 'Likely_pathogenic',
   status_code: 'in_progress',
@@ -82,5 +84,17 @@ describe('Interpreted cases table sort', () => {
       { field: 'classification', order: 'asc' },
       { field: 'status_code', order: 'asc' },
     ]);
+  });
+});
+
+describe('Interpreted cases drawer', () => {
+  it('opens the drawer of the case clicked', async () => {
+    const drawer = mockCaseDrawer();
+    await renderTable();
+
+    await userEvent.click(page.getByRole('button', { name: `${CASE.case_id}` }));
+
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    await drawer.caseRequested(CASE.case_id);
   });
 });
