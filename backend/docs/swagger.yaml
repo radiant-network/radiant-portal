@@ -1441,6 +1441,18 @@ components:
         with_note:
           type: boolean
       type: object
+    CoverageStatus:
+      enum:
+      - fail
+      - warning
+      - unmappable
+      - pass
+      type: string
+      x-enum-varnames:
+      - CoverageStatusFail
+      - CoverageStatusWarning
+      - CoverageStatusUnmappable
+      - CoverageStatusPass
     CreateBatchResponse:
       description: CreateBatchResponse represents the response returned when creating
         a new batch
@@ -2298,6 +2310,207 @@ components:
           type: string
       required:
       - key
+      type: object
+    GeneCoverage:
+      description: Coverage of a gene in a sample. The keys of coverage and status_by_depth
+        are depths.
+      properties:
+        average_coverage:
+          type: number
+        chromosome:
+          type: string
+        coverage:
+          additionalProperties:
+            type: number
+          description: '% of bases at each depth or above'
+          type: object
+        ensembl_gene_id:
+          type: string
+        size:
+          type: integer
+        status:
+          $ref: '#/components/schemas/CoverageStatus'
+        status_by_depth:
+          additionalProperties:
+            $ref: '#/components/schemas/CoverageStatus'
+          description: Up to the applied depth, empty for an unmappable gene
+          type: object
+        symbol:
+          description: Ensembl ID of a gene without a symbol
+          type: string
+      required:
+      - average_coverage
+      - coverage
+      - size
+      - status
+      - status_by_depth
+      - symbol
+      type: object
+    GeneCoverageAppliedCriteria:
+      description: Depth and completeness applied to the genes
+      properties:
+        completeness:
+          type: integer
+        depth:
+          type: integer
+      required:
+      - completeness
+      - depth
+      type: object
+    GeneCoverageAppliedRule:
+      description: 'Rule behind the statuses: the offered values, the defaults, the
+        limits and the statuses from worst to best'
+      properties:
+        applied:
+          $ref: '#/components/schemas/GeneCoverageAppliedCriteria'
+        completeness_options:
+          items:
+            type: integer
+          type: array
+          uniqueItems: false
+        default:
+          $ref: '#/components/schemas/GeneCoverageAppliedCriteria'
+        depths:
+          items:
+            type: integer
+          type: array
+          uniqueItems: false
+        status_order:
+          items:
+            $ref: '#/components/schemas/CoverageStatus'
+          type: array
+          uniqueItems: false
+        unmappable:
+          $ref: '#/components/schemas/GeneCoverageUnmappableLimits'
+        warning_floor:
+          type: integer
+      required:
+      - applied
+      - completeness_options
+      - default
+      - depths
+      - status_order
+      - unmappable
+      - warning_floor
+      type: object
+    GeneCoverageCriteria:
+      description: Depth and completeness a gene is judged on; a missing value takes
+        the default of the sample (somatic for a tumoral sample, germline otherwise)
+      properties:
+        completeness:
+          description: '% of bases'
+          enum:
+          - 100
+          - 98
+          - 95
+          - 90
+          type: integer
+        depth:
+          enum:
+          - 5
+          - 15
+          - 30
+          - 50
+          - 100
+          - 200
+          - 300
+          - 400
+          - 500
+          - 1000
+          type: integer
+      type: object
+    GeneCoverageListBody:
+      description: Body of a gene coverage list request
+      properties:
+        criteria:
+          $ref: '#/components/schemas/GeneCoverageCriteria'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        page_index:
+          type: integer
+        search_criteria:
+          items:
+            $ref: '#/components/schemas/SearchCriterion'
+          type: array
+          uniqueItems: false
+        sort:
+          items:
+            $ref: '#/components/schemas/SortBody'
+          type: array
+          uniqueItems: false
+      type: object
+    GeneCoveragePanel:
+      description: Gene panel of the tenant, with its genes in a sample
+      properties:
+        code:
+          type: string
+        genes_in_sample:
+          type: integer
+        genes_total:
+          type: integer
+        label:
+          type: string
+      required:
+      - code
+      - genes_in_sample
+      - genes_total
+      type: object
+    GeneCoverageSearchResponse:
+      properties:
+        count:
+          type: integer
+        list:
+          items:
+            $ref: '#/components/schemas/GeneCoverage'
+          type: array
+          uniqueItems: false
+      required:
+      - count
+      - list
+      type: object
+    GeneCoverageSummary:
+      description: Summary of the gene coverage of a sample
+      properties:
+        count_by_status:
+          additionalProperties:
+            type: integer
+          type: object
+        rule:
+          $ref: '#/components/schemas/GeneCoverageAppliedRule'
+        total:
+          type: integer
+        weighted_average_coverage:
+          description: Mean depth weighted by the gene sizes, left out when there
+            is no gene
+          type: number
+      required:
+      - count_by_status
+      - rule
+      - total
+      type: object
+    GeneCoverageSummaryBody:
+      description: Body of a gene coverage summary request
+      properties:
+        criteria:
+          $ref: '#/components/schemas/GeneCoverageCriteria'
+        search_criteria:
+          items:
+            $ref: '#/components/schemas/SearchCriterion'
+          type: array
+          uniqueItems: false
+      type: object
+    GeneCoverageUnmappableLimits:
+      description: A gene under one of these limits is unmappable
+      properties:
+        average_coverage_below:
+          type: integer
+        coverage_5x_below:
+          type: integer
+      required:
+      - average_coverage_below
+      - coverage_5x_below
       type: object
     GenePanelCondition:
       properties:
@@ -6610,6 +6823,247 @@ paths:
       summary: Update a case
       tags:
       - cases
+  /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list:
+    post:
+      description: |-
+        Returns one page of the genes of a sequencing of the case, with their coverage and status, and the
+        total of the filtered genes. The limit is 200 at most.
+
+        `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.
+
+        `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl
+        IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a
+        symbol goes by its Ensembl ID.
+
+        `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to
+        `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied
+        depth: it is the default sort.
+
+        A sample without coverage gives an empty list.
+      operationId: listGeneCoverage
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Case ID
+        in: path
+        name: case_id
+        required: true
+        schema:
+          type: integer
+      - description: Sequence ID
+        in: path
+        name: seq_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneCoverageListBody'
+        description: List body
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneCoverageSearchResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the gene coverage of a sample
+      tags:
+      - gene_coverage
+  /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels:
+    get:
+      description: |-
+        Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them
+        are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+      operationId: listGeneCoveragePanels
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Case ID
+        in: path
+        name: case_id
+        required: true
+        schema:
+          type: integer
+      - description: Sequence ID
+        in: path
+        name: seq_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/GeneCoveragePanel'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the gene panels of the tenant with their genes in a sample
+      tags:
+      - gene_coverage
+  /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary:
+    post:
+      description: |-
+        Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind
+        the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+      operationId: summarizeGeneCoverage
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Case ID
+        in: path
+        name: case_id
+        required: true
+        schema:
+          type: integer
+      - description: Sequence ID
+        in: path
+        name: seq_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneCoverageSummaryBody'
+        description: Summary body
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneCoverageSummary'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Summarize the gene coverage of a sample
+      tags:
+      - gene_coverage
   /{tenant}/cases/{case_id}/{seq_id}/tasks_with_occurrences:
     get:
       description: Return tasks attached to the given case and sequencing experiment
