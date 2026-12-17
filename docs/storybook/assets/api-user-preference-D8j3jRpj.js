@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{a as t,o as n}from"./cookieStore-yxHG0U3Z.js";import{n as r,t as i}from"./http-DKSg0KRa.js";var a,o;function s(){return(s=e((()=>{r(),n(),a=`api/users/preferences/:key`,o=[i.get(`*/${a}`,()=>new t(null,{status:404})),i.post(`*/${a}`,()=>t.json({}))]})))()}export{o as n,a as r,s as t};
