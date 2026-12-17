@@ -197,6 +197,8 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	casesGroup.POST("/:case_id/:seq_id/gene_coverage/list", requireAction(types.ActionSearchCase), server.ListGeneCoverageHandler(repoGeneCoverage))
 	casesGroup.POST("/:case_id/:seq_id/gene_coverage/summary", requireAction(types.ActionSearchCase), server.SummarizeGeneCoverageHandler(repoGeneCoverage))
 	casesGroup.GET("/:case_id/:seq_id/gene_coverage/panels", requireAction(types.ActionSearchCase), server.ListGeneCoveragePanelsHandler(repoGeneCoverage))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/export", requireAction(types.ActionSearchCase), server.ExportGeneCoverageHandler(repoGeneCoverage))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/match", requireAction(types.ActionSearchCase), server.MatchGeneCoverageHandler(repoGeneCoverage))
 	casesGroup.PATCH("/:case_id", requireActionAt(types.ActionEditCase, orgFromCase), server.PatchCaseHandler(repoCasesWrite))
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")

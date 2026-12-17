@@ -2419,6 +2419,30 @@ components:
           - 1000
           type: integer
       type: object
+    GeneCoverageExportBody:
+      description: Body of a gene coverage export request
+      properties:
+        criteria:
+          $ref: '#/components/schemas/GeneCoverageCriteria'
+        genes:
+          description: Selected genes, symbols or Ensembl IDs; none exports every
+            filtered gene
+          items:
+            type: string
+          maxItems: 20000
+          type: array
+          uniqueItems: false
+        search_criteria:
+          items:
+            $ref: '#/components/schemas/SearchCriterion'
+          type: array
+          uniqueItems: false
+        sort:
+          items:
+            $ref: '#/components/schemas/SortBody'
+          type: array
+          uniqueItems: false
+      type: object
     GeneCoverageListBody:
       description: Body of a gene coverage list request
       properties:
@@ -2440,6 +2464,50 @@ components:
             $ref: '#/components/schemas/SortBody'
           type: array
           uniqueItems: false
+      type: object
+    GeneCoverageMatch:
+      description: Entries split into the genes of the sample and the others, each
+        entry once, in the order given
+      properties:
+        matched:
+          items:
+            $ref: '#/components/schemas/GeneCoverageMatchedGene'
+          type: array
+          uniqueItems: false
+        unmatched:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - matched
+      - unmatched
+      type: object
+    GeneCoverageMatchBody:
+      description: Body of a gene coverage match request
+      properties:
+        genes:
+          description: Symbols or Ensembl IDs
+          items:
+            type: string
+          maxItems: 20000
+          minItems: 1
+          type: array
+          uniqueItems: false
+      required:
+      - genes
+      type: object
+    GeneCoverageMatchedGene:
+      description: Entry that is a gene of the sample
+      properties:
+        entry:
+          type: string
+        symbol:
+          description: As the list returns it
+          type: string
+      required:
+      - entry
+      - symbol
       type: object
     GeneCoveragePanel:
       description: Gene panel of the tenant, with its genes in a sample
@@ -6823,6 +6891,93 @@ paths:
       summary: Update a case
       tags:
       - cases
+  /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/export:
+    post:
+      description: |-
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of
+        the request, with no page limit. It takes the criteria, the search criteria and the sort of the list,
+        and its values: % rounded to one decimal, statuses at the applied depth and completeness.
+
+        Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to
+        `pct_1000x`, then the applied `depth` and `completeness`.
+      operationId: exportGeneCoverage
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Case ID
+        in: path
+        name: case_id
+        required: true
+        schema:
+          type: integer
+      - description: Sequence ID
+        in: path
+        name: seq_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneCoverageExportBody'
+        description: Export body
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+            text/csv:
+              schema:
+                type: string
+          description: CSV file
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Export the gene coverage of a sample as CSV
+      tags:
+      - gene_coverage
   /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list:
     post:
       description: |-
@@ -6913,6 +7068,87 @@ paths:
       security:
       - bearerauth: []
       summary: List the gene coverage of a sample
+      tags:
+      - gene_coverage
+  /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match:
+    post:
+      description: |-
+        Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and
+        the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once.
+        Aliases are not matched.
+      operationId: matchGeneCoverage
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Case ID
+        in: path
+        name: case_id
+        required: true
+        schema:
+          type: integer
+      - description: Sequence ID
+        in: path
+        name: seq_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneCoverageMatchBody'
+        description: Match body
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneCoverageMatch'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Match a gene list against the genes of a sample
       tags:
       - gene_coverage
   /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels:

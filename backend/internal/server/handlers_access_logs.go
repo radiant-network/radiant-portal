@@ -1,12 +1,9 @@
 package server
 
 import (
-	"bufio"
 	"context"
 	"encoding/csv"
 	"fmt"
-	"io"
-	"log/slog"
 	"net/http"
 	"time"
 
@@ -100,61 +97,11 @@ func ExportAccessLogsHandler(repo accessLogExporter) gin.HandlerFunc {
 			return
 		}
 		fileName := fmt.Sprintf("access-log-%s-%s.csv", tenant, time.Now().UTC().Format(time.DateOnly))
-		c.Header("Content-Type", "text/csv; charset=utf-8")
-		c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", fileName))
-
-		// Buffered, so an error before the first flush still becomes a 500 instead of a short file. The
-		// count tells whether bytes went out: c.Writer.Written() misses the ones the gzip middleware holds.
-		sent := &countingWriter{w: c.Writer}
-		buffer := bufio.NewWriter(sent)
-		file := csv.NewWriter(buffer)
-		file.UseCRLF = true
-		_, _ = buffer.WriteString("\ufeff")
-		err := file.Write(accessLogCSVHeader)
-		if err == nil {
-			err = repo.ExportAccessLogs(c.Request.Context(), tenant, query, func(row types.AccessLogExportRow) error {
+		streamCSV(c, "access log", fileName, accessLogCSVHeader, func(file *csv.Writer) error {
+			return repo.ExportAccessLogs(c.Request.Context(), tenant, query, func(row types.AccessLogExportRow) error {
 				return file.WriteAll(accessLogCSVRecords(row))
 			})
-		}
-		if err == nil {
-			file.Flush()
-			if err = file.Error(); err == nil {
-				err = buffer.Flush()
-			}
-		}
-		switch {
-		case err == nil:
-		case c.Request.Context().Err() != nil:
-			slog.InfoContext(c.Request.Context(), "access log export cancelled by the client", slog.Any("error", err))
-		case sent.n == 0:
-			c.Writer.Header().Del("Content-Type")
-			c.Writer.Header().Del("Content-Disposition")
-			HandleError(c, err)
-		default:
-			abortStream(c, err)
-		}
-	}
-}
-
-type countingWriter struct {
-	w io.Writer
-	n int64
-}
-
-func (cw *countingWriter) Write(p []byte) (int, error) {
-	n, err := cw.w.Write(p)
-	cw.n += int64(n)
-	return n, err
-}
-
-// abortStream closes the connection of a response already started, so that the client sees a
-// failed download rather than a file that ends early.
-func abortStream(c *gin.Context, err error) {
-	slog.ErrorContext(c.Request.Context(), "access log export failed after the file started", slog.Any("error", err))
-	if hijacker, ok := c.Writer.(http.Hijacker); ok {
-		if conn, _, hijackErr := hijacker.Hijack(); hijackErr == nil {
-			_ = conn.Close()
-		}
+		})
 	}
 }
 

@@ -4546,6 +4546,37 @@ export const GeneCoverageCriteriaDepthEnum = {
 export type GeneCoverageCriteriaDepthEnum = typeof GeneCoverageCriteriaDepthEnum[keyof typeof GeneCoverageCriteriaDepthEnum];
 
 /**
+ * Body of a gene coverage export request
+ * @export
+ * @interface GeneCoverageExportBody
+ */
+export interface GeneCoverageExportBody {
+    /**
+     * 
+     * @type {GeneCoverageCriteria}
+     * @memberof GeneCoverageExportBody
+     */
+    'criteria'?: GeneCoverageCriteria;
+    /**
+     * Selected genes, symbols or Ensembl IDs; none exports every filtered gene
+     * @type {Array<string>}
+     * @memberof GeneCoverageExportBody
+     */
+    'genes'?: Array<string>;
+    /**
+     * 
+     * @type {Array<SearchCriterion>}
+     * @memberof GeneCoverageExportBody
+     */
+    'search_criteria'?: Array<SearchCriterion>;
+    /**
+     * 
+     * @type {Array<SortBody>}
+     * @memberof GeneCoverageExportBody
+     */
+    'sort'?: Array<SortBody>;
+}
+/**
  * Body of a gene coverage list request
  * @export
  * @interface GeneCoverageListBody
@@ -4587,6 +4618,57 @@ export interface GeneCoverageListBody {
      * @memberof GeneCoverageListBody
      */
     'sort'?: Array<SortBody>;
+}
+/**
+ * Entries split into the genes of the sample and the others, each entry once, in the order given
+ * @export
+ * @interface GeneCoverageMatch
+ */
+export interface GeneCoverageMatch {
+    /**
+     * 
+     * @type {Array<GeneCoverageMatchedGene>}
+     * @memberof GeneCoverageMatch
+     */
+    'matched': Array<GeneCoverageMatchedGene>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GeneCoverageMatch
+     */
+    'unmatched': Array<string>;
+}
+/**
+ * Body of a gene coverage match request
+ * @export
+ * @interface GeneCoverageMatchBody
+ */
+export interface GeneCoverageMatchBody {
+    /**
+     * Symbols or Ensembl IDs
+     * @type {Array<string>}
+     * @memberof GeneCoverageMatchBody
+     */
+    'genes': Array<string>;
+}
+/**
+ * Entry that is a gene of the sample
+ * @export
+ * @interface GeneCoverageMatchedGene
+ */
+export interface GeneCoverageMatchedGene {
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoverageMatchedGene
+     */
+    'entry': string;
+    /**
+     * As the list returns it
+     * @type {string}
+     * @memberof GeneCoverageMatchedGene
+     */
+    'symbol': string;
 }
 /**
  * Gene panel of the tenant, with its genes in a sample
@@ -14591,6 +14673,58 @@ export class DocumentsApi extends BaseAPI {
 export const GeneCoverageApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * @summary Export the gene coverage of a sample as CSV
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageExportBody} geneCoverageExportBody Export body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageExportBody: GeneCoverageExportBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('exportGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('exportGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('exportGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageExportBody' is not null or undefined
+            assertParamExists('exportGeneCoverage', 'geneCoverageExportBody', geneCoverageExportBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/export`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageExportBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
          * @summary List the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14689,6 +14823,58 @@ export const GeneCoverageApiAxiosParamCreator = function (configuration?: Config
             };
         },
         /**
+         * Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+         * @summary Match a gene list against the genes of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageMatchBody} geneCoverageMatchBody Match body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        matchGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageMatchBody: GeneCoverageMatchBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('matchGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('matchGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('matchGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageMatchBody' is not null or undefined
+            assertParamExists('matchGeneCoverage', 'geneCoverageMatchBody', geneCoverageMatchBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageMatchBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
          * @summary Summarize the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14751,6 +14937,22 @@ export const GeneCoverageApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GeneCoverageApiAxiosParamCreator(configuration)
     return {
         /**
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * @summary Export the gene coverage of a sample as CSV
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageExportBody} geneCoverageExportBody Export body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async exportGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageExportBody: GeneCoverageExportBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.exportGeneCoverage(tenant, caseId, seqId, geneCoverageExportBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.exportGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
          * @summary List the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14782,6 +14984,22 @@ export const GeneCoverageApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+         * @summary Match a gene list against the genes of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageMatchBody} geneCoverageMatchBody Match body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async matchGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageMatchBody: GeneCoverageMatchBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GeneCoverageMatch>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.matchGeneCoverage(tenant, caseId, seqId, geneCoverageMatchBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.matchGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
          * @summary Summarize the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14808,6 +15026,19 @@ export const GeneCoverageApiFactory = function (configuration?: Configuration, b
     const localVarFp = GeneCoverageApiFp(configuration)
     return {
         /**
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * @summary Export the gene coverage of a sample as CSV
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageExportBody} geneCoverageExportBody Export body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        exportGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageExportBody: GeneCoverageExportBody, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.exportGeneCoverage(tenant, caseId, seqId, geneCoverageExportBody, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
          * @summary List the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14833,6 +15064,19 @@ export const GeneCoverageApiFactory = function (configuration?: Configuration, b
             return localVarFp.listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(axios, basePath));
         },
         /**
+         * Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+         * @summary Match a gene list against the genes of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageMatchBody} geneCoverageMatchBody Match body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        matchGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageMatchBody: GeneCoverageMatchBody, options?: RawAxiosRequestConfig): AxiosPromise<GeneCoverageMatch> {
+            return localVarFp.matchGeneCoverage(tenant, caseId, seqId, geneCoverageMatchBody, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
          * @summary Summarize the gene coverage of a sample
          * @param {string} tenant Tenant code
@@ -14855,6 +15099,21 @@ export const GeneCoverageApiFactory = function (configuration?: Configuration, b
  * @extends {BaseAPI}
  */
 export class GeneCoverageApi extends BaseAPI {
+    /**
+     * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+     * @summary Export the gene coverage of a sample as CSV
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageExportBody} geneCoverageExportBody Export body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public exportGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageExportBody: GeneCoverageExportBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).exportGeneCoverage(tenant, caseId, seqId, geneCoverageExportBody, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
      * @summary List the gene coverage of a sample
@@ -14882,6 +15141,21 @@ export class GeneCoverageApi extends BaseAPI {
      */
     public listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig) {
         return GeneCoverageApiFp(this.configuration).listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+     * @summary Match a gene list against the genes of a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageMatchBody} geneCoverageMatchBody Match body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public matchGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageMatchBody: GeneCoverageMatchBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).matchGeneCoverage(tenant, caseId, seqId, geneCoverageMatchBody, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

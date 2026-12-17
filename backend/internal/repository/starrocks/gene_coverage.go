@@ -58,12 +58,64 @@ func (r *GeneCoverageRepository) ListGeneCoverage(ctx context.Context, sample ty
 		return nil, 0, fmt.Errorf("error counting the gene coverage of sequencing %d: %w", sample.SeqID, err)
 	}
 
+	tx := r.sortedGenes(ctx, sample, query)
+	utils.AddPagination(tx, query.Pagination)
+	var rows []geneCoverageRow
+	if err := tx.Find(&rows).Error; err != nil {
+		return nil, 0, fmt.Errorf("error listing the gene coverage of sequencing %d: %w", sample.SeqID, err)
+	}
+
+	genes := make([]types.GeneCoverage, len(rows))
+	for i, row := range rows {
+		genes[i] = row.toGeneCoverage(query)
+	}
+	return genes, count, nil
+}
+
+// ExportGeneCoverage gives each filtered gene to each, in the order of the query, with no page limit.
+func (r *GeneCoverageRepository) ExportGeneCoverage(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery, each func(types.GeneCoverage) error) error {
+	rows, err := r.sortedGenes(ctx, sample, query).Rows()
+	if err != nil {
+		return fmt.Errorf("error exporting the gene coverage of sequencing %d: %w", sample.SeqID, err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var row geneCoverageRow
+		if err := r.db.ScanRows(rows, &row); err != nil {
+			return fmt.Errorf("error reading the gene coverage of sequencing %d: %w", sample.SeqID, err)
+		}
+		if err := each(row.toGeneCoverage(query)); err != nil {
+			return err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("error reading the gene coverage of sequencing %d: %w", sample.SeqID, err)
+	}
+	return nil
+}
+
+// FindGeneCoverageGenes returns the genes of the sample that the names give by symbol or Ensembl ID,
+// case ignored, with their symbol and Ensembl ID only.
+func (r *GeneCoverageRepository) FindGeneCoverageGenes(ctx context.Context, sample types.GeneCoverageSample, names []string) ([]types.GeneCoverage, error) {
+	rule := sample.Rule()
+	query := types.GeneCoverageQuery{Rule: rule, Criteria: rule.Default, Genes: [][]string{names}}
+	var rows []geneCoverageRow
+	if err := r.filteredGenes(ctx, sample, query).Select("gene, ensembl_gene_id").Find(&rows).Error; err != nil {
+		return nil, fmt.Errorf("error finding genes of sequencing %d: %w", sample.SeqID, err)
+	}
+	genes := make([]types.GeneCoverage, len(rows))
+	for i, row := range rows {
+		genes[i] = types.GeneCoverage{Symbol: row.Gene, EnsemblGeneID: row.EnsemblGeneID}
+	}
+	return genes, nil
+}
+
+func (r *GeneCoverageRepository) sortedGenes(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery) *gorm.DB {
 	var coverages, statuses []string
 	for _, depth := range query.Rule.Depths {
 		coverages = append(coverages, types.GeneCoverageDepthColumn(depth))
 	}
-	depths := query.DepthsUpToApplied()
-	for _, depth := range depths {
+	for _, depth := range query.DepthsUpToApplied() {
 		statuses = append(statuses, query.StatusSQL(depth))
 	}
 	tx := r.filteredGenes(ctx, sample, query).Select(fmt.Sprintf(
@@ -72,30 +124,24 @@ func (r *GeneCoverageRepository) ListGeneCoverage(ctx context.Context, sample ty
 	for _, order := range query.OrderSQL() {
 		tx = tx.Order(order)
 	}
-	utils.AddPagination(tx, query.Pagination)
+	return tx
+}
 
-	var rows []geneCoverageRow
-	if err := tx.Find(&rows).Error; err != nil {
-		return nil, 0, fmt.Errorf("error listing the gene coverage of sequencing %d: %w", sample.SeqID, err)
+func (row geneCoverageRow) toGeneCoverage(query types.GeneCoverageQuery) types.GeneCoverage {
+	gene := types.GeneCoverage{
+		Symbol:          row.Gene,
+		EnsemblGeneID:   row.EnsemblGeneID,
+		Chromosome:      row.Chromosome,
+		Size:            row.Size,
+		AverageCoverage: row.AverageCoverage,
+		Coverage:        types.ByDepth(query.Rule.Depths, row.Coverage),
+		Status:          row.Status,
+		StatusByDepth:   map[string]types.CoverageStatus{},
 	}
-
-	genes := make([]types.GeneCoverage, len(rows))
-	for i, row := range rows {
-		genes[i] = types.GeneCoverage{
-			Symbol:          row.Gene,
-			EnsemblGeneID:   row.EnsemblGeneID,
-			Chromosome:      row.Chromosome,
-			Size:            row.Size,
-			AverageCoverage: row.AverageCoverage,
-			Coverage:        types.ByDepth(query.Rule.Depths, row.Coverage),
-			Status:          row.Status,
-			StatusByDepth:   map[string]types.CoverageStatus{},
-		}
-		if row.Status != types.CoverageStatusUnmappable {
-			genes[i].StatusByDepth = types.ByDepth(depths, row.StatusByDepth)
-		}
+	if row.Status != types.CoverageStatusUnmappable {
+		gene.StatusByDepth = types.ByDepth(query.DepthsUpToApplied(), row.StatusByDepth)
 	}
-	return genes, count, nil
+	return gene
 }
 
 func (r *GeneCoverageRepository) SummarizeGeneCoverage(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery) (*types.GeneCoverageSummary, error) {
