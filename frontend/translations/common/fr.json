@@ -63,6 +63,7 @@
       "loading": "Chargement en cours",
       "pin_column": "Épingler la colonne",
       "pin_row": "Épingler la ligne",
+      "reorder_column": "Réordonner {{column}}",
       "select_page_rows": "Sélectionner toutes les lignes de la page",
       "select_row": "Sélectionner la ligne",
       "sort": "Trier",

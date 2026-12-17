@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
 import PinRowCell from '@/components/base/data-table/cells/pin-row-cell';
@@ -13,8 +14,10 @@ import DataTable, {
   type TableColumnDef,
 } from '@/components/base/data-table/data-table';
 import RowSelectionHeader from '@/components/base/data-table/headers/table-row-selection-header';
+import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import { Card, CardContent } from '@/components/base/shadcn/card';
 
+import { noUserPreferenceHandlers } from '../api/api-user-preference';
 import { StorySection } from '../story-section';
 
 import {
@@ -327,6 +330,46 @@ export const Default: Story = {
     defaultColumnSettings: defaultMockColumnSettings,
   },
   render: args => <HeadersGroupStory args={args} title="Default" />,
+};
+
+const TOOLTIP_HEADER_LABEL = 'First Name';
+const TOOLTIP_HEADER_TEXT = 'Given name of the user';
+
+export const WithTooltip: Story = {
+  tags: ['vitest'],
+  args: {
+    id: 'storybook-tooltip-header',
+    data: data.slice(0, 3),
+    total: 3,
+    columns: [
+      {
+        header: 'User',
+        columns: [
+          columnHelper.accessor('firstName', {
+            header: () => <TooltipHeader tooltip={TOOLTIP_HEADER_TEXT}>{TOOLTIP_HEADER_LABEL}</TooltipHeader>,
+          }),
+          columnHelper.accessor('lastName', { header: 'Last Name' }),
+        ],
+      },
+    ] as TableColumnDef<TableMockData, any>[],
+    defaultColumnSettings: createColumnSettings([
+      { id: 'firstName', visible: true, label: 'First Name' },
+      { id: 'lastName', visible: true, label: 'Last Name' },
+    ]),
+  },
+  parameters: {
+    screenshot: { fullWidth: true, portals: true },
+    msw: { handlers: noUserPreferenceHandlers },
+  },
+  render: args => <HeadersGroupStory args={args} title="With tooltip" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = await canvas.findByText(TOOLTIP_HEADER_LABEL);
+    await expect(canvas.getByRole('columnheader', { name: new RegExp(TOOLTIP_HEADER_TEXT) })).toBeInTheDocument();
+
+    await userEvent.hover(trigger);
+    await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent(TOOLTIP_HEADER_TEXT);
+  },
 };
 
 export const WithSubgroups: Story = {
