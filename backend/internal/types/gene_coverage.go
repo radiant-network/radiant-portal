@@ -55,31 +55,33 @@ var SomaticGeneCoverageRule = GeneCoverageRule{
 	StatusOrder:         []CoverageStatus{CoverageStatusFail, CoverageStatusWarning, CoverageStatusUnmappable, CoverageStatusPass},
 }
 
-// GeneCoverageSample is what the coverage of a sequencing of a case depends on.
+// GeneCoverageSample is what the coverage of a sequencing of a case depends on. The histology picks
+// both the alignment and the rule: the normal of a tumor-normal case is aligned and judged as germline.
 type GeneCoverageSample struct {
 	SeqID         int
-	CaseTypeCode  string
 	HistologyCode string
 }
 
+func (s GeneCoverageSample) tumoral() bool {
+	return s.HistologyCode == "tumoral"
+}
+
 func (s GeneCoverageSample) Rule() GeneCoverageRule {
-	if s.CaseTypeCode == "somatic" {
+	if s.tumoral() {
 		return SomaticGeneCoverageRule
 	}
 	return GermlineGeneCoverageRule
 }
 
-// AlignmentTaskTypeCode follows the sample, not the case: the normal of a tumor-normal case is
-// aligned as germline.
 func (s GeneCoverageSample) AlignmentTaskTypeCode() string {
-	if s.HistologyCode == "tumoral" {
+	if s.tumoral() {
 		return AlignmentSomaticVariantCallingTaskTypeCode
 	}
 	return AlignmentGermlineVariantCallingTaskTypeCode
 }
 
 // GeneCoverageCriteria - Depth and completeness a gene is judged on
-// @Description Depth and completeness a gene is judged on; a missing value takes the default of the case type
+// @Description Depth and completeness a gene is judged on; a missing value takes the default of the sample (somatic for a tumoral sample, germline otherwise)
 type GeneCoverageCriteria struct {
 	Depth        *int `json:"depth,omitempty" enums:"5,15,30,50,100,200,300,400,500,1000"`
 	Completeness *int `json:"completeness,omitempty" enums:"100,98,95,90"` // % of bases

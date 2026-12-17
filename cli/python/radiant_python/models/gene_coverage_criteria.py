@@ -24,7 +24,7 @@ from typing_extensions import Self
 
 class GeneCoverageCriteria(BaseModel):
     """
-    Depth and completeness a gene is judged on; a missing value takes the default of the case type
+    Depth and completeness a gene is judged on; a missing value takes the default of the sample (somatic for a tumoral sample, germline otherwise)
     """ # noqa: E501
     completeness: Optional[StrictInt] = Field(default=None, description="% of bases")
     depth: Optional[StrictInt] = None

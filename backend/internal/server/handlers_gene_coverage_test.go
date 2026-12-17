@@ -46,7 +46,7 @@ func serveGeneCoverage(repo geneCoverageReader, method string, path string, body
 	return w
 }
 
-var germlineCoverageSample = &types.GeneCoverageSample{SeqID: 1, CaseTypeCode: "germline", HistologyCode: "normal"}
+var germlineCoverageSample = &types.GeneCoverageSample{SeqID: 1, HistologyCode: "normal"}
 
 func Test_ListGeneCoverageHandler_ReturnsGenes(t *testing.T) {
 	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, genes: []types.GeneCoverage{{
