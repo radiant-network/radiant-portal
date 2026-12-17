@@ -29,7 +29,7 @@ func (r *GeneCoverageRepository) GetGeneCoverageSample(ctx context.Context, case
 	tx = r.joiner.CaseHasSeqExpWithSequencingExperiment(tx)
 	tx = r.joiner.SeqExpWithSample(tx)
 	tx = tx.Where(fmt.Sprintf("%[1]s.case_id = ? AND %[1]s.sequencing_experiment_id = ?", chseq.Alias), caseID, seqID)
-	tx = tx.Select(fmt.Sprintf("%s.sequencing_experiment_id AS seq_id, %s.case_type_code, %s.histology_code", chseq.Alias, types.CaseTable.Alias, types.SampleTable.Alias))
+	tx = tx.Select(fmt.Sprintf("%s.sequencing_experiment_id AS seq_id, %s.histology_code", chseq.Alias, types.SampleTable.Alias))
 
 	var samples []types.GeneCoverageSample
 	if err := tx.Limit(1).Find(&samples).Error; err != nil {

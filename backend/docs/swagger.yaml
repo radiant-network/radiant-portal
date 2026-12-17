@@ -2395,7 +2395,7 @@ components:
       type: object
     GeneCoverageCriteria:
       description: Depth and completeness a gene is judged on; a missing value takes
-        the default of the case type
+        the default of the sample (somatic for a tumoral sample, germline otherwise)
       properties:
         completeness:
           description: '% of bases'

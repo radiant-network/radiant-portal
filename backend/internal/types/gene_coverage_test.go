@@ -16,16 +16,18 @@ func Test_GeneCoverageTable_IsPerTenant(t *testing.T) {
 	assert.Equal(t, "cbtn_tenant.gene_coverage", GeneCoverageTable.TenantQualifiedName(ContextWithTenant(context.Background(), "cbtn")))
 }
 
-func Test_GeneCoverageSample_NormalOfSomaticCase_SomaticRuleGermlineAlignment(t *testing.T) {
+func Test_GeneCoverageSample_HistologyPicksTheRuleAndTheAlignment(t *testing.T) {
 	somatic := SomaticGeneCoverageRule
 	t.Cleanup(func() { SomaticGeneCoverageRule = somatic })
 	SomaticGeneCoverageRule.WarningFloor = 80
 
-	sample := GeneCoverageSample{CaseTypeCode: "somatic", HistologyCode: "normal"}
+	tumor := GeneCoverageSample{HistologyCode: "tumoral"}
+	normal := GeneCoverageSample{HistologyCode: "normal"}
 
-	assert.Equal(t, 80, sample.Rule().WarningFloor)
-	assert.Equal(t, AlignmentGermlineVariantCallingTaskTypeCode, sample.AlignmentTaskTypeCode())
-	assert.Equal(t, 95, GeneCoverageSample{CaseTypeCode: "germline"}.Rule().WarningFloor)
+	assert.Equal(t, 80, tumor.Rule().WarningFloor)
+	assert.Equal(t, AlignmentSomaticVariantCallingTaskTypeCode, tumor.AlignmentTaskTypeCode())
+	assert.Equal(t, 95, normal.Rule().WarningFloor)
+	assert.Equal(t, AlignmentGermlineVariantCallingTaskTypeCode, normal.AlignmentTaskTypeCode())
 }
 
 func Test_NewGeneCoverageListQuery_NoCriteria_TakesDefaults(t *testing.T) {

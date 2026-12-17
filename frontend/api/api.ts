@@ -4503,7 +4503,7 @@ export interface GeneCoverageAppliedRule {
     'warning_floor': number;
 }
 /**
- * Depth and completeness a gene is judged on; a missing value takes the default of the case type
+ * Depth and completeness a gene is judged on; a missing value takes the default of the sample (somatic for a tumoral sample, germline otherwise)
  * @export
  * @interface GeneCoverageCriteria
  */
