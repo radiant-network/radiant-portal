@@ -1,6 +1,7 @@
 import { Circle } from 'lucide-react';
 
 import EmptyCell from '@/components/base/data-table/cells/empty-cell';
+import { useI18n } from '@/components/hooks/i18n';
 import { toExponentialNotation } from '@/components/lib/number-format';
 
 const GNOMAD_THRESHOLD = 0.01;
@@ -14,15 +15,16 @@ type NumberCellProps = {
  * Indicator: Red circle when values are < 1%
  */
 function GnomadCell({ value }: NumberCellProps) {
+  const { t } = useI18n();
   if (value === undefined || value == null) return <EmptyCell />;
   const scientificNotation = toExponentialNotation(value);
 
   return (
     <span className="flex gap-2 items-center">
       {value < GNOMAD_THRESHOLD ? (
-        <div className="text-red-500 bg-red-500 rounded-full w-[10px] h-[10px]"></div>
+        <span role="img" aria-label={t('a11y.gnomad_cell.rare')} className="bg-red-500 rounded-full size-2.5" />
       ) : (
-        <Circle className="text-gray-500" size={10} />
+        <Circle role="img" aria-label={t('a11y.gnomad_cell.common')} className="text-muted-foreground" size={10} />
       )}
       {scientificNotation ? scientificNotation : value}
     </span>

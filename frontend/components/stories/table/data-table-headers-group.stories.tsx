@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
-import PinRowCell from '@/components/base/data-table/cells/pin-row-cell';
 import RowSelectionCell from '@/components/base/data-table/cells/row-selection-cell';
 import DataTable, {
   type AppFeatures,
@@ -32,14 +31,6 @@ import {
 const columnHelper = createAppColumnHelper<TableMockData>();
 
 const defaultMockColumnSettings = createColumnSettings([
-  {
-    id: 'pinRow',
-    visible: true,
-    label: 'Pin Row',
-    pinningPosition: 'start',
-    fixed: true,
-    variant: 'ghost',
-  },
   {
     id: 'rowSelection',
     visible: true,
@@ -80,14 +71,6 @@ const defaultMockColumnSettings = createColumnSettings([
 ]);
 
 const defaultAdvancedColumnSettings = createColumnSettings([
-  {
-    id: 'pinRow',
-    visible: true,
-    label: 'Pin Row',
-    fixed: true,
-    pinningPosition: 'start',
-    variant: 'ghost',
-  },
   {
     id: 'rowSelection',
     visible: true,
@@ -272,14 +255,6 @@ export const Default: Story = {
         id: 'actions',
         columns: [
           {
-            id: 'pinRow',
-            cell: PinRowCell,
-            size: 10,
-            maxSize: 10,
-            enableResizing: false,
-            enablePinning: false,
-          },
-          {
             id: 'rowSelection',
             size: 48,
             maxSize: 48,
@@ -385,14 +360,6 @@ export const WithSubgroups: Story = {
             id: 'sub-group-actions',
             columns: [
               {
-                id: 'pinRow',
-                cell: PinRowCell,
-                size: 48,
-                maxSize: 48,
-                enableResizing: false,
-                enablePinning: false,
-              },
-              {
                 id: 'rowSelection',
                 header: (header: HeaderContext<AppFeatures, TableMockData, unknown>) => (
                   <RowSelectionHeader table={header.table} />
@@ -467,14 +434,6 @@ export const Advanced: Story = {
           columnHelper.group({
             id: 'sub-group-user',
             columns: [
-              {
-                id: 'pinRow',
-                cell: PinRowCell,
-                size: 48,
-                maxSize: 48,
-                enableResizing: false,
-                enablePinning: false,
-              },
               {
                 id: 'rowSelection',
                 header: (header: HeaderContext<AppFeatures, AdvancedTableMockData, unknown>) => (
@@ -641,14 +600,6 @@ export const AdvancedWith50users: Story = {
           columnHelper.group({
             id: 'sub-group-user',
             columns: [
-              {
-                id: 'pinRow',
-                cell: PinRowCell,
-                size: 48,
-                maxSize: 48,
-                enableResizing: false,
-                enablePinning: false,
-              },
               {
                 id: 'rowSelection',
                 header: (header: HeaderContext<AppFeatures, AdvancedTableMockData, unknown>) => (

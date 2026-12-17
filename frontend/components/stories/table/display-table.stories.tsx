@@ -143,6 +143,25 @@ export const FullHeight: Story = {
   },
 };
 
+const ELEVENTH_ROW_NAME = 'zoe';
+const ELEVEN_ROWS: TableMockData[] = [...data, { ...data[0], firstName: ELEVENTH_ROW_NAME }];
+
+export const MoreThanTenRows: Story = {
+  args: {
+    data: ELEVEN_ROWS,
+    fullHeight: true,
+  },
+  render: args => (
+    <StorySection title="More than ten rows" description="Renders every row, with no page limit.">
+      <DisplayTable {...args} />
+    </StorySection>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(bodyRows(canvasElement)).toHaveLength(ELEVEN_ROWS.length);
+    await expect(within(canvasElement).getByText(ELEVENTH_ROW_NAME)).toBeVisible();
+  },
+};
+
 export const WithHeaderGroups: Story = {
   args: {
     variant: 'border',

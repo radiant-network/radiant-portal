@@ -161,8 +161,7 @@ describe('Germline SNV occurrence table row', () => {
   it('shows a red dot when the gnomAD frequency is under 1%', async () => {
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'gnomad_af')).toBeInTheDocument();
-    expect(cellOf(screen, 'gnomad_af').element().querySelector('.bg-red-500')).not.toBeNull();
+    await expect.element(cellOf(screen, 'gnomad_af').getByRole('img', { name: 'Frequency under 1%' })).toBeVisible();
   });
 
   it('links the germline frequency to the patients of the variant', async () => {

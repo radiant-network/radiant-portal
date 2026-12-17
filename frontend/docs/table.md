@@ -75,6 +75,7 @@ export default AffectedStatusCell;
 
 ### Storybook
 
-Every new cell should be place inside data-table storybook. The goal is always to prioritize re-usability. 
+Every new shared cell gets its own story in `frontend/components/stories/table/cells/`, or a `.browser.test.tsx` next
+to the cell when it has behaviour. The goal is always to prioritize re-usability.
 
 See [Storybook Documentation](./storybook.md)
