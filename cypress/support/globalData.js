@@ -18,7 +18,7 @@ const globalData = {
           field: 'tenant_gene_panel',
           value: 'TUPED_V3',
           op: 'in',
-          count: 14720,
+          count: 14719,
         },
       ],
       Variant: [
