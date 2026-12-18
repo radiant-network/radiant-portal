@@ -644,7 +644,8 @@ REFERENCE = [] if QA else [
                 [["SMARCB1", "Neoplasm (HP:0002664)", "Neoplasm", "HP:0002664"], ["TP53", "Neoplasm (HP:0002664)", "Neoplasm", "HP:0002664"]]),
     insert(f"{SHARED_DB}.mondo_term", ["id", "name", "term"],
                 [[i, n, f"{i} {n}"] for i, n in sorted(set(genomics.MONDO.values()) | set(genomics.EXTRA_MONDO))]),
-    insert(f"{SHARED_DB}.hpo_term", ["id", "name", "term"], [[i, n, f"{i} {n}"] for i, n in genomics.HPO + genomics.PRENATAL_HPO])]
+    insert(f"{SHARED_DB}.hpo_term", ["id", "name", "name_en", "name_fr", "term"],
+                [[i, n, n, genomics.HPO_FR.get(i), f"{i} {n}"] for i, n in genomics.HPO + genomics.PRENATAL_HPO])]
 S += REFERENCE
 S += occurrence_rows(sr)
 S.append(variant_parts())
