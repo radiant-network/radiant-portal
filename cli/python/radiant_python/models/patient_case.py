@@ -29,7 +29,7 @@ class PatientCase(BaseModel):
     analysis_catalog_code: Optional[StrictStr] = None
     analysis_catalog_name: Optional[StrictStr] = None
     case_id: StrictInt
-    case_type: StrictStr = Field(description="As in the case list: germline_family when the case has more than one member")
+    case_type: StrictStr = Field(description="As in the case list: germline_family when the case has more than one sequenced member")
     case_type_code: StrictStr
     diagnosis_lab_code: StrictStr
     ordering_organization_code: Optional[StrictStr] = None

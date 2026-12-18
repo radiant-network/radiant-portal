@@ -978,6 +978,11 @@ components:
           type: integer
         first_name:
           type: string
+        is_sequenced:
+          description: 'Included in the analysis: the postnatal proband and the fetus
+            from creation, any other member once a sequencing of theirs is attached
+            to the case'
+          type: boolean
         jhn:
           type: string
         last_menstrual_period:
@@ -1020,6 +1025,7 @@ components:
           type: string
       required:
       - affected_status_code
+      - is_sequenced
       - life_status_code
       - relationship_to_proband
       - sex_code
@@ -3492,7 +3498,7 @@ components:
           type: integer
         case_type:
           description: 'As in the case list: germline_family when the case has more
-            than one member'
+            than one sequenced member'
           enum:
           - somatic
           - germline

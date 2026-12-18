@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **family_history** | [**List[CaseFamilyHistory]**](CaseFamilyHistory.md) |  | [optional] 
 **fetus_id** | **int** |  | [optional] 
 **first_name** | **str** |  | [optional] 
+**is_sequenced** | **bool** | Included in the analysis: the postnatal proband and the fetus from creation, any other member once a sequencing of theirs is attached to the case | 
 **jhn** | **str** |  | [optional] 
 **last_menstrual_period** | **str** |  | [optional] 
 **last_name** | **str** |  | [optional] 
