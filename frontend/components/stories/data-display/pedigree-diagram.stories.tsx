@@ -249,6 +249,12 @@ const exampleOf = (canvasElement: HTMLElement, title: string) =>
 // The last line of a single-child diagram goes down to the child
 const lastLineEndOf = (example: HTMLElement) => Array.from(example.querySelectorAll('line')).at(-1)?.getAttribute('y2');
 
+/** What screen readers read for each member, father and mother first */
+const descriptionsOf = (example: HTMLElement) =>
+  Array.from(example.querySelectorAll('li')).map(member => member.textContent);
+
+const FAILED_CHECK_CLASS = 'fill-destructive';
+
 const meta = {
   title: 'Components/Pedigree Diagram',
   component: PedigreeDiagram,
@@ -264,6 +270,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  tags: ['vitest'],
+  parameters: TALL_SCREENSHOT,
   render: args => (
     <StoryShowcase>
       <StorySection title="Diagram" description="Editable in the controls.">
@@ -271,7 +279,7 @@ export const Default: Story = {
       </StorySection>
 
       <StorySection title="Legend" description="Each symbol of the diagram, drawn alone.">
-        <div className="flex flex-wrap gap-8">
+        <div data-example="Legend" className="flex flex-wrap gap-8">
           {LEGEND.map(member => (
             <PedigreeDiagram key={member.key} offspring={[member]} />
           ))}
@@ -279,9 +287,54 @@ export const Default: Story = {
       </StorySection>
     </StoryShowcase>
   ),
+  play: async ({ canvasElement }) => {
+    const legend = exampleOf(canvasElement, 'Legend');
+
+    await expect(legend.querySelectorAll('svg[aria-hidden]')).toHaveLength(LEGEND.length);
+    await expect(descriptionsOf(legend)).toHaveLength(LEGEND.length);
+    await expect(within(legend).getByText('Failed check', { selector: 'text' })).toHaveClass(FAILED_CHECK_CLASS);
+    await expect(within(legend).getByText('Carrier', { selector: 'text' })).not.toHaveClass(FAILED_CHECK_CLASS);
+  },
 };
 
+async function expectAllVariants(
+  canvasElement: HTMLElement,
+  terms: {
+    male: string;
+    female: string;
+    notAffected: string;
+    affected: string;
+    failed: string;
+    gq: (value: string, level: 'high' | 'moderate' | 'low') => string;
+    /** Added when the label does not already name the proband (the labels of this story are in English) */
+    proband?: string;
+  },
+) {
+  const { male, female, notAffected, affected, failed, gq, proband: probandTerm } = terms;
+
+  // A sublabel already says "Not sequenced": the description does not repeat it
+  await expect(descriptionsOf(exampleOf(canvasElement, 'Mother and sibling'))[0]).toBe(
+    `Father, Not sequenced, ${male}, ${notAffected}`,
+  );
+
+  const identityFailure = exampleOf(canvasElement, 'Identity check failure');
+  await expect(descriptionsOf(identityFailure)[0]).toBe(`Father, DM189236, ${male}, ${notAffected}, ${failed}`);
+  await expect(within(identityFailure).getByText('Father', { selector: 'text' })).toHaveClass(FAILED_CHECK_CLASS);
+
+  await expect(descriptionsOf(exampleOf(canvasElement, 'Three children'))).toHaveLength(5);
+
+  // A member not sequenced shows no GQ, even with a value
+  await expect(descriptionsOf(exampleOf(canvasElement, 'With GQ'))).toEqual([
+    `Father, DM189236, ${gq('GQ 35', 'moderate')}, ${male}, ${notAffected}`,
+    `Mother, Not sequenced, ${female}, ${notAffected}`,
+    [`Proband, DM189234, ${gq('GQ 99', 'high')}`, male, probandTerm, affected].filter(Boolean).join(', '),
+    `Sister, DM189237, ${gq('GQ 12', 'low')}, ${female}, ${notAffected}`,
+  ]);
+}
+
 export const AllVariants: Story = {
+  tags: ['vitest'],
+  parameters: TALL_SCREENSHOT,
   render: () => (
     <StoryShowcase direction="row">
       <StorySection title="Trio">
@@ -293,15 +346,19 @@ export const AllVariants: Story = {
       </StorySection>
 
       <StorySection title="Mother and sibling" description="The father is drawn but not sequenced.">
-        <PedigreeDiagram
-          father={{ ...father, sublabel: 'Not sequenced', isSequenced: false }}
-          mother={mother}
-          offspring={[proband, sister]}
-        />
+        <div data-example="Mother and sibling">
+          <PedigreeDiagram
+            father={{ ...father, sublabel: 'Not sequenced', isSequenced: false }}
+            mother={mother}
+            offspring={[proband, sister]}
+          />
+        </div>
       </StorySection>
 
       <StorySection title="Identity check failure" description="The father fails an identity check.">
-        <PedigreeDiagram father={{ ...father, status: 'error' }} mother={mother} offspring={[proband, sister]} />
+        <div data-example="Identity check failure">
+          <PedigreeDiagram father={{ ...father, status: 'error' }} mother={mother} offspring={[proband, sister]} />
+        </div>
       </StorySection>
 
       <StorySection title="Fetus" description="The proband is an ongoing pregnancy: unknown sex.">
@@ -315,21 +372,53 @@ export const AllVariants: Story = {
       </StorySection>
 
       <StorySection title="Three children">
-        <PedigreeDiagram father={father} mother={mother} offspring={[proband, sister, brother]} />
+        <div data-example="Three children">
+          <PedigreeDiagram father={father} mother={mother} offspring={[proband, sister, brother]} />
+        </div>
       </StorySection>
 
       <StorySection title="With GQ" description="High, moderate and low GQ; a member not sequenced shows none.">
-        <PedigreeDiagram
-          father={{ ...father, genotypeQuality: 35 }}
-          mother={{ ...mother, sublabel: 'Not sequenced', isSequenced: false, genotypeQuality: 99 }}
-          offspring={[
-            { ...proband, genotypeQuality: 99 },
-            { ...sister, genotypeQuality: 12 },
-          ]}
-        />
+        <div data-example="With GQ">
+          <PedigreeDiagram
+            father={{ ...father, genotypeQuality: 35 }}
+            mother={{ ...mother, sublabel: 'Not sequenced', isSequenced: false, genotypeQuality: 99 }}
+            offspring={[
+              { ...proband, genotypeQuality: 99 },
+              { ...sister, genotypeQuality: 12 },
+            ]}
+          />
+        </div>
       </StorySection>
     </StoryShowcase>
   ),
+  play: async ({ canvasElement }) => {
+    await expectAllVariants(canvasElement, {
+      male: 'male',
+      female: 'female',
+      notAffected: 'not affected',
+      affected: 'affected',
+      failed: 'failed check',
+      gq: (value, level) => `${value} (Genotype Quality: ${level})`,
+    });
+  },
+};
+
+export const AllVariantsFrench: Story = {
+  ...AllVariants,
+  tags: ['vitest'],
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    const levels: Record<string, string> = { high: 'élevée', moderate: 'modérée', low: 'faible' };
+    await expectAllVariants(canvasElement, {
+      male: 'homme',
+      female: 'femme',
+      notAffected: 'non atteint',
+      affected: 'atteint',
+      failed: 'vérification en échec',
+      proband: 'cas index',
+      gq: (value, level) => `${value.replace('GQ', 'QG')} (Qualité du génotype : ${levels[level]})`,
+    });
+  },
 };
 
 export const VariantZygosity: Story = {
