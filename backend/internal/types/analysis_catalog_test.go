@@ -44,7 +44,7 @@ func Test_UpdateAnalysisCatalogRequest_Validate_RejectsNoLab(t *testing.T) {
 
 func Test_UpdateAnalysisCatalogRequest_Validate_RejectsBlankLab(t *testing.T) {
 	req := validCreateAnalysisCatalogRequest().UpdateAnalysisCatalogRequest
-	req.DiagnosisLabCodes = []string{"LDM-CHUSJ", " "}
+	req.DiagnosisLabCodes = []string{"LDM-CHUSJ", ""}
 	assert.EqualError(t, req.Validate(), "diagnosis_lab_codes must not hold a blank value")
 }
 

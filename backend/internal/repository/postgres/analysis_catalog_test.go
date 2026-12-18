@@ -12,18 +12,19 @@ import (
 
 func Test_AnalysisCatalogRepository_UpdateAndDelete_LeaveTheSameCodeOfAnotherTenant(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
-		const code = "ZZ-REPO-ISO"
+		const code, other = "ZZ-REPO-ISO", "zz_ac_iso"
+		scratchTenant(t, env.Postgres, other)
 		defer env.Postgres.Exec("DELETE FROM organization WHERE code = 'ZZ_B_ISO_LAB'")
 		defer env.Postgres.Exec("DELETE FROM analysis_catalog WHERE code = ?", code)
 		require.NoError(t, env.Postgres.Exec(`INSERT INTO organization (code, name, category_code, tenant_code)
-			VALUES ('ZZ_B_ISO_LAB', 'Tenant B lab', 'diagnostic_laboratory', 'tenant_b')`).Error)
+			VALUES ('ZZ_B_ISO_LAB', 'Tenant B lab', 'diagnostic_laboratory', ?)`, other).Error)
 		repo := NewAnalysisCatalogRepository(database.PostgresDB{DB: env.Postgres})
 		create := func(lab string) types.CreateAnalysisCatalogRequest {
 			return types.CreateAnalysisCatalogRequest{Code: code, UpdateAnalysisCatalogRequest: types.UpdateAnalysisCatalogRequest{
 				NameEn: "Before", NameFr: "Avant", CaseTypeCode: "germline", DiagnosisLabCodes: []string{lab}}}
 		}
 		require.NoError(t, repo.CreateAnalysis(t.Context(), "radiant", create("LDM-CHUSJ")))
-		require.NoError(t, repo.CreateAnalysis(t.Context(), "tenant_b", create("ZZ_B_ISO_LAB")))
+		require.NoError(t, repo.CreateAnalysis(t.Context(), other, create("ZZ_B_ISO_LAB")))
 
 		require.NoError(t, repo.UpdateAnalysis(t.Context(), "radiant", code, types.UpdateAnalysisCatalogRequest{
 			NameEn: "After", NameFr: "Après", CaseTypeCode: "somatic", DiagnosisLabCodes: []string{"LDM-CHUSJ"}}))
@@ -41,6 +42,6 @@ func Test_AnalysisCatalogRepository_UpdateAndDelete_LeaveTheSameCodeOfAnotherTen
 			TenantCode string
 			NameEn     string
 			Labs       int
-		}{{TenantCode: "tenant_b", NameEn: "Before", Labs: 1}}, rows)
+		}{{TenantCode: other, NameEn: "Before", Labs: 1}}, rows)
 	})
 }

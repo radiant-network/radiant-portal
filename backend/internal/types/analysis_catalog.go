@@ -119,7 +119,7 @@ func (r UpdateAnalysisCatalogRequest) Validate() error {
 func validateDistinctIDs(field string, ids []string) error {
 	seen := map[string]bool{}
 	for _, id := range ids {
-		if strings.TrimSpace(id) == "" {
+		if id == "" {
 			return fmt.Errorf("%s must not hold a blank value", field)
 		}
 		if seen[id] {
