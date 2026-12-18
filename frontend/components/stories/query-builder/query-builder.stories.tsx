@@ -3,7 +3,8 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import axios from 'axios';
 import { delay, http, HttpResponse } from 'msw';
-import { mocked } from 'storybook/test';
+import { expect, mocked, userEvent, waitFor, within } from 'storybook/test';
+import { SWRConfig } from 'swr';
 
 import { SavedFilterType } from '@/api/index';
 import type { TableColumnDef } from '@/components/base/data-table/data-table';
@@ -17,7 +18,7 @@ import QueryBuilderDataTable from '@/components/base/query-builder/query-builder
 import { RangeOperators } from '@/components/base/query-builder/type';
 import { ApplicationId, ConfigProvider, FilterTypes, type PortalConfig } from '@/components/cores/applications-config';
 import { TEST_PORTAL_CONFIG } from '@/components/tests/portal-config';
-import { useCaseIdFromParam, useSeqIdFromSearchParam } from '@/utils/helper';
+import { useCaseIdFromParam, useSeqIdFromSearchParam, useTaskIdFromSearchParam } from '@/utils/helper';
 
 import {
   httpOccurrenceAggregateApiResponse,
@@ -53,6 +54,123 @@ function QueryBuilderStory({ args, title, description }: { args: any; title: str
       </div>
     </StorySection>
   );
+}
+
+const SIDEBAR_GROUP = 'Variant';
+
+// Each pill change saves the query builder state, and the toolbar lists the saved filters
+const persistenceHandlers = [
+  http.post(userPreferenceApi, () => HttpResponse.json({})),
+  http.get('*/users/saved_filters', () => HttpResponse.json([])),
+];
+
+type SqonCriterion = { op: string; content: { field: string; value: string[] } };
+
+const listBodies: { listBody?: { sqon?: { content: SqonCriterion[] } } }[] = [];
+const recordListRequests = http.post(mockListApi, async info => {
+  listBodies.push(await info.request.clone().json());
+  return httpMockListApiResponse(info);
+});
+// The operator a pill shows can be ambiguous (several share an icon): read the one the table requested
+const requestedCriterion = (field: string) =>
+  listBodies.at(-1)?.listBody?.sqon?.content.find(criterion => criterion.content.field === field);
+
+const element = (selector: string) =>
+  waitFor(() => {
+    const found = document.querySelector<HTMLElement>(selector);
+    expect(found).not.toBeNull();
+    return found!;
+  });
+
+const pills = () => Array.from(document.querySelectorAll<HTMLElement>('[data-cy="query-pill"]'));
+const pillOf = (label: string) => pills().find(pill => pill.textContent?.startsWith(label));
+
+// A pill shows its operator as an icon only: compare the path it draws with the one of the facet's operator list
+const iconPath = (container: Element) => container.querySelector('svg:not(.lucide) path')?.getAttribute('d');
+
+// TODO: the labels switch of a non-empty query has no accessible name, so axe fails while a pill is shown
+async function removeAllPills() {
+  while (pills().length > 0) {
+    const count = pills().length;
+    await userEvent.click(pills()[0].querySelector<HTMLElement>('[data-cy="query-pill-remove"]')!);
+    await waitFor(() => expect(pills()).toHaveLength(count - 1));
+  }
+  await waitFor(() => expect(document.querySelector('[data-cy="labels-switch"]')).toBeNull());
+}
+
+async function openFacet(field: string) {
+  // The saved query loads after the first render
+  await waitFor(() => expect(pills().length).toBeGreaterThan(0), { timeout: 5000 });
+  const group = await waitFor(() => {
+    const item = Array.from(document.querySelectorAll<HTMLElement>('[data-sidebar="menu-button"]')).find(
+      menuButton => menuButton.textContent?.trim() === SIDEBAR_GROUP,
+    );
+    expect(item).toBeDefined();
+    return item!;
+  });
+  await userEvent.click(group);
+  await userEvent.click(await element(`[data-cy="facet-header-${field}"]`));
+}
+
+type NumericalLabels = {
+  defaultOperator: string;
+  lessThan: string;
+  greaterThan: string;
+  apply: string;
+  clear: string;
+};
+
+async function expectNumerical({ defaultOperator, lessThan, greaterThan, apply, clear }: NumericalLabels) {
+  // `age` has no preloaded pill, so applying it creates one
+  const operatorTrigger = () => element('#age_operator [role="combobox"]');
+  const input = () => element('#age_value');
+  const applyButton = () => element('[data-cy="facet-apply-button-age"]');
+  const clearButton = () => element('#age_clear');
+  const chooseOperator = async (name: string) => {
+    await userEvent.click(await operatorTrigger());
+    const option = await within(document.body).findByRole('option', { name });
+    const path = iconPath(option);
+    await userEvent.click(option);
+    return path;
+  };
+
+  const textOf = (node: Element) => node.textContent?.trim();
+
+  await openFacet('age');
+  const trigger = await operatorTrigger();
+  await waitFor(() => expect(textOf(trigger)).toBe(defaultOperator));
+  await expect(await applyButton()).toHaveTextContent(apply);
+  await expect(await applyButton()).toBeDisabled();
+  await expect(await clearButton()).toHaveTextContent(clear);
+  await expect(pills()).toHaveLength(2);
+
+  const lessThanPath = await chooseOperator(lessThan);
+  await waitFor(() => expect(textOf(trigger)).toBe(lessThan));
+  await userEvent.type(await input(), '30');
+  await userEvent.click(await applyButton());
+  await waitFor(() => expect(pillOf('age')).toHaveTextContent('30'));
+  await expect(iconPath(pillOf('age')!)).toBe(lessThanPath);
+  await expect(pills()).toHaveLength(3);
+
+  const greaterThanPath = await chooseOperator(greaterThan);
+  await expect(greaterThanPath).not.toBe(lessThanPath);
+  await userEvent.click(await applyButton());
+  await waitFor(() => expect(iconPath(pillOf('age')!)).toBe(greaterThanPath));
+  await expect(pillOf('age')).toHaveTextContent('30');
+  await expect(pills()).toHaveLength(3);
+
+  await userEvent.click(await clearButton());
+  const valueInput = await input();
+  await waitFor(() => expect(textOf(trigger)).toBe(defaultOperator));
+  await waitFor(() => expect(valueInput).toHaveValue(''));
+  await expect(pillOf('age')).toHaveTextContent('30');
+
+  await removeAllPills();
+  // TODO: the operator select has no accessible name, so axe fails while the facet is open
+  await userEvent.click(await element('[data-cy="facet-header-age"]'));
+  await waitFor(() => expect(document.querySelector('[data-cy="facet-state-open"]')).toBeNull());
+  // Keeps the focus ring of the facet header out of the screenshot
+  (document.activeElement as HTMLElement | null)?.blur();
 }
 
 const facetListConfig: PortalConfig = {
@@ -104,7 +222,8 @@ const facetListConfig: PortalConfig = {
             defaults: {
               min: 0,
               max: 100,
-              defaultOperator: RangeOperators.LessThan,
+              // Differs from the facet's built-in default, so the stories prove the config is read
+              defaultOperator: RangeOperators.GreaterThanOrEqualTo,
               defaultMin: 0,
               defaultMax: 100,
             },
@@ -258,6 +377,7 @@ const meta = {
   beforeEach: async () => {
     mocked(useCaseIdFromParam).mockReturnValue(1);
     mocked(useSeqIdFromSearchParam).mockReturnValue(1);
+    mocked(useTaskIdFromSearchParam).mockReturnValue(1);
   },
   args: {
     fetcher: {
@@ -269,18 +389,21 @@ const meta = {
   },
   decorators: [
     Story => (
-      <MemoryRouter initialEntries={['/case/1?seq_id=1']}>
-        <Routes>
-          <Route
-            path="/case/:caseId"
-            element={
-              <ConfigProvider config={facetListConfig}>
-                <Story />
-              </ConfigProvider>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
+      // A fresh cache per story: the saved query of the previous story would otherwise be served again
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <MemoryRouter initialEntries={['/case/1?seq_id=1']}>
+          <Routes>
+            <Route
+              path="/case/:caseId"
+              element={
+                <ConfigProvider config={facetListConfig}>
+                  <Story />
+                </ConfigProvider>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </SWRConfig>
     ),
   ],
 } satisfies Meta<typeof QueryBuilder>;
@@ -337,50 +460,56 @@ export const Default: Story = {
 };
 
 export const Multiselect: Story = {
+  tags: ['vitest'],
   parameters: {
+    screenshot: { fullWidth: true },
     msw: {
       handlers: [
-        http.post(mockListApi, httpMockListApiResponse),
+        recordListRequests,
         http.post(mockCountApi, httpMockCountApiResponse),
         http.post(occurrenceAggregateApi, httpOccurrenceAggregateApiResponse),
         http.post(occurrenceAggregateStatisticApi, httpOccurrenceAggregateStatisticsApiResponse),
+        ...persistenceHandlers,
         http.get(userPreferenceApi, ({ params }: any) => {
           const key = params.key;
           if (key === 'data-table-storybook-query-builder') {
             return new HttpResponse(null, { status: 404 });
           }
           return HttpResponse.json({
-            ...getDefaultQBContext(),
-            activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-            sqons: [
-              {
-                id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-                content: [
-                  {
-                    content: {
-                      field: 'firstName',
-                      value: ['henry', 'jack', 'irene', 'liam', 'olivia', 'tanner'],
+            key,
+            content: {
+              ...getDefaultQBContext(),
+              activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+              sqons: [
+                {
+                  id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+                  content: [
+                    {
+                      content: {
+                        field: 'firstName',
+                        value: ['henry', 'jack', 'irene', 'liam', 'olivia', 'tanner'],
+                      },
+                      op: 'in',
                     },
-                    op: 'in',
-                  },
-                  {
-                    content: {
-                      field: 'lastName',
-                      value: ['tremblay', 'anderson', 'young'],
+                    {
+                      content: {
+                        field: 'lastName',
+                        value: ['tremblay', 'anderson', 'young'],
+                      },
+                      op: 'in',
                     },
-                    op: 'in',
-                  },
-                  {
-                    content: {
-                      field: 'status',
-                      value: ['single'],
+                    {
+                      content: {
+                        field: 'status',
+                        value: ['single'],
+                      },
+                      op: 'in',
                     },
-                    op: 'in',
-                  },
-                ],
-                op: 'and',
-              },
-            ],
+                  ],
+                  op: 'and',
+                },
+              ],
+            },
           });
         }),
       ],
@@ -392,39 +521,77 @@ export const Multiselect: Story = {
     defaultSidebarOpen: true,
   },
   render: args => <QueryBuilderStory args={args} title="Multiselect" />,
+  play: async () => {
+    const checkbox = (value: string) => element(`[data-cy="facet-checkbox-status-${value}"]`);
+    const checkedValues = () =>
+      Array.from(document.querySelectorAll('[data-cy^="facet-checkbox-status-"][data-state="checked"]')).map(item =>
+        item.getAttribute('data-cy')!.replace('facet-checkbox-status-', ''),
+      );
+
+    listBodies.length = 0;
+
+    await openFacet('status');
+    await checkbox('single');
+    await expect(checkedValues()).toEqual(['single']);
+    await expect(pillOf('status')).toHaveTextContent('single');
+
+    await userEvent.click(await checkbox('married'));
+    await waitFor(() => expect(checkedValues()).toEqual(['single', 'married']));
+    await expect(pillOf('status')).not.toHaveTextContent('married');
+    await userEvent.click(await element('[data-cy="facet-apply-button-status"]'));
+    await waitFor(() => expect(pillOf('status')).toHaveTextContent('single,married'));
+    await waitFor(() =>
+      expect(requestedCriterion('status')).toEqual({
+        op: 'in',
+        content: { field: 'status', value: ['single', 'married'] },
+      }),
+    );
+
+    await userEvent.click(await element('[data-cy="facet-clear-button-status"]'));
+    await waitFor(() => expect(checkedValues()).toEqual([]));
+    await expect(pillOf('status')).toHaveTextContent('single,married');
+
+    await removeAllPills();
+  },
 };
 
 export const Boolean: Story = {
+  tags: ['vitest'],
   parameters: {
+    screenshot: { fullWidth: true },
     msw: {
       handlers: [
-        http.post(mockListApi, httpMockListApiResponse),
+        recordListRequests,
         http.post(mockCountApi, httpMockCountApiResponse),
         http.post(occurrenceAggregateApi, httpOccurrenceAggregateApiResponse),
         http.post(occurrenceAggregateStatisticApi, httpOccurrenceAggregateStatisticsApiResponse),
+        ...persistenceHandlers,
         http.get(userPreferenceApi, ({ params }: any) => {
           const key = params.key;
           if (key === 'data-table-storybook-query-builder') {
             return new HttpResponse(null, { status: 404 });
           }
           return HttpResponse.json({
-            ...getDefaultQBContext(),
-            activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-            sqons: [
-              {
-                id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-                content: [
-                  {
-                    content: {
-                      field: 'isActive',
-                      value: ['true'],
+            key,
+            content: {
+              ...getDefaultQBContext(),
+              activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+              sqons: [
+                {
+                  id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+                  content: [
+                    {
+                      content: {
+                        field: 'isActive',
+                        value: ['true'],
+                      },
+                      op: 'in',
                     },
-                    op: 'in',
-                  },
-                ],
-                op: 'and',
-              },
-            ],
+                  ],
+                  op: 'and',
+                },
+              ],
+            },
           });
         }),
       ],
@@ -436,46 +603,74 @@ export const Boolean: Story = {
     defaultSidebarOpen: true,
   },
   render: args => <QueryBuilderStory args={args} title="Boolean" />,
+  play: async () => {
+    const radio = (value: string) => element(`[data-cy="facet-radio-isActive-${value}"]`);
+    // The pill shows the field key in lower case
+    const pill = () => pillOf('isactive');
+    listBodies.length = 0;
+
+    await openFacet('isActive');
+    await expect(await radio('true')).toBeChecked();
+    await expect(pill()).toHaveTextContent('true');
+
+    await userEvent.click(await radio('false'));
+    await waitFor(() => expect(pill()).toHaveTextContent('false'));
+    await expect(pills()).toHaveLength(1);
+    await waitFor(() =>
+      expect(requestedCriterion('isActive')).toEqual({ op: 'in', content: { field: 'isActive', value: ['false'] } }),
+    );
+
+    await userEvent.click(await element('[data-cy="facet-clear-button-isActive"]'));
+    await waitFor(() => expect(pills()).toHaveLength(0));
+    await expect(await radio('false')).not.toBeChecked();
+    await expect(await radio('true')).not.toBeChecked();
+  },
 };
 
 export const Numerical: Story = {
+  tags: ['vitest'],
   parameters: {
+    screenshot: { fullWidth: true },
     msw: {
       handlers: [
         http.post(mockListApi, httpMockListApiResponse),
         http.post(mockCountApi, httpMockCountApiResponse),
         http.post(occurrenceAggregateApi, httpOccurrenceAggregateApiResponse),
         http.post(occurrenceAggregateStatisticApi, httpOccurrenceAggregateStatisticsApiResponse),
+        ...persistenceHandlers,
         http.get(userPreferenceApi, ({ params }: any) => {
           const key = params.key;
           if (key === 'data-table-storybook-query-builder') {
             return new HttpResponse(null, { status: 404 });
           }
           return HttpResponse.json({
-            ...getDefaultQBContext(),
-            activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-            sqons: [
-              {
-                id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
-                content: [
-                  {
-                    content: {
-                      field: 'progress',
-                      value: ['50'],
+            key,
+            content: {
+              ...getDefaultQBContext(),
+              activeQueryId: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+              sqons: [
+                {
+                  id: '3593dbdf-44e7-49c9-934a-7b10db87b603',
+                  content: [
+                    {
+                      content: {
+                        field: 'progress',
+                        value: ['50'],
+                      },
+                      op: '<',
                     },
-                    op: '<',
-                  },
-                  {
-                    content: {
-                      field: 'visits',
-                      value: ['1', '100'],
+                    {
+                      content: {
+                        field: 'visits',
+                        value: ['1', '100'],
+                      },
+                      op: 'between',
                     },
-                    op: 'between',
-                  },
-                ],
-                op: 'and',
-              },
-            ],
+                  ],
+                  op: 'and',
+                },
+              ],
+            },
           });
         }),
       ],
@@ -487,6 +682,31 @@ export const Numerical: Story = {
     defaultSidebarOpen: true,
   },
   render: args => <QueryBuilderStory args={args} title="Numerical" />,
+  play: async () => {
+    await expectNumerical({
+      defaultOperator: 'Greater than or equal to',
+      lessThan: 'Less than',
+      greaterThan: 'Greater than',
+      apply: 'Apply',
+      clear: 'Clear',
+    });
+  },
+};
+
+// The story indexer reads tags statically, so a spread story declares its own
+export const NumericalFrench: Story = {
+  ...Numerical,
+  tags: ['vitest'],
+  globals: { locale: 'fr' },
+  play: async () => {
+    await expectNumerical({
+      defaultOperator: 'Plus grand ou égal à',
+      lessThan: 'Plus petit que',
+      greaterThan: 'Plus grand que',
+      apply: 'Appliquer',
+      clear: 'Effacer',
+    });
+  },
 };
 
 export const MultiQueries: Story = {

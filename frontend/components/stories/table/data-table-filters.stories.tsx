@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http } from 'msw';
-import { expect } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
 import TableFilters from '@/apps/case/src/exploration/table/case-exploration-table-filters';
@@ -254,5 +254,225 @@ export const Wrapping: Story = {
     const analysis = narrow.querySelector('[data-cy="filter-button-analysis"]')!;
     await expect(bottom(narrow.querySelector('[data-cy="filter-button-more"]')!)).toBe(bottom(analysis));
     await expect(bottom(narrow.querySelector('[data-cy="table-filters-clear"]')!)).toBe(bottom(analysis));
+  },
+};
+
+const CRITERIAS = {
+  status: { key: 'status_code', weight: 2, visible: true },
+  priority: { key: 'priority_code', weight: 1, visible: true },
+  project: { key: 'project_code', visible: false },
+  analysis: { key: 'analysis_code', visible: false },
+};
+
+const FILTERS = {
+  status: {
+    label: 'Status',
+    options: [
+      { key: 'active', label: 'Active' },
+      { key: 'completed', label: 'Completed' },
+    ],
+  },
+  priority: {
+    label: 'Priority',
+    options: [
+      { key: 'stat', label: 'STAT' },
+      { key: 'routine', label: 'Routine' },
+    ],
+  },
+  project: { label: 'Project', options: [{ key: 'N1', label: 'Neurodevelopment' }], showKey: true },
+  analysis: { label: 'Analysis', options: [{ key: 'WGA', label: 'Whole genome' }], showKey: true },
+};
+
+function ControlledFilters({ setSearchCriteria }: { setSearchCriteria: (criteria: unknown) => void }) {
+  const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const [changedFilterButtons, setChangedFilterButtons] = useState<string[]>([]);
+  const [openFilters, setOpenFilters] = useState<Record<string, boolean>>({});
+
+  const filterButtons: IFilterButton[] = Object.entries(CRITERIAS).map(([key, { visible }]) => ({
+    key,
+    ...FILTERS[key],
+    isVisible: visible || changedFilterButtons.includes(key) || (filters[key] ?? []).length > 0,
+    isOpen: openFilters[key] ?? false,
+    selectedItems: filters[key] ?? [],
+  }));
+
+  return (
+    <DataTableFilters
+      filterButtons={filterButtons}
+      changedFilterButtons={changedFilterButtons}
+      setChangedFilterButtons={setChangedFilterButtons}
+      filters={filters}
+      setFilters={setFilters}
+      openFilters={openFilters}
+      setOpenFilters={setOpenFilters}
+      setSearchCriteria={setSearchCriteria}
+      criterias={CRITERIAS}
+      defaultFilters={{}}
+    />
+  );
+}
+
+const filterButtonKeys = (canvasElement: HTMLElement) =>
+  Array.from(canvasElement.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
+    button.getAttribute('data-cy')!.replace('filter-button-', ''),
+  );
+const filterButton = (canvasElement: HTMLElement, key: string) =>
+  canvasElement.querySelector<HTMLElement>(`[data-cy="filter-button-${key}"]`)!;
+const filterOption = (filter: string, option: string) =>
+  waitFor(() => {
+    const element = document.querySelector<HTMLElement>(`[data-cy="filter-option-${filter}-${option}"]`);
+    expect(element).not.toBeNull();
+    return element!;
+  });
+const optionTexts = (filter: string) =>
+  Array.from(document.querySelectorAll(`[data-cy^="filter-option-${filter}-"]`)).map(option =>
+    option.closest('[cmdk-item]')?.textContent?.trim(),
+  );
+const clearAllButton = (canvasElement: HTMLElement) =>
+  canvasElement.querySelector<HTMLElement>('[data-cy="table-filters-clear"]');
+
+async function closePopover() {
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+}
+
+// A filter opened on appear ignores its first close request
+async function closePopoverOpenedOnAppear() {
+  await userEvent.keyboard('{Escape}');
+  await closePopover();
+}
+
+async function addFilterFromMore(canvasElement: HTMLElement, key: string) {
+  await userEvent.click(filterButton(canvasElement, 'more'));
+  await userEvent.click(await filterOption('more', key));
+  await waitFor(() => expect(filterButtonKeys(canvasElement)).toContain(key));
+  await expect(await filterOption(key, FILTERS[key].options[0].key)).toBeVisible();
+  await closePopoverOpenedOnAppear();
+}
+
+async function expectHiddenFiltersAndMore(canvasElement: HTMLElement, more: string) {
+  await expect(filterButtonKeys(canvasElement)).toEqual(['priority', 'status', 'more']);
+  await expect(filterButton(canvasElement, 'more')).toHaveTextContent(more);
+
+  await userEvent.click(filterButton(canvasElement, 'more'));
+  await filterOption('more', 'analysis');
+  await expect(optionTexts('more')).toEqual(['Project', 'Analysis']);
+  await userEvent.click(await filterOption('more', 'analysis'));
+
+  await waitFor(() => expect(filterButtonKeys(canvasElement)).toEqual(['priority', 'status', 'analysis', 'more']));
+  await expect(await filterOption('analysis', 'WGA')).toBeVisible();
+  await closePopoverOpenedOnAppear();
+
+  await addFilterFromMore(canvasElement, 'project');
+  await expect(filterButtonKeys(canvasElement)).toEqual(['priority', 'status', 'analysis', 'project']);
+}
+
+export const HiddenFiltersAndMore: Story = {
+  tags: ['vitest'],
+  render: () => (
+    <StorySection
+      title="Hidden filters and More"
+      description="Visible filters are ordered by weight. More lists the hidden filters; choosing one adds it after the others, open, and removes it from More."
+    >
+      <ControlledFilters setSearchCriteria={() => {}} />
+    </StorySection>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectHiddenFiltersAndMore(canvasElement, 'More');
+  },
+};
+
+// The story indexer reads tags statically, so a spread story declares its own
+export const HiddenFiltersAndMoreFrench: Story = {
+  ...HiddenFiltersAndMore,
+  tags: ['vitest'],
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectHiddenFiltersAndMore(canvasElement, 'Plus');
+  },
+};
+
+export const KeyLabelOptions: Story = {
+  tags: ['vitest'],
+  args: { setSearchCriteria: fn() },
+  render: args => (
+    <StorySection
+      title="Key and label options"
+      description="A filter with showKey lists each option as “key - label”, and sends the key."
+    >
+      <ControlledFilters setSearchCriteria={args.setSearchCriteria} />
+    </StorySection>
+  ),
+  play: async ({ canvasElement, args }) => {
+    await addFilterFromMore(canvasElement, 'project');
+    await userEvent.click(filterButton(canvasElement, 'project'));
+    await filterOption('project', 'N1');
+    await expect(optionTexts('project')).toEqual(['N1 - Neurodevelopment']);
+
+    await userEvent.click(await filterOption('project', 'N1'));
+    await waitFor(() =>
+      expect(args.setSearchCriteria).toHaveBeenLastCalledWith([{ field: 'project_code', value: ['N1'] }]),
+    );
+    await expect(await filterOption('project', 'N1')).toHaveAttribute('data-state', 'checked');
+    await closePopover();
+  },
+};
+
+async function expectClear(canvasElement: HTMLElement, args: any, clear: string) {
+  const lastCriteria = () => args.setSearchCriteria.mock.lastCall?.[0];
+  await expect(clearAllButton(canvasElement)).toBeNull();
+
+  await userEvent.click(filterButton(canvasElement, 'priority'));
+  await userEvent.click(await filterOption('priority', 'stat'));
+  await closePopover();
+  await userEvent.click(filterButton(canvasElement, 'status'));
+  await userEvent.click(await filterOption('status', 'active'));
+  await waitFor(() =>
+    expect(lastCriteria()).toEqual([
+      { field: 'priority_code', value: ['stat'] },
+      { field: 'status_code', value: ['active'] },
+    ]),
+  );
+  await expect(canvasElement.querySelector('[data-cy="filter-badge-status"]')).toHaveTextContent('1');
+
+  const clearStatus = document.querySelector<HTMLElement>('[data-cy="filter-clear-status"]')!;
+  await expect(clearStatus).toHaveTextContent(clear);
+  await userEvent.click(clearStatus);
+  await waitFor(() => expect(lastCriteria()).toEqual([{ field: 'priority_code', value: ['stat'] }]));
+  await expect(canvasElement.querySelector('[data-cy="filter-badge-status"]')).toBeNull();
+  await closePopover();
+
+  await addFilterFromMore(canvasElement, 'project');
+  await expect(clearAllButton(canvasElement)).toHaveTextContent(clear);
+
+  await userEvent.click(clearAllButton(canvasElement)!);
+  await waitFor(() => expect(lastCriteria()).toEqual([]));
+  await expect(filterButtonKeys(canvasElement)).toEqual(['priority', 'status', 'more']);
+  await expect(canvasElement.querySelector('[data-cy="filter-badge-priority"]')).toBeNull();
+  await expect(clearAllButton(canvasElement)).toBeNull();
+}
+
+export const Clear: Story = {
+  tags: ['vitest'],
+  args: { setSearchCriteria: fn() },
+  render: args => (
+    <StorySection
+      title="Clear"
+      description="Selecting an option sends it in the search criteria. Clear in a filter empties that filter; Clear all empties every filter and hides the filters added from More."
+    >
+      <ControlledFilters setSearchCriteria={args.setSearchCriteria} />
+    </StorySection>
+  ),
+  play: async ({ canvasElement, args }) => {
+    await expectClear(canvasElement, args, 'Clear');
+  },
+};
+
+export const ClearFrench: Story = {
+  ...Clear,
+  tags: ['vitest'],
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement, args }) => {
+    await expectClear(canvasElement, args, 'Effacer');
   },
 };

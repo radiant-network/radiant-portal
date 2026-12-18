@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { action } from 'storybook/actions';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { AutoComplete, type Option } from '@/components/base/data-entry/auto-complete';
 
@@ -47,10 +47,12 @@ const FRAMEWORKS: Option[] = [
 const meta = {
   title: 'Components/Inputs/Auto Complete',
   component: AutoComplete,
+  tags: ['vitest'],
   args: {
     value: '',
     options: FRAMEWORKS,
-    onChange: () => {},
+    onChange: fn(),
+    onSearch: fn(),
     placeholder: 'Placeholder',
   },
 } satisfies Meta<typeof AutoComplete>;
@@ -59,36 +61,94 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  render: () => {
-    const [value, setValue] = useState<string | undefined>('nest.js');
+const optionLabels = (canvasElement: HTMLElement) =>
+  within(canvasElement)
+    .queryAllByRole('option')
+    .map(option => option.textContent);
 
-    return (
-      <StorySection title="Default">
-        <AutoComplete
-          value={value}
-          onChange={value => {
-            setValue(value);
-            action('onChange')(value);
-          }}
-          className="max-w-[300px]"
-          placeholder="Placeholder"
-          options={FRAMEWORKS}
-        />
-      </StorySection>
-    );
+async function expectSelectedOption(canvasElement: HTMLElement, label: string) {
+  await waitFor(() =>
+    expect(within(canvasElement).getByRole('option', { name: label })).toHaveAttribute('aria-selected', 'true'),
+  );
+}
+
+function ControlledAutoComplete({ args, title, description }: { args: any; title: string; description: string }) {
+  const [value, setValue] = useState<string | undefined>('nest.js');
+
+  return (
+    <StorySection title={title} description={description}>
+      <AutoComplete
+        value={value}
+        onChange={value => {
+          setValue(value);
+          args.onChange?.(value);
+        }}
+        className="max-w-[300px]"
+        placeholder="Placeholder"
+        options={FRAMEWORKS}
+      />
+    </StorySection>
+  );
+}
+
+async function typePrefix(canvasElement: HTMLElement) {
+  const input = within(canvasElement).getByRole('combobox');
+  await expect(input).toHaveValue('Nest.js');
+  await userEvent.clear(input);
+  await userEvent.type(input, 'ne');
+  await waitFor(() => expect(optionLabels(canvasElement)).toEqual(['Next.js', 'Nest.js']));
+  return input;
+}
+
+export const Default: Story = {
+  render: args => (
+    <ControlledAutoComplete
+      args={args}
+      title="Default"
+      description="The arrow keys move through the options and Enter picks the highlighted one."
+    />
+  ),
+  play: async ({ canvasElement, args }) => {
+    const input = await typePrefix(canvasElement);
+
+    await expectSelectedOption(canvasElement, 'Next.js');
+    await userEvent.keyboard('{ArrowDown}');
+    await expectSelectedOption(canvasElement, 'Nest.js');
+    await userEvent.keyboard('{ArrowUp}');
+    await expectSelectedOption(canvasElement, 'Next.js');
+    await userEvent.keyboard('{ArrowDown}');
+    await expectSelectedOption(canvasElement, 'Nest.js');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('nest.js'));
+    await waitFor(() => expect(input).not.toHaveFocus());
+    await expect(input).toHaveValue('Nest.js');
+  },
+};
+
+export const Suggestions: Story = {
+  render: args => (
+    <ControlledAutoComplete
+      args={args}
+      title="Suggestions"
+      description="Typing lists the options whose label contains the text, the first one highlighted."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await typePrefix(canvasElement);
+    await expectSelectedOption(canvasElement, 'Next.js');
   },
 };
 
 export const Async: Story = {
-  render: () => {
+  render: args => {
     const [value, setValue] = useState<string | undefined>('');
     const [loading, setLoading] = useState(false);
     const [options, setOptions] = useState<Option[]>([]);
 
     const handleSearch = async (searchValue: string) => {
       setLoading(true);
-      action('onSearch')(searchValue);
+      args.onSearch?.(searchValue);
 
       return new Promise<Option[]>(resolve => {
         setTimeout(() => resolve(FRAMEWORKS), 1000);
@@ -98,12 +158,15 @@ export const Async: Story = {
     };
 
     return (
-      <StorySection title="Async">
+      <StorySection
+        title="Async"
+        description="The typed prefix is sent to onSearch once typing pauses, and the options it returns are listed."
+      >
         <AutoComplete
           value={value}
           onChange={value => {
             setValue(value);
-            action('onChange')(value);
+            args.onChange?.(value);
           }}
           options={options}
           loading={loading}
@@ -115,10 +178,24 @@ export const Async: Story = {
       </StorySection>
     );
   },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    // Keys come faster than the 300 ms debounce, so only the whole prefix is searched
+    await userEvent.setup({ delay: 50 }).type(input, 'as');
+
+    await waitFor(() => expect(optionLabels(canvasElement)).toEqual(['Astro']), { timeout: 3000 });
+    await expect(args.onSearch).toHaveBeenCalledOnce();
+    await expect(args.onSearch).toHaveBeenCalledWith('as');
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('astro'));
+    await waitFor(() => expect(input).not.toHaveFocus());
+    await expect(input).toHaveValue('Astro');
+  },
 };
 
 export const ErrorState: Story = {
-  render: () => {
+  render: args => {
     const [value, setValue] = useState<string | undefined>('');
 
     return (
@@ -129,7 +206,7 @@ export const ErrorState: Story = {
             value={value}
             onChange={value => {
               setValue(value);
-              action('onChange')(value);
+              args.onChange?.(value);
             }}
             placeholder="Placeholder"
             options={FRAMEWORKS}
