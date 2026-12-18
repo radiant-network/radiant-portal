@@ -1326,7 +1326,8 @@ export function generateBooleanData(key: string) {
 }
 
 export function generateSortedAdvancedData(key: string, type: string) {
-  const sorted = advancedData.sort(
+  // Sort a copy: the list mocks serve advancedData in its original order
+  const sorted = [...advancedData].sort(
     // @ts-ignore
     (a, b) => a[key as keyof AdvancedTableMockData] - b[key as keyof AdvancedTableMockData],
   );
