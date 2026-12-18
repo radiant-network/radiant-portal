@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SearchIcon } from 'lucide-react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SortBodyOrderEnum } from '@/api/api';
 import { createAppColumnHelper, createColumnSettings } from '@/components/base/data-table/data-table';
@@ -32,6 +32,121 @@ const headerCell = (canvasElement: HTMLElement, label: string) =>
 const bodyRows = (canvasElement: HTMLElement) => Array.from(canvasElement.querySelectorAll('tbody tr'));
 const hasButton = (element: HTMLElement, name: string) => within(element).queryByRole('button', { name }) !== null;
 
+async function blurAndCloseTooltip() {
+  (document.activeElement as HTMLElement | null)?.blur();
+  await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+}
+
+// The sort button only shows on hover or keyboard focus
+async function clickSort(canvasElement: HTMLElement, label: string, sortButton: RegExp) {
+  within(headerCell(canvasElement, label)).getByRole('button', { name: sortButton }).focus();
+  await userEvent.keyboard('{Enter}');
+}
+
+const PAGE_SIZE = 10;
+const SERVER_ROWS: TableMockData[] = Array.from({ length: 30 }, (_, index) => ({
+  ...data[index % data.length],
+  firstName: `row ${index + 1}`,
+}));
+const ROWS_BY_AGE_DESC = [...SERVER_ROWS].sort((a, b) => b.age - a.age);
+const pageState = (pageIndex: number) => ({ pageIndex, pageSize: PAGE_SIZE });
+
+/** The pagination asked by the last call: tanstack passes an updater of the previous state rather than a value. */
+function lastPaginationAsked(onPaginationChange: ReturnType<typeof fn>, previous: object) {
+  const update = onPaginationChange.mock.lastCall?.[0];
+  return typeof update === 'function' ? update(previous) : update;
+}
+
+async function goToPage(
+  canvasElement: HTMLElement,
+  args: any,
+  { button, from, to, rows }: { button: string; from: number; to: number; rows: TableMockData[] },
+) {
+  const canvas = within(canvasElement);
+  args.pagination.onPaginationChange.mockClear();
+  await userEvent.click(canvas.getByRole('button', { name: button }));
+  await expect(args.pagination.onPaginationChange).toHaveBeenCalledOnce();
+  await expect(lastPaginationAsked(args.pagination.onPaginationChange, pageState(from))).toEqual(pageState(to));
+  await expect(await canvas.findByText(rows[to * PAGE_SIZE].firstName)).toBeInTheDocument();
+}
+
+async function expectServerPagination(
+  canvasElement: HTMLElement,
+  args: any,
+  labels: { first: string; previous: string; next: string; results: string },
+) {
+  const canvas = within(canvasElement);
+  const results = (from: number, to: number) => labels.results.replace('{from}', `${from}`).replace('{to}', `${to}`);
+  const expectNavigation = async ({ backward, forward }: { backward: boolean; forward: boolean }) => {
+    for (const [name, enabled] of [
+      [labels.first, backward],
+      [labels.previous, backward],
+      [labels.next, forward],
+    ] as const) {
+      const button = canvas.getByRole('button', { name });
+      await (enabled ? expect(button).toBeEnabled() : expect(button).toBeDisabled());
+    }
+  };
+
+  await expectNavigation({ backward: false, forward: true });
+
+  await goToPage(canvasElement, args, { button: labels.next, from: 0, to: 1, rows: SERVER_ROWS });
+  await expect(canvas.getByText(results(11, 20))).toBeInTheDocument();
+  await expectNavigation({ backward: true, forward: true });
+
+  await goToPage(canvasElement, args, { button: labels.next, from: 1, to: 2, rows: SERVER_ROWS });
+  await expect(canvas.getByText(results(21, 30))).toBeInTheDocument();
+  await expect(bodyRows(canvasElement)).toHaveLength(PAGE_SIZE);
+  await expectNavigation({ backward: true, forward: false });
+
+  await goToPage(canvasElement, args, { button: labels.first, from: 2, to: 0, rows: SERVER_ROWS });
+  await expect(canvas.getByText(results(1, 10))).toBeInTheDocument();
+  await expectNavigation({ backward: false, forward: true });
+
+  await goToPage(canvasElement, args, { button: labels.next, from: 0, to: 1, rows: SERVER_ROWS });
+  await goToPage(canvasElement, args, { button: labels.previous, from: 1, to: 0, rows: SERVER_ROWS });
+  await expect(canvas.getByText(results(1, 10))).toBeInTheDocument();
+  await expectNavigation({ backward: false, forward: true });
+}
+
+async function expectDefaultSortingCycle(
+  canvasElement: HTMLElement,
+  args: any,
+  {
+    sort,
+    sortButton,
+    sortedDescending,
+    next,
+  }: { sort: string; sortButton: RegExp; sortedDescending: string; next: string },
+) {
+  const canvas = within(canvasElement);
+  await canvas.findByText(ROWS_BY_AGE_DESC[0].firstName);
+  await expect(hasButton(headerCell(canvasElement, 'Age'), sortedDescending)).toBe(true);
+  for (const label of COLUMN_LABELS.filter(label => label !== 'Age')) {
+    await expect(hasButton(headerCell(canvasElement, label), sort)).toBe(true);
+  }
+
+  for (const sorting of [
+    [{ field: 'firstName', order: SortBodyOrderEnum.Asc }],
+    [{ field: 'firstName', order: SortBodyOrderEnum.Desc }],
+    args.serverOptions.defaultSorting,
+  ]) {
+    await goToPage(canvasElement, args, { button: next, from: 0, to: 1, rows: ROWS_BY_AGE_DESC });
+    args.serverOptions.onSortingChange.mockClear();
+    args.pagination.onPaginationChange.mockClear();
+    await clickSort(canvasElement, 'First Name', sortButton);
+    await waitFor(() => expect(args.serverOptions.onSortingChange).toHaveBeenCalledOnce());
+    await expect(args.serverOptions.onSortingChange).toHaveBeenCalledWith(sorting);
+    await expect(args.pagination.onPaginationChange).toHaveBeenCalledOnce();
+    await expect(lastPaginationAsked(args.pagination.onPaginationChange, pageState(1))).toEqual(pageState(0));
+    await expect(await canvas.findByText(ROWS_BY_AGE_DESC[0].firstName)).toBeInTheDocument();
+    await expect(args.serverOptions.onSortingChange).toHaveBeenCalledOnce();
+    await expect(args.pagination.onPaginationChange).toHaveBeenCalledOnce();
+  }
+  await waitFor(() => expect(hasButton(headerCell(canvasElement, 'Age'), sortedDescending)).toBe(true));
+  await blurAndCloseTooltip();
+}
+
 const COLUMN_SETTINGS_MENU = '#data-table-column-settings-dropdown';
 
 async function openColumnSettingsMenu(canvasElement: HTMLElement, name: string) {
@@ -47,8 +162,7 @@ async function openColumnSettingsMenu(canvasElement: HTMLElement, name: string) 
 async function closeColumnSettingsMenu() {
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(document.querySelector(COLUMN_SETTINGS_MENU)).toBeNull());
-  (document.activeElement as HTMLElement | null)?.blur();
-  await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+  await blurAndCloseTooltip();
 }
 
 const menuColumns = (menu: HTMLElement) =>
@@ -143,13 +257,13 @@ async function expectDefaultTable(
   { pin, sort, results, columnSettings }: { pin: string; sort: string; results: string; columnSettings: string },
 ) {
   const canvas = within(canvasElement);
-  await canvas.findByText('tanner');
+  await canvas.findByText(SERVER_ROWS[0].firstName);
   await expect(headerLabels(canvasElement)).toEqual(COLUMN_LABELS);
   for (const label of COLUMN_LABELS) {
     await expect(hasButton(headerCell(canvasElement, label), pin)).toBe(true);
     await expect(hasButton(headerCell(canvasElement, label), sort)).toBe(true);
   }
-  await expect(bodyRows(canvasElement)).toHaveLength(10);
+  await expect(bodyRows(canvasElement)).toHaveLength(PAGE_SIZE);
   await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   await expect(canvas.getByText(results)).toBeInTheDocument();
   await expect(await readColumnSettingsMenu(canvasElement, columnSettings)).toEqual(
@@ -223,6 +337,37 @@ function DataTableStory({ args, title, description }: { args: any; title: string
   );
 }
 
+/** Keeps the server pagination state as a page does, shows the rows of the current page, and reports each change. */
+function ServerPaginatedStory({
+  args,
+  rows,
+  title,
+  description,
+}: {
+  args: any;
+  rows: TableMockData[];
+  title: string;
+  description: string;
+}) {
+  const [state, setState] = useState(args.pagination.state);
+  const onPaginationChange = (update: any) => {
+    args.pagination.onPaginationChange(update);
+    setState(update);
+  };
+  return (
+    <DataTableStory
+      args={{
+        ...args,
+        data: rows.slice(state.pageIndex * state.pageSize, (state.pageIndex + 1) * state.pageSize),
+        total: rows.length,
+        pagination: { ...args.pagination, state, onPaginationChange },
+      }}
+      title={title}
+      description={description}
+    />
+  );
+}
+
 export const Loading: Story = {
   args: {
     loadingStates: {
@@ -237,27 +382,44 @@ export const Loading: Story = {
   },
 };
 
+const SERVER_PAGINATION = { type: 'server', state: pageState(0), onPaginationChange: fn() };
+
 export const DefaultSorting: Story = {
   args: {
-    data: [...data].sort((a, b) => b.age - a.age).slice(0, 10),
     serverOptions: {
       defaultSorting: [{ field: 'age', order: SortBodyOrderEnum.Desc }],
-      onSortingChange: () => {},
+      onSortingChange: fn(),
     },
+    pagination: SERVER_PAGINATION,
   },
   render: args => (
-    <DataTableStory
+    <ServerPaginatedStory
       args={args}
+      rows={ROWS_BY_AGE_DESC}
       title="Default sorting"
-      description="The sort icon shows on the default-sorted column on load, and comes back when another column's sort is cleared."
+      description="The sort icon shows on the default-sorted column on load. Sorting another column sends its key and order and goes back to the first page, and clearing it brings the default sort back."
     />
   ),
-  play: async ({ canvasElement }) => {
-    await within(canvasElement).findByText('Age');
-    await expect(hasButton(headerCell(canvasElement, 'Age'), 'Sorted descending')).toBe(true);
-    for (const label of COLUMN_LABELS.filter(label => label !== 'Age')) {
-      await expect(hasButton(headerCell(canvasElement, label), 'Sort')).toBe(true);
-    }
+  play: async ({ canvasElement, args }) => {
+    await expectDefaultSortingCycle(canvasElement, args, {
+      sort: 'Sort',
+      sortButton: /^Sort/,
+      sortedDescending: 'Sorted descending',
+      next: 'Go to next page',
+    });
+  },
+};
+
+export const DefaultSortingFrench: Story = {
+  ...DefaultSorting,
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement, args }) => {
+    await expectDefaultSortingCycle(canvasElement, args, {
+      sort: 'Trier',
+      sortButton: /^Tri/,
+      sortedDescending: 'Trié par ordre décroissant',
+      next: 'Aller à la page suivante',
+    });
   },
 };
 
@@ -343,17 +505,30 @@ export const ErrorFrench: Story = {
 
 export const Default: Story = {
   args: {
-    data: data.slice(0, 10),
     enableFullscreen: true,
     enableColumnOrdering: true,
+    pagination: SERVER_PAGINATION,
   },
-  render: args => <DataTableStory args={args} title="Default" />,
-  play: async ({ canvasElement }) => {
+  render: args => (
+    <ServerPaginatedStory
+      args={args}
+      rows={SERVER_ROWS}
+      title="Default"
+      description="Each pagination button asks for one page through onPaginationChange, and is disabled when there is no page in its direction."
+    />
+  ),
+  play: async ({ canvasElement, args }) => {
     await expectDefaultTable(canvasElement, {
       pin: 'Pin column',
       sort: 'Sort',
-      results: 'Results 1 - 10 of 10',
+      results: 'Results 1 - 10 of 30',
       columnSettings: 'Column settings',
+    });
+    await expectServerPagination(canvasElement, args, {
+      first: 'Go to first page',
+      previous: 'Go to previous page',
+      next: 'Go to next page',
+      results: 'Results {from} - {to} of 30',
     });
   },
 };
@@ -361,12 +536,18 @@ export const Default: Story = {
 export const DefaultFrench: Story = {
   ...Default,
   globals: { locale: 'fr' },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     await expectDefaultTable(canvasElement, {
       pin: 'Épingler la colonne',
       sort: 'Trier',
-      results: 'Résultats 1 - 10 de 10',
+      results: 'Résultats 1 - 10 de 30',
       columnSettings: 'Paramètres des colonnes',
+    });
+    await expectServerPagination(canvasElement, args, {
+      first: 'Aller à la première page',
+      previous: 'Aller à la page précédente',
+      next: 'Aller à la page suivante',
+      results: 'Résultats {from} - {to} de 30',
     });
   },
 };
