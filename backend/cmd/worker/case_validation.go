@@ -1689,7 +1689,7 @@ func persistCaseRecords(
 			return fmt.Errorf("failed to persist tasks for case %d: %w", record.Index, err)
 		}
 		if err := sc.FamilyRepo.RefreshIsSequenced(ctx, *record.CaseID); err != nil {
-			return fmt.Errorf("failed to refresh is_sequenced for case %d: %w", record.Index, err)
+			return err
 		}
 	}
 	return nil
