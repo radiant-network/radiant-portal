@@ -3,6 +3,12 @@
     "action_button": {
       "more": "Plus d'actions"
     },
+    "analysis_catalog": {
+      "actions": "Actions de l'analyse",
+      "move_down": "Descendre {{name}}",
+      "move_up": "Monter {{name}}",
+      "remove": "Retirer {{name}}"
+    },
     "assignment_picker": {
       "open": "Modifier l'assignation du cas",
       "open_assigned": "Modifier l'assignation du cas, assigné à {{names}}",
@@ -235,6 +241,81 @@
   },
   "admin": {
     "title": "{{tenant}} - Administration",
+    "analysis_catalog": {
+      "add": "Ajouter une analyse",
+      "case_types": {
+        "germline": "Germinal",
+        "somatic": "Somatique"
+      },
+      "count_one": "{{count}} analyse",
+      "count_other": "{{count}} analyses",
+      "create": {
+        "notifications": {
+          "errors": {
+            "default": "Impossible de créer l'analyse."
+          },
+          "success": "Analyse créée."
+        },
+        "submit": "Créer l'analyse",
+        "title": "Ajouter une analyse"
+      },
+      "delete": {
+        "body": "<b>{{name}}</b> sera supprimée définitivement.",
+        "notifications": {
+          "errors": {
+            "default": "Impossible de supprimer l'analyse.",
+            "in_use": "Cette analyse est utilisée par au moins un cas, elle ne peut donc pas être supprimée."
+          },
+          "success": "Analyse supprimée."
+        },
+        "submit": "Supprimer l'analyse",
+        "title": "Supprimer cette analyse ?"
+      },
+      "edit": {
+        "notifications": {
+          "errors": {
+            "default": "Impossible de mettre à jour l'analyse."
+          },
+          "success": "Analyse mise à jour."
+        },
+        "submit": "Enregistrer",
+        "title": "Modifier l'analyse"
+      },
+      "fields": {
+        "case_type": "Type de cas",
+        "case_type_placeholder": "Sélectionnez un type de cas",
+        "code": "Code",
+        "code_hint": "Ne peut pas être modifié après la création. Lettres, chiffres, traits de soulignement et tirets.",
+        "diagnosis_labs": "Laboratoires de diagnostic",
+        "diagnosis_labs_placeholder": "Sélectionnez un ou plusieurs laboratoires",
+        "name_en": "Nom (anglais)",
+        "name_fr": "Nom (français)",
+        "phenotypes": "Phénotypes suggérés",
+        "phenotypes_hint": "Suggérés dans cet ordre à la création d'un cas de cette analyse.",
+        "phenotypes_placeholder": "Rechercher un phénotype HPO",
+        "primary_condition": "Condition principale",
+        "primary_condition_placeholder": "Rechercher une condition MONDO",
+        "priority": "Priorité par défaut"
+      },
+      "filters": {
+        "search_placeholder": "Rechercher par code ou nom"
+      },
+      "form_description": "Un cas créé pour cette analyse reçoit ces valeurs par défaut.",
+      "subtitle": "Définissez les analyses pour lesquelles des cas peuvent être créés.",
+      "table": {
+        "analysis": "Analyse",
+        "case_type": "Type de cas",
+        "delete": "Supprimer",
+        "diagnosis_labs": "Laboratoires de diagnostic",
+        "edit": "Modifier",
+        "panel": "Panel",
+        "phenotypes": "Phénotypes",
+        "phenotypes_count_one": "{{count}} phénotype",
+        "phenotypes_count_other": "{{count}} phénotypes",
+        "primary_condition": "Condition principale",
+        "priority": "Priorité"
+      }
+    },
     "organizations": {
       "add": "Ajouter une organisation",
       "count_one": "{{count}} organisation",
@@ -388,6 +469,7 @@
       "view_permissions": "Voir les permissions"
     },
     "sections": {
+      "analysis_catalog": "Catalogue d'analyses",
       "group_label": "Paramètres du réseau",
       "organizations": "Organisations",
       "roles": "Rôles et permissions",
@@ -563,6 +645,11 @@
         "required": "Ce champ est requis",
         "min_2": "2 caractères minimum",
         "max_50": "50 caractères maximum",
+        "analysis_code_exists": "Une analyse avec ce code existe déjà.",
+        "at_least_one_lab": "Sélectionnez au moins un laboratoire.",
+        "unknown_condition": "Cette condition n'est pas dans MONDO.",
+        "unknown_lab": "Sélectionnez uniquement des laboratoires de diagnostic de ce réseau.",
+        "unknown_phenotype": "Un de ces phénotypes n'est pas dans HPO.",
         "invalid_code": "Lettres, chiffres, traits de soulignement et tirets; commencez par une lettre.",
         "at_least_one_permission": "Sélectionnez au moins une permission.",
         "invalid_email": "Saisissez une adresse courriel valide.",

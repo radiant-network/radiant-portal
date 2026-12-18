@@ -39,8 +39,11 @@ export type AutoCompleteProps<T extends Option> = {
   leftAddon?: ReactNode;
   /** Minimum length to consider a search has started. @default 0 */
   minSearchLength?: number;
-  /** Set by `FormControl` when the field is in error, turns the control red. */
+  /** Set by `FormControl`: `aria-invalid` turns the control red, `aria-describedby` ties it to its messages. */
   'aria-invalid'?: AriaAttributes['aria-invalid'];
+  'aria-describedby'?: string;
+  /** The input's name: cmdk overrides `id`, so a `<label htmlFor>` cannot name it. */
+  'aria-label'?: string;
 };
 
 export function getSelectedOptionByValue<T extends Option>(value: string | undefined, options: T[]): T | undefined {
@@ -64,6 +67,8 @@ export const AutoComplete = <T extends Option>({
   leftAddon,
   minSearchLength = 0,
   'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
 }: AutoCompleteProps<T>) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const { t } = useI18n();
@@ -168,6 +173,8 @@ export const AutoComplete = <T extends Option>({
         <CommandInput
           ref={inputRef}
           aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
+          aria-label={ariaLabel}
           value={inputValue}
           onValueChange={
             loading

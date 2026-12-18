@@ -3,6 +3,12 @@
     "action_button": {
       "more": "More actions"
     },
+    "analysis_catalog": {
+      "actions": "Analysis actions",
+      "move_down": "Move {{name}} down",
+      "move_up": "Move {{name}} up",
+      "remove": "Remove {{name}}"
+    },
     "assignment_picker": {
       "open": "Edit case assignment",
       "open_assigned": "Edit case assignment, assigned to {{names}}",
@@ -235,6 +241,81 @@
   },
   "admin": {
     "title": "{{tenant}} - Administration",
+    "analysis_catalog": {
+      "add": "Add analysis",
+      "case_types": {
+        "germline": "Germline",
+        "somatic": "Somatic"
+      },
+      "count_one": "{{count}} Analysis",
+      "count_other": "{{count}} Analyses",
+      "create": {
+        "notifications": {
+          "errors": {
+            "default": "Unable to create analysis."
+          },
+          "success": "Analysis created."
+        },
+        "submit": "Create analysis",
+        "title": "Add analysis"
+      },
+      "delete": {
+        "body": "<b>{{name}}</b> will be permanently deleted.",
+        "notifications": {
+          "errors": {
+            "default": "Unable to delete analysis.",
+            "in_use": "This analysis is used by at least one case, so it can't be deleted."
+          },
+          "success": "Analysis deleted."
+        },
+        "submit": "Delete analysis",
+        "title": "Delete this analysis?"
+      },
+      "edit": {
+        "notifications": {
+          "errors": {
+            "default": "Unable to update analysis."
+          },
+          "success": "Analysis updated."
+        },
+        "submit": "Save",
+        "title": "Edit analysis"
+      },
+      "fields": {
+        "case_type": "Case type",
+        "case_type_placeholder": "Select a case type",
+        "code": "Code",
+        "code_hint": "Can't be changed after creation. Letters, numbers, underscores, and dashes.",
+        "diagnosis_labs": "Diagnostic labs",
+        "diagnosis_labs_placeholder": "Select one or more labs",
+        "name_en": "Name (English)",
+        "name_fr": "Name (French)",
+        "phenotypes": "Suggested phenotypes",
+        "phenotypes_hint": "Suggested in this order when a case of this analysis is created.",
+        "phenotypes_placeholder": "Search for an HPO phenotype",
+        "primary_condition": "Primary condition",
+        "primary_condition_placeholder": "Search for a MONDO condition",
+        "priority": "Default priority"
+      },
+      "filters": {
+        "search_placeholder": "Search by code or name"
+      },
+      "form_description": "A case created for this analysis gets these values by default.",
+      "subtitle": "Define the analyses that cases can be created for.",
+      "table": {
+        "analysis": "Analysis",
+        "case_type": "Case Type",
+        "delete": "Delete",
+        "diagnosis_labs": "Diagnostic Labs",
+        "edit": "Edit",
+        "panel": "Panel",
+        "phenotypes": "Phenotypes",
+        "phenotypes_count_one": "{{count}} phenotype",
+        "phenotypes_count_other": "{{count}} phenotypes",
+        "primary_condition": "Primary Condition",
+        "priority": "Priority"
+      }
+    },
     "organizations": {
       "add": "Add organization",
       "count_one": "{{count}} Organization",
@@ -388,6 +469,7 @@
       "view_permissions": "View permissions"
     },
     "sections": {
+      "analysis_catalog": "Analysis Catalog",
       "group_label": "Network settings",
       "organizations": "Organizations",
       "roles": "Roles & Permissions",
@@ -563,6 +645,11 @@
         "required": "This field is required",
         "min_2": "Min 2 characters",
         "max_50": "Max 50 characters",
+        "analysis_code_exists": "An analysis with this code already exists.",
+        "at_least_one_lab": "Select at least one lab.",
+        "unknown_condition": "This condition is not in MONDO.",
+        "unknown_lab": "Select only diagnostic labs of this network.",
+        "unknown_phenotype": "One of these phenotypes is not in HPO.",
         "invalid_code": "Letters, numbers, underscores and dashes; start with a letter.",
         "at_least_one_permission": "Select at least one permission.",
         "invalid_email": "Enter a valid email.",
