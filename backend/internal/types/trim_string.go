@@ -27,3 +27,17 @@ func (t TrimmedString) MarshalJSON() ([]byte, error) {
 func (t TrimmedString) String() string {
 	return string(t)
 }
+
+type TrimmedStrings []string
+
+func (t *TrimmedStrings) UnmarshalJSON(b []byte) error {
+	var items []TrimmedString
+	if err := json.Unmarshal(b, &items); err != nil {
+		return err
+	}
+	*t = make(TrimmedStrings, len(items))
+	for i, item := range items {
+		(*t)[i] = item.String()
+	}
+	return nil
+}

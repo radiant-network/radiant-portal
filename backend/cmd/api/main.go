@@ -96,6 +96,8 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoDocuments := starrocks.NewDocumentsRepository(starrocksDB)
 	repoOrganizations := starrocks.NewOrganizationsRepository(starrocksDB)
 	repoOrganizationsWrite := postgres.NewOrganizationRepository(postgresDB)
+	repoAnalysisCatalog := starrocks.NewAnalysisCatalogRepository(starrocksDB)
+	repoAnalysisCatalogWrite := postgres.NewAnalysisCatalogRepository(postgresDB)
 	repoValueSets := postgres.NewValueSetsRepository(postgresDB)
 	repoOccurrenceNotes := postgres.NewOccurrenceNotesRepository(postgresDB)
 	repoCaseAssignments := postgres.NewCaseAssignmentsRepository(postgresDB)
@@ -182,6 +184,13 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	orgFromNote := server.OrgFromNoteParam(repoAuth)
 	orgFromDocument := server.OrgFromDocumentParam(repoAuth)
 	orgFromPatientKey := server.OrgFromPatientKeyParam(repoPcxPatients)
+
+	analysisCatalogGroup := tenantRoutes.Group("/analysis_catalog")
+	analysisCatalogGroup.GET("", requireAction(types.ActionManageAnalysisCatalog), server.ListAnalysisCatalogHandler(repoAnalysisCatalog))
+	analysisCatalogGroup.GET("/:code", requireAction(types.ActionManageAnalysisCatalog), server.GetAnalysisCatalogHandler(repoAnalysisCatalog))
+	analysisCatalogGroup.POST("", requireAction(types.ActionManageAnalysisCatalog), server.PostAnalysisCatalogHandler(repoAnalysisCatalogWrite, repoTerms))
+	analysisCatalogGroup.PUT("/:code", requireAction(types.ActionManageAnalysisCatalog), server.PutAnalysisCatalogHandler(repoAnalysisCatalogWrite, repoTerms))
+	analysisCatalogGroup.DELETE("/:code", requireAction(types.ActionManageAnalysisCatalog), server.DeleteAnalysisCatalogHandler(repoAnalysisCatalogWrite))
 
 	casesGroup := tenantRoutes.Group("/cases")
 	casesGroup.POST("/search", requireAction(types.ActionSearchCase), server.SearchCasesHandler(repoCases, repoCaseAssignments))

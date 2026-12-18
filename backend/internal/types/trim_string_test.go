@@ -30,3 +30,10 @@ func TestTrimmedString_Empty(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, TrimmedString(""), ts)
 }
+
+func TestTrimmedStrings_TrimsEachItem(t *testing.T) {
+	var ts TrimmedStrings
+
+	require.NoError(t, json.Unmarshal([]byte(`[" a ","b  "]`), &ts))
+	require.Equal(t, TrimmedStrings{"a", "b"}, ts)
+}
