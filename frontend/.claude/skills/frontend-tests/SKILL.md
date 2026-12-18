@@ -65,6 +65,7 @@ export const French: Story = { ...Default, globals: { locale: 'fr' }, play: /* F
 - When a translation changes on purpose, update the tests that assert the old text in the same PR (`grep` the old text in `components/stories` and `apps`), and re-run the screenshot update if it is visible in a capture.
 - `parameters.screenshot`: `false` (no screenshot, e.g. a story that toggles fullscreen), `{ fullWidth: true }` (tables, layouts), `{ portals: true }` (frames on `<body>` to capture a tooltip left open at the end of the `play`; a modal menu left open fails axe), `{ viewports: { mobile: [375, 667], desktop: [1280, 800] } }` (one screenshot per size, only when the layout changes with width).
 - Content rendered in a portal (tooltip, popover, dialog): `within(document.body).findByRole('tooltip')`.
+- **A new shared table cell** (`components/base/data-table/cells/`) comes with its own story, `components/stories/table/cells/<cell>-cell.stories.tsx`, whose cases (value, empty, edge values) sit in a `CellCasesTable` (case description, rendered cell), e.g. `cmc-cell.stories.tsx`; a cell with behaviour gets a `<cell>-cell.browser.test.tsx` next to it instead. Format in `frontend/docs/storybook.md` (Table cell stories).
 
 ### 6. Browser test with MSW
 

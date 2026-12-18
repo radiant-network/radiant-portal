@@ -88,8 +88,10 @@ export const AllVariants: Story = {
 
 ## Table cell stories
 
-When you need to add a new table cell to Storybook, you must update
-`frontend/components/stories/table/cells-mock.tsx` to display the new cell.
+Each shared table cell in `frontend/components/base/data-table/cells/` has one story file in
+`frontend/components/stories/table/cells/<cell>-cell.stories.tsx`, titled `Features/Data Table/Cells/<Name>`.
+Its canvas lists the value, empty and edge cases in a two-column table (case description, rendered cell) with `CellCasesTable`, and its `play` asserts them. A cell with behaviour
+(a click that sends a request or changes state) gets a `<cell>-cell.browser.test.tsx` next to it instead.
 
 ## Accessibility
 

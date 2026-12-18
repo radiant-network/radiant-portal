@@ -1,7 +1,7 @@
+import type { TFunction } from 'i18next';
 import { Biohazard, User, Users } from 'lucide-react';
 
 import { Badge } from '@/components/base/shadcn/badge';
-import { useI18n } from '@/components/hooks/i18n';
 
 import AnalysisTypeCodeBadge, { type AnalysisTypeCode } from '../../badges/analysis-type-code-badge';
 
@@ -17,8 +17,7 @@ function AnalysisTypeCodeCell({ code }: AnalysisTypeCodeCellProps) {
   return <AnalysisTypeCodeBadge code={code} />;
 }
 
-export function AnalysisTypeCodeCellTooltip() {
-  const { t } = useI18n();
+export function AnalysisTypeCodeCellTooltip({ t }: { t: TFunction }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex gap-2">

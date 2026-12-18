@@ -4,7 +4,7 @@ import type { CaseEntity, GermlineSNVOccurrence, SomaticSNVOccurrence } from '@/
 import CmcTierBadge from '@/components/base/badges/cmc-tier-badge';
 import AminoAcidChangeCell from '@/components/base/data-table/cells/amino-acid-change-cell';
 import AnchorLinkCell from '@/components/base/data-table/cells/anchor-link-cell';
-import ClinvarCell from '@/components/base/data-table/cells/clinvar-cell';
+import ClassificationCell from '@/components/base/data-table/cells/classification-cell';
 import CmcCell from '@/components/base/data-table/cells/cmc-cell';
 import GeneCell from '@/components/base/data-table/cells/gene-cell';
 import GnomadCell from '@/components/base/data-table/cells/gnomad-cell';
@@ -228,7 +228,7 @@ function getSomaticSNVColumns({ t, caseEntity, patientId, canDownloadReport }: S
     // ClinVar
     columnHelper.accessor(row => row.clinvar, {
       id: 'clinvar',
-      cell: info => <ClinvarCell codes={info.getValue()} />,
+      cell: info => <ClassificationCell codes={info.getValue()} />,
       header: t('variant.headers.clinvar'),
       size: 124,
       minSize: 40,
