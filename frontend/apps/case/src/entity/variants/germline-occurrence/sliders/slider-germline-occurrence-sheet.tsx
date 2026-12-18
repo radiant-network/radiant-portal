@@ -7,6 +7,7 @@ import { useDataTable, useDataTableRowNavigation } from '@/components/base/data-
 import OccurrenceFlagDropdown from '@/components/base/dropdowns/occurrence-flag-dropdown';
 import { NotesProvider } from '@/components/base/notes/hooks/use-notes';
 import NotesSliderSheet from '@/components/base/notes/notes-slider-sheet';
+import PedigreeDiagram from '@/components/base/pedigree/pedigree-diagram';
 import { Button } from '@/components/base/shadcn/button';
 import { Separator } from '@/components/base/shadcn/separator';
 import GermlineSliderInterpretationDetailsCard from '@/components/base/slider/germline-slider-interpretation-details-card';
@@ -27,6 +28,8 @@ import { SELECTED_VARIANT_PARAM } from '../../constants';
 import SliderVariantsOnboardingWizard from '../../onboardings/slider-variant-onboarding';
 import { useCaseVariantPermissions } from '../../use-case-variant-permissions';
 import GermlineInterpretationDialog from '../interpretation/germline-interpretation-dialog';
+
+import { buildOccurrencePedigree } from './occurrence-pedigree';
 
 type InterpretationInput = {
   caseId: string;
@@ -137,6 +140,15 @@ export function GermlineOccurrenceSheetContent({
     return <SliderSheetSkeleton />;
   }
 
+  const pedigree =
+    caseResult.data &&
+    buildOccurrencePedigree({
+      caseEntity: caseResult.data,
+      occurrence: expandResult.data,
+      occurrenceSequencing: caseResult.data.sequencing_experiments.find(seq => seq.seq_id === occurrence.seq_id),
+      t,
+    });
+
   return (
     <div className="flex flex-col gap-4">
       <SliderVariantsOnboardingWizard />
@@ -240,13 +252,12 @@ export function GermlineOccurrenceSheetContent({
           transmission={expandResult.data.transmission}
           parental_origin={expandResult.data.parental_origin}
           genotype_quality={expandResult.data.genotype_quality}
-          relationshipToProband={relationshipToProband}
           filter={expandResult.data.filter}
-          father_calls={expandResult.data.father_calls}
-          mother_calls={expandResult.data.mother_calls}
           ad_alt={expandResult.data.ad_alt}
           ad_total={expandResult.data.ad_total}
           has_igv_files={caseResult.data?.has_igv_files}
+          layout="trio"
+          pedigree={pedigree && <PedigreeDiagram {...pedigree} />}
         />
       )}
       <SliderVariantDetailsCard
