@@ -343,3 +343,31 @@ func Test_ProcessBatch_PatchCase_IdenticalTaskReSentWithNewTask_OnlyNewTaskPersi
 		assert.Equal(t, int64(1), docs, "the re-sent task's output document is not duplicated")
 	})
 }
+
+// A relative already in the case is not sequenced until a PATCH attaches their sequencing.
+func Test_ProcessBatch_PatchCase_AttachRelativeSequencing_MarksTheRelativeSequenced(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
+		ctx, client, db := env.Ctx, env.ObjectStore.Client, env.Postgres
+		const submitterCaseId = "CASE-PATCH-RELATIVE"
+
+		seedBaseCase(t, ctx, client, db, submitterCaseId)
+		var c types.Case
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&c)
+		require.NoError(t, db.Exec(`INSERT INTO family (id, case_id, family_member_id, relationship_to_proband_code, affected_status_code, tenant_code)
+			VALUES (1500, ?, 2, 'mother', 'non_affected', 'radiant')`, c.ID).Error)
+
+		patches := []types.CaseBatchPatch{{
+			SubmitterCaseId: submitterCaseId,
+			SequencingExperiments: []*types.CaseSequencingExperimentBatch{
+				{Aliquot: "NA12878", SampleOrganizationCode: "CQGC", SubmitterSampleId: "S13226"},
+			},
+		}}
+		patchBytes, _ := json.Marshal(patches)
+		patchID := insertPayloadAndProcessBatch(db, string(patchBytes), types.BatchStatusPending, types.PatchCaseBatchType, false, "user123", "2025-12-05")
+		assertBatchProcessing(t, db, patchID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		var mother types.Family
+		db.Table("family").Where("id = ?", 1500).First(&mother)
+		assert.True(t, mother.IsSequenced)
+	})
+}

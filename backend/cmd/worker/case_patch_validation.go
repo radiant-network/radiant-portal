@@ -281,6 +281,9 @@ func persistBatchAndPatchCaseRecords(ctx context.Context, db *gorm.DB, batch *ty
 					return fmt.Errorf("failed to persist tasks for patch case %d: %w", *rec.CaseID, err)
 				}
 			}
+			if err := storageCtx.FamilyRepo.RefreshIsSequenced(ctx, *rec.CaseID); err != nil {
+				return err
+			}
 		}
 		return nil
 	})
