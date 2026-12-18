@@ -153,6 +153,15 @@ Cypress.Commands.add('visitCasesPage', () => {
 });
 
 /**
+ * Visits the analysis catalog section of the admin page.
+ */
+Cypress.Commands.add('visitAdminAnalysisCatalogPage', () => {
+  cy.visitAndIntercept('/admin?section=analysis_catalog', 'GET', '**/analysis_catalog', 1);
+
+  cy.setLang('EN');
+});
+
+/**
  * Visits the files page.
  */
 Cypress.Commands.add('visitFilesPage', () => {

@@ -27,6 +27,7 @@ declare namespace Cypress {
     resetColumns(): cy & CyEventEmitter;
     setLang(lang: string): cy & CyEventEmitter;
     visitAndIntercept(url: string, methodHTTP: string, routeMatcher: string, nbCalls: number): cy & CyEventEmitter;
+    visitAdminAnalysisCatalogPage(): cy & CyEventEmitter;
     visitCasesPage(): cy & CyEventEmitter;
     visitFilesPage(): cy & CyEventEmitter;
     visitCaseFilesPage(caseID: string): cy & CyEventEmitter;

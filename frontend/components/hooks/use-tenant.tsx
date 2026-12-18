@@ -34,6 +34,7 @@ export const TENANT_ACTIONS = {
   manageUser: 'can_manage_user',
   manageOrg: 'can_manage_org',
   manageRole: 'can_manage_role',
+  manageAnalysisCatalog: 'can_manage_analysis_catalog',
 } as const;
 
 const ADMIN_TENANT_ACTIONS = Object.values(TENANT_ACTIONS);
