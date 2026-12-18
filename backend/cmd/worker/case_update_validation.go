@@ -335,5 +335,5 @@ func updateCaseAndReplaceClinicalData(ctx context.Context, sc *StorageContext, c
 			return fmt.Errorf("failed to persist tasks for case %d: %w", caseID, err)
 		}
 	}
-	return nil
+	return sc.FamilyRepo.RefreshIsSequenced(ctx, caseID)
 }

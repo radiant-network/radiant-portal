@@ -117,6 +117,7 @@ func Test_ProcessBatch_Case_Not_Dry_Run(t *testing.T) {
 		assert.Equal(t, 1000, fa[0].ID)
 		assert.Equal(t, utils.IntPtr(1), fa[0].FamilyMemberID)
 		assert.Equal(t, "proband", fa[0].RelationshipToProbandCode)
+		assert.True(t, fa[0].IsSequenced)
 
 		var obscat []*types.ObsCategorical
 		env.Postgres.Table("obs_categorical").Where("case_id = ?", ca.ID).Find(&obscat)

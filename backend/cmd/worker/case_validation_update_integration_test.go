@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"testing"
@@ -70,6 +71,9 @@ func Test_ProcessBatch_UpdateCase_ReplacesClinicalData_LeavesSeqExpAndTasks(t *t
 
 		updates := updateCaseForBase(submitterCaseId)
 		updateBytes, _ := json.Marshal(updates)
+		// A client-sent is_sequenced is not a batch field: the worker ignores it.
+		updateBytes = bytes.Replace(updateBytes, []byte(`"relation_to_proband_code":"proband"`), []byte(`"relation_to_proband_code":"proband","is_sequenced":false`), 1)
+		assert.Contains(t, string(updateBytes), `"is_sequenced":false`)
 
 		id := insertPayloadAndProcessBatch(db, string(updateBytes), types.BatchStatusPending, types.UpdateCaseBatchType, false, "user123", "2025-12-06")
 		assertBatchProcessing(t, db, id, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
@@ -96,6 +100,7 @@ func Test_ProcessBatch_UpdateCase_ReplacesClinicalData_LeavesSeqExpAndTasks(t *t
 		db.Table("family").Where("case_id = ?", before.ID).Find(&family)
 		assert.Len(t, family, 1)
 		assert.Equal(t, "proband", family[0].RelationshipToProbandCode)
+		assert.True(t, family[0].IsSequenced, "the recreated family row is refreshed, whatever the client sent")
 
 		// Sequencing experiment attachments and tasks are untouched by the PUT.
 		var seqExpsAfter []types.CaseHasSequencingExperiment
