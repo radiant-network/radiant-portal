@@ -355,15 +355,55 @@ func Test_CaseEntityHandler_French_LabelsInFrenchWithEnglishFallback(t *testing.
 				]
 			}
 		]`, caseMemberLabels(t, w.Body.Bytes()))
+		assert.JSONEq(t, `{"exam_values":["Anomalie à l'électromyographie", "EMG: myopathic abnormalities"]}`, casePhenotypeNames(t, w.Body.Bytes()))
 
 		withFrench := getCaseEntityIntegration(t, env, false, "1", "fr")
 		require.Equal(t, http.StatusOK, withFrench.Code)
 		assert.JSONEq(t, `{"analysis_catalog_name":"Analyse du génome entier", "panel_name":"Épilepsie"}`, caseCatalogNames(t, withFrench.Body.Bytes()))
+		// Global developmental delay has no French name.
+		assert.JSONEq(t, `{"phenotypes":["Autisme", "Global developmental delay"]}`, casePhenotypeNames(t, withFrench.Body.Bytes()))
 		withoutFrench := getCaseEntityIntegration(t, env, false, "3", "fr")
 		require.Equal(t, http.StatusOK, withoutFrench.Code)
 		assert.JSONEq(t, `{"analysis_catalog_name":"Intellectual Deficiency and Global Developmental Delay", "panel_name":"Heart diseases"}`,
 			caseCatalogNames(t, withoutFrench.Body.Bytes()))
 	})
+}
+
+// casePhenotypeNames keeps only the HPO names of the members' phenotypes and HPO-coded exam values.
+func casePhenotypeNames(t *testing.T, body []byte) string {
+	t.Helper()
+	type phenotype struct {
+		Name string `json:"name"`
+	}
+	var entity struct {
+		Members []struct {
+			ObservedPhenotypes    []phenotype `json:"observed_phenotypes"`
+			NonObservedPhenotypes []phenotype `json:"non_observed_phenotypes"`
+			Exams                 []struct {
+				ValueName string `json:"value_name"`
+			} `json:"exams"`
+		} `json:"members"`
+	}
+	require.NoError(t, json.Unmarshal(body, &entity))
+	var names struct {
+		Phenotypes []string `json:"phenotypes,omitempty"`
+		ExamValues []string `json:"exam_values,omitempty"`
+	}
+	for _, m := range entity.Members {
+		for _, p := range append(m.ObservedPhenotypes, m.NonObservedPhenotypes...) {
+			if p.Name != "" {
+				names.Phenotypes = append(names.Phenotypes, p.Name)
+			}
+		}
+		for _, e := range m.Exams {
+			if e.ValueName != "" {
+				names.ExamValues = append(names.ExamValues, e.ValueName)
+			}
+		}
+	}
+	out, err := json.Marshal(names)
+	require.NoError(t, err)
+	return string(out)
 }
 
 func Test_CaseEntityHandler_PrenatalCaseWithExams(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"github.com/Goldziher/go-utils/sliceutils"
 	"github.com/stretchr/testify/assert"
 	"testing"
+	"unicode/utf8"
 )
 
 var EmployeeTable = Table{
@@ -959,4 +960,19 @@ func Test_SqonToFilter_AllOnScalarField_Error(t *testing.T) {
 	_, _, err := sqonToFilter(&sqon, allEmpoyeeFields, nil)
 
 	assert.EqualError(t, err, "operation all is only supported on an array field: city")
+}
+
+func Test_ToSQL_FoldedContains_FoldsTheColumnAndTheInput(t *testing.T) {
+	t.Parallel()
+	node := ComparisonNode{Operator: "contains", Value: []interface{}{"PÉRICARDIQUE"}, Field: AggregatedPhenotypeTermField}
+
+	sqlQuery, params := node.ToSQL(nil, nil, nil)
+
+	assert.Equal(t, FoldSQL("agg_phenotypes.phenotypes_term")+" like "+FoldSQL("?"), sqlQuery)
+	assert.Equal(t, []interface{}{"%péricardique%"}, params)
+}
+
+func Test_FoldSQL_EachAccentedLetterHasItsASCIIMatch(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, utf8.RuneCountInString(foldFrom), utf8.RuneCountInString(foldTo))
 }
