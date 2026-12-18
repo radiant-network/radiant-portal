@@ -321,8 +321,9 @@ func Test_SearchCases_OnCaseType_SoloGermline(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		cases, count := searchCasesOnCaseType(t, env, "in", "germline")
 		ids, caseTypes := caseIdsAndTypes(cases)
-		assert.Equal(t, int64(1), count)
-		assert.Equal(t, []int{8}, ids)
+		// 74 is prenatal with a fetal sample only: the fetus is its one sequenced member.
+		assert.Equal(t, int64(2), count)
+		assert.ElementsMatch(t, []int{8, 74}, ids)
 		assert.Equal(t, []string{"germline"}, caseTypes)
 	})
 }
@@ -331,10 +332,10 @@ func Test_SearchCases_OnCaseType_FamilyGermline(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		cases, count := searchCasesOnCaseType(t, env, "in", "germline_family")
 		ids, caseTypes := caseIdsAndTypes(cases)
-		// 72 to 74 are prenatal: the fetus counts as a member.
-		assert.Equal(t, int64(24), count)
-		assert.Len(t, ids, 24)
-		assert.Subset(t, ids, []int{1, 70, 72, 73, 74})
+		// Prenatal: 72 has a fetus and the mother's own sample, 73 has twins.
+		assert.Equal(t, int64(23), count)
+		assert.Len(t, ids, 23)
+		assert.Subset(t, ids, []int{1, 70, 72, 73})
 		assert.Equal(t, []string{"germline_family"}, caseTypes)
 	})
 }
@@ -353,8 +354,8 @@ func Test_SearchCases_OnCaseType_TwoValues(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		cases, count := searchCasesOnCaseType(t, env, "in", "germline", "somatic")
 		ids, _ := caseIdsAndTypes(cases)
-		assert.Equal(t, int64(2), count)
-		assert.ElementsMatch(t, []int{8, 71}, ids)
+		assert.Equal(t, int64(3), count)
+		assert.ElementsMatch(t, []int{8, 71, 74}, ids)
 	})
 }
 
@@ -362,8 +363,8 @@ func Test_SearchCases_OnCaseType_NotIn(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		cases, count := searchCasesOnCaseType(t, env, "not-in", "germline_family")
 		ids, _ := caseIdsAndTypes(cases)
-		assert.Equal(t, int64(2), count)
-		assert.ElementsMatch(t, []int{8, 71}, ids)
+		assert.Equal(t, int64(3), count)
+		assert.ElementsMatch(t, []int{8, 71, 74}, ids)
 	})
 }
 

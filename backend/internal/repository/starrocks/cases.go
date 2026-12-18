@@ -83,7 +83,7 @@ func (r *CasesRepository) SearchCases(ctx context.Context, userQuery types.ListQ
 	tx = tx.Joins(fmt.Sprintf("LEFT JOIN (?) stg ON stg.case_id=%s.id", types.CaseTable.Alias), txStg)
 	// Joined before the count by prepareQuery when the case type is filtered or sorted: the column reads the same join.
 	if !userQuery.HasFieldFromTables(types.CaseMembersCountTable) {
-		tx = withCaseMembersCount(ctx, db, tx)
+		tx = withCaseSequencedMembersCount(ctx, db, tx)
 	}
 	// Selected only, never filtered or sorted on: joined after the count so it does not pay it, and only when
 	// the Run column asks for it in additional_fields.
@@ -283,7 +283,7 @@ func prepareQuery(ctx context.Context, userQuery types.Query, r *CasesRepository
 		}
 
 		if userQuery.HasFieldFromTables(types.CaseMembersCountTable) {
-			tx = withCaseMembersCount(ctx, r.db.WithContext(ctx), tx)
+			tx = withCaseSequencedMembersCount(ctx, r.db.WithContext(ctx), tx)
 		}
 	}
 	return tx, nil
@@ -359,7 +359,7 @@ func (r *CasesRepository) retrieveCasePatients(ctx context.Context, caseId int) 
 	txMembers = txMembers.Order("affected_status_code asc, relationship_to_proband_code desc")
 	txMembers = txMembers.Select("p.id as patient_id, fetus.id as fetus_id, " +
 		"COALESCE(p.last_name, '') as last_name, COALESCE(p.first_name, '') as first_name, " +
-		"f.affected_status_code, f.relationship_to_proband_code as relationship_to_proband, " +
+		"f.affected_status_code, f.relationship_to_proband_code as relationship_to_proband, f.is_sequenced, " +
 		"p.date_of_birth, fetus.last_menstrual_period, fetus.estimated_due_date, " +
 		"COALESCE(p.life_status_code, fetus.life_status_code) as life_status_code, " +
 		"COALESCE(p.sex_code, fetus.sex_code) as sex_code, " +
@@ -627,16 +627,22 @@ func (r *CasesRepository) retrieveCaseTasks(ctx context.Context, caseId int) (*[
 }
 
 func calculateCaseType(caseEntity CaseEntity) string {
-	if caseEntity.CaseTypeCode == "somatic" || len(caseEntity.Members) == 1 {
-		return caseEntity.CaseTypeCode
-	} else {
-		return fmt.Sprintf("%s_family", caseEntity.CaseTypeCode)
+	sequencedMembers := 0
+	for _, m := range caseEntity.Members {
+		if m.IsSequenced {
+			sequencedMembers++
+		}
 	}
+	if caseEntity.CaseTypeCode == "somatic" || sequencedMembers == 1 {
+		return caseEntity.CaseTypeCode
+	}
+	return fmt.Sprintf("%s_family", caseEntity.CaseTypeCode)
 }
 
-// caseTypeExpression is the case type of the case list: germline_family for a germline case with more than one
-// member, and for a germline case with no family row too. It needs the caseMembersCount subquery joined as members_count.
-const caseTypeExpression = "CASE WHEN c.case_type_code = 'somatic' OR members_count.distinct_members_count = 1 THEN c.case_type_code ELSE CONCAT(c.case_type_code, '_family') END"
+// caseTypeExpression is the case type of the case list, with the same rule as calculateCaseType: germline_family for
+// a germline case with more than one sequenced member, and for one with none too. It needs caseSequencedMembersCount
+// joined as members_count.
+const caseTypeExpression = "CASE WHEN c.case_type_code = 'somatic' OR members_count.sequenced_members_count = 1 THEN c.case_type_code ELSE CONCAT(c.case_type_code, '_family') END"
 const caseTypeColumn = caseTypeExpression + " AS case_type"
 
 // computedCaseTypes gives the values of types.CaseTypeField from the case type codes: every code but somatic
@@ -652,15 +658,16 @@ func computedCaseTypes(caseTypeCodes []types.FiltersValue) []types.FiltersValue 
 	return values
 }
 
-func withCaseMembersCount(ctx context.Context, db *gorm.DB, tx *gorm.DB) *gorm.DB {
+func withCaseSequencedMembersCount(ctx context.Context, db *gorm.DB, tx *gorm.DB) *gorm.DB {
 	alias := types.CaseMembersCountTable.Alias
-	return tx.Joins(fmt.Sprintf("LEFT JOIN (?) %[1]s ON %[1]s.case_id = %[2]s.id", alias, types.CaseTable.Alias), caseMembersCount(ctx, db))
+	return tx.Joins(fmt.Sprintf("LEFT JOIN (?) %[1]s ON %[1]s.case_id = %[2]s.id", alias, types.CaseTable.Alias), caseSequencedMembersCount(ctx, db))
 }
 
-// caseMembersCount counts the members of each case. COUNT DISTINCT ignores NULL, so counting family_member_id
-// alone drops every fetus-only row and undercounts a prenatal case's members.
-func caseMembersCount(ctx context.Context, db *gorm.DB) *gorm.DB {
+// caseSequencedMembersCount counts the sequenced members of each case. COUNT DISTINCT ignores NULL, so counting
+// family_member_id alone would drop every fetus row.
+func caseSequencedMembersCount(ctx context.Context, db *gorm.DB) *gorm.DB {
 	return db.Table(types.FamilyTable.TenantQualifiedName(ctx)).
-		Select("case_id, count(distinct CASE WHEN fetus_id IS NOT NULL THEN CONCAT('f:', fetus_id) ELSE CONCAT('p:', family_member_id) END) as distinct_members_count").
+		Select("case_id, count(distinct CASE WHEN fetus_id IS NOT NULL THEN CONCAT('f:', fetus_id) ELSE CONCAT('p:', family_member_id) END) as sequenced_members_count").
+		Where("is_sequenced = true").
 		Group("case_id")
 }

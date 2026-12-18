@@ -84,13 +84,10 @@ func Test_SearchCasesHandler_WithAdditionalFields(t *testing.T) {
 }
 
 func Test_SearchCasesHandler_WithSortAndLimit(t *testing.T) {
-	// case_id 74/73 (CLIN-6117 prenatal fixtures) now sort first here: their mothers (patient
-	// 65/64) have the highest proband_id in the fixture set. has_variants is false because no
-	// StarRocks staging_sequencing_experiment row backs their (Postgres-only) sequencing
-	// experiments. Case 73 (twins) is correctly "germline_family" — a fixed COUNT DISTINCT bug
-	// (see SearchCases's distinct_members_count) previously miscounted its 2 fetuses as 0 real
-	// members, wrongly leaving it classified as a singleton.
-	expected := `{"list": [{"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":74, "created_on":"2019-01-03T13:08:00Z", "proband_id":65, "submitter_proband_id":"MRN-283837", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-03T13:08:00Z", "has_variants":false}, {"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":73, "created_on":"2019-01-02T13:08:00Z", "proband_id":64, "submitter_proband_id":"MRN-283836", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-02T13:08:00Z", "has_variants":false}], "count": 26}`
+	// Cases 74 and 73 sort first: their mothers have the highest proband_id. has_variants is false because no
+	// StarRocks staging_sequencing_experiment row backs their sequencing experiments. Case 74 has a fetal sample
+	// only, so one sequenced member; case 73 has twins, so two.
+	expected := `{"list": [{"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline", "assignees":[], "case_id":74, "created_on":"2019-01-03T13:08:00Z", "proband_id":65, "submitter_proband_id":"MRN-283837", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-03T13:08:00Z", "has_variants":false}, {"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":73, "created_on":"2019-01-02T13:08:00Z", "proband_id":64, "submitter_proband_id":"MRN-283836", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-02T13:08:00Z", "has_variants":false}], "count": 26}`
 	body := `{
 			"additional_fields":[],
 			"sort":[{"field": "proband_id", "order": "desc"}],
@@ -101,7 +98,7 @@ func Test_SearchCasesHandler_WithSortAndLimit(t *testing.T) {
 
 func Test_SearchCasesHandler_RunNamesRequested_CaseWithoutRunOmitsTheKey(t *testing.T) {
 	// Cases 74/73 have no proband sequencing with a run: run_names is omitted (omitempty), not an empty array.
-	expected := `{"list": [{"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":74, "created_on":"2019-01-03T13:08:00Z", "proband_id":65, "submitter_proband_id":"MRN-283837", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-03T13:08:00Z", "has_variants":false}, {"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":73, "created_on":"2019-01-02T13:08:00Z", "proband_id":64, "submitter_proband_id":"MRN-283836", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-02T13:08:00Z", "has_variants":false}], "count": 26}`
+	expected := `{"list": [{"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline", "assignees":[], "case_id":74, "created_on":"2019-01-03T13:08:00Z", "proband_id":65, "submitter_proband_id":"MRN-283837", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-03T13:08:00Z", "has_variants":false}, {"analysis_catalog_code":"WGA", "analysis_catalog_name":"Whole Genome Analysis", "case_type":"germline_family", "assignees":[], "case_id":73, "created_on":"2019-01-02T13:08:00Z", "proband_id":64, "submitter_proband_id":"MRN-283836", "proband_submitter_sample_ids":[], "priority_code":"asap", "study_code":"N1", "study_name":"NeuroDev Phase I", "ordering_organization_code":"CHUSJ", "ordering_organization_name":"Centre hospitalier universitaire Sainte-Justine", "diagnosis_lab_code":"CQGC", "status_code":"in_progress", "updated_on":"2019-01-02T13:08:00Z", "has_variants":false}], "count": 26}`
 	body := `{
 			"additional_fields":["run_names"],
 			"sort":[{"field": "proband_id", "order": "desc"}],
@@ -409,7 +406,7 @@ func casePhenotypeNames(t *testing.T, body []byte) string {
 func Test_CaseEntityHandler_PrenatalCaseWithExams(t *testing.T) {
 	expected := `{
 		"assignees":[], "case_id":74,
-		"case_type":"germline_family",
+		"case_type":"germline",
 		"diagnosis_hypothesis":"Suspected congenital myotonic dystrophy",
 		"analysis_catalog_code":"WGA",
 		"analysis_catalog_name":"Whole Genome Analysis",
@@ -437,6 +434,7 @@ func Test_CaseEntityHandler_PrenatalCaseWithExams(t *testing.T) {
 		"members":[
 			{
 				"relationship_to_proband":"proband",
+				"is_sequenced":false,
 				"affected_status_code":"affected",
 				"patient_id":65,
 				"first_name":"Léa",
@@ -469,6 +467,7 @@ func Test_CaseEntityHandler_PrenatalCaseWithExams(t *testing.T) {
 			},
 			{
 				"relationship_to_proband":"father",
+				"is_sequenced":false,
 				"affected_status_code":"non_affected",
 				"patient_id":66,
 				"first_name":"Nicolas",
@@ -483,6 +482,7 @@ func Test_CaseEntityHandler_PrenatalCaseWithExams(t *testing.T) {
 			},
 			{
 				"relationship_to_proband":"fetus",
+				"is_sequenced":true,
 				"affected_status_code":"unknown",
 				"fetus_id":4,
 				"last_menstrual_period":"2026-03-01T00:00:00Z",
@@ -525,6 +525,7 @@ func Test_CaseEntityHandler(t *testing.T) {
 				"submitter_patient_id":"MRN-283775", 
 				"patient_id":3, 
 				"relationship_to_proband":"proband",
+				"is_sequenced":true,
 				"sex_code":"male", 
 				"first_name":"Marie",
 				"jhn":"LAM7303233380",
@@ -540,6 +541,7 @@ func Test_CaseEntityHandler(t *testing.T) {
 				"submitter_patient_id":"MRN-283773", 
 				"patient_id":1, 
 				"relationship_to_proband":"mother",
+				"is_sequenced":true,
 				"sex_code":"female",
 				"first_name":"Juliette",
 				"jhn":"GAG1202030277",
@@ -554,6 +556,7 @@ func Test_CaseEntityHandler(t *testing.T) {
 				"submitter_patient_id":"MRN-283774", 
 				"patient_id":2, 
 				"relationship_to_proband":"father", 
+				"is_sequenced":true,
 				"sex_code":"male",
 				"first_name":"Antoine",
 				"jhn":"LEF7001303889",

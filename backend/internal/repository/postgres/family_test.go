@@ -24,6 +24,7 @@ func Test_GetFamilyById_OK(t *testing.T) {
 			FamilyMemberID:            utils.IntPtr(1),
 			RelationshipToProbandCode: "mother",
 			AffectedStatusCode:        "affected",
+			IsSequenced:               true,
 			TenantCode:                types.DefaultTenantCode,
 		}
 
@@ -292,11 +293,10 @@ func Test_RefreshIsSequenced_LeavesTheOtherCasesAlone(t *testing.T) {
 	})
 }
 
-// The migration backfills every case with a NULL case id; the seed rows it also sets are put back.
+// The migration backfills every case with a NULL case id. The seed already went through it, so its rows do not change.
 func Test_RefreshFamilyIsSequenced_NullCaseID_RefreshesEveryCase(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		db := env.Postgres
-		t.Cleanup(func() { db.Exec("UPDATE family SET is_sequenced = false") })
 		proband := 751
 		seedIsSequencedPatient(t, db, proband)
 		seedIsSequencedCase(t, db, 751, proband, "postnatal")

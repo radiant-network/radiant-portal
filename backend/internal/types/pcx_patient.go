@@ -397,7 +397,7 @@ type PatientCase struct {
 	StatusCode               string    `json:"status_code" validate:"required"`
 	PriorityCode             *string   `json:"priority_code"`
 	CaseTypeCode             string    `json:"case_type_code" validate:"required"`
-	CaseType                 string    `json:"case_type" validate:"required" enums:"somatic,germline,germline_family"` // As in the case list: germline_family when the case has more than one member
+	CaseType                 string    `json:"case_type" validate:"required" enums:"somatic,germline,germline_family"` // As in the case list: germline_family when the case has more than one sequenced member
 	AnalysisCatalogCode      *string   `json:"analysis_catalog_code"`
 	AnalysisCatalogName      *string   `json:"analysis_catalog_name"`
 	PrimaryConditionID       *string   `json:"primary_condition_id"` // MONDO id
