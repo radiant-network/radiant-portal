@@ -12,6 +12,8 @@ docs/ActionResponse.md
 docs/ActionsApi.md
 docs/Aggregation.md
 docs/AggregationBodyWithSqon.md
+docs/AnalysisCatalogApi.md
+docs/AnalysisCatalogResult.md
 docs/ApiError.md
 docs/AuthApi.md
 docs/AutoCompleteGene.md
@@ -64,6 +66,7 @@ docs/ComphetGene.md
 docs/ConfigApi.md
 docs/Count.md
 docs/CountBodyWithSqon.md
+docs/CreateAnalysisCatalogRequest.md
 docs/CreateBatchResponse.md
 docs/CreateCaseBatchBody.md
 docs/CreateOccurrenceNoteInput.md
@@ -195,6 +198,7 @@ docs/TaskOccurrenceType.md
 docs/TenantMembership.md
 docs/Term.md
 docs/Transcript.md
+docs/UpdateAnalysisCatalogRequest.md
 docs/UpdateCaseAssignmentsRequest.md
 docs/UpdateCaseBatch.md
 docs/UpdateCaseBatchBody.md
@@ -231,6 +235,7 @@ radiant_python/__init__.py
 radiant_python/api/__init__.py
 radiant_python/api/access_logs_api.py
 radiant_python/api/actions_api.py
+radiant_python/api/analysis_catalog_api.py
 radiant_python/api/auth_api.py
 radiant_python/api/batches_api.py
 radiant_python/api/case_groups_api.py
@@ -272,6 +277,7 @@ radiant_python/models/access_log_search_response.py
 radiant_python/models/action_response.py
 radiant_python/models/aggregation.py
 radiant_python/models/aggregation_body_with_sqon.py
+radiant_python/models/analysis_catalog_result.py
 radiant_python/models/api_error.py
 radiant_python/models/auto_complete_gene.py
 radiant_python/models/auto_complete_term.py
@@ -319,6 +325,7 @@ radiant_python/models/cnv_profile_track.py
 radiant_python/models/comphet_gene.py
 radiant_python/models/count.py
 radiant_python/models/count_body_with_sqon.py
+radiant_python/models/create_analysis_catalog_request.py
 radiant_python/models/create_batch_response.py
 radiant_python/models/create_case_batch_body.py
 radiant_python/models/create_occurrence_note_input.py
@@ -433,6 +440,7 @@ radiant_python/models/task_occurrence_type.py
 radiant_python/models/tenant_membership.py
 radiant_python/models/term.py
 radiant_python/models/transcript.py
+radiant_python/models/update_analysis_catalog_request.py
 radiant_python/models/update_case_assignments_request.py
 radiant_python/models/update_case_batch.py
 radiant_python/models/update_case_batch_body.py

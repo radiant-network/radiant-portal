@@ -31,7 +31,8 @@ var ViewTables = []string{
 	// Tenant-scoped clinical data.
 	"patient",
 	"organization", "cases", "sample", "sequencing_experiment",
-	"analysis_catalog", "document", "exam", "family", "family_history", "fetus",
+	"analysis_catalog", "analysis_catalog_diagnosis_lab", "analysis_catalog_phenotype",
+	"document", "exam", "family", "family_history", "fetus",
 	"interpretation_germline", "interpretation_germline_history",
 	"interpretation_somatic", "interpretation_somatic_history",
 	"obs_categorical", "obs_string", "occurrence_flag", "occurrence_note",
