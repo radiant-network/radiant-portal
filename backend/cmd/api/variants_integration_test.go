@@ -190,6 +190,36 @@ func Test_GetVariantUninterpretedCases(t *testing.T) {
 	assertGetVariantUninterpretedCases(t, "simple", 1000, "", body, expected)
 }
 
+func Test_GetVariantUninterpretedCases_French_PhenotypesInFrenchWithEnglishFallback(t *testing.T) {
+	body := `{
+			"search_criteria":[{"field": "transmission_mode", "value": ["autosomal_dominant"]}]
+		}`
+	expected := `{
+		"list": [
+			{
+				"affected_status":"affected",
+				"case_id":4,
+				"diagnosis_lab_code":"CQGC",
+				"diagnosis_lab_name":"Quebec Clinical Genomic Center",
+				"filter_is_pass":true,
+				"observed_phenotypes":[
+					{"id":"HP:0001562", "name":"Oligohydramnios"},
+					{"id":"HP:0100622", "name":"Crise épileptique maternelle"}
+				],
+				"patient_id":10,
+				"relationship_to_proband":"proband",
+				"seq_id":10,
+				"submitter_sample_id":"S13233",
+				"transmission_mode":"autosomal_dominant",
+				"updated_on":"2021-09-12T13:08:00Z",
+				"zygosity":"HOM"
+			}
+		],
+		"count": 1
+	}`
+	assertGetVariantUninterpretedCases(t, "simple", 1000, "fr", body, expected)
+}
+
 func assertGetVariantCasesCount(t *testing.T, data string, locusId int, expected string) {
 	testutils.RunTest(t, testutils.Need{Starrocks: data}, func(t *testing.T, env *testutils.Env) {
 		repo := starrocks.NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
@@ -532,17 +562,4 @@ func Test_GetGermlineVariantInternalFrequenciesHandler_BadSplit(t *testing.T) {
 		"message": "incorrect split"
 	}`
 	assertGetGermlineVariantInternalFrequencies(t, "simple", 1000, "split=incorrect", http.StatusBadRequest, expected)
-}
-
-const uninterpretedCaseWithPhenotypesBody = `{"search_criteria":[{"field": "transmission_mode", "value": ["autosomal_dominant"]}]}`
-
-func uninterpretedCaseWithPhenotypes(phenotypes string) string {
-	return `{"list":[{"affected_status":"affected", "case_id":4, "diagnosis_lab_code":"CQGC", "diagnosis_lab_name":"Quebec Clinical Genomic Center",
-		"filter_is_pass":true, "observed_phenotypes":[` + phenotypes + `], "patient_id":10, "relationship_to_proband":"proband", "seq_id":10,
-		"submitter_sample_id":"S13233", "transmission_mode":"autosomal_dominant", "updated_on":"2021-09-12T13:08:00Z", "zygosity":"HOM"}], "count":1}`
-}
-
-func Test_GetVariantUninterpretedCases_French_PhenotypesInFrenchWithEnglishFallback(t *testing.T) {
-	expected := uninterpretedCaseWithPhenotypes(`{"id":"HP:0001562", "name":"Oligohydramnios"}, {"id":"HP:0100622", "name":"Crise épileptique maternelle"}`)
-	assertGetVariantUninterpretedCases(t, "simple", 1000, "fr", uninterpretedCaseWithPhenotypesBody, expected)
 }
