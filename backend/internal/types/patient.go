@@ -20,6 +20,21 @@ type Patient struct {
 	DateOfBirth            time.Time `gorm:"type:DATE;->"`
 }
 
+// PatientLookup - Patient found by organization and identifier
+// @Description A patient of the tenant, with the identity the case creation form confirms before reusing it
+// @Name PatientLookup
+type PatientLookup struct {
+	ID                 int          `json:"id" validate:"required"`
+	OrganizationCode   string       `json:"organization_code" validate:"required"`
+	SubmitterPatientId string       `json:"submitter_patient_id" validate:"required"`
+	FirstName          string       `json:"first_name,omitempty"`
+	LastName           string       `json:"last_name,omitempty"`
+	SexCode            string       `json:"sex_code" validate:"required"`
+	DateOfBirth        *DateISO8601 `json:"date_of_birth,omitempty" swaggertype:"string" format:"date" example:"2020-01-31"`
+	Jhn                string       `json:"jhn,omitempty"`
+	LifeStatusCode     string       `json:"life_status_code" validate:"required"`
+}
+
 // patientWithPerson has the columns of the tenant view patient, for the reads that bind no tenant.
 const patientWithPerson = "(SELECT patient.*, person.jhn, person.first_name, person.last_name, person.sex_code, person.date_of_birth " +
 	"FROM radiant_jdbc.public.patient patient JOIN radiant_jdbc.public.person person ON person.id = patient.person_id)"

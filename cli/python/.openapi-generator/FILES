@@ -169,6 +169,7 @@ docs/PatientKeyDates.md
 docs/PatientLabResult.md
 docs/PatientLaboratory.md
 docs/PatientListItem.md
+docs/PatientLookup.md
 docs/PatientPerformanceScore.md
 docs/PatientRadiation.md
 docs/PatientSurgery.md
@@ -429,6 +430,7 @@ radiant_python/models/patient_key_dates.py
 radiant_python/models/patient_lab_result.py
 radiant_python/models/patient_laboratory.py
 radiant_python/models/patient_list_item.py
+radiant_python/models/patient_lookup.py
 radiant_python/models/patient_performance_score.py
 radiant_python/models/patient_radiation.py
 radiant_python/models/patient_surgery.py

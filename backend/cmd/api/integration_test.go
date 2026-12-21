@@ -51,6 +51,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/analysis_catalog/WGA",
 			"radiant/sequencing/1/details",
 			"radiant/organizations",
+			"radiant/patients/lookup?organization_code=CHUSJ&submitter_patient_id=MRN-283773",
 			"radiant/case_groups/run_1",
 			"radiant/roles",
 			"radiant/roles/geneticist",

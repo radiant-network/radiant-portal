@@ -96,6 +96,12 @@ func OrgFromPatientKeyParam(repo patientOrgLookup) OrgResolver {
 	}
 }
 
+// OrgFromPatientLookupQuery resolves the organization the patient lookup names, where the caller must hold can_read_pii.
+func OrgFromPatientLookupQuery(c *gin.Context) ([]string, error) {
+	organizationCode, _ := patientLookupParams(c)
+	return []string{organizationCode}, nil
+}
+
 func orgsForCaseID(c *gin.Context, repo caseOrgLookup, rawCaseID string) ([]string, error) {
 	caseID, err := strconv.Atoi(rawCaseID)
 	if err != nil {

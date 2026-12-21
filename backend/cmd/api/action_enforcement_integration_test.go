@@ -235,9 +235,10 @@ var orgResolvedTenantRoutes = map[string]bool{
 	"GET /:tenant/cases/:case_id/assignment_candidates":                          true,
 	"PUT /:tenant/cases/:case_id/assignments":                                    true,
 	// One lab per record, and the action is required at every one of them.
-	"POST /:tenant/cases/batch":  true,
-	"PATCH /:tenant/cases/batch": true,
-	"PUT /:tenant/cases/batch":   true,
+	"POST /:tenant/cases/batch":    true,
+	"PATCH /:tenant/cases/batch":   true,
+	"PUT /:tenant/cases/batch":     true,
+	"GET /:tenant/patients/lookup": true,
 	// PHI files of a PCX patient, checked at the patient's organization.
 	"GET /:tenant/patients/:patient_key/processing_report/download_url":                true,
 	"GET /:tenant/patients/:patient_key/tumor_board/deck/download_url":                 true,
@@ -422,6 +423,7 @@ var expectedTenantActions = map[string]string{
 	"GET /:tenant/batches/:batch_id":                                                             types.ActionIngestData,
 	"POST /:tenant/patients/batch":                                                               types.ActionIngestData,
 	"PUT /:tenant/patients/batch":                                                                types.ActionIngestData,
+	"GET /:tenant/patients/lookup":                                                               types.ActionReadPII,
 	"POST /:tenant/samples/batch":                                                                types.ActionIngestData,
 	"PUT /:tenant/samples/batch":                                                                 types.ActionIngestData,
 	"POST /:tenant/sequencing/batch":                                                             types.ActionIngestData,

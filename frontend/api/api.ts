@@ -8513,6 +8513,67 @@ export const PatientListItemVitalStatusEnum = {
 export type PatientListItemVitalStatusEnum = typeof PatientListItemVitalStatusEnum[keyof typeof PatientListItemVitalStatusEnum];
 
 /**
+ * A patient of the tenant, with the identity the case creation form confirms before reusing it
+ * @export
+ * @interface PatientLookup
+ */
+export interface PatientLookup {
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'date_of_birth'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'first_name'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof PatientLookup
+     */
+    'id': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'jhn'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'last_name'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'life_status_code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'organization_code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'sex_code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PatientLookup
+     */
+    'submitter_patient_id': string;
+}
+/**
  * Lansky or Karnofsky score. The date is when the result was released, not when it was assessed.
  * @export
  * @interface PatientPerformanceScore
@@ -21146,6 +21207,58 @@ export const PatientsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
+         * Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+         * @summary Look up a patient by organization and identifier
+         * @param {string} tenant Tenant code
+         * @param {string} organizationCode Organization code
+         * @param {string} submitterPatientId Patient identifier at the organization
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lookupPatient: async (tenant: string, organizationCode: string, submitterPatientId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('lookupPatient', 'tenant', tenant)
+            // verify required parameter 'organizationCode' is not null or undefined
+            assertParamExists('lookupPatient', 'organizationCode', organizationCode)
+            // verify required parameter 'submitterPatientId' is not null or undefined
+            assertParamExists('lookupPatient', 'submitterPatientId', submitterPatientId)
+            const localVarPath = `/{tenant}/patients/lookup`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (organizationCode !== undefined) {
+                localVarQueryParameter['organization_code'] = organizationCode;
+            }
+
+            if (submitterPatientId !== undefined) {
+                localVarQueryParameter['submitter_patient_id'] = submitterPatientId;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Retrieve PatientEntity, the header, sidebar and overview of the patient page, by its patient_key. 404 for an unknown or malformed key, with no hint that the patient exists.
          * @summary Get PatientEntity patient entity
          * @param {string} tenant Tenant code
@@ -21821,6 +21934,21 @@ export const PatientsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+         * @summary Look up a patient by organization and identifier
+         * @param {string} tenant Tenant code
+         * @param {string} organizationCode Organization code
+         * @param {string} submitterPatientId Patient identifier at the organization
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async lookupPatient(tenant: string, organizationCode: string, submitterPatientId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PatientLookup>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.lookupPatient(tenant, organizationCode, submitterPatientId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PatientsApi.lookupPatient']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Retrieve PatientEntity, the header, sidebar and overview of the patient page, by its patient_key. 404 for an unknown or malformed key, with no hint that the patient exists.
          * @summary Get PatientEntity patient entity
          * @param {string} tenant Tenant code
@@ -22056,6 +22184,18 @@ export const PatientsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.autocompletePatients(tenant, prefix, limit, options).then((request) => request(axios, basePath));
         },
         /**
+         * Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+         * @summary Look up a patient by organization and identifier
+         * @param {string} tenant Tenant code
+         * @param {string} organizationCode Organization code
+         * @param {string} submitterPatientId Patient identifier at the organization
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lookupPatient(tenant: string, organizationCode: string, submitterPatientId: string, options?: RawAxiosRequestConfig): AxiosPromise<PatientLookup> {
+            return localVarFp.lookupPatient(tenant, organizationCode, submitterPatientId, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Retrieve PatientEntity, the header, sidebar and overview of the patient page, by its patient_key. 404 for an unknown or malformed key, with no hint that the patient exists.
          * @summary Get PatientEntity patient entity
          * @param {string} tenant Tenant code
@@ -22245,6 +22385,20 @@ export class PatientsApi extends BaseAPI {
      */
     public autocompletePatients(tenant: string, prefix: string, limit?: string, options?: RawAxiosRequestConfig) {
         return PatientsApiFp(this.configuration).autocompletePatients(tenant, prefix, limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+     * @summary Look up a patient by organization and identifier
+     * @param {string} tenant Tenant code
+     * @param {string} organizationCode Organization code
+     * @param {string} submitterPatientId Patient identifier at the organization
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PatientsApi
+     */
+    public lookupPatient(tenant: string, organizationCode: string, submitterPatientId: string, options?: RawAxiosRequestConfig) {
+        return PatientsApiFp(this.configuration).lookupPatient(tenant, organizationCode, submitterPatientId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

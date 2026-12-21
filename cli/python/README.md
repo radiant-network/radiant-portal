@@ -190,6 +190,7 @@ Class | Method | HTTP request | Description
 *OrganizationsApi* | [**list_organizations**](docs/OrganizationsApi.md#list_organizations) | **GET** /{tenant}/organizations | List the tenant&#39;s organizations
 *OrganizationsApi* | [**update_organization**](docs/OrganizationsApi.md#update_organization) | **PUT** /{tenant}/organizations/{code} | Update an organization
 *PatientsApi* | [**autocomplete_patients**](docs/PatientsApi.md#autocomplete_patients) | **GET** /{tenant}/patients/autocomplete | Get AutocompleteResult list of PCX patients matching prefix
+*PatientsApi* | [**lookup_patient**](docs/PatientsApi.md#lookup_patient) | **GET** /{tenant}/patients/lookup | Look up a patient by organization and identifier
 *PatientsApi* | [**patient_entity**](docs/PatientsApi.md#patient_entity) | **GET** /{tenant}/patients/{patient_key} | Get PatientEntity patient entity
 *PatientsApi* | [**patient_external_records**](docs/PatientsApi.md#patient_external_records) | **GET** /{tenant}/patients/{patient_key}/external_records | Get PatientExternalRecords of a patient
 *PatientsApi* | [**patient_genomics**](docs/PatientsApi.md#patient_genomics) | **GET** /{tenant}/patients/{patient_key}/genomics | Get PatientGenomics of a patient
@@ -392,6 +393,7 @@ Class | Method | HTTP request | Description
  - [PatientLabResult](docs/PatientLabResult.md)
  - [PatientLaboratory](docs/PatientLaboratory.md)
  - [PatientListItem](docs/PatientListItem.md)
+ - [PatientLookup](docs/PatientLookup.md)
  - [PatientPerformanceScore](docs/PatientPerformanceScore.md)
  - [PatientRadiation](docs/PatientRadiation.md)
  - [PatientSurgery](docs/PatientSurgery.md)
