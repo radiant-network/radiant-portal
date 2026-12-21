@@ -5289,6 +5289,45 @@
       "name": "Patients",
       "item": [
         {
+          "name": "Lookup by organization and identifier",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/patients/lookup?organization_code=CHUSJ&submitter_patient_id=MRN-283773",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "patients",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "organization_code",
+                  "value": "CHUSJ"
+                },
+                {
+                  "key": "submitter_patient_id",
+                  "value": "MRN-283773"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Search",
           "request": {
             "auth": {

@@ -213,6 +213,7 @@ from radiant_python.models.patient_key_dates import PatientKeyDates
 from radiant_python.models.patient_lab_result import PatientLabResult
 from radiant_python.models.patient_laboratory import PatientLaboratory
 from radiant_python.models.patient_list_item import PatientListItem
+from radiant_python.models.patient_lookup import PatientLookup
 from radiant_python.models.patient_performance_score import PatientPerformanceScore
 from radiant_python.models.patient_radiation import PatientRadiation
 from radiant_python.models.patient_surgery import PatientSurgery

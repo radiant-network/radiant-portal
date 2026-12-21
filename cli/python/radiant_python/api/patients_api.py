@@ -29,6 +29,7 @@ from radiant_python.models.patient_filters import PatientFilters
 from radiant_python.models.patient_genomics import PatientGenomics
 from radiant_python.models.patient_imaging import PatientImaging
 from radiant_python.models.patient_laboratory import PatientLaboratory
+from radiant_python.models.patient_lookup import PatientLookup
 from radiant_python.models.patient_treatments import PatientTreatments
 from radiant_python.models.patient_trial_eligibilities import PatientTrialEligibilities
 from radiant_python.models.patient_tumor_board import PatientTumorBoard
@@ -342,6 +343,313 @@ class PatientsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/{tenant}/patients/autocomplete',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def lookup_patient(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        organization_code: Annotated[StrictStr, Field(description="Organization code")],
+        submitter_patient_id: Annotated[StrictStr, Field(description="Patient identifier at the organization")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> PatientLookup:
+        """Look up a patient by organization and identifier
+
+        Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param organization_code: Organization code (required)
+        :type organization_code: str
+        :param submitter_patient_id: Patient identifier at the organization (required)
+        :type submitter_patient_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._lookup_patient_serialize(
+            tenant=tenant,
+            organization_code=organization_code,
+            submitter_patient_id=submitter_patient_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PatientLookup",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def lookup_patient_with_http_info(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        organization_code: Annotated[StrictStr, Field(description="Organization code")],
+        submitter_patient_id: Annotated[StrictStr, Field(description="Patient identifier at the organization")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[PatientLookup]:
+        """Look up a patient by organization and identifier
+
+        Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param organization_code: Organization code (required)
+        :type organization_code: str
+        :param submitter_patient_id: Patient identifier at the organization (required)
+        :type submitter_patient_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._lookup_patient_serialize(
+            tenant=tenant,
+            organization_code=organization_code,
+            submitter_patient_id=submitter_patient_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PatientLookup",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def lookup_patient_without_preload_content(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        organization_code: Annotated[StrictStr, Field(description="Organization code")],
+        submitter_patient_id: Annotated[StrictStr, Field(description="Patient identifier at the organization")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Look up a patient by organization and identifier
+
+        Returns the patient of the organization with this identifier, or null when there is none. Requires can_read_pii at the organization. Leading and trailing spaces are trimmed.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param organization_code: Organization code (required)
+        :type organization_code: str
+        :param submitter_patient_id: Patient identifier at the organization (required)
+        :type submitter_patient_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._lookup_patient_serialize(
+            tenant=tenant,
+            organization_code=organization_code,
+            submitter_patient_id=submitter_patient_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PatientLookup",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _lookup_patient_serialize(
+        self,
+        tenant,
+        organization_code,
+        submitter_patient_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if tenant is not None:
+            _path_params['tenant'] = tenant
+        # process the query parameters
+        if organization_code is not None:
+            
+            _query_params.append(('organization_code', organization_code))
+            
+        if submitter_patient_id is not None:
+            
+            _query_params.append(('submitter_patient_id', submitter_patient_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerauth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/{tenant}/patients/lookup',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
