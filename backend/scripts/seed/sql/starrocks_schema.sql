@@ -362,6 +362,34 @@ PARTITION BY (`part`)
 DISTRIBUTED BY HASH(`locus_id`)
 BUCKETS 10;
 
+CREATE TABLE IF NOT EXISTS {tenant}.`gene_coverage`
+(
+    part             INT,
+    seq_id           INT,
+    task_id          INT,
+    symbol           VARCHAR(200),
+    chromosome       VARCHAR(10),
+    gene             VARCHAR(200),
+    ensembl_gene_id  VARCHAR(128),
+    size             INT,
+    average_coverage DOUBLE,
+    coverage_5x      FLOAT,
+    coverage_15x     FLOAT,
+    coverage_30x     FLOAT,
+    coverage_50x     FLOAT,
+    coverage_100x    FLOAT,
+    coverage_200x    FLOAT,
+    coverage_300x    FLOAT,
+    coverage_400x    FLOAT,
+    coverage_500x    FLOAT,
+    coverage_1000x   FLOAT
+)
+ENGINE = OLAP
+DUPLICATE KEY(`part`, `seq_id`, `task_id`, `symbol`, `chromosome`)
+PARTITION BY (`part`)
+DISTRIBUTED BY HASH(`seq_id`)
+BUCKETS 1;
+
 CREATE TABLE IF NOT EXISTS {shared}.`hpo_gene_panel`
 (
     symbol varchar(20)  NOT NULL,
@@ -374,6 +402,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`hpo_term`
 (
     id varchar(2000)  NOT NULL,
     name  varchar(2000) NOT NULL,
+    name_en varchar(2000) NULL,
+    name_fr varchar(2000) NULL,
     term  varchar(2000) NOT NULL
 );
 

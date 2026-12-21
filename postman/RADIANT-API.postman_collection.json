@@ -2704,6 +2704,120 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Gene Coverage - List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"criteria\": {\n        \"depth\": 30,\n        \"completeness\": 98\n    },\n    \"search_criteria\": [\n        {\n            \"field\": \"status\",\n            \"operator\": \"in\",\n            \"value\": [\n                \"fail\",\n                \"warning\"\n            ]\n        }\n    ],\n    \"sort\": [\n        {\n            \"field\": \"status\",\n            \"order\": \"desc\"\n        }\n    ],\n    \"limit\": 50,\n    \"page_index\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/list",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "list"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"criteria\": {\n        \"depth\": 30,\n        \"completeness\": 98\n    },\n    \"search_criteria\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/summary",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - Panels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/panels",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "panels"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

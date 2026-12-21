@@ -61,10 +61,11 @@ var ObsCategoricalAggregatedTmpTable = Table{
 }
 
 var AggregatedPhenotypeTermField = Field{
-	Name:          "phenotypes_term",
-	Alias:         "phenotypes_term",
-	CanBeFiltered: true,
-	Table:         ObsCategoricalAggregatedTmpTable,
+	Name:           "phenotypes_term",
+	Alias:          "phenotypes_term",
+	CanBeFiltered:  true,
+	FoldedContains: true,
+	Table:          ObsCategoricalAggregatedTmpTable,
 }
 
 var AggregatedPhenotypeUnparsedField = Field{

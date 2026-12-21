@@ -72,6 +72,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoExomiser := starrocks.NewExomiserRepository(starrocksDB)
 	repoGenes := starrocks.NewGenesRepository(starrocksDB)
 	repoCNVProfile := starrocks.NewCNVProfileRepository(starrocksDB)
+	repoGeneCoverage := starrocks.NewGeneCoverageRepository(starrocksDB)
 	// S3 reader of the CNV profile files
 	s3Store, err := utils.NewS3Store()
 	if err != nil {
@@ -202,6 +203,9 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	casesGroup.POST("/:case_id/documents/search", requireAction(types.ActionSearchCase), server.CaseEntityDocumentsSearchHandler(repoDocuments))
 	casesGroup.GET("/:case_id/documents/filters", requireAction(types.ActionSearchCase), server.CaseEntityDocumentsFiltersHandler(repoDocuments))
 	casesGroup.GET("/:case_id/:seq_id/tasks_with_occurrences", requireAction(types.ActionSearchCase), server.CaseOccurrenceTasksHandler(repoTasks, repoGermlineCNVOccurrences, repoSomaticCNVOccurrences))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/list", requireAction(types.ActionSearchCase), server.ListGeneCoverageHandler(repoGeneCoverage))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/summary", requireAction(types.ActionSearchCase), server.SummarizeGeneCoverageHandler(repoGeneCoverage))
+	casesGroup.GET("/:case_id/:seq_id/gene_coverage/panels", requireAction(types.ActionSearchCase), server.ListGeneCoveragePanelsHandler(repoGeneCoverage))
 	casesGroup.PATCH("/:case_id", requireActionAt(types.ActionEditCase, orgFromCase), server.PatchCaseHandler(repoCasesWrite))
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")
