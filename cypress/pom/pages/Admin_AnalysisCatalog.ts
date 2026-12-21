@@ -54,7 +54,9 @@ export const Admin_AnalysisCatalog = {
       cy.get(`${sheet} input[name="name_fr"]`).type(name);
       cy.get(CommonSelectors.datacy('case-type-select')).click({ force: true });
       cy.get('[role="option"]:contains("Germline")').click({ force: true });
-      cy.get(`${sheet} input[aria-label="Diagnostic labs"]`).click({ force: true });
+      // The closing select takes the focus back, which would close the lab list.
+      cy.get(CommonSelectors.datacy('case-type-select')).should('have.focus');
+      cy.get(`${sheet} input[aria-label="Diagnostic labs"]`).should('be.enabled').click({ force: true });
       // The list closes on blur unless the pointer is over it.
       cy.get(`${sheet} [role="option"]:visible`).first().realHover().click();
       submitSheet('POST');
