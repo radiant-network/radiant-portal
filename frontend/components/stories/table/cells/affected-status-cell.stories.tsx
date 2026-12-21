@@ -51,6 +51,6 @@ export const French: Story = {
   ...Default,
   globals: { locale: 'fr' },
   play: async ({ canvasElement }) => {
-    await expectCases(canvasElement, ['Affecté', 'Non-affecté', 'Inconnu']);
+    await expectCases(canvasElement, ['Atteint', 'Non atteint', 'Inconnu']);
   },
 };

@@ -12,6 +12,7 @@ import { occurrencesApi } from '@/utils/api';
 import { useCaseIdFromParam, useTaskIdFromSearchParam } from '@/utils/helper';
 
 import AnnotationsTableQuickfilters from '../filters/annotations-table-quickfilters';
+import GeneSearchParamFilter from '../filters/gene-search-param-filter';
 
 import { isValidSeqId } from './libs/seq-id';
 import {
@@ -69,6 +70,7 @@ function CNVTab({ seqId, caseEntity }: CNVTabProps) {
         enableColumnOrdering
         enableFullscreen
         TableFilters={<AnnotationsTableQuickfilters disabled={['interpretation']} />}
+        extras={[<GeneSearchParamFilter key="gene-search-param-filter" />]}
       />
     </QueryBuilder>
   );

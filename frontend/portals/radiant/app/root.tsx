@@ -18,6 +18,7 @@ import { featureDefinitions } from './beta-features';
 declare const __PROJECT__: PortalConfig;
 
 const CASE_VARIANTS_REPORT_ENV_SUFFIX = '_CASE_VARIANTS_REPORT_ENABLED';
+const CASE_QC_ENV_SUFFIX = '_CASE_QC_ENABLED';
 
 function getEnabledTenants(envSuffix: string): string[] {
   return Object.entries(process.env)
@@ -31,6 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     language: detectLanguageFromRequest(request),
     features: {
       caseVariantsReportTenants: getEnabledTenants(CASE_VARIANTS_REPORT_ENV_SUFFIX),
+      caseQcTenants: getEnabledTenants(CASE_QC_ENV_SUFFIX),
     },
     // Public-safe runtime config; never put secrets here — the loader data is serialized to the client.
     runtimeConfig: {

@@ -213,6 +213,19 @@
       "next": "Next tabs",
       "previous": "Previous tabs"
     },
+    "qc_tab": {
+      "views": "QC views"
+    },
+    "sample_select": {
+      "label": "Sample: {{sample}}",
+      "empty": "Sample"
+    },
+    "gene_coverage": {
+      "legend": "Status legend",
+      "open_snv": "Open the SNVs of {{gene}} in a new tab",
+      "open_cnv": "Open the CNVs of {{gene}} in a new tab",
+      "open_igv": "Open {{gene}} in IGV"
+    },
     "spinner": {
       "loading": "Loading"
     },
@@ -3281,6 +3294,59 @@
           "no_gene": "No gene overlaps this CNV.",
           "no_omim_condition": "No OMIM condition for this gene.",
           "links": "Links"
+        }
+      }
+    },
+    "qc": {
+      "title": "QC",
+      "no_samples": "No sequenced sample for this case",
+      "views": {
+        "overview": "Overview",
+        "gene_coverage": "Gene Coverage",
+        "metrics": "Metrics"
+      },
+      "gene_coverage": {
+        "criteria": "Coverage criteria",
+        "depth": "Depth",
+        "completeness": "Bases ≥",
+        "depth_value": "{{depth}}x",
+        "percent": "{{value}}%",
+        "reset": "Reset",
+        "reset_tooltip": "Reset to default ({{depth}}x, {{completeness}})",
+        "legend": {
+          "pass": "Pass: {{completeness}} of bases at {{depth}}x",
+          "warning": "Warning: {{floor}}–{{completeness}}",
+          "fail": "Fail: below {{limit}}",
+          "tints": "Tints apply the same rule at each depth."
+        },
+        "status": {
+          "pass": "Pass",
+          "warning": "Warning",
+          "fail": "Fail",
+          "unmappable": "Unmappable"
+        },
+        "all": "All",
+        "genes_one": "{{value}} gene",
+        "genes_other": "{{value}} genes",
+        "all_genes": "All genes of the analysis",
+        "summary_criteria": "{{depth}}x on {{completeness}} of bases",
+        "table": {
+          "gene": "Gene",
+          "status": "Status",
+          "size": "Size (bp)",
+          "average_coverage": "Mean Cov.",
+          "coverage": "% ≥ {{depth}}x",
+          "open_in": "Open In"
+        },
+        "show_all_depths": "Show all depths",
+        "export": "Export (CSV)",
+        "export_soon": "Export is coming soon",
+        "no_coverage_title": "No gene coverage for this sample",
+        "no_coverage_description": "The gene coverage report of this sample is not loaded yet.",
+        "open_in": {
+          "somatic": "Not available for a somatic case",
+          "no_symbol": "This gene has no symbol to filter the variants on",
+          "no_position": "The position of this gene is unknown"
         }
       }
     },

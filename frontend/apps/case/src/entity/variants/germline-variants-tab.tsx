@@ -23,13 +23,15 @@ export enum GermlineVariantInterface {
   CNV = 'CNV',
 }
 
-const VARIANT_SECTIONS: Record<GermlineVariantInterface, string> = {
+export const GERMLINE_VARIANT_SECTIONS: Record<GermlineVariantInterface, string> = {
   [GermlineVariantInterface.SNV]: 'snv',
   [GermlineVariantInterface.CNV]: 'cnv',
 };
 
 function getInterfaceFromVariantSection(section: string | null) {
-  return (Object.keys(VARIANT_SECTIONS) as GermlineVariantInterface[]).find(key => VARIANT_SECTIONS[key] === section);
+  return (Object.keys(GERMLINE_VARIANT_SECTIONS) as GermlineVariantInterface[]).find(
+    key => GERMLINE_VARIANT_SECTIONS[key] === section,
+  );
 }
 
 type VariantTabProps = {
@@ -102,7 +104,7 @@ function GermlineVariantsTab({ caseEntity, isLoading }: VariantTabProps) {
     caseEntity,
     tasks,
     isLoading: isTasksLoading,
-    variantSection: VARIANT_SECTIONS[activeInterface],
+    variantSection: GERMLINE_VARIANT_SECTIONS[activeInterface],
   });
 
   return (

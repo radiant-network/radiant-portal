@@ -4,6 +4,7 @@ import { useTenant } from './use-tenant';
 
 type RootFeatures = {
   caseVariantsReportTenants: string[];
+  caseQcTenants: string[];
 };
 
 const ROOT_ROUTE_ID = 'root';
@@ -14,6 +15,7 @@ function useFeatureFlags() {
 
   return {
     caseVariantsReport: features?.caseVariantsReportTenants.includes(tenant) ?? false,
+    caseQc: features?.caseQcTenants.includes(tenant) ?? false,
   };
 }
 

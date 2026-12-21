@@ -2,9 +2,10 @@ import { useCallback, useMemo } from 'react';
 
 import { type ComphetGene, SqonOpEnum } from '@/api/api';
 import EmptyCell from '@/components/base/data-table/cells/empty-cell';
-import { QBActionType, useQBContext, useQBDispatch } from '@/components/base/query-builder/hooks/use-query-builder';
 import { Button } from '@/components/base/shadcn/button';
 import { useI18n } from '@/components/hooks/i18n';
+
+import useAddFilterQuery from '../../../hooks/use-add-filter-query';
 
 const COMPHET_OF_FIELD = 'comphet_of';
 const SYMBOL_FIELD = 'symbol';
@@ -18,8 +19,7 @@ type ComphetGenesCellProps = {
 
 function ComphetGenesCell({ genes = [], locusId, hgvsg, locus }: ComphetGenesCellProps) {
   const { t } = useI18n();
-  const { sqons } = useQBContext();
-  const dispatch = useQBDispatch();
+  const addFilterQuery = useAddFilterQuery();
 
   const sortedGenes = useMemo(
     () => [...genes].sort((a, b) => b.nb - a.nb || a.symbol.localeCompare(b.symbol)),
@@ -27,27 +27,15 @@ function ComphetGenesCell({ genes = [], locusId, hgvsg, locus }: ComphetGenesCel
   );
 
   const handleShowVariants = useCallback(
-    (symbol: string) => {
-      // ADD_QUERY is a no-op when an empty query already exists, so reuse it.
-      const emptyQuery = sqons.find(sqon => sqon.content.length === 0);
-      if (emptyQuery) {
-        dispatch({ type: QBActionType.SET_ACTIVE_QUERY, payload: { id: emptyQuery.id } });
-      } else {
-        dispatch({ type: QBActionType.ADD_QUERY });
-      }
-      dispatch({
-        type: QBActionType.ADD_OR_UPDATE_FACET_PILL,
-        payload: { content: { field: SYMBOL_FIELD, value: [symbol] }, op: SqonOpEnum.In },
-      });
-      dispatch({
-        type: QBActionType.ADD_OR_UPDATE_FACET_PILL,
-        payload: {
+    (symbol: string) =>
+      addFilterQuery([
+        { content: { field: SYMBOL_FIELD, value: [symbol] }, op: SqonOpEnum.In },
+        {
           content: { field: COMPHET_OF_FIELD, value: [locusId], overrideValuesName: hgvsg || locus },
           op: SqonOpEnum.In,
         },
-      });
-    },
-    [sqons, dispatch, locusId, hgvsg, locus],
+      ]),
+    [addFilterQuery, locusId, hgvsg, locus],
   );
 
   if (sortedGenes.length === 0) return <EmptyCell />;

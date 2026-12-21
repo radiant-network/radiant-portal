@@ -6,6 +6,7 @@ export enum CaseExplorationTabs {
 export enum CaseEntityTabs {
   Details = 'details',
   Variants = 'variants',
+  QC = 'qc',
   Files = 'files',
 }
 

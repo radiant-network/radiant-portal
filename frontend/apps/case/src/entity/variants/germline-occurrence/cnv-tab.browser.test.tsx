@@ -30,12 +30,12 @@ beforeEach(() => {
   );
 });
 
-async function renderTab(config?: PortalConfig) {
+async function renderTab(config?: PortalConfig, initialEntry = '/case/entity/1225?seq_id=1044&task_id=10') {
   const screen = await renderWithProviders(
     <SWRConfig value={{ dedupingInterval: 0 }}>
       <CNVTab seqId={1} />
     </SWRConfig>,
-    { config, path: '/case/entity/:caseId', initialEntry: '/case/entity/1225?seq_id=1044&task_id=10' },
+    { config, path: '/case/entity/:caseId', initialEntry },
   );
   await expect.element(page.getByText('DRAGEN:GAIN:chr22:23709336-23719924')).toBeInTheDocument();
   return screen;
@@ -46,6 +46,15 @@ describe('Germline CNV table request', () => {
     await renderTab();
 
     expect(list.lastUrl()?.pathname).toMatch(/\/1225\/1\/10\/list$/);
+  });
+
+  it('requests the variants of the gene of the URL, then drops the param', async () => {
+    const screen = await renderTab(undefined, '/case/entity/1225?seq_id=1044&task_id=10&gene=BRCA1');
+
+    await expect
+      .poll(() => list.lastBody()?.sqon)
+      .toEqual({ op: 'and', content: [{ content: { field: 'symbol', value: ['BRCA1'] }, op: TermOperators.In }] });
+    expect(new URLSearchParams(screen.router.state.location.search).get('gene')).toBeNull();
   });
 
   it('requests the variants sorted by Start, descending first', async () => {

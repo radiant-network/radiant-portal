@@ -82,7 +82,7 @@ beforeEach(() => {
   );
 });
 
-async function renderTab() {
+async function renderTab(initialEntry = '/case/entity/1225?seq_id=1044&task_id=10') {
   const screen = await renderWithProviders(
     <AlertDialogProvider>
       <SNVTab seqId={1} />
@@ -90,7 +90,7 @@ async function renderTab() {
     {
       config: CONFIG,
       path: '/case/entity/:caseId',
-      initialEntry: '/case/entity/1225?seq_id=1044&task_id=10',
+      initialEntry,
     },
   );
   await expect.element(page.getByText('chr1:g.1000A>G')).toBeInTheDocument();
@@ -459,5 +459,27 @@ describe('Query builder queries', () => {
 
     await expect.element(combineButton()).not.toBeInTheDocument();
     expect(document.querySelector('[data-cy="labels-switch"]')).not.toBeNull();
+  });
+});
+
+describe('Gene of the URL', () => {
+  const brca1: IValueFacet = { content: { field: 'symbol', value: ['BRCA1'] }, op: TermOperators.In };
+
+  it('opens a new query on the gene after the saved queries, then drops the param', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome])]);
+    const screen = await renderTab('/case/entity/1225?seq_id=1044&task_id=10&gene=BRCA1');
+
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [brca1] });
+    expect(queryBars()).toHaveLength(2);
+    expect(new URLSearchParams(screen.router.state.location.search).get('gene')).toBeNull();
+  });
+
+  it('puts the gene in the saved empty query rather than in the active one', async () => {
+    mockQueryBuilderQueries(APP_ID, [query('q1', [chromosome]), query('q2', [])]);
+    await renderTab('/case/entity/1225?seq_id=1044&task_id=10&gene=BRCA1');
+
+    await expect.poll(listSqon).toEqual({ op: BooleanOperators.And, content: [brca1] });
+    expect(queryBars()).toHaveLength(2);
+    expect(queryBars()[1].dataset.queryActive).toBe('true');
   });
 });
