@@ -71,6 +71,7 @@ type Field struct {
 	NullAsZero      bool          // Whether filters read NULL as 0: population data the source never observed
 	SortFirstValue  string        // Value that sorts first on ASC and last on DESC, written into the SQL: a code constant only
 	Localized       bool          // Whether the field is a name read in the request's language (LocalizedName); Name is its English column
+	FoldedContains  bool          // Whether contains ignores case and accents (FoldSQL), on both sides
 	Buckets         *ValueBuckets // Ranges of an integer field that aggregate and filter (in, not-in) as one value each, their Label; a pointer keeps Field comparable
 }
 

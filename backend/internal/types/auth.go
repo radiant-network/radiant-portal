@@ -59,7 +59,7 @@ const (
 // ActionEditCase gates editing a case (org-scoped) (migration 000032).
 const ActionEditCase = "can_edit_case"
 
-// ActionManageAnalysisCatalog gates the gene panel upload (tenant-scoped) (migration 000041).
+// ActionManageAnalysisCatalog gates the analysis catalog administration and the gene panel upload (tenant-scoped) (migration 000041).
 const ActionManageAnalysisCatalog = "can_manage_analysis_catalog"
 
 // ActionSeeAuthAuditLog gates reading the access audit log (tenant-scoped) (migration 000051).

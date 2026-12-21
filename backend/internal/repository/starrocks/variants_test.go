@@ -827,3 +827,53 @@ func Test_GetAggregatedPhenotypes_DistinguishesPatientAndFetus(t *testing.T) {
 		assert.Nil(t, motherRow.FetusID)
 	})
 }
+
+func Test_GetAggregatedPhenotypes_French_NamesInFrenchWithEnglishFallback(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		var rows []struct{ PhenotypesTerm string }
+		db := env.Starrocks.WithContext(types.ContextWithLocale(t.Context(), types.LocaleFr))
+		require.NoError(t, utils.GetAggregatedPhenotypes(db).Where("case_id = 16").Find(&rows).Error)
+
+		require.Len(t, rows, 1)
+		// HP:0009800 is translated, HP:0001561 is not.
+		assert.Contains(t, rows[0].PhenotypesTerm, "HP:0009800__Diabète maternel")
+		assert.Contains(t, rows[0].PhenotypesTerm, "HP:0001561__Polyhydramnios")
+	})
+}
+
+func uninterpretedCaseIDsWithPhenotype(t *testing.T, env *testutils.Env, locale types.Locale, term string) []int {
+	t.Helper()
+	repo := NewVariantsRepository(database.StarrocksDB{DB: env.Starrocks})
+	criteria := []types.SearchCriterion{{FieldName: types.AggregatedPhenotypeTermField.Alias, Value: []interface{}{term}, Operator: "contains"}}
+	query, err := types.NewListQueryFromCriteria(types.VariantUninterpretedCasesQueryConfig, []string{}, criteria, nil, nil)
+	require.NoError(t, err)
+	cases, _, err := repo.GetVariantUninterpretedCases(types.ContextWithLocale(t.Context(), locale), 1000, query)
+	require.NoError(t, err)
+	var ids []int
+	for _, c := range *cases {
+		ids = append(ids, c.CaseId)
+	}
+	return ids
+}
+
+func Test_GetVariantUninterpretedCases_PhenotypeFilter_French_IgnoresCaseAndAccents(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		// Case 4 holds Maternal seizure, "Crise épileptique maternelle" in French.
+		assert.Equal(t, []int{4, 7, 7}, uninterpretedCaseIDsWithPhenotype(t, env, types.LocaleFr, "EPILEPTIQUE"))
+		assert.Equal(t, []int{4, 7, 7}, uninterpretedCaseIDsWithPhenotype(t, env, types.LocaleFr, "épileptique"))
+	})
+}
+
+func Test_GetVariantUninterpretedCases_PhenotypeFilter_French_MatchesTheEnglishNameOfAnUntranslatedTerm(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		// Atonic seizure has no French name, and Maternal seizure no longer reads "seizure" in French.
+		assert.Equal(t, []int{7, 7}, uninterpretedCaseIDsWithPhenotype(t, env, types.LocaleFr, "SEIZURE"))
+	})
+}
+
+func Test_GetVariantUninterpretedCases_PhenotypeFilter_English_MatchesTheEnglishNameIgnoringCase(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		assert.Equal(t, []int{4, 7, 7}, uninterpretedCaseIDsWithPhenotype(t, env, types.LocaleEn, "MATERNAL SEIZURE"))
+		assert.Empty(t, uninterpretedCaseIDsWithPhenotype(t, env, types.LocaleEn, "épileptique"))
+	})
+}

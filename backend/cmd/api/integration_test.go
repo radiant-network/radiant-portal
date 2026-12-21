@@ -47,6 +47,8 @@ func Test_SecureRoutes(t *testing.T) {
 		// still rejected (401) by the Keycloak middleware before tenant resolution, so the
 		// tenant segment value is irrelevant here. Global routes (users/*) stay at root.
 		for _, route := range []string{
+			"radiant/analysis_catalog",
+			"radiant/analysis_catalog/WGA",
 			"radiant/sequencing/1/details",
 			"radiant/organizations",
 			"radiant/case_groups/run_1",
@@ -96,6 +98,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/variants/germline/1/internal_frequencies",
 			"radiant/notes/1/1/1/10000",
 			"radiant/cases/1/1/tasks_with_occurrences?data_type=germline_snv",
+			"radiant/cases/1/1/gene_coverage/panels",
 		} {
 			resp, err = http.Get(fmt.Sprintf("http://localhost:%d/%s", randomPort, route))
 			assert.NoError(t, err)
@@ -104,12 +107,15 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// POST requests
 		for _, route := range []string{
+			"radiant/analysis_catalog",
 			"radiant/organizations",
 			"radiant/case_groups",
 			"radiant/case_groups/run_1/notify",
 			"radiant/roles",
 			"radiant/users",
 			"radiant/cases/search",
+			"radiant/cases/1/1/gene_coverage/list",
+			"radiant/cases/1/1/gene_coverage/summary",
 			"radiant/patients/search",
 			"radiant/genes/search",
 			"radiant/interpretations/v2/germline/1/1/1/1",
@@ -139,6 +145,7 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// DELETE requests
 		for _, route := range []string{
+			"radiant/analysis_catalog/WGA",
 			"radiant/occurrences/flags/1/1/1/10000",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",
@@ -152,6 +159,7 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// PUT requests
 		for _, route := range []string{
+			"radiant/analysis_catalog/WGA",
 			"radiant/organizations/CHOP",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",

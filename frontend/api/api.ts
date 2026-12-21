@@ -337,6 +337,89 @@ export interface AggregationBodyWithSqon {
     'sqon'?: Sqon;
 }
 /**
+ * Analysis of the tenant\'s catalog, with the values a case of it gets by default
+ * @export
+ * @interface AnalysisCatalogResult
+ */
+export interface AnalysisCatalogResult {
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'case_type_code'?: AnalysisCatalogResultCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'description'?: string;
+    /**
+     * 
+     * @type {Array<ValueSetItem>}
+     * @memberof AnalysisCatalogResult
+     */
+    'diagnosis_labs': Array<ValueSetItem>;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'name_fr'?: string;
+    /**
+     * 
+     * @type {ValueSetItem}
+     * @memberof AnalysisCatalogResult
+     */
+    'panel'?: ValueSetItem;
+    /**
+     * 
+     * @type {Array<Term>}
+     * @memberof AnalysisCatalogResult
+     */
+    'phenotypes': Array<Term>;
+    /**
+     * 
+     * @type {Term}
+     * @memberof AnalysisCatalogResult
+     */
+    'primary_condition'?: Term;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'priority_code': AnalysisCatalogResultPriorityCodeEnum;
+}
+
+export const AnalysisCatalogResultCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type AnalysisCatalogResultCaseTypeCodeEnum = typeof AnalysisCatalogResultCaseTypeCodeEnum[keyof typeof AnalysisCatalogResultCaseTypeCodeEnum];
+export const AnalysisCatalogResultPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type AnalysisCatalogResultPriorityCodeEnum = typeof AnalysisCatalogResultPriorityCodeEnum[keyof typeof AnalysisCatalogResultPriorityCodeEnum];
+
+/**
  * ApiError represents an error
  * @export
  * @interface ApiError
@@ -2550,6 +2633,93 @@ export interface CountBodyWithSqon {
     'with_note'?: boolean;
 }
 /**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const CoverageStatus = {
+    CoverageStatusFail: 'fail',
+    CoverageStatusWarning: 'warning',
+    CoverageStatusUnmappable: 'unmappable',
+    CoverageStatusPass: 'pass'
+} as const;
+
+export type CoverageStatus = typeof CoverageStatus[keyof typeof CoverageStatus];
+
+
+/**
+ * Payload to create an analysis in the tenant\'s catalog
+ * @export
+ * @interface CreateAnalysisCatalogRequest
+ */
+export interface CreateAnalysisCatalogRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'case_type_code': CreateAnalysisCatalogRequestCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'code': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'diagnosis_lab_codes': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'name_fr': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'phenotype_ids'?: Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'primary_condition'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'priority_code'?: CreateAnalysisCatalogRequestPriorityCodeEnum;
+}
+
+export const CreateAnalysisCatalogRequestCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type CreateAnalysisCatalogRequestCaseTypeCodeEnum = typeof CreateAnalysisCatalogRequestCaseTypeCodeEnum[keyof typeof CreateAnalysisCatalogRequestCaseTypeCodeEnum];
+export const CreateAnalysisCatalogRequestPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type CreateAnalysisCatalogRequestPriorityCodeEnum = typeof CreateAnalysisCatalogRequestPriorityCodeEnum[keyof typeof CreateAnalysisCatalogRequestPriorityCodeEnum];
+
+/**
  * CreateBatchResponse represents the response returned when creating a new batch
  * @export
  * @interface CreateBatchResponse
@@ -4360,6 +4530,336 @@ export interface FiltersValue {
      * @memberof FiltersValue
      */
     'label'?: string;
+}
+/**
+ * Coverage of a gene in a sample. The keys of coverage and status_by_depth are depths.
+ * @export
+ * @interface GeneCoverage
+ */
+export interface GeneCoverage {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'average_coverage': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'chromosome'?: string;
+    /**
+     * % of bases at each depth or above
+     * @type {{ [key: string]: number; }}
+     * @memberof GeneCoverage
+     */
+    'coverage': { [key: string]: number; };
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'ensembl_gene_id'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'size': number;
+    /**
+     * 
+     * @type {CoverageStatus}
+     * @memberof GeneCoverage
+     */
+    'status': CoverageStatus;
+    /**
+     * Up to the applied depth, empty for an unmappable gene
+     * @type {{ [key: string]: CoverageStatus; }}
+     * @memberof GeneCoverage
+     */
+    'status_by_depth': { [key: string]: CoverageStatus; };
+    /**
+     * Ensembl ID of a gene without a symbol
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'symbol': string;
+}
+
+
+/**
+ * Depth and completeness applied to the genes
+ * @export
+ * @interface GeneCoverageAppliedCriteria
+ */
+export interface GeneCoverageAppliedCriteria {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedCriteria
+     */
+    'completeness': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedCriteria
+     */
+    'depth': number;
+}
+/**
+ * Rule behind the statuses: the offered values, the defaults, the limits and the statuses from worst to best
+ * @export
+ * @interface GeneCoverageAppliedRule
+ */
+export interface GeneCoverageAppliedRule {
+    /**
+     * 
+     * @type {GeneCoverageAppliedCriteria}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'applied': GeneCoverageAppliedCriteria;
+    /**
+     * 
+     * @type {Array<number>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'completeness_options': Array<number>;
+    /**
+     * 
+     * @type {GeneCoverageAppliedCriteria}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'default': GeneCoverageAppliedCriteria;
+    /**
+     * 
+     * @type {Array<number>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'depths': Array<number>;
+    /**
+     * 
+     * @type {Array<CoverageStatus>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'status_order': Array<CoverageStatus>;
+    /**
+     * 
+     * @type {GeneCoverageUnmappableLimits}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'unmappable': GeneCoverageUnmappableLimits;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'warning_floor': number;
+}
+/**
+ * Depth and completeness a gene is judged on; a missing value takes the default of the sample (somatic for a tumoral sample, germline otherwise)
+ * @export
+ * @interface GeneCoverageCriteria
+ */
+export interface GeneCoverageCriteria {
+    /**
+     * % of bases
+     * @type {number}
+     * @memberof GeneCoverageCriteria
+     */
+    'completeness'?: GeneCoverageCriteriaCompletenessEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageCriteria
+     */
+    'depth'?: GeneCoverageCriteriaDepthEnum;
+}
+
+export const GeneCoverageCriteriaCompletenessEnum = {
+    NUMBER_100: 100,
+    NUMBER_98: 98,
+    NUMBER_95: 95,
+    NUMBER_90: 90
+} as const;
+
+export type GeneCoverageCriteriaCompletenessEnum = typeof GeneCoverageCriteriaCompletenessEnum[keyof typeof GeneCoverageCriteriaCompletenessEnum];
+export const GeneCoverageCriteriaDepthEnum = {
+    NUMBER_5: 5,
+    NUMBER_15: 15,
+    NUMBER_30: 30,
+    NUMBER_50: 50,
+    NUMBER_100: 100,
+    NUMBER_200: 200,
+    NUMBER_300: 300,
+    NUMBER_400: 400,
+    NUMBER_500: 500,
+    NUMBER_1000: 1000
+} as const;
+
+export type GeneCoverageCriteriaDepthEnum = typeof GeneCoverageCriteriaDepthEnum[keyof typeof GeneCoverageCriteriaDepthEnum];
+
+/**
+ * Body of a gene coverage list request
+ * @export
+ * @interface GeneCoverageListBody
+ */
+export interface GeneCoverageListBody {
+    /**
+     * 
+     * @type {GeneCoverageCriteria}
+     * @memberof GeneCoverageListBody
+     */
+    'criteria'?: GeneCoverageCriteria;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'limit'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'offset'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'page_index'?: number;
+    /**
+     * 
+     * @type {Array<SearchCriterion>}
+     * @memberof GeneCoverageListBody
+     */
+    'search_criteria'?: Array<SearchCriterion>;
+    /**
+     * 
+     * @type {Array<SortBody>}
+     * @memberof GeneCoverageListBody
+     */
+    'sort'?: Array<SortBody>;
+}
+/**
+ * Gene panel of the tenant, with its genes in a sample
+ * @export
+ * @interface GeneCoveragePanel
+ */
+export interface GeneCoveragePanel {
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoveragePanel
+     */
+    'code': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoveragePanel
+     */
+    'genes_in_sample': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoveragePanel
+     */
+    'genes_total': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoveragePanel
+     */
+    'label'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface GeneCoverageSearchResponse
+ */
+export interface GeneCoverageSearchResponse {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageSearchResponse
+     */
+    'count': number;
+    /**
+     * 
+     * @type {Array<GeneCoverage>}
+     * @memberof GeneCoverageSearchResponse
+     */
+    'list': Array<GeneCoverage>;
+}
+/**
+ * Summary of the gene coverage of a sample
+ * @export
+ * @interface GeneCoverageSummary
+ */
+export interface GeneCoverageSummary {
+    /**
+     * 
+     * @type {{ [key: string]: number; }}
+     * @memberof GeneCoverageSummary
+     */
+    'count_by_status': { [key: string]: number; };
+    /**
+     * 
+     * @type {GeneCoverageAppliedRule}
+     * @memberof GeneCoverageSummary
+     */
+    'rule': GeneCoverageAppliedRule;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageSummary
+     */
+    'total': number;
+    /**
+     * Mean depth weighted by the gene sizes, left out when there is no gene
+     * @type {number}
+     * @memberof GeneCoverageSummary
+     */
+    'weighted_average_coverage'?: number;
+}
+/**
+ * Body of a gene coverage summary request
+ * @export
+ * @interface GeneCoverageSummaryBody
+ */
+export interface GeneCoverageSummaryBody {
+    /**
+     * 
+     * @type {GeneCoverageCriteria}
+     * @memberof GeneCoverageSummaryBody
+     */
+    'criteria'?: GeneCoverageCriteria;
+    /**
+     * 
+     * @type {Array<SearchCriterion>}
+     * @memberof GeneCoverageSummaryBody
+     */
+    'search_criteria'?: Array<SearchCriterion>;
+}
+/**
+ * A gene under one of these limits is unmappable
+ * @export
+ * @interface GeneCoverageUnmappableLimits
+ */
+export interface GeneCoverageUnmappableLimits {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageUnmappableLimits
+     */
+    'average_coverage_below': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageUnmappableLimits
+     */
+    'coverage_5x_below': number;
 }
 /**
  * 
@@ -10336,6 +10836,71 @@ export interface Transcript {
 
 
 /**
+ * Payload to edit an analysis of the tenant\'s catalog
+ * @export
+ * @interface UpdateAnalysisCatalogRequest
+ */
+export interface UpdateAnalysisCatalogRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'case_type_code': UpdateAnalysisCatalogRequestCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'diagnosis_lab_codes': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'name_fr': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'phenotype_ids'?: Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'primary_condition'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'priority_code'?: UpdateAnalysisCatalogRequestPriorityCodeEnum;
+}
+
+export const UpdateAnalysisCatalogRequestCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type UpdateAnalysisCatalogRequestCaseTypeCodeEnum = typeof UpdateAnalysisCatalogRequestCaseTypeCodeEnum[keyof typeof UpdateAnalysisCatalogRequestCaseTypeCodeEnum];
+export const UpdateAnalysisCatalogRequestPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type UpdateAnalysisCatalogRequestPriorityCodeEnum = typeof UpdateAnalysisCatalogRequestPriorityCodeEnum[keyof typeof UpdateAnalysisCatalogRequestPriorityCodeEnum];
+
+/**
  * 
  * @export
  * @interface UpdateCaseAssignmentsRequest
@@ -11956,6 +12521,449 @@ export class ActionsApi extends BaseAPI {
      */
     public listActions(options?: RawAxiosRequestConfig) {
         return ActionsApiFp(this.configuration).listActions(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * AnalysisCatalogApi - axios parameter creator
+ * @export
+ */
+export const AnalysisCatalogApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAnalysisCatalog: async (tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('createAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'createAnalysisCatalogRequest' is not null or undefined
+            assertParamExists('createAnalysisCatalog', 'createAnalysisCatalogRequest', createAnalysisCatalogRequest)
+            const localVarPath = `/{tenant}/analysis_catalog`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createAnalysisCatalogRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteAnalysisCatalog: async (tenant: string, code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('deleteAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('deleteAnalysisCatalog', 'code', code)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAnalysisCatalog: async (tenant: string, code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('getAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getAnalysisCatalog', 'code', code)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAnalysisCatalog: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listAnalysisCatalog', 'tenant', tenant)
+            const localVarPath = `/{tenant}/analysis_catalog`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateAnalysisCatalog: async (tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'code', code)
+            // verify required parameter 'updateAnalysisCatalogRequest' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'updateAnalysisCatalogRequest', updateAnalysisCatalogRequest)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateAnalysisCatalogRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AnalysisCatalogApi - functional programming interface
+ * @export
+ */
+export const AnalysisCatalogApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AnalysisCatalogApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.createAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteAnalysisCatalog(tenant, code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.deleteAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AnalysisCatalogResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAnalysisCatalog(tenant, code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.getAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AnalysisCatalogResult>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listAnalysisCatalog(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.listAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.updateAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AnalysisCatalogApi - factory interface
+ * @export
+ */
+export const AnalysisCatalogApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AnalysisCatalogApiFp(configuration)
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteAnalysisCatalog(tenant, code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): AxiosPromise<AnalysisCatalogResult> {
+            return localVarFp.getAnalysisCatalog(tenant, code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<AnalysisCatalogResult>> {
+            return localVarFp.listAnalysisCatalog(tenant, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AnalysisCatalogApi - object-oriented interface
+ * @export
+ * @class AnalysisCatalogApi
+ * @extends {BaseAPI}
+ */
+export class AnalysisCatalogApi extends BaseAPI {
+    /**
+     * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+     * @summary Create an analysis
+     * @param {string} tenant Tenant code
+     * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+     * @summary Delete an analysis
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).deleteAnalysisCatalog(tenant, code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+     * @summary Get one analysis of the tenant\'s catalog
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).getAnalysisCatalog(tenant, code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+     * @summary List the tenant\'s analysis catalog
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).listAnalysisCatalog(tenant, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+     * @summary Edit an analysis
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -14233,6 +15241,324 @@ export class DocumentsApi extends BaseAPI {
      */
     public searchDocuments(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig) {
         return DocumentsApiFp(this.configuration).searchDocuments(tenant, listBodyWithCriteria, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * GeneCoverageApi - axios parameter creator
+ * @export
+ */
+export const GeneCoverageApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('listGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('listGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageListBody' is not null or undefined
+            assertParamExists('listGeneCoverage', 'geneCoverageListBody', geneCoverageListBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageListBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoveragePanels: async (tenant: string, caseId: number, seqId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'seqId', seqId)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        summarizeGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageSummaryBody' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'geneCoverageSummaryBody', geneCoverageSummaryBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageSummaryBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * GeneCoverageApi - functional programming interface
+ * @export
+ */
+export const GeneCoverageApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = GeneCoverageApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GeneCoverageSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.listGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GeneCoveragePanel>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listGeneCoveragePanels(tenant, caseId, seqId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.listGeneCoveragePanels']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GeneCoverageSummary>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.summarizeGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * GeneCoverageApi - factory interface
+ * @export
+ */
+export const GeneCoverageApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = GeneCoverageApiFp(configuration)
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig): AxiosPromise<GeneCoverageSearchResponse> {
+            return localVarFp.listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<GeneCoveragePanel>> {
+            return localVarFp.listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig): AxiosPromise<GeneCoverageSummary> {
+            return localVarFp.summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * GeneCoverageApi - object-oriented interface
+ * @export
+ * @class GeneCoverageApi
+ * @extends {BaseAPI}
+ */
+export class GeneCoverageApi extends BaseAPI {
+    /**
+     * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+     * @summary List the gene coverage of a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageListBody} geneCoverageListBody List body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+     * @summary List the gene panels of the tenant with their genes in a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+     * @summary Summarize the gene coverage of a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

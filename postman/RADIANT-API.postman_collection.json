@@ -227,6 +227,180 @@
       ]
     },
     {
+      "name": "Analysis Catalog",
+      "item": [
+        {
+          "name": "List analysis catalog",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/analysis_catalog",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "analysis_catalog"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get analysis",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/analysis_catalog/WGA",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "analysis_catalog",
+                "WGA"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create analysis",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"EPIL\",\n  \"name_en\": \"Epilepsy\",\n  \"name_fr\": \"Épilepsie\",\n  \"case_type_code\": \"germline\",\n  \"priority_code\": \"routine\",\n  \"diagnosis_lab_codes\": [\"LDM-CHUSJ\"],\n  \"primary_condition\": \"MONDO:0005027\",\n  \"phenotype_ids\": [\"HP:0001250\", \"HP:0001263\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/analysis_catalog",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "analysis_catalog"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit analysis",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_en\": \"Epilepsy\",\n  \"name_fr\": \"Épilepsie\",\n  \"case_type_code\": \"germline\",\n  \"priority_code\": \"urgent\",\n  \"diagnosis_lab_codes\": [\"LDM-CHUSJ\"],\n  \"primary_condition\": \"MONDO:0005027\",\n  \"phenotype_ids\": [\"HP:0001263\", \"HP:0001250\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/analysis_catalog/EPIL",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "analysis_catalog",
+                "EPIL"
+              ]
+            },
+            "description": "Edits the analysis created by \"Create analysis\". The code is immutable, so it is in the path and not in the body. The edit is a full replacement of the editable fields: the labs and phenotypes listed become the whole lists, and an omitted primary condition is cleared. The panel and the description are not editable here and stay as they are."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete analysis",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/analysis_catalog/EPIL",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "analysis_catalog",
+                "EPIL"
+              ]
+            },
+            "description": "Deletes the analysis created by \"Create analysis\". An analysis that a case uses, such as WGA, answers 409."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Organizations",
       "item": [
         {
@@ -2526,6 +2700,120 @@
                   "key": "data_type",
                   "value": "somatic_cnv"
                 }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"criteria\": {\n        \"depth\": 30,\n        \"completeness\": 98\n    },\n    \"search_criteria\": [\n        {\n            \"field\": \"status\",\n            \"operator\": \"in\",\n            \"value\": [\n                \"fail\",\n                \"warning\"\n            ]\n        }\n    ],\n    \"sort\": [\n        {\n            \"field\": \"status\",\n            \"order\": \"desc\"\n        }\n    ],\n    \"limit\": 50,\n    \"page_index\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/list",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "list"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"criteria\": {\n        \"depth\": 30,\n        \"completeness\": 98\n    },\n    \"search_criteria\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/summary",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - Panels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/panels",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "panels"
               ]
             }
           },

@@ -104,6 +104,11 @@ Class | Method | HTTP request | Description
 *AccessLogsApi* | [**export_access_logs**](docs/AccessLogsApi.md#export_access_logs) | **GET** /{tenant}/access_logs/export | Export the tenant&#39;s access log as CSV
 *AccessLogsApi* | [**list_access_logs**](docs/AccessLogsApi.md#list_access_logs) | **GET** /{tenant}/access_logs | Search the tenant&#39;s access log
 *ActionsApi* | [**list_actions**](docs/ActionsApi.md#list_actions) | **GET** /actions | List the authorization action catalog
+*AnalysisCatalogApi* | [**create_analysis_catalog**](docs/AnalysisCatalogApi.md#create_analysis_catalog) | **POST** /{tenant}/analysis_catalog | Create an analysis
+*AnalysisCatalogApi* | [**delete_analysis_catalog**](docs/AnalysisCatalogApi.md#delete_analysis_catalog) | **DELETE** /{tenant}/analysis_catalog/{code} | Delete an analysis
+*AnalysisCatalogApi* | [**get_analysis_catalog**](docs/AnalysisCatalogApi.md#get_analysis_catalog) | **GET** /{tenant}/analysis_catalog/{code} | Get one analysis of the tenant&#39;s catalog
+*AnalysisCatalogApi* | [**list_analysis_catalog**](docs/AnalysisCatalogApi.md#list_analysis_catalog) | **GET** /{tenant}/analysis_catalog | List the tenant&#39;s analysis catalog
+*AnalysisCatalogApi* | [**update_analysis_catalog**](docs/AnalysisCatalogApi.md#update_analysis_catalog) | **PUT** /{tenant}/analysis_catalog/{code} | Edit an analysis
 *AuthApi* | [**get_me**](docs/AuthApi.md#get_me) | **GET** /auth/me | Get the caller&#39;s effective authorization
 *BatchesApi* | [**get_batch**](docs/BatchesApi.md#get_batch) | **GET** /{tenant}/batches/{batchId} | Retrieve a batch by ID
 *CaseGroupsApi* | [**create_case_group**](docs/CaseGroupsApi.md#create_case_group) | **POST** /{tenant}/case_groups | Create or overwrite a case group
@@ -128,6 +133,9 @@ Class | Method | HTTP request | Description
 *DocumentsApi* | [**documents_filters**](docs/DocumentsApi.md#documents_filters) | **GET** /{tenant}/documents/filters | Get DocumentFilters documents filters
 *DocumentsApi* | [**get_document_download_url**](docs/DocumentsApi.md#get_document_download_url) | **GET** /{tenant}/documents/{document_id}/download_url | Get pre-signed S3 download URL for a document
 *DocumentsApi* | [**search_documents**](docs/DocumentsApi.md#search_documents) | **POST** /{tenant}/documents/search | Search documents
+*GeneCoverageApi* | [**list_gene_coverage**](docs/GeneCoverageApi.md#list_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list | List the gene coverage of a sample
+*GeneCoverageApi* | [**list_gene_coverage_panels**](docs/GeneCoverageApi.md#list_gene_coverage_panels) | **GET** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels | List the gene panels of the tenant with their genes in a sample
+*GeneCoverageApi* | [**summarize_gene_coverage**](docs/GeneCoverageApi.md#summarize_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary | Summarize the gene coverage of a sample
 *GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels
 *GenePanelsApi* | [**put_gene_panels**](docs/GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Replace the tenant&#39;s gene panels
 *GenesApi* | [**gene_auto_complete**](docs/GenesApi.md#gene_auto_complete) | **GET** /{tenant}/genes/autocomplete | Get AutoCompleteGene list of matching input string with highlighted
@@ -245,6 +253,7 @@ Class | Method | HTTP request | Description
  - [ActionResponse](docs/ActionResponse.md)
  - [Aggregation](docs/Aggregation.md)
  - [AggregationBodyWithSqon](docs/AggregationBodyWithSqon.md)
+ - [AnalysisCatalogResult](docs/AnalysisCatalogResult.md)
  - [ApiError](docs/ApiError.md)
  - [AutoCompleteGene](docs/AutoCompleteGene.md)
  - [AutoCompleteTerm](docs/AutoCompleteTerm.md)
@@ -292,6 +301,8 @@ Class | Method | HTTP request | Description
  - [ComphetGene](docs/ComphetGene.md)
  - [Count](docs/Count.md)
  - [CountBodyWithSqon](docs/CountBodyWithSqon.md)
+ - [CoverageStatus](docs/CoverageStatus.md)
+ - [CreateAnalysisCatalogRequest](docs/CreateAnalysisCatalogRequest.md)
  - [CreateBatchResponse](docs/CreateBatchResponse.md)
  - [CreateCaseBatchBody](docs/CreateCaseBatchBody.md)
  - [CreateOccurrenceNoteInput](docs/CreateOccurrenceNoteInput.md)
@@ -312,6 +323,16 @@ Class | Method | HTTP request | Description
  - [Facet](docs/Facet.md)
  - [FamilyHistoryBatch](docs/FamilyHistoryBatch.md)
  - [FiltersValue](docs/FiltersValue.md)
+ - [GeneCoverage](docs/GeneCoverage.md)
+ - [GeneCoverageAppliedCriteria](docs/GeneCoverageAppliedCriteria.md)
+ - [GeneCoverageAppliedRule](docs/GeneCoverageAppliedRule.md)
+ - [GeneCoverageCriteria](docs/GeneCoverageCriteria.md)
+ - [GeneCoverageListBody](docs/GeneCoverageListBody.md)
+ - [GeneCoveragePanel](docs/GeneCoveragePanel.md)
+ - [GeneCoverageSearchResponse](docs/GeneCoverageSearchResponse.md)
+ - [GeneCoverageSummary](docs/GeneCoverageSummary.md)
+ - [GeneCoverageSummaryBody](docs/GeneCoverageSummaryBody.md)
+ - [GeneCoverageUnmappableLimits](docs/GeneCoverageUnmappableLimits.md)
  - [GenePanelCondition](docs/GenePanelCondition.md)
  - [GenePanelConditions](docs/GenePanelConditions.md)
  - [GenePanelUploadResult](docs/GenePanelUploadResult.md)
@@ -406,6 +427,7 @@ Class | Method | HTTP request | Description
  - [TenantMembership](docs/TenantMembership.md)
  - [Term](docs/Term.md)
  - [Transcript](docs/Transcript.md)
+ - [UpdateAnalysisCatalogRequest](docs/UpdateAnalysisCatalogRequest.md)
  - [UpdateCaseAssignmentsRequest](docs/UpdateCaseAssignmentsRequest.md)
  - [UpdateCaseBatch](docs/UpdateCaseBatch.md)
  - [UpdateCaseBatchBody](docs/UpdateCaseBatchBody.md)

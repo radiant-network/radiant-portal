@@ -373,7 +373,7 @@ func (r *CasesRepository) retrieveCasePatients(ctx context.Context, caseId int) 
 	txObservations = txObservations.Joins(fmt.Sprintf("LEFT JOIN %s hpo ON obs.observation_code = ? AND hpo.id = obs.code_value", types.HPOTable.TenantQualifiedName(ctx)), types.ObsCodePhenotype)
 	txObservations = txObservations.Where("obs.observation_code = ? AND obs.case_id = ?", types.ObsCodePhenotype, caseId)
 	txObservations = txObservations.Order("phenotype_name asc")
-	txObservations = txObservations.Select("obs.patient_id, obs.fetus_id, COALESCE(hpo.id, obs.code_value) as phenotype_id, hpo.name as phenotype_name, obs.onset_code, obs.interpretation_code")
+	txObservations = txObservations.Select("obs.patient_id, obs.fetus_id, COALESCE(hpo.id, obs.code_value) as phenotype_id, " + types.LocalizedName(ctx, types.HPOTable.Alias) + " as phenotype_name, obs.onset_code, obs.interpretation_code")
 	if err := txObservations.Find(&phenotypeObsCategoricals).Error; err != nil {
 		return nil, fmt.Errorf("error retrieving case phenotypes: %w", err)
 	}
@@ -564,7 +564,7 @@ func (r *CasesRepository) retrieveCaseExams(ctx context.Context, caseId int) (*[
 	subQueryCategorical = subQueryCategorical.Where("obs.observation_code = ? AND obs.case_id = ?", types.ObsCodeExam, caseId)
 	subQueryCategorical = subQueryCategorical.Select("obs.patient_id, obs.fetus_id, obs.exam_code, " +
 		examName + " as name, obs.interpretation_code, " +
-		"obs.code_value as value, hpo.name as value_name, obs.coding_system")
+		"obs.code_value as value, " + types.LocalizedName(ctx, types.HPOTable.Alias) + " as value_name, obs.coding_system")
 
 	subQueryText := db.Table(fmt.Sprintf("%s %s", types.ObsStringTable.TenantQualifiedName(ctx), types.ObsStringTable.Alias))
 	subQueryText = subQueryText.Joins(fmt.Sprintf(examJoin, "obs_string", "obs_string"))

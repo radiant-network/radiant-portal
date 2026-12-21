@@ -3,9 +3,11 @@ import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import type { ListBodyWithSqon } from '@/api/api';
+import type { CaseEntity, ListBodyWithSqon } from '@/api/api';
 import { RangeOperators, TermOperators } from '@/components/base/query-builder/type';
 import { FilterTypes, type PortalConfig } from '@/components/cores/applications-config';
+import { httpCaseGermlineEntityApi } from '@/components/stories/api/api-case';
+import { httpGermlineOccurrenceExpandResponse } from '@/components/stories/api/api-occurrence';
 import { TEST_PORTAL_CONFIG } from '@/components/tests/portal-config';
 import { checkFirstFacetValue, mockFacets, openFacet } from '@/components/tests/query-builder';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
@@ -16,7 +18,7 @@ import { sortBy } from '@/components/tests/table-sort';
 
 import SNVTab from './snv-tab';
 
-const OCCURRENCES = [{ locus_id: '1', seq_id: 1044, task_id: 10, hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
+const OCCURRENCES = [{ locus_id: '1', seq_id: 1, task_id: 10, hgvsg: 'chr1:g.1000A>G', variant_class: 'SNV' }];
 const OCCURRENCES_API = '*/api/:tenant/occurrences/germline/snv/:caseId/:seqId/:taskId';
 
 let list: ReturnType<typeof recordRequests<ListBodyWithSqon>>;
@@ -156,5 +158,93 @@ describe('Germline SNV variant drawer', () => {
       .toMatch(new RegExp(`/1225/${seq_id}/${task_id}/${locus_id}/expanded$`));
     // A drawer request still in flight when the handlers reset would fail the next test.
     await expect.poll(() => caseEntity.lastUrl()?.pathname).toMatch(/\/cases\/1225$/);
+  });
+});
+
+describe('Germline SNV variant drawer pedigree', () => {
+  const FAMILY_MEMBERS = 'Family members';
+  const MOTHER_SEQ_ID = 2;
+
+  /** Opens the drawer of an occurrence of `occurrenceSeqId`, in a trio case whose sequencings are kept by `keepSequencing` */
+  async function openDrawer(
+    keepSequencing: (relationship: string) => boolean,
+    occurrenceSeqId = OCCURRENCES[0].seq_id,
+  ) {
+    const caseEntity = (await (await httpCaseGermlineEntityApi()).json()) as CaseEntity;
+    const occurrence = await (await httpGermlineOccurrenceExpandResponse()).json();
+    recordRequests('post', `${OCCURRENCES_API}/list`, [{ ...OCCURRENCES[0], seq_id: occurrenceSeqId }]);
+    worker.use(
+      http.get('*/api/:tenant/cases/:caseId', () =>
+        HttpResponse.json({
+          ...caseEntity,
+          sequencing_experiments: caseEntity.sequencing_experiments.filter(seq =>
+            keepSequencing(seq.relationship_to_proband),
+          ),
+        }),
+      ),
+      http.get(`${OCCURRENCES_API}/:locusId/expanded`, () =>
+        HttpResponse.json({
+          ...occurrence,
+          father_zygosity: 'WT',
+          father_gq: 90,
+          mother_zygosity: 'HET',
+          mother_gq: 30,
+        }),
+      ),
+      http.get(
+        '*/api/:tenant/interpretations/v2/germline/:caseId/:seqId/:locusId/:transcriptId',
+        () => new HttpResponse(null, { status: 404 }),
+      ),
+    );
+    const notesCount = recordRequests('get', '*/api/:tenant/notes/:caseId/:seqId/:taskId/:locusId/count', 0);
+    await renderTab();
+    await userEvent.click(page.getByRole('button', { name: 'chr1:g.1000A>G' }));
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    // Sent once the sheet content mounts: waiting for it keeps the drawer requests inside the test.
+    await expect.poll(() => notesCount.requests.length).toBeGreaterThan(0);
+  }
+
+  /** What screen readers read for each pedigree member: father, mother, then proband */
+  async function pedigreeMembers() {
+    const members = () =>
+      page
+        .getByRole('list', { name: FAMILY_MEMBERS })
+        .getByRole('listitem')
+        .elements()
+        .map(member => member.textContent);
+    await expect.poll(members).toHaveLength(3);
+    return members();
+  }
+
+  it('draws the trio of the proband with each parent sample, zygosity and GQ', async () => {
+    await openDrawer(() => true);
+
+    const [father, mother, proband] = await pedigreeMembers();
+    expect(father).toContain('Father, S13226, zygosity WT, GQ 90');
+    expect(mother).toContain('Mother, S13225, zygosity HET, GQ 30');
+    expect(proband).toContain('Proband, S13224');
+  });
+
+  it('draws a duo of the proband, the parent without sequencing as not sequenced', async () => {
+    await openDrawer(relationship => relationship !== 'mother');
+
+    const [father, mother] = await pedigreeMembers();
+    expect(father).toContain('Father, S13226, zygosity WT, GQ 90');
+    expect(mother).toContain('Mother, Not sequenced, female');
+    expect(mother).not.toContain('zygosity');
+  });
+
+  it('shows no pedigree, and the zygosity and GQ rows, when no parent is sequenced', async () => {
+    await openDrawer(relationship => relationship === 'proband');
+
+    await expect.element(page.getByRole('dialog').getByText('GQ', { exact: true })).toBeVisible();
+    expect(page.getByRole('list', { name: FAMILY_MEMBERS }).query()).toBeNull();
+  });
+
+  it('shows no pedigree on an occurrence of a parent, opened with no patient selected', async () => {
+    await openDrawer(() => true, MOTHER_SEQ_ID);
+
+    await expect.element(page.getByRole('dialog').getByText('GQ', { exact: true })).toBeVisible();
+    expect(page.getByRole('list', { name: FAMILY_MEMBERS }).query()).toBeNull();
   });
 });

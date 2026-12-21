@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/radiant-network/radiant-api/internal/database"
@@ -80,4 +81,25 @@ func (r *TermsRepository) GetTermNameById(ctx context.Context, termsTable string
 	output := term.Name
 
 	return &output, nil
+}
+
+// UnknownMondoIDs returns the ids, in the order given, that are not MONDO terms.
+func (r *TermsRepository) UnknownMondoIDs(ctx context.Context, ids []string) ([]string, error) {
+	return r.unknownTermIDs(ctx, types.MondoTable, ids)
+}
+
+// UnknownHPOIDs returns the ids, in the order given, that are not HPO terms.
+func (r *TermsRepository) UnknownHPOIDs(ctx context.Context, ids []string) ([]string, error) {
+	return r.unknownTermIDs(ctx, types.HPOTable, ids)
+}
+
+func (r *TermsRepository) unknownTermIDs(ctx context.Context, table types.Table, ids []string) ([]string, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	var known []string
+	if err := r.db.WithContext(ctx).Table(table.TenantQualifiedName(ctx)).Where("id IN ?", ids).Pluck("id", &known).Error; err != nil {
+		return nil, fmt.Errorf("error checking %s ids %v: %w", table.Name, ids, err)
+	}
+	return slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return slices.Contains(known, id) }), nil
 }

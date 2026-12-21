@@ -72,6 +72,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoExomiser := starrocks.NewExomiserRepository(starrocksDB)
 	repoGenes := starrocks.NewGenesRepository(starrocksDB)
 	repoCNVProfile := starrocks.NewCNVProfileRepository(starrocksDB)
+	repoGeneCoverage := starrocks.NewGeneCoverageRepository(starrocksDB)
 	// S3 reader of the CNV profile files
 	s3Store, err := utils.NewS3Store()
 	if err != nil {
@@ -96,6 +97,8 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoDocuments := starrocks.NewDocumentsRepository(starrocksDB)
 	repoOrganizations := starrocks.NewOrganizationsRepository(starrocksDB)
 	repoOrganizationsWrite := postgres.NewOrganizationRepository(postgresDB)
+	repoAnalysisCatalog := starrocks.NewAnalysisCatalogRepository(starrocksDB)
+	repoAnalysisCatalogWrite := postgres.NewAnalysisCatalogRepository(postgresDB)
 	repoValueSets := postgres.NewValueSetsRepository(postgresDB)
 	repoOccurrenceNotes := postgres.NewOccurrenceNotesRepository(postgresDB)
 	repoCaseAssignments := postgres.NewCaseAssignmentsRepository(postgresDB)
@@ -183,6 +186,13 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	orgFromDocument := server.OrgFromDocumentParam(repoAuth)
 	orgFromPatientKey := server.OrgFromPatientKeyParam(repoPcxPatients)
 
+	analysisCatalogGroup := tenantRoutes.Group("/analysis_catalog")
+	analysisCatalogGroup.GET("", requireAction(types.ActionManageAnalysisCatalog), server.ListAnalysisCatalogHandler(repoAnalysisCatalog))
+	analysisCatalogGroup.GET("/:code", requireAction(types.ActionManageAnalysisCatalog), server.GetAnalysisCatalogHandler(repoAnalysisCatalog))
+	analysisCatalogGroup.POST("", requireAction(types.ActionManageAnalysisCatalog), server.PostAnalysisCatalogHandler(repoAnalysisCatalogWrite, repoTerms))
+	analysisCatalogGroup.PUT("/:code", requireAction(types.ActionManageAnalysisCatalog), server.PutAnalysisCatalogHandler(repoAnalysisCatalogWrite, repoTerms))
+	analysisCatalogGroup.DELETE("/:code", requireAction(types.ActionManageAnalysisCatalog), server.DeleteAnalysisCatalogHandler(repoAnalysisCatalogWrite))
+
 	casesGroup := tenantRoutes.Group("/cases")
 	casesGroup.POST("/search", requireAction(types.ActionSearchCase), server.SearchCasesHandler(repoCases, repoCaseAssignments))
 	casesGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.CasesAutocompleteHandler(repoCases))
@@ -193,6 +203,9 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	casesGroup.POST("/:case_id/documents/search", requireAction(types.ActionSearchCase), server.CaseEntityDocumentsSearchHandler(repoDocuments))
 	casesGroup.GET("/:case_id/documents/filters", requireAction(types.ActionSearchCase), server.CaseEntityDocumentsFiltersHandler(repoDocuments))
 	casesGroup.GET("/:case_id/:seq_id/tasks_with_occurrences", requireAction(types.ActionSearchCase), server.CaseOccurrenceTasksHandler(repoTasks, repoGermlineCNVOccurrences, repoSomaticCNVOccurrences))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/list", requireAction(types.ActionSearchCase), server.ListGeneCoverageHandler(repoGeneCoverage))
+	casesGroup.POST("/:case_id/:seq_id/gene_coverage/summary", requireAction(types.ActionSearchCase), server.SummarizeGeneCoverageHandler(repoGeneCoverage))
+	casesGroup.GET("/:case_id/:seq_id/gene_coverage/panels", requireAction(types.ActionSearchCase), server.ListGeneCoveragePanelsHandler(repoGeneCoverage))
 	casesGroup.PATCH("/:case_id", requireActionAt(types.ActionEditCase, orgFromCase), server.PatchCaseHandler(repoCasesWrite))
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")
