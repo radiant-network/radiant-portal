@@ -2633,6 +2633,22 @@ export interface CountBodyWithSqon {
     'with_note'?: boolean;
 }
 /**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const CoverageStatus = {
+    CoverageStatusFail: 'fail',
+    CoverageStatusWarning: 'warning',
+    CoverageStatusUnmappable: 'unmappable',
+    CoverageStatusPass: 'pass'
+} as const;
+
+export type CoverageStatus = typeof CoverageStatus[keyof typeof CoverageStatus];
+
+
+/**
  * Payload to create an analysis in the tenant\'s catalog
  * @export
  * @interface CreateAnalysisCatalogRequest
@@ -4514,6 +4530,336 @@ export interface FiltersValue {
      * @memberof FiltersValue
      */
     'label'?: string;
+}
+/**
+ * Coverage of a gene in a sample. The keys of coverage and status_by_depth are depths.
+ * @export
+ * @interface GeneCoverage
+ */
+export interface GeneCoverage {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'average_coverage': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'chromosome'?: string;
+    /**
+     * % of bases at each depth or above
+     * @type {{ [key: string]: number; }}
+     * @memberof GeneCoverage
+     */
+    'coverage': { [key: string]: number; };
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'ensembl_gene_id'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'size': number;
+    /**
+     * 
+     * @type {CoverageStatus}
+     * @memberof GeneCoverage
+     */
+    'status': CoverageStatus;
+    /**
+     * Up to the applied depth, empty for an unmappable gene
+     * @type {{ [key: string]: CoverageStatus; }}
+     * @memberof GeneCoverage
+     */
+    'status_by_depth': { [key: string]: CoverageStatus; };
+    /**
+     * Ensembl ID of a gene without a symbol
+     * @type {string}
+     * @memberof GeneCoverage
+     */
+    'symbol': string;
+}
+
+
+/**
+ * Depth and completeness applied to the genes
+ * @export
+ * @interface GeneCoverageAppliedCriteria
+ */
+export interface GeneCoverageAppliedCriteria {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedCriteria
+     */
+    'completeness': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedCriteria
+     */
+    'depth': number;
+}
+/**
+ * Rule behind the statuses: the offered values, the defaults, the limits and the statuses from worst to best
+ * @export
+ * @interface GeneCoverageAppliedRule
+ */
+export interface GeneCoverageAppliedRule {
+    /**
+     * 
+     * @type {GeneCoverageAppliedCriteria}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'applied': GeneCoverageAppliedCriteria;
+    /**
+     * 
+     * @type {Array<number>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'completeness_options': Array<number>;
+    /**
+     * 
+     * @type {GeneCoverageAppliedCriteria}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'default': GeneCoverageAppliedCriteria;
+    /**
+     * 
+     * @type {Array<number>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'depths': Array<number>;
+    /**
+     * 
+     * @type {Array<CoverageStatus>}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'status_order': Array<CoverageStatus>;
+    /**
+     * 
+     * @type {GeneCoverageUnmappableLimits}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'unmappable': GeneCoverageUnmappableLimits;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageAppliedRule
+     */
+    'warning_floor': number;
+}
+/**
+ * Depth and completeness a gene is judged on; a missing value takes the default of the sample (somatic for a tumoral sample, germline otherwise)
+ * @export
+ * @interface GeneCoverageCriteria
+ */
+export interface GeneCoverageCriteria {
+    /**
+     * % of bases
+     * @type {number}
+     * @memberof GeneCoverageCriteria
+     */
+    'completeness'?: GeneCoverageCriteriaCompletenessEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageCriteria
+     */
+    'depth'?: GeneCoverageCriteriaDepthEnum;
+}
+
+export const GeneCoverageCriteriaCompletenessEnum = {
+    NUMBER_100: 100,
+    NUMBER_98: 98,
+    NUMBER_95: 95,
+    NUMBER_90: 90
+} as const;
+
+export type GeneCoverageCriteriaCompletenessEnum = typeof GeneCoverageCriteriaCompletenessEnum[keyof typeof GeneCoverageCriteriaCompletenessEnum];
+export const GeneCoverageCriteriaDepthEnum = {
+    NUMBER_5: 5,
+    NUMBER_15: 15,
+    NUMBER_30: 30,
+    NUMBER_50: 50,
+    NUMBER_100: 100,
+    NUMBER_200: 200,
+    NUMBER_300: 300,
+    NUMBER_400: 400,
+    NUMBER_500: 500,
+    NUMBER_1000: 1000
+} as const;
+
+export type GeneCoverageCriteriaDepthEnum = typeof GeneCoverageCriteriaDepthEnum[keyof typeof GeneCoverageCriteriaDepthEnum];
+
+/**
+ * Body of a gene coverage list request
+ * @export
+ * @interface GeneCoverageListBody
+ */
+export interface GeneCoverageListBody {
+    /**
+     * 
+     * @type {GeneCoverageCriteria}
+     * @memberof GeneCoverageListBody
+     */
+    'criteria'?: GeneCoverageCriteria;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'limit'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'offset'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageListBody
+     */
+    'page_index'?: number;
+    /**
+     * 
+     * @type {Array<SearchCriterion>}
+     * @memberof GeneCoverageListBody
+     */
+    'search_criteria'?: Array<SearchCriterion>;
+    /**
+     * 
+     * @type {Array<SortBody>}
+     * @memberof GeneCoverageListBody
+     */
+    'sort'?: Array<SortBody>;
+}
+/**
+ * Gene panel of the tenant, with its genes in a sample
+ * @export
+ * @interface GeneCoveragePanel
+ */
+export interface GeneCoveragePanel {
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoveragePanel
+     */
+    'code': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoveragePanel
+     */
+    'genes_in_sample': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoveragePanel
+     */
+    'genes_total': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof GeneCoveragePanel
+     */
+    'label'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface GeneCoverageSearchResponse
+ */
+export interface GeneCoverageSearchResponse {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageSearchResponse
+     */
+    'count': number;
+    /**
+     * 
+     * @type {Array<GeneCoverage>}
+     * @memberof GeneCoverageSearchResponse
+     */
+    'list': Array<GeneCoverage>;
+}
+/**
+ * Summary of the gene coverage of a sample
+ * @export
+ * @interface GeneCoverageSummary
+ */
+export interface GeneCoverageSummary {
+    /**
+     * 
+     * @type {{ [key: string]: number; }}
+     * @memberof GeneCoverageSummary
+     */
+    'count_by_status': { [key: string]: number; };
+    /**
+     * 
+     * @type {GeneCoverageAppliedRule}
+     * @memberof GeneCoverageSummary
+     */
+    'rule': GeneCoverageAppliedRule;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageSummary
+     */
+    'total': number;
+    /**
+     * Mean depth weighted by the gene sizes, left out when there is no gene
+     * @type {number}
+     * @memberof GeneCoverageSummary
+     */
+    'weighted_average_coverage'?: number;
+}
+/**
+ * Body of a gene coverage summary request
+ * @export
+ * @interface GeneCoverageSummaryBody
+ */
+export interface GeneCoverageSummaryBody {
+    /**
+     * 
+     * @type {GeneCoverageCriteria}
+     * @memberof GeneCoverageSummaryBody
+     */
+    'criteria'?: GeneCoverageCriteria;
+    /**
+     * 
+     * @type {Array<SearchCriterion>}
+     * @memberof GeneCoverageSummaryBody
+     */
+    'search_criteria'?: Array<SearchCriterion>;
+}
+/**
+ * A gene under one of these limits is unmappable
+ * @export
+ * @interface GeneCoverageUnmappableLimits
+ */
+export interface GeneCoverageUnmappableLimits {
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageUnmappableLimits
+     */
+    'average_coverage_below': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GeneCoverageUnmappableLimits
+     */
+    'coverage_5x_below': number;
 }
 /**
  * 
@@ -14895,6 +15241,324 @@ export class DocumentsApi extends BaseAPI {
      */
     public searchDocuments(tenant: string, listBodyWithCriteria: ListBodyWithCriteria, options?: RawAxiosRequestConfig) {
         return DocumentsApiFp(this.configuration).searchDocuments(tenant, listBodyWithCriteria, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * GeneCoverageApi - axios parameter creator
+ * @export
+ */
+export const GeneCoverageApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('listGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('listGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageListBody' is not null or undefined
+            assertParamExists('listGeneCoverage', 'geneCoverageListBody', geneCoverageListBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageListBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoveragePanels: async (tenant: string, caseId: number, seqId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('listGeneCoveragePanels', 'seqId', seqId)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        summarizeGeneCoverage: async (tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'tenant', tenant)
+            // verify required parameter 'caseId' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'caseId', caseId)
+            // verify required parameter 'seqId' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'seqId', seqId)
+            // verify required parameter 'geneCoverageSummaryBody' is not null or undefined
+            assertParamExists('summarizeGeneCoverage', 'geneCoverageSummaryBody', geneCoverageSummaryBody)
+            const localVarPath = `/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"case_id"}}`, encodeURIComponent(String(caseId)))
+                .replace(`{${"seq_id"}}`, encodeURIComponent(String(seqId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(geneCoverageSummaryBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * GeneCoverageApi - functional programming interface
+ * @export
+ */
+export const GeneCoverageApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = GeneCoverageApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GeneCoverageSearchResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.listGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GeneCoveragePanel>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listGeneCoveragePanels(tenant, caseId, seqId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.listGeneCoveragePanels']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GeneCoverageSummary>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeneCoverageApi.summarizeGeneCoverage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * GeneCoverageApi - factory interface
+ * @export
+ */
+export const GeneCoverageApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = GeneCoverageApiFp(configuration)
+    return {
+        /**
+         * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+         * @summary List the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageListBody} geneCoverageListBody List body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig): AxiosPromise<GeneCoverageSearchResponse> {
+            return localVarFp.listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+         * @summary List the gene panels of the tenant with their genes in a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<GeneCoveragePanel>> {
+            return localVarFp.listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+         * @summary Summarize the gene coverage of a sample
+         * @param {string} tenant Tenant code
+         * @param {number} caseId Case ID
+         * @param {number} seqId Sequence ID
+         * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig): AxiosPromise<GeneCoverageSummary> {
+            return localVarFp.summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * GeneCoverageApi - object-oriented interface
+ * @export
+ * @class GeneCoverageApi
+ * @extends {BaseAPI}
+ */
+export class GeneCoverageApi extends BaseAPI {
+    /**
+     * Returns one page of the genes of a sequencing of the case, with their coverage and status, and the total of the filtered genes. The limit is 200 at most.  `criteria` gives the depth and the completeness (% of bases at that depth or above) a gene must reach.  `search_criteria`, combined with AND: `gene` (`starts_with`, or `in` for exact symbols or Ensembl IDs, case ignored in both), `tenant_gene_panel` (`in`, panel codes) and `status` (`in`). A gene without a symbol goes by its Ensembl ID.  `sort` fields: `gene`, `chromosome`, `size`, `average_coverage`, `status` and `coverage_5x` to `coverage_1000x`. `status` in `desc` order gives the worst first, then the lowest coverage at the applied depth: it is the default sort.  A sample without coverage gives an empty list.
+     * @summary List the gene coverage of a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageListBody} geneCoverageListBody List body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public listGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageListBody: GeneCoverageListBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).listGeneCoverage(tenant, caseId, seqId, geneCoverageListBody, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns every gene panel of the tenant, ordered by code, with its number of genes and how many of them are in the coverage of the sample. The label is in the request language (`Accept-Language`).
+     * @summary List the gene panels of the tenant with their genes in a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public listGeneCoveragePanels(tenant: string, caseId: number, seqId: number, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).listGeneCoveragePanels(tenant, caseId, seqId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the number of genes by status, the mean depth weighted by the gene sizes, and the rule behind the statuses. It takes the criteria and the search criteria of the list, but ignores the status filter.
+     * @summary Summarize the gene coverage of a sample
+     * @param {string} tenant Tenant code
+     * @param {number} caseId Case ID
+     * @param {number} seqId Sequence ID
+     * @param {GeneCoverageSummaryBody} geneCoverageSummaryBody Summary body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GeneCoverageApi
+     */
+    public summarizeGeneCoverage(tenant: string, caseId: number, seqId: number, geneCoverageSummaryBody: GeneCoverageSummaryBody, options?: RawAxiosRequestConfig) {
+        return GeneCoverageApiFp(this.configuration).summarizeGeneCoverage(tenant, caseId, seqId, geneCoverageSummaryBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
