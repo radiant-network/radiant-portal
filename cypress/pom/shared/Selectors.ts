@@ -45,7 +45,7 @@ export const CommonSelectors = {
   savedListDropdown: '[data-cy="saved-filter-content"]',
   savedListItem: '[role="menuitemradio"]',
   saveIcon: '[class*="lucide-save"]',
-  settingsIcon: '[class*="lucide-settings"]',
+  settingsIcon: '#data-table-column-settings',
   settingsPopper: '[class*="radix-dropdown-menu-content"]',
   sidebarSection: (section: string) => `[data-sidebar="menu-item"]:contains("${section}") svg`,
   submitTypeButton: 'button[type="submit"]',

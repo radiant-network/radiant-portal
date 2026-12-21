@@ -1,5 +1,6 @@
 import {
   ActionsApi,
+  AnalysisCatalogApi,
   AuthApi,
   CaseGroupsApi,
   CasesApi,
@@ -7,6 +8,7 @@ import {
   DocumentsApi,
   GenePanelsApi,
   GenesApi,
+  HpoApi,
   IgvApi,
   InterpretationsApi,
   MondoApi,
@@ -40,6 +42,7 @@ export const organizationsApi = new OrganizationsApi(config, BASE_PATH, axiosCli
 export const interpretationApi = new InterpretationsApi(config, BASE_PATH, axiosClient);
 export const userPreferenceApi = new UserPreferencesApi(config, BASE_PATH, axiosClient);
 export const mondoApi = new MondoApi(config, BASE_PATH, axiosClient);
+export const hpoApi = new HpoApi(config, BASE_PATH, axiosClient);
 export const caseApi = new CasesApi(config, BASE_PATH, axiosClient);
 export const caseGroupsApi = new CaseGroupsApi(config, BASE_PATH, axiosClient);
 export const documentApi = new DocumentsApi(config, BASE_PATH, axiosClient);
@@ -52,4 +55,5 @@ export const valueSetsApi = new ValueSetsApi(config, BASE_PATH, axiosClient);
 export const usersApi = new UsersApi(config, BASE_PATH, axiosClient);
 export const rolesApi = new RolesApi(config, BASE_PATH, axiosClient);
 export const actionsApi = new ActionsApi(config, BASE_PATH, axiosClient);
+export const analysisCatalogApi = new AnalysisCatalogApi(config, BASE_PATH, axiosClient);
 export const patientsApi = new PatientsApi(config, BASE_PATH, axiosClient);
