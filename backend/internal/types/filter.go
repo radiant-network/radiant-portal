@@ -15,6 +15,17 @@ type CaseSemiJoinRows map[string]string
 // columns, in place of <table alias>.<name>.
 type CaseComputedColumns map[string]string
 
+const (
+	foldFrom = "ÀÁÂÄÇÈÉÊËÌÍÎÏÑÒÓÔÖÙÚÛÜŸàáâäçèéêëìíîïñòóôöùúûüÿ"
+	foldTo   = "AAAACEEEEIIIINOOOOUUUUYaaaaceeeeiiiinoooouuuuy"
+)
+
+// FoldSQL lowercases expr and strips its accents. The letters go to ASCII before LOWER: on the BE, StarRocks' LOWER
+// keeps non-ASCII letters, while the FE folds a literal with Unicode rules, so a column and the input would differ.
+func FoldSQL(expr string) string {
+	return fmt.Sprintf("LOWER(REPLACE(REPLACE(REPLACE(REPLACE(TRANSLATE(%s, '%s', '%s'), 'œ', 'oe'), 'Œ', 'oe'), 'æ', 'ae'), 'Æ', 'ae'))", expr, foldFrom, foldTo)
+}
+
 type FilterNode interface {
 	ToSQL(overrideTableAliases map[string]string, semiJoinRows CaseSemiJoinRows, computedColumns CaseComputedColumns) (string, []interface{})
 }
@@ -129,6 +140,9 @@ func (n *ComparisonNode) ToSQL(overrideTableAliases map[string]string, semiJoinR
 			return "", nil //Not supported
 		}
 		value := strings.ToLower(fmt.Sprintf("%%%s%%", params[0]))
+		if n.Field.FoldedContains {
+			return fmt.Sprintf("%s like %s", FoldSQL(field), FoldSQL("?")), []interface{}{value}
+		}
 		return fmt.Sprintf("LOWER(%s) like ?", field), []interface{}{value}
 	case "not-in":
 		placeholder := placeholders(valueLength)

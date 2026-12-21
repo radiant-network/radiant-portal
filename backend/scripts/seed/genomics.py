@@ -97,6 +97,9 @@ PRENATAL_HPO = [("HP:0009800", "Maternal diabetes"), ("HP:0100622", "Maternal se
                 ("HP:0000003", "Multicystic kidney dysplasia"), ("HP:0012443", "Abnormal brain morphology"),
                 ("HP:0004325", "Decreased body weight"), ("HP:0007068", "Inferior cerebellar vermis hypoplasia"),
                 ("HP:0002011", "Morphological central nervous system abnormality")]
+# Official French names of a few terms; the others stay English in French, as Seizure does (its translation is stale).
+HPO_FR = {"HP:0002315": "Céphalée", "HP:0002013": "Vomissement", "HP:0001263": "Retard de développement global",
+          "HP:0009800": "Diabète maternel"}
 # The exams of the prenatal examples, with the codes and labels of the QLIN catalog (scripts/init-sql/qlin/exam.sql).
 EXAMS = [("irmc", "Cerebral MRI", "IRM cérébrale"), ("opht", "Ophthalmological Examination", "Examen ophtalmologique")]
 # The codes of the ancestry value set (migration 000015).
