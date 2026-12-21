@@ -19,7 +19,10 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictInt, StrictStr
 from typing import List
 from typing_extensions import Annotated
+from radiant_python.models.gene_coverage_export_body import GeneCoverageExportBody
 from radiant_python.models.gene_coverage_list_body import GeneCoverageListBody
+from radiant_python.models.gene_coverage_match import GeneCoverageMatch
+from radiant_python.models.gene_coverage_match_body import GeneCoverageMatchBody
 from radiant_python.models.gene_coverage_panel import GeneCoveragePanel
 from radiant_python.models.gene_coverage_search_response import GeneCoverageSearchResponse
 from radiant_python.models.gene_coverage_summary import GeneCoverageSummary
@@ -41,6 +44,341 @@ class GeneCoverageApi:
         if api_client is None:
             api_client = ApiClient.get_default()
         self.api_client = api_client
+
+
+    @validate_call
+    def export_gene_coverage(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_export_body: Annotated[GeneCoverageExportBody, Field(description="Export body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> str:
+        """Export the gene coverage of a sample as CSV
+
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_export_body: Export body (required)
+        :type gene_coverage_export_body: GeneCoverageExportBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_export_body=gene_coverage_export_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def export_gene_coverage_with_http_info(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_export_body: Annotated[GeneCoverageExportBody, Field(description="Export body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[str]:
+        """Export the gene coverage of a sample as CSV
+
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_export_body: Export body (required)
+        :type gene_coverage_export_body: GeneCoverageExportBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_export_body=gene_coverage_export_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def export_gene_coverage_without_preload_content(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_export_body: Annotated[GeneCoverageExportBody, Field(description="Export body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Export the gene coverage of a sample as CSV
+
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_export_body: Export body (required)
+        :type gene_coverage_export_body: GeneCoverageExportBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._export_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_export_body=gene_coverage_export_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "str",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _export_gene_coverage_serialize(
+        self,
+        tenant,
+        case_id,
+        seq_id,
+        gene_coverage_export_body,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if tenant is not None:
+            _path_params['tenant'] = tenant
+        if case_id is not None:
+            _path_params['case_id'] = case_id
+        if seq_id is not None:
+            _path_params['seq_id'] = seq_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if gene_coverage_export_body is not None:
+            _body_params = gene_coverage_export_body
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'text/csv'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerauth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/export',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
 
 
     @validate_call
@@ -665,6 +1003,340 @@ class GeneCoverageApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def match_gene_coverage(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_match_body: Annotated[GeneCoverageMatchBody, Field(description="Match body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> GeneCoverageMatch:
+        """Match a gene list against the genes of a sample
+
+        Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_match_body: Match body (required)
+        :type gene_coverage_match_body: GeneCoverageMatchBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._match_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_match_body=gene_coverage_match_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GeneCoverageMatch",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def match_gene_coverage_with_http_info(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_match_body: Annotated[GeneCoverageMatchBody, Field(description="Match body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[GeneCoverageMatch]:
+        """Match a gene list against the genes of a sample
+
+        Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_match_body: Match body (required)
+        :type gene_coverage_match_body: GeneCoverageMatchBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._match_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_match_body=gene_coverage_match_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GeneCoverageMatch",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def match_gene_coverage_without_preload_content(
+        self,
+        tenant: Annotated[StrictStr, Field(description="Tenant code")],
+        case_id: Annotated[StrictInt, Field(description="Case ID")],
+        seq_id: Annotated[StrictInt, Field(description="Sequence ID")],
+        gene_coverage_match_body: Annotated[GeneCoverageMatchBody, Field(description="Match body")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Match a gene list against the genes of a sample
+
+        Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once. Aliases are not matched.
+
+        :param tenant: Tenant code (required)
+        :type tenant: str
+        :param case_id: Case ID (required)
+        :type case_id: int
+        :param seq_id: Sequence ID (required)
+        :type seq_id: int
+        :param gene_coverage_match_body: Match body (required)
+        :type gene_coverage_match_body: GeneCoverageMatchBody
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._match_gene_coverage_serialize(
+            tenant=tenant,
+            case_id=case_id,
+            seq_id=seq_id,
+            gene_coverage_match_body=gene_coverage_match_body,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GeneCoverageMatch",
+            '400': "ApiError",
+            '401': "ApiError",
+            '403': "ApiError",
+            '404': "ApiError",
+            '500': "ApiError",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _match_gene_coverage_serialize(
+        self,
+        tenant,
+        case_id,
+        seq_id,
+        gene_coverage_match_body,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if tenant is not None:
+            _path_params['tenant'] = tenant
+        if case_id is not None:
+            _path_params['case_id'] = case_id
+        if seq_id is not None:
+            _path_params['seq_id'] = seq_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if gene_coverage_match_body is not None:
+            _body_params = gene_coverage_match_body
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerauth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
