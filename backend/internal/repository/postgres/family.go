@@ -42,6 +42,13 @@ func (r *FamilyRepository) CreateFamily(ctx context.Context, family *Family) err
 	return r.db.WithContext(ctx).Create(family).Error
 }
 
+func (r *FamilyRepository) RefreshIsSequenced(ctx context.Context, caseID int) error {
+	if err := r.db.WithContext(ctx).Exec("SELECT public.refresh_family_is_sequenced(?)", caseID).Error; err != nil {
+		return fmt.Errorf("refresh is_sequenced of case %d: %w", caseID, err)
+	}
+	return nil
+}
+
 func (r *FamilyRepository) DeleteFamilyByCaseID(ctx context.Context, caseID int) error {
 	return r.db.WithContext(ctx).Where("case_id = ?", caseID).Delete(&Family{}).Error
 }

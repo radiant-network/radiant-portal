@@ -85,7 +85,8 @@ func seedBaseCase(t *testing.T, ctx context.Context, client *minio.Client, db *g
 }
 
 // Happy path: a PATCH that carries a sequencing experiment + a new task persists
-// the task, its output document and the task_has_document link.
+// the task, its output document and the task_has_document link. A relative already in the
+// case becomes sequenced when the PATCH attaches their sequencing.
 func Test_ProcessBatch_PatchCase_AttachTask_Success(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.ExclusivePostgres, ObjectStore: true}, func(t *testing.T, env *testutils.Env) {
 		ctx, client, db := env.Ctx, env.ObjectStore.Client, env.Postgres
@@ -94,13 +95,23 @@ func Test_ProcessBatch_PatchCase_AttachTask_Success(t *testing.T) {
 		const outName = "CASE-PATCH-A.patch.recal.cram"
 
 		seedBaseCase(t, ctx, client, db, submitterCaseId)
+		var ca types.Case
+		db.Table("cases").Where("study_id = ? AND submitter_case_id = ?", 1, submitterCaseId).First(&ca)
+		require.NoError(t, db.Exec(`INSERT INTO family (id, case_id, family_member_id, relationship_to_proband_code, affected_status_code, tenant_code)
+			VALUES (1500, ?, 2, 'mother', 'non_affected', 'radiant')`, ca.ID).Error)
 
 		patches := patchCaseWithTask(submitterCaseId, outURL, outName, 11)
+		patches[0].SequencingExperiments = append(patches[0].SequencingExperiments,
+			&types.CaseSequencingExperimentBatch{Aliquot: "NA12878", SampleOrganizationCode: "CQGC", SubmitterSampleId: "S13226"})
 		uploadPatchTaskDocuments(ctx, client, patches)
 		patchBytes, _ := json.Marshal(patches)
 
 		patchID := insertPayloadAndProcessBatch(db, string(patchBytes), types.BatchStatusPending, types.PatchCaseBatchType, false, "user123", "2025-12-05")
 		assertBatchProcessing(t, db, patchID, types.BatchStatusSuccess, false, "user123", emptyMsgs, emptyMsgs, emptyMsgs)
+
+		var mother types.Family
+		db.Table("family").Where("id = ?", 1500).First(&mother)
+		assert.True(t, mother.IsSequenced, "the relative whose sequencing the PATCH attaches is sequenced")
 
 		// The patch's output document was persisted...
 		var doc types.Document
