@@ -441,6 +441,41 @@ func Test_Documents_SearchById(t *testing.T) {
 	})
 }
 
+func Test_Documents_SearchById_CaseWithoutFileNotSuggested(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
+		autocompleteResult, err := repo.SearchById(t.Context(), "73", 10)
+		require.NoError(t, err)
+		require.NotEmpty(t, *autocompleteResult)
+		assert.NotContains(t, *autocompleteResult, AutocompleteResult{Type: "case_id", Value: "73"})
+	})
+}
+
+func Test_Documents_SearchById_EverySuggestionReturnsFiles(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
+		seen := map[string]bool{}
+		for _, prefix := range []string{"7", "1617", "FI0005568"} {
+			autocompleteResult, err := repo.SearchById(t.Context(), prefix, 20)
+			require.NoError(t, err)
+			for _, suggestion := range *autocompleteResult {
+				seen[suggestion.Type] = true
+				assert.Positive(t, countDocuments(t, repo, suggestion), "%s %s", suggestion.Type, suggestion.Value)
+			}
+		}
+		assert.True(t, seen["run_name"] && seen["name"], "suggested types: %v", seen)
+	})
+}
+
+func countDocuments(t *testing.T, repo *DocumentsRepository, suggestion AutocompleteResult) int64 {
+	searchCriteria := []types.SearchCriterion{{FieldName: suggestion.Type, Value: []interface{}{suggestion.Value}}}
+	query, err := types.NewListQueryFromCriteria(DocumentsQueryConfigForTest, allDocumentsFields, searchCriteria, nil, nil)
+	require.NoError(t, err)
+	_, count, err := repo.SearchDocuments(t.Context(), query)
+	require.NoError(t, err)
+	return *count
+}
+
 func Test_GetDocumentsFilters_WithLabAndStudy(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
