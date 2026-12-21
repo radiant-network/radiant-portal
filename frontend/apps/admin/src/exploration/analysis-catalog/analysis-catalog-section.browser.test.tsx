@@ -82,6 +82,7 @@ async function addPhenotype(search: string, name: string) {
   await userEvent.fill(page.getByPlaceholder('Search for an HPO phenotype'), search);
   await userEvent.click(page.getByRole('option', { name: new RegExp(name) }));
   await expect.element(page.getByRole('button', { name: `Remove ${name}` })).toBeInTheDocument();
+  await expect.element(page.getByPlaceholder('Search for an HPO phenotype')).toHaveFocus();
 }
 
 describe('Analysis catalog section', () => {
@@ -114,6 +115,8 @@ describe('Analysis catalog section', () => {
     await addPhenotype('seiz', 'Seizure');
     await addPhenotype('glob', 'Global developmental delay');
     await userEvent.click(page.getByRole('button', { name: 'Move Global developmental delay up' }));
+    // At the top, its up button is disabled: the focus moves to its down button.
+    await expect.element(page.getByRole('button', { name: 'Move Global developmental delay down' })).toHaveFocus();
 
     await userEvent.click(page.getByRole('button', { name: 'Create analysis' }));
 
@@ -196,7 +199,9 @@ describe('Analysis catalog section', () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Create analysis' }));
 
-    await expect.element(page.getByText('This condition is not in MONDO.')).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('combobox', { name: 'Primary condition' }))
+      .toHaveAccessibleDescription(/This condition is not in MONDO\./);
     await expect.element(page.getByText('Primary condition', { exact: true })).toHaveClass(/text-destructive/);
   });
 

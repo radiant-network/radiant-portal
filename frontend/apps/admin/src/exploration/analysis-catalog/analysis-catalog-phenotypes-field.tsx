@@ -1,4 +1,4 @@
-import { type AriaAttributes, useState } from 'react';
+import { type AriaAttributes, useEffect, useRef, useState } from 'react';
 import { ArrowDownIcon, ArrowUpIcon, XIcon } from 'lucide-react';
 
 import type { Term } from '@/api/api';
@@ -19,21 +19,40 @@ function AnalysisCatalogPhenotypesField({ value, onChange, ...ariaProps }: Analy
   const { t } = useI18n();
   // A new key remounts the search, which empties it once its term is added.
   const [searchKey, setSearchKey] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // The control to focus after the next render: an action remounts, disables or removes the focused one.
+  const focusTarget = useRef('');
+
+  useEffect(() => {
+    if (!focusTarget.current) return;
+    rootRef.current?.querySelector<HTMLElement>(focusTarget.current)?.focus();
+    focusTarget.current = '';
+  });
 
   const add = (term?: Term) => {
     if (!term) return;
     if (!value.some(phenotype => phenotype.id === term.id)) onChange([...value, term]);
+    focusTarget.current = 'input';
     setSearchKey(key => key + 1);
   };
 
   const move = (index: number, offset: number) => {
     const next = [...value];
     [next[index], next[index + offset]] = [next[index + offset], next[index]];
+    const [forward, back] = offset < 0 ? ['up', 'down'] : ['down', 'up'];
+    const atEdge = index + offset === 0 || index + offset === value.length - 1;
+    focusTarget.current = `[data-focus="${value[index].id}-${atEdge ? back : forward}"]`;
     onChange(next);
   };
 
+  const remove = (index: number) => {
+    const neighbour = value[index + 1] ?? value[index - 1];
+    focusTarget.current = neighbour ? `[data-focus="${neighbour.id}-remove"]` : 'input';
+    onChange(value.filter((_, other) => other !== index));
+  };
+
   return (
-    <div className="space-y-2">
+    <div ref={rootRef} className="space-y-2">
       <TermAutoComplete
         key={searchKey}
         ontology="hpo"
@@ -54,6 +73,7 @@ function AnalysisCatalogPhenotypesField({ value, onChange, ...ariaProps }: Analy
                 size="xs"
                 variant="ghost"
                 disabled={index === 0}
+                data-focus={`${phenotype.id}-up`}
                 aria-label={t('a11y.analysis_catalog.move_up', { name: phenotype.name })}
                 onClick={() => move(index, -1)}
               >
@@ -65,6 +85,7 @@ function AnalysisCatalogPhenotypesField({ value, onChange, ...ariaProps }: Analy
                 size="xs"
                 variant="ghost"
                 disabled={index === value.length - 1}
+                data-focus={`${phenotype.id}-down`}
                 aria-label={t('a11y.analysis_catalog.move_down', { name: phenotype.name })}
                 onClick={() => move(index, 1)}
               >
@@ -75,8 +96,9 @@ function AnalysisCatalogPhenotypesField({ value, onChange, ...ariaProps }: Analy
                 iconOnly
                 size="xs"
                 variant="ghost"
+                data-focus={`${phenotype.id}-remove`}
                 aria-label={t('a11y.analysis_catalog.remove', { name: phenotype.name })}
-                onClick={() => onChange(value.filter(other => other.id !== phenotype.id))}
+                onClick={() => remove(index)}
               >
                 <XIcon />
               </Button>
