@@ -94,7 +94,11 @@ docs/GeneCoverageApi.md
 docs/GeneCoverageAppliedCriteria.md
 docs/GeneCoverageAppliedRule.md
 docs/GeneCoverageCriteria.md
+docs/GeneCoverageExportBody.md
 docs/GeneCoverageListBody.md
+docs/GeneCoverageMatch.md
+docs/GeneCoverageMatchBody.md
+docs/GeneCoverageMatchedGene.md
 docs/GeneCoveragePanel.md
 docs/GeneCoverageSearchResponse.md
 docs/GeneCoverageSummary.md
@@ -365,7 +369,11 @@ radiant_python/models/gene_coverage.py
 radiant_python/models/gene_coverage_applied_criteria.py
 radiant_python/models/gene_coverage_applied_rule.py
 radiant_python/models/gene_coverage_criteria.py
+radiant_python/models/gene_coverage_export_body.py
 radiant_python/models/gene_coverage_list_body.py
+radiant_python/models/gene_coverage_match.py
+radiant_python/models/gene_coverage_match_body.py
+radiant_python/models/gene_coverage_matched_gene.py
 radiant_python/models/gene_coverage_panel.py
 radiant_python/models/gene_coverage_search_response.py
 radiant_python/models/gene_coverage_summary.py

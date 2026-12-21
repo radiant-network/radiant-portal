@@ -67,3 +67,50 @@ func Test_NewGeneCoverageListQuery_RejectsInvalidBodies(t *testing.T) {
 		})
 	}
 }
+
+func Test_NewGeneCoverageExportQuery_SelectionIsOneMoreGeneCriterion(t *testing.T) {
+	query, err := NewGeneCoverageExportQuery(GermlineGeneCoverageRule, GeneCoverageExportBody{
+		SearchCriteria: geneCoverageCriterion("gene", "in", "BRCA1", "SCN1A"),
+		Genes:          []string{" brca1 ", "BRCA1", "SMN1"},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, [][]string{{"BRCA1", "SCN1A"}, {"brca1", "SMN1"}}, query.Genes)
+	assert.Nil(t, query.Pagination)
+}
+
+func Test_NewGeneCoverageExportQuery_BlankSelection_EveryFilteredGene(t *testing.T) {
+	query, err := NewGeneCoverageExportQuery(GermlineGeneCoverageRule, GeneCoverageExportBody{
+		SearchCriteria: geneCoverageCriterion("gene", "in", "SCN1A"),
+		Genes:          []string{" ", ""},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, [][]string{{"SCN1A"}}, query.Genes)
+}
+
+func Test_NewGeneCoverageExportQuery_UnknownSortField_Error(t *testing.T) {
+	_, err := NewGeneCoverageExportQuery(GermlineGeneCoverageRule, GeneCoverageExportBody{Sort: []SortBody{{Field: "part", Order: "asc"}}})
+
+	assert.Error(t, err)
+}
+
+func Test_UniqueGeneEntries_TrimmedEachOnceWhateverTheCase(t *testing.T) {
+	assert.Equal(t, []string{"brca1", "BRCAX"}, UniqueGeneEntries([]string{" brca1 ", "BRCA1", "", "BRCAX", "brcax"}))
+}
+
+func Test_MatchGenes_BySymbolOrEnsemblIDIgnoringCase(t *testing.T) {
+	genes := []GeneCoverage{{Symbol: "BRCA1", EnsemblGeneID: "ENSG00000012048"}, {Symbol: "ENSG00000999999", EnsemblGeneID: "ENSG00000999999"}, {Symbol: "TWOLOCI"}}
+
+	match := MatchGenes([]string{"brca1", "ensg00000012048", "BRCAX", "ENSG00000999999", "twoloci"}, genes)
+
+	assert.Equal(t, GeneCoverageMatch{
+		Matched: []GeneCoverageMatchedGene{
+			{Entry: "brca1", Symbol: "BRCA1"},
+			{Entry: "ensg00000012048", Symbol: "BRCA1"},
+			{Entry: "ENSG00000999999", Symbol: "ENSG00000999999"},
+			{Entry: "twoloci", Symbol: "TWOLOCI"},
+		},
+		Unmatched: []string{"BRCAX"},
+	}, match)
+}

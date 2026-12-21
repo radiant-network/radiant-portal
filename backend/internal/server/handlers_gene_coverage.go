@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"errors"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -14,6 +16,8 @@ type geneCoverageReader interface {
 	ListGeneCoverage(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery) ([]types.GeneCoverage, int64, error)
 	SummarizeGeneCoverage(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery) (*types.GeneCoverageSummary, error)
 	ListGeneCoveragePanels(ctx context.Context, sample types.GeneCoverageSample) ([]types.GeneCoveragePanel, error)
+	ExportGeneCoverage(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery, each func(types.GeneCoverage) error) error
+	FindGeneCoverageGenes(ctx context.Context, sample types.GeneCoverageSample, names []string) ([]types.GeneCoverage, error)
 }
 
 // ListGeneCoverageHandler
@@ -157,6 +161,125 @@ func ListGeneCoveragePanelsHandler(repo geneCoverageReader) gin.HandlerFunc {
 		}
 		c.JSON(http.StatusOK, panels)
 	}
+}
+
+// ExportGeneCoverageHandler
+// @Summary Export the gene coverage of a sample as CSV
+// @Id exportGeneCoverage
+// @Description Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of
+// @Description the request, with no page limit. It takes the criteria, the search criteria and the sort of the list,
+// @Description and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean
+// @Description coverage is rounded to one decimal too, as the table shows it. A selection
+// @Description is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are
+// @Description trimmed and kept once, case ignored.
+// @Description
+// @Description Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to
+// @Description `pct_1000x`, then the applied `depth` and `completeness`.
+// @Tags gene_coverage
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param case_id path int true "Case ID"
+// @Param seq_id path int true "Sequence ID"
+// @Param message body types.GeneCoverageExportBody true "Export body"
+// @Accept json
+// @Produce text/csv
+// @Success 200 {string} binary "CSV file"
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/export [post]
+func ExportGeneCoverageHandler(repo geneCoverageReader) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var body types.GeneCoverageExportBody
+		if err := c.ShouldBindJSON(&body); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		sample, ok := geneCoverageSample(c, repo)
+		if !ok {
+			return
+		}
+		query, err := types.NewGeneCoverageExportQuery(sample.Rule(), body)
+		if err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		streamCSV(c, "gene coverage", "", geneCoverageCSVHeader(query), func(write func(record []string) error) error {
+			return repo.ExportGeneCoverage(c.Request.Context(), *sample, query, func(gene types.GeneCoverage) error {
+				return write(geneCoverageCSVRecord(query, gene))
+			})
+		})
+	}
+}
+
+// MatchGeneCoverageHandler
+// @Summary Match a gene list against the genes of a sample
+// @Id matchGeneCoverage
+// @Description Splits the entries into the genes of the sample, matched by symbol or Ensembl ID with case ignored, and
+// @Description the others: typos and genes the sample does not cover alike. Entries are trimmed and counted once.
+// @Description Aliases are not matched.
+// @Tags gene_coverage
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param case_id path int true "Case ID"
+// @Param seq_id path int true "Sequence ID"
+// @Param message body types.GeneCoverageMatchBody true "Match body"
+// @Accept json
+// @Produce json
+// @Success 200 {object} types.GeneCoverageMatch
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match [post]
+func MatchGeneCoverageHandler(repo geneCoverageReader) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var body types.GeneCoverageMatchBody
+		if err := c.ShouldBindJSON(&body); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		sample, ok := geneCoverageSample(c, repo)
+		if !ok {
+			return
+		}
+		entries := types.UniqueGeneEntries(body.Genes)
+		if len(entries) == 0 {
+			HandleValidationError(c, errors.New("genes has no entry"))
+			return
+		}
+		genes, err := repo.FindGeneCoverageGenes(c.Request.Context(), *sample, entries)
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, types.MatchGenes(entries, genes))
+	}
+}
+
+func geneCoverageCSVHeader(query types.GeneCoverageQuery) []string {
+	header := []string{"gene", "ensembl_gene_id", "chromosome", "status", "size_bp", "mean_coverage"}
+	for _, depth := range query.Rule.Depths {
+		header = append(header, "pct_"+strconv.Itoa(depth)+"x")
+	}
+	return append(header, "depth", "completeness")
+}
+
+func geneCoverageCSVRecord(query types.GeneCoverageQuery, gene types.GeneCoverage) []string {
+	record := []string{gene.Symbol, gene.EnsemblGeneID, gene.Chromosome, string(gene.Status), strconv.Itoa(gene.Size), formatCSVFloat(math.Round(gene.AverageCoverage*10) / 10)}
+	for _, depth := range query.Rule.Depths {
+		record = append(record, formatCSVFloat(gene.Coverage[strconv.Itoa(depth)]))
+	}
+	return append(record, strconv.Itoa(query.Criteria.Depth), strconv.Itoa(query.Criteria.Completeness))
+}
+
+func formatCSVFloat(value float64) string {
+	return strconv.FormatFloat(value, 'f', -1, 64)
 }
 
 func geneCoverageSample(c *gin.Context, repo geneCoverageReader) (*types.GeneCoverageSample, bool) {

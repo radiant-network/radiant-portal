@@ -25,7 +25,7 @@ var accessLogLabels = map[string]map[string]string{
 }
 
 // accessLogCSVRecords renders one change as CSV records: one per changed field of an update, one
-// otherwise. Cells are escaped against spreadsheet formulas.
+// otherwise.
 func accessLogCSVRecords(row types.AccessLogExportRow) [][]string {
 	op, change := row.Operation, row.Change
 	actorName, actorEmail := "", ""
@@ -48,11 +48,6 @@ func accessLogCSVRecords(row types.AccessLogExportRow) [][]string {
 			oldValue, newValue = item, ""
 		}
 		records = append(records, append(slices.Clone(prefix), "", oldValue, newValue, op.RequestID))
-	}
-	for _, record := range records {
-		for i, cell := range record {
-			record[i] = escapeFormula(cell)
-		}
 	}
 	return records
 }
@@ -130,12 +125,4 @@ func fieldValue(value any) string {
 		return s
 	}
 	return string(raw)
-}
-
-// escapeFormula prefixes a cell a spreadsheet would run as a formula.
-func escapeFormula(cell string) string {
-	if cell != "" && strings.ContainsRune("=+-@\t\r", rune(cell[0])) {
-		return "'" + cell
-	}
-	return cell
 }

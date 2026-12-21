@@ -2818,6 +2818,88 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Gene Coverage - Export",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"criteria\": {\n        \"depth\": 30,\n        \"completeness\": 98\n    },\n    \"search_criteria\": [],\n    \"sort\": [\n        {\n            \"field\": \"status\",\n            \"order\": \"desc\"\n        }\n    ],\n    \"genes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/export",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "export"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gene Coverage - Match",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"genes\": [\n        \"BRCA1\",\n        \"scn1a\",\n        \"BRCAX\"\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/cases/1/1/gene_coverage/match",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "cases",
+                "1",
+                "1",
+                "gene_coverage",
+                "match"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

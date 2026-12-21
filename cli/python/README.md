@@ -133,8 +133,10 @@ Class | Method | HTTP request | Description
 *DocumentsApi* | [**documents_filters**](docs/DocumentsApi.md#documents_filters) | **GET** /{tenant}/documents/filters | Get DocumentFilters documents filters
 *DocumentsApi* | [**get_document_download_url**](docs/DocumentsApi.md#get_document_download_url) | **GET** /{tenant}/documents/{document_id}/download_url | Get pre-signed S3 download URL for a document
 *DocumentsApi* | [**search_documents**](docs/DocumentsApi.md#search_documents) | **POST** /{tenant}/documents/search | Search documents
+*GeneCoverageApi* | [**export_gene_coverage**](docs/GeneCoverageApi.md#export_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/export | Export the gene coverage of a sample as CSV
 *GeneCoverageApi* | [**list_gene_coverage**](docs/GeneCoverageApi.md#list_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/list | List the gene coverage of a sample
 *GeneCoverageApi* | [**list_gene_coverage_panels**](docs/GeneCoverageApi.md#list_gene_coverage_panels) | **GET** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels | List the gene panels of the tenant with their genes in a sample
+*GeneCoverageApi* | [**match_gene_coverage**](docs/GeneCoverageApi.md#match_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match | Match a gene list against the genes of a sample
 *GeneCoverageApi* | [**summarize_gene_coverage**](docs/GeneCoverageApi.md#summarize_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary | Summarize the gene coverage of a sample
 *GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels
 *GenePanelsApi* | [**put_gene_panels**](docs/GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Replace the tenant&#39;s gene panels
@@ -328,7 +330,11 @@ Class | Method | HTTP request | Description
  - [GeneCoverageAppliedCriteria](docs/GeneCoverageAppliedCriteria.md)
  - [GeneCoverageAppliedRule](docs/GeneCoverageAppliedRule.md)
  - [GeneCoverageCriteria](docs/GeneCoverageCriteria.md)
+ - [GeneCoverageExportBody](docs/GeneCoverageExportBody.md)
  - [GeneCoverageListBody](docs/GeneCoverageListBody.md)
+ - [GeneCoverageMatch](docs/GeneCoverageMatch.md)
+ - [GeneCoverageMatchBody](docs/GeneCoverageMatchBody.md)
+ - [GeneCoverageMatchedGene](docs/GeneCoverageMatchedGene.md)
  - [GeneCoveragePanel](docs/GeneCoveragePanel.md)
  - [GeneCoverageSearchResponse](docs/GeneCoverageSearchResponse.md)
  - [GeneCoverageSummary](docs/GeneCoverageSummary.md)

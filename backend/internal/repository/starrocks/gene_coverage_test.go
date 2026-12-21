@@ -238,3 +238,61 @@ func Test_ListGeneCoveragePanels_CountsGenesInSample(t *testing.T) {
 		}, panels)
 	})
 }
+
+func exportGeneCoverage(t *testing.T, env *testutils.Env, body types.GeneCoverageExportBody) []types.GeneCoverage {
+	t.Helper()
+	repo := NewGeneCoverageRepository(database.StarrocksDB{DB: env.Starrocks})
+	sample, err := repo.GetGeneCoverageSample(env.Ctx, 1, 1)
+	require.NoError(t, err)
+	query, err := types.NewGeneCoverageExportQuery(sample.Rule(), body)
+	require.NoError(t, err)
+	var genes []types.GeneCoverage
+	require.NoError(t, repo.ExportGeneCoverage(env.Ctx, *sample, query, func(gene types.GeneCoverage) error {
+		genes = append(genes, gene)
+		return nil
+	}))
+	return genes
+}
+
+func Test_ExportGeneCoverage_NoSelection_EveryFilteredGeneAsTheListGivesIt(t *testing.T) {
+	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
+		depth := 15
+		sort := []types.SortBody{{Field: "average_coverage", Order: "desc"}}
+		listed, _ := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{Criteria: types.GeneCoverageCriteria{Depth: &depth}, Sort: sort, Limit: 200})
+
+		exported := exportGeneCoverage(t, env, types.GeneCoverageExportBody{Criteria: types.GeneCoverageCriteria{Depth: &depth}, Sort: sort})
+
+		assert.Len(t, exported, 10)
+		assert.Equal(t, listed, exported)
+	})
+}
+
+func Test_ExportGeneCoverage_Selection_OnlyTheSelectedFilteredGenes(t *testing.T) {
+	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
+		genes := exportGeneCoverage(t, env, types.GeneCoverageExportBody{
+			SearchCriteria: []types.SearchCriterion{criterion("status", "in", "pass", "warning")},
+			Sort:           []types.SortBody{{Field: "gene", Order: "desc"}},
+			Genes:          []string{"brca1", "ENSG00000169057", "SMN1", "CDKL5"},
+		})
+
+		assert.Equal(t, []string{"MECP2", "CDKL5", "BRCA1"}, geneSymbols(genes))
+	})
+}
+
+// NOTHERE is a gene of a panel, not of the sample.
+func Test_FindGeneCoverageGenes_BySymbolOrEnsemblIDIgnoringCase(t *testing.T) {
+	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
+		repo := NewGeneCoverageRepository(database.StarrocksDB{DB: env.Starrocks})
+		sample, err := repo.GetGeneCoverageSample(env.Ctx, 1, 1)
+		require.NoError(t, err)
+
+		genes, err := repo.FindGeneCoverageGenes(env.Ctx, *sample, []string{"scn1a", "ensg00000169057", "BRCAX", "NOTHERE", "ENSG00000999999"})
+
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []types.GeneCoverage{
+			{Symbol: "SCN1A", EnsemblGeneID: "ENSG00000144285"},
+			{Symbol: "MECP2", EnsemblGeneID: "ENSG00000169057"},
+			{Symbol: "ENSG00000999999", EnsemblGeneID: "ENSG00000999999"},
+		}, genes)
+	})
+}

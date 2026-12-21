@@ -168,6 +168,9 @@ def portal_rows(pg):
     note_user = DEMO_USERS[3]
     out.append(insert("occurrence_note", ["case_id", "seq_id", "task_id", "occurrence_id", "content", "user_id", "user_name", "tenant_code"],
                       [r + [note_user[0], f"{note_user[2]} {note_user[3]}", TENANT] for r in pg["occurrence_note"]], pg_q))
+    # The migration's backfill ran before these family rows existed.
+    if pg["cases"]:
+        out.append(f"SELECT refresh_family_is_sequenced(id) FROM cases WHERE id IN ({', '.join(str(r[0]) for r in pg['cases'])});")
     return out
 
 

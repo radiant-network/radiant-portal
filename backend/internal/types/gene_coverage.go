@@ -105,6 +105,35 @@ type GeneCoverageListBody struct {
 	Sort           []SortBody           `json:"sort"`
 } // @Name GeneCoverageListBody
 
+// GeneCoverageExportBody - Body of a gene coverage export request
+// @Description Body of a gene coverage export request
+type GeneCoverageExportBody struct {
+	Criteria       GeneCoverageCriteria `json:"criteria"`
+	SearchCriteria []SearchCriterion    `json:"search_criteria"`
+	Sort           []SortBody           `json:"sort"`
+	Genes          []string             `json:"genes" binding:"max=20000"` // Selected genes, symbols or Ensembl IDs, kept only if the search criteria keep them; none exports every filtered gene
+} // @Name GeneCoverageExportBody
+
+// GeneCoverageMatchBody - Body of a gene coverage match request
+// @Description Body of a gene coverage match request
+type GeneCoverageMatchBody struct {
+	Genes []string `json:"genes" binding:"required,min=1,max=20000"` // Symbols or Ensembl IDs
+} // @Name GeneCoverageMatchBody
+
+// GeneCoverageMatchedGene - Entry that is a gene of the sample
+// @Description Entry that is a gene of the sample
+type GeneCoverageMatchedGene struct {
+	Entry  string `json:"entry" validate:"required"`
+	Symbol string `json:"symbol" validate:"required"` // As the list returns it
+} // @Name GeneCoverageMatchedGene
+
+// GeneCoverageMatch - Entries split into the genes of the sample and the others
+// @Description Entries split into the genes of the sample and the others, each entry once, in the order given
+type GeneCoverageMatch struct {
+	Matched   []GeneCoverageMatchedGene `json:"matched" validate:"required"`
+	Unmatched []string                  `json:"unmatched" validate:"required"`
+} // @Name GeneCoverageMatch
+
 // GeneCoverage - Coverage of a gene in a sample
 // @Description Coverage of a gene in a sample. The keys of coverage and status_by_depth are depths.
 type GeneCoverage struct {
@@ -191,16 +220,28 @@ func NewGeneCoverageListQuery(rule GeneCoverageRule, body GeneCoverageListBody) 
 	if body.Limit < 0 || body.Offset < 0 || body.PageIndex < 0 {
 		return GeneCoverageQuery{}, errors.New("limit, offset and page_index must not be negative")
 	}
-	for _, sort := range body.Sort {
-		if !slices.Contains(rule.sortFields(), sort.Field) {
-			return GeneCoverageQuery{}, fmt.Errorf("sort field %q is not one of %s", sort.Field, strings.Join(rule.sortFields(), ", "))
-		}
-		if sort.Order != "asc" && sort.Order != "desc" {
-			return GeneCoverageQuery{}, fmt.Errorf("sort order %q is not one of asc, desc", sort.Order)
-		}
+	if err := rule.validateSort(body.Sort); err != nil {
+		return GeneCoverageQuery{}, err
 	}
 	query.Sort = body.Sort
 	query.Pagination = ResolvePagination(body.Limit, body.Offset, body.PageIndex)
+	return query, nil
+}
+
+// NewGeneCoverageExportQuery has no pagination. The selected genes are one more gene criterion, so a
+// selected gene that the filters hide is not exported.
+func NewGeneCoverageExportQuery(rule GeneCoverageRule, body GeneCoverageExportBody) (GeneCoverageQuery, error) {
+	query, err := newGeneCoverageQuery(rule, body.Criteria, body.SearchCriteria)
+	if err != nil {
+		return GeneCoverageQuery{}, err
+	}
+	if err := rule.validateSort(body.Sort); err != nil {
+		return GeneCoverageQuery{}, err
+	}
+	query.Sort = body.Sort
+	if selection := UniqueGeneEntries(body.Genes); len(selection) > 0 {
+		query.Genes = append(query.Genes, selection)
+	}
 	return query, nil
 }
 
@@ -272,6 +313,18 @@ func stringValues(criterion SearchCriterion) ([]string, error) {
 
 func GeneCoverageDepthColumn(depth int) string {
 	return fmt.Sprintf("coverage_%dx", depth)
+}
+
+func (r GeneCoverageRule) validateSort(sorts []SortBody) error {
+	for _, sort := range sorts {
+		if !slices.Contains(r.sortFields(), sort.Field) {
+			return fmt.Errorf("sort field %q is not one of %s", sort.Field, strings.Join(r.sortFields(), ", "))
+		}
+		if sort.Order != "asc" && sort.Order != "desc" {
+			return fmt.Errorf("sort order %q is not one of asc, desc", sort.Order)
+		}
+	}
+	return nil
 }
 
 func (r GeneCoverageRule) sortFields() []string {
@@ -355,4 +408,40 @@ func ByDepth[T any](depths []int, values []T) map[string]T {
 		byDepth[strconv.Itoa(depths[i])] = value
 	}
 	return byDepth
+}
+
+// UniqueGeneEntries trims the entries and keeps each one once, whatever its case, in the order given.
+func UniqueGeneEntries(entries []string) []string {
+	var unique []string
+	seen := make(map[string]bool, len(entries))
+	for _, entry := range entries {
+		entry = strings.TrimSpace(entry)
+		key := strings.ToUpper(entry)
+		if entry != "" && !seen[key] {
+			seen[key] = true
+			unique = append(unique, entry)
+		}
+	}
+	return unique
+}
+
+// MatchGenes splits the entries into those that name one of the genes, by symbol or Ensembl ID with
+// case ignored, and the others.
+func MatchGenes(entries []string, genes []GeneCoverage) GeneCoverageMatch {
+	byName := make(map[string]string, 2*len(genes))
+	for _, gene := range genes {
+		byName[strings.ToUpper(gene.Symbol)] = gene.Symbol
+		if gene.EnsemblGeneID != "" {
+			byName[strings.ToUpper(gene.EnsemblGeneID)] = gene.Symbol
+		}
+	}
+	match := GeneCoverageMatch{Matched: []GeneCoverageMatchedGene{}, Unmatched: []string{}}
+	for _, entry := range entries {
+		if symbol, ok := byName[strings.ToUpper(entry)]; ok {
+			match.Matched = append(match.Matched, GeneCoverageMatchedGene{Entry: entry, Symbol: symbol})
+		} else {
+			match.Unmatched = append(match.Unmatched, entry)
+		}
+	}
+	return match
 }
