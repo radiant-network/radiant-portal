@@ -17,6 +17,9 @@
     "badge": {
       "remove": "Retirer"
     },
+    "boolean_cell": {
+      "true": "Oui"
+    },
     "breadcrumb": {
       "more": "Plus"
     },
@@ -62,13 +65,12 @@
       "grouped_by": "Regroupé par {{value}}",
       "loading": "Chargement en cours",
       "pin_column": "Épingler la colonne",
-      "pin_row": "Épingler la ligne",
+      "reorder_column": "Réordonner {{column}}",
       "select_page_rows": "Sélectionner toutes les lignes de la page",
       "select_row": "Sélectionner la ligne",
       "sort": "Trier",
       "sorted_asc": "Trié par ordre croissant",
-      "sorted_desc": "Trié par ordre décroissant",
-      "unpin_row": "Désépingler la ligne"
+      "sorted_desc": "Trié par ordre décroissant"
     },
     "distribution_filter": {
       "label": "Filtrer par catégorie"
@@ -88,6 +90,10 @@
     },
     "gene_cell": {
       "add_to_query": "Ajouter {{symbol}} à la requête"
+    },
+    "gnomad_cell": {
+      "common": "Fréquence de 1 % ou plus",
+      "rare": "Fréquence inférieure à 1 %"
     },
     "lang_switcher": {
       "switch_to_en": "Passer en anglais (EN)",
@@ -166,6 +172,9 @@
     },
     "query_pill": {
       "remove": "Retirer le filtre"
+    },
+    "rating": {
+      "value": "{{rating}} sur {{max}}"
     },
     "saved_filter": {
       "delete": "Supprimer le filtre",
@@ -2812,7 +2821,24 @@
           "compound_het": "Hétérozygote Composite",
           "potential_compound_het": "Hétérozygote Composite Potentiel",
           "inheritance": "Héritabilité",
-          "parental_origin": "Origine parentale"
+          "parental_origin": "Origine parentale",
+          "mode": "Transmission",
+          "origin": "Origine",
+          "parental_origin_values": {
+            "denovo": "De novo",
+            "mother": "Maternel",
+            "father": "Paternel",
+            "both": "Biparental",
+            "ambiguous": "Non déterminé",
+            "possible_denovo": "De novo présumé",
+            "possible_mother": "Maternel présumé",
+            "possible_father": "Paternel présumé",
+            "unknown": "Inconnu"
+          }
+        },
+        "pedigree": {
+          "not_sequenced": "Non séquencé",
+          "not_sequenced_female": "Non séquencée"
         },
         "family": {
           "title": "Famille",
@@ -2829,6 +2855,7 @@
           "sq": "Qualité somatique",
           "aq": "Bruit systématique (AQ)",
           "genotype_quality": "Qualité de génotype",
+          "gq": "QG",
           "filter": "Filtre"
         }
       }

@@ -104,6 +104,11 @@ Class | Method | HTTP request | Description
 *AccessLogsApi* | [**export_access_logs**](docs/AccessLogsApi.md#export_access_logs) | **GET** /{tenant}/access_logs/export | Export the tenant&#39;s access log as CSV
 *AccessLogsApi* | [**list_access_logs**](docs/AccessLogsApi.md#list_access_logs) | **GET** /{tenant}/access_logs | Search the tenant&#39;s access log
 *ActionsApi* | [**list_actions**](docs/ActionsApi.md#list_actions) | **GET** /actions | List the authorization action catalog
+*AnalysisCatalogApi* | [**create_analysis_catalog**](docs/AnalysisCatalogApi.md#create_analysis_catalog) | **POST** /{tenant}/analysis_catalog | Create an analysis
+*AnalysisCatalogApi* | [**delete_analysis_catalog**](docs/AnalysisCatalogApi.md#delete_analysis_catalog) | **DELETE** /{tenant}/analysis_catalog/{code} | Delete an analysis
+*AnalysisCatalogApi* | [**get_analysis_catalog**](docs/AnalysisCatalogApi.md#get_analysis_catalog) | **GET** /{tenant}/analysis_catalog/{code} | Get one analysis of the tenant&#39;s catalog
+*AnalysisCatalogApi* | [**list_analysis_catalog**](docs/AnalysisCatalogApi.md#list_analysis_catalog) | **GET** /{tenant}/analysis_catalog | List the tenant&#39;s analysis catalog
+*AnalysisCatalogApi* | [**update_analysis_catalog**](docs/AnalysisCatalogApi.md#update_analysis_catalog) | **PUT** /{tenant}/analysis_catalog/{code} | Edit an analysis
 *AuthApi* | [**get_me**](docs/AuthApi.md#get_me) | **GET** /auth/me | Get the caller&#39;s effective authorization
 *BatchesApi* | [**get_batch**](docs/BatchesApi.md#get_batch) | **GET** /{tenant}/batches/{batchId} | Retrieve a batch by ID
 *CaseGroupsApi* | [**create_case_group**](docs/CaseGroupsApi.md#create_case_group) | **POST** /{tenant}/case_groups | Create or overwrite a case group
@@ -248,6 +253,7 @@ Class | Method | HTTP request | Description
  - [ActionResponse](docs/ActionResponse.md)
  - [Aggregation](docs/Aggregation.md)
  - [AggregationBodyWithSqon](docs/AggregationBodyWithSqon.md)
+ - [AnalysisCatalogResult](docs/AnalysisCatalogResult.md)
  - [ApiError](docs/ApiError.md)
  - [AutoCompleteGene](docs/AutoCompleteGene.md)
  - [AutoCompleteTerm](docs/AutoCompleteTerm.md)
@@ -296,6 +302,7 @@ Class | Method | HTTP request | Description
  - [Count](docs/Count.md)
  - [CountBodyWithSqon](docs/CountBodyWithSqon.md)
  - [CoverageStatus](docs/CoverageStatus.md)
+ - [CreateAnalysisCatalogRequest](docs/CreateAnalysisCatalogRequest.md)
  - [CreateBatchResponse](docs/CreateBatchResponse.md)
  - [CreateCaseBatchBody](docs/CreateCaseBatchBody.md)
  - [CreateOccurrenceNoteInput](docs/CreateOccurrenceNoteInput.md)
@@ -420,6 +427,7 @@ Class | Method | HTTP request | Description
  - [TenantMembership](docs/TenantMembership.md)
  - [Term](docs/Term.md)
  - [Transcript](docs/Transcript.md)
+ - [UpdateAnalysisCatalogRequest](docs/UpdateAnalysisCatalogRequest.md)
  - [UpdateCaseAssignmentsRequest](docs/UpdateCaseAssignmentsRequest.md)
  - [UpdateCaseBatch](docs/UpdateCaseBatch.md)
  - [UpdateCaseBatchBody](docs/UpdateCaseBatchBody.md)

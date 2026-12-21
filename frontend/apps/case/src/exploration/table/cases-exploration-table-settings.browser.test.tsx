@@ -89,7 +89,7 @@ const FR: ExpectedColumnHeader[] = [
   { id: 'proband_jhn', label: 'RAMQ' },
   { id: 'priority_code', label: 'Priorité' },
   { id: 'status_code', label: 'Statut' },
-  { id: 'case_type', label: 'Type de cas', tooltip: 'SomaticGermline soloGermline family' },
+  { id: 'case_type', label: 'Type de cas', tooltip: 'SomatiqueGerminal soloGerminal familial' },
   { id: 'analysis_catalog_code', label: 'Analyse' },
   { id: 'primary_condition_id', label: 'Condition principale' },
   { id: 'panel_code', label: 'Panel' },

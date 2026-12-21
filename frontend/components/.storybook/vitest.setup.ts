@@ -6,7 +6,9 @@ import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
 import { type Decorator, setProjectAnnotations } from '@storybook/react-vite';
 import * as projectAnnotations from './preview';
 
-type ScreenshotParams = false | { fullWidth?: boolean; viewports?: Record<string, [number, number]> };
+type ScreenshotParams =
+  | false
+  | { fullWidth?: boolean; portals?: boolean; viewports?: Record<string, [number, number]> };
 
 const SCREENSHOT_ROOT = 'data-screenshot-root';
 
@@ -80,7 +82,9 @@ afterEach(async context => {
   const screenshot = story?.parameters?.screenshot;
   if (!storyId || task.result?.state === 'fail' || screenshot === false) return;
 
-  const root = page.elementLocator(document.querySelector(`[${SCREENSHOT_ROOT}]`) ?? document.body);
+  // A tooltip or a popover renders in a portal under <body>, outside the story root.
+  const storyRoot = screenshot?.portals ? null : document.querySelector(`[${SCREENSHOT_ROOT}]`);
+  const root = page.elementLocator(storyRoot ?? document.body);
   const viewports = Object.entries(screenshot?.viewports ?? {});
 
   if (!viewports.length) {

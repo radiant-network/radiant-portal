@@ -636,28 +636,8 @@ function getRowFlexRender<T extends RowData>({
  *   "fixed": {boolean},
  *  }]
  *
- * @DESCRIPTION: add a row selection checkbox for each row
- * @EXAMPLE:
- *  [{
- *   id: "pinRow",
- *   cell: PinRowCell,
- *   size: 52,
- *   enableResizing: false,
- *   enablePinning: false,
- *  }]
- *
  * @DESCRIPTION: add a row selection checkbox for each row with `enableRowSelectionColumn`: the column stays
  *              pinned first whatever the saved preferences, and never enters them or the column settings
- *
- * @DESCRIPTION: add a `RowExpandCell`, expand a custom subcomponent
- * @EXAMPLE:
- *  [{
- *   id: "rowExpand",
- *   cell: RowExpandCell
- *   size: 48,
- *   enableResizing: false,
- *   enablePinning: false,
- *  }]
  *
  * @DESCRIPTION: enable groupBy for a columns.
  *               Accessor must have an id.

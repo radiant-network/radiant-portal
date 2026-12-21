@@ -154,7 +154,7 @@ func Test_AuthRepository_ListActions(t *testing.T) {
 
 		actions, err := repo.ListActions(t.Context())
 		assert.NoError(t, err)
-		assert.Len(t, actions, 14) // 8 from migration 000009 + 3 from 000018 + 1 from 000032 + 1 from 000041 + 1 from 000051
+		assert.Len(t, actions, 15) // 8 from migration 000009 + 3 from 000018 + 1 from 000032 + 1 from 000041 + 1 from 000051 + 1 from 000057
 
 		byCode := map[string]types.ActionResponse{}
 		for _, a := range actions {
@@ -171,6 +171,11 @@ func Test_AuthRepository_ListActions(t *testing.T) {
 		assert.Equal(t, "Edit cases", ec.Name)
 		assert.Equal(t, "Change a case's status as it is reviewed and interpreted.", ec.Description)
 		assert.True(t, ec.Grantable, "a custom role may confer can_edit_case")
+
+		cc := byCode[types.ActionCreateCase]
+		assert.Equal(t, "org", cc.Scope)
+		assert.Equal(t, "Create cases", cc.Name)
+		assert.True(t, cc.Grantable, "a custom role may confer can_create_case")
 
 		// can_manage_user is the one reserved action: it never reaches the create-role picker.
 		assert.False(t, byCode[types.ActionManageUser].Grantable)

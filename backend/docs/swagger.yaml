@@ -166,6 +166,51 @@ components:
         sqon:
           $ref: '#/components/schemas/Sqon'
       type: object
+    AnalysisCatalogResult:
+      description: Analysis of the tenant's catalog, with the values a case of it
+        gets by default
+      properties:
+        case_type_code:
+          enum:
+          - germline
+          - somatic
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        diagnosis_labs:
+          items:
+            $ref: '#/components/schemas/ValueSetItem'
+          type: array
+          uniqueItems: false
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        panel:
+          $ref: '#/components/schemas/ValueSetItem'
+        phenotypes:
+          items:
+            $ref: '#/components/schemas/Term'
+          type: array
+          uniqueItems: false
+        primary_condition:
+          $ref: '#/components/schemas/Term'
+        priority_code:
+          enum:
+          - routine
+          - urgent
+          - asap
+          - stat
+          type: string
+      required:
+      - code
+      - diagnosis_labs
+      - name_en
+      - phenotypes
+      - priority_code
+      type: object
     ApiError:
       description: ApiError represents an error
       properties:
@@ -1453,6 +1498,46 @@ components:
       - CoverageStatusWarning
       - CoverageStatusUnmappable
       - CoverageStatusPass
+    CreateAnalysisCatalogRequest:
+      description: Payload to create an analysis in the tenant's catalog
+      properties:
+        case_type_code:
+          enum:
+          - germline
+          - somatic
+          type: string
+        code:
+          type: string
+        diagnosis_lab_codes:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        phenotype_ids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        primary_condition:
+          type: string
+        priority_code:
+          enum:
+          - routine
+          - urgent
+          - asap
+          - stat
+          type: string
+      required:
+      - case_type_code
+      - code
+      - diagnosis_lab_codes
+      - name_en
+      - name_fr
+      type: object
     CreateBatchResponse:
       description: CreateBatchResponse represents the response returned when creating
         a new batch
@@ -5539,6 +5624,43 @@ components:
         vep_impact:
           $ref: '#/components/schemas/VepImpact'
       type: object
+    UpdateAnalysisCatalogRequest:
+      description: Payload to edit an analysis of the tenant's catalog
+      properties:
+        case_type_code:
+          enum:
+          - germline
+          - somatic
+          type: string
+        diagnosis_lab_codes:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        phenotype_ids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        primary_condition:
+          type: string
+        priority_code:
+          enum:
+          - routine
+          - urgent
+          - asap
+          - stat
+          type: string
+      required:
+      - case_type_code
+      - diagnosis_lab_codes
+      - name_en
+      - name_fr
+      type: object
     UpdateCaseAssignmentsRequest:
       properties:
         user_ids:
@@ -6422,6 +6544,346 @@ paths:
       summary: Export the tenant's access log as CSV
       tags:
       - access_logs
+  /{tenant}/analysis_catalog:
+    get:
+      description: |-
+        Returns every analysis of the tenant in the path, sorted by code, with the values a
+        case of it gets by default. Requires the `can_manage_analysis_catalog` action. The
+        catalog is small, so it is returned unpaged. The panel is read-only here.
+      operationId: listAnalysisCatalog
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/AnalysisCatalogResult'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the tenant's analysis catalog
+      tags:
+      - analysis_catalog
+    post:
+      description: |-
+        Creates an analysis in the catalog of the tenant in the path. Requires the
+        `can_manage_analysis_catalog` action. Returns an empty 201.
+
+        `code` is immutable after creation and unique per tenant, case-insensitive (409).
+        `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic
+        laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO
+        term (422). Phenotypes keep their order.
+      operationId: createAnalysisCatalog
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAnalysisCatalogRequest'
+        description: Analysis to create
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                type: object
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Create an analysis
+      tags:
+      - analysis_catalog
+  /{tenant}/analysis_catalog/{code}:
+    delete:
+      description: |-
+        Deletes the analysis with the code in the path (case-insensitive). Requires the
+        `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case
+        uses cannot be deleted (409).
+      operationId: deleteAnalysisCatalog
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Analysis code
+        in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Delete an analysis
+      tags:
+      - analysis_catalog
+    get:
+      description: |-
+        Returns the analysis with the code in the path (case-insensitive), in the shape the
+        list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of
+        another tenant is not found.
+      operationId: getAnalysisCatalog
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Analysis code
+        in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisCatalogResult'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Get one analysis of the tenant's catalog
+      tags:
+      - analysis_catalog
+    put:
+      description: |-
+        Replaces the editable fields of the analysis with the code in the path
+        (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an
+        empty 200.
+
+        Full replacement, not a patch: an omitted optional field is cleared, and the labs and
+        phenotypes listed become the whole lists. The code, the panel and the description
+        stay as they are. A lab removed here stays the lab of the cases that have it. Same
+        reference checks as the creation (422).
+      operationId: updateAnalysisCatalog
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Analysis code
+        in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAnalysisCatalogRequest'
+        description: Desired state of the analysis
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Edit an analysis
+      tags:
+      - analysis_catalog
   /{tenant}/batches/{batchId}:
     get:
       description: Retrieve a batch by ID

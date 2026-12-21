@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"log/slog"
 
 	"github.com/radiant-network/radiant-api/internal/database"
 	"github.com/radiant-network/radiant-api/internal/types"
@@ -51,6 +52,14 @@ var DefaultRoles = []roleSeed{
 		NameFr:        "Gestionnaire de données",
 		DescriptionFr: "Soumettre et gérer des lots de données (cas, patients, échantillons, séquençage) dans les organisations sélectionnées, et gérer les panels de gènes du réseau.",
 		Actions:       []string{"can_ingest_data", "can_manage_analysis_catalog"},
+	},
+	{
+		Code:          "prescriber",
+		NameEn:        "Prescriber",
+		DescriptionEn: "Create cases and read PHI at the selected organization(s).",
+		NameFr:        "Prescripteur",
+		DescriptionFr: "Créer des cas et consulter les RPS dans les organisations sélectionnées.",
+		Actions:       []string{"can_create_case", "can_read_pii"},
 	},
 }
 
@@ -129,15 +138,28 @@ func (r *TenantRepository) SeedDefaultRoles(ctx context.Context, tenantCode stri
 	return auditedTransaction(ctx, r.db, func(tx *gorm.DB) error {
 		for _, role := range DefaultRoles {
 			// is_default marks these as the locked catalog: a tenant's own custom roles are the
-			// only ones its administrators may edit or delete.
-			if err := tx.Exec(`
+			// only ones its administrators may edit or delete. No conflict target: a custom role
+			// holding a default code or name (unique per tenant, case-insensitive) skips the default.
+			res := tx.Exec(`
 				INSERT INTO public.role (tenant_code, code, name_en, description_en, name_fr, description_fr, is_default)
 				VALUES (?, ?, ?, ?, ?, ?, true)
-				ON CONFLICT (tenant_code, code) DO NOTHING`,
-				tenantCode, role.Code, role.NameEn, role.DescriptionEn, role.NameFr, role.DescriptionFr).Error; err != nil {
-				return fmt.Errorf("seed role %s/%s: %w", tenantCode, role.Code, err)
+				ON CONFLICT DO NOTHING`,
+				tenantCode, role.Code, role.NameEn, role.DescriptionEn, role.NameFr, role.DescriptionFr)
+			if res.Error != nil {
+				return fmt.Errorf("seed role %s/%s: %w", tenantCode, role.Code, res.Error)
 			}
-			// A custom role holding a default code keeps the role insert a no-op: it must not get the default actions.
+			if res.RowsAffected == 0 {
+				var seeded bool
+				if err := tx.Raw(`SELECT EXISTS (SELECT 1 FROM public.role WHERE tenant_code = ? AND code = ? AND is_default)`,
+					tenantCode, role.Code).Scan(&seeded).Error; err != nil {
+					return fmt.Errorf("check role %s/%s: %w", tenantCode, role.Code, err)
+				}
+				if !seeded {
+					slog.WarnContext(ctx, "default role skipped: a custom role holds its code or name",
+						slog.String("tenant", tenantCode), slog.String("role", role.Code))
+				}
+			}
+			// A custom role holding the default code must not get the default actions.
 			if err := tx.Exec(`
 				INSERT INTO public.role_action (tenant_code, role_code, action_code)
 				SELECT r.tenant_code, r.code, a.code

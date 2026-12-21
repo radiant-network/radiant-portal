@@ -41,7 +41,8 @@ export async function openSidebarGroup(group: string) {
     item => item.textContent?.trim() === group,
   );
   if (!groupItem) throw new Error(`No "${group}" sidebar group`);
-  await userEvent.click(groupItem);
+  // A userEvent click would rebuild a text selector, which also matches the "Variant" column once the table loads.
+  groupItem.click();
 }
 
 /** Opens the sidebar group `group` (e.g. "Variant"), then its facet `field`. */

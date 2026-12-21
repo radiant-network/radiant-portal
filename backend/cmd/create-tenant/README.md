@@ -26,9 +26,10 @@ Three ordered phases (order matters — each builds on the previous):
 
 ### 1. PostgreSQL — the source of truth
 - Inserts the `tenant` row.
-- Seeds the tenant's default role catalog (`member`, `geneticist`, `data_manager`)
-  and their `role_action` mappings. This is the runtime equivalent of migration
-  `000012`, parameterized by tenant code. Tenants can edit their roles afterward.
+- Seeds the tenant's default role catalog (`postgres.DefaultRoles`: `tenant_admin`, `member`,
+  `geneticist`, `data_manager`, `prescriber`) and their `role_action` mappings. This is the
+  runtime equivalent of migration `000012`, parameterized by tenant code. Default roles are
+  locked; tenants add custom roles.
 
 ### 2. StarRocks — the per-tenant view layer
 - Ensures the shared `auth.pii_grant` and `auth.pii_lab_patient` views (the PII-masking
