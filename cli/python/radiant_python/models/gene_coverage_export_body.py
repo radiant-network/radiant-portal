@@ -31,7 +31,7 @@ class GeneCoverageExportBody(BaseModel):
     Body of a gene coverage export request
     """ # noqa: E501
     criteria: Optional[GeneCoverageCriteria] = None
-    genes: Optional[Annotated[List[StrictStr], Field(max_length=20000)]] = Field(default=None, description="Selected genes, symbols or Ensembl IDs; none exports every filtered gene")
+    genes: Optional[Annotated[List[StrictStr], Field(max_length=20000)]] = Field(default=None, description="Selected genes, symbols or Ensembl IDs, kept only if the search criteria keep them; none exports every filtered gene")
     search_criteria: Optional[List[SearchCriterion]] = None
     sort: Optional[List[SortBody]] = None
     __properties: ClassVar[List[str]] = ["criteria", "genes", "search_criteria", "sort"]

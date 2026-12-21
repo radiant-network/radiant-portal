@@ -168,7 +168,9 @@ func ListGeneCoveragePanelsHandler(repo geneCoverageReader) gin.HandlerFunc {
 // @Id exportGeneCoverage
 // @Description Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of
 // @Description the request, with no page limit. It takes the criteria, the search criteria and the sort of the list,
-// @Description and its values: % rounded to one decimal, statuses at the applied depth and completeness.
+// @Description and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection
+// @Description is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are
+// @Description trimmed and kept once, case ignored.
 // @Description
 // @Description Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to
 // @Description `pct_1000x`, then the applied `depth` and `completeness`.
@@ -259,7 +261,6 @@ func MatchGeneCoverageHandler(repo geneCoverageReader) gin.HandlerFunc {
 	}
 }
 
-// geneCoverageCSVHeader and geneCoverageCSVRecord hold the export columns, which the product may change.
 func geneCoverageCSVHeader(query types.GeneCoverageQuery) []string {
 	header := []string{"gene", "ensembl_gene_id", "chromosome", "status", "size_bp", "mean_coverage"}
 	for _, depth := range query.Rule.Depths {

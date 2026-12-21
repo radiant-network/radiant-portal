@@ -111,7 +111,7 @@ type GeneCoverageExportBody struct {
 	Criteria       GeneCoverageCriteria `json:"criteria"`
 	SearchCriteria []SearchCriterion    `json:"search_criteria"`
 	Sort           []SortBody           `json:"sort"`
-	Genes          []string             `json:"genes" binding:"max=20000"` // Selected genes, symbols or Ensembl IDs; none exports every filtered gene
+	Genes          []string             `json:"genes" binding:"max=20000"` // Selected genes, symbols or Ensembl IDs, kept only if the search criteria keep them; none exports every filtered gene
 } // @Name GeneCoverageExportBody
 
 // GeneCoverageMatchBody - Body of a gene coverage match request
@@ -228,7 +228,8 @@ func NewGeneCoverageListQuery(rule GeneCoverageRule, body GeneCoverageListBody) 
 	return query, nil
 }
 
-// NewGeneCoverageExportQuery has no pagination. The selected genes are one more gene criterion.
+// NewGeneCoverageExportQuery has no pagination. The selected genes are one more gene criterion, so a
+// selected gene that the filters hide is not exported.
 func NewGeneCoverageExportQuery(rule GeneCoverageRule, body GeneCoverageExportBody) (GeneCoverageQuery, error) {
 	query, err := newGeneCoverageQuery(rule, body.Criteria, body.SearchCriteria)
 	if err != nil {
@@ -238,8 +239,8 @@ func NewGeneCoverageExportQuery(rule GeneCoverageRule, body GeneCoverageExportBo
 		return GeneCoverageQuery{}, err
 	}
 	query.Sort = body.Sort
-	if len(body.Genes) > 0 {
-		query.Genes = append(query.Genes, body.Genes)
+	if selection := UniqueGeneEntries(body.Genes); len(selection) > 0 {
+		query.Genes = append(query.Genes, selection)
 	}
 	return query, nil
 }

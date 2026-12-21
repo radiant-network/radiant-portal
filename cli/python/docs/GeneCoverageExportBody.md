@@ -7,7 +7,7 @@ Body of a gene coverage export request
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **criteria** | [**GeneCoverageCriteria**](GeneCoverageCriteria.md) |  | [optional] 
-**genes** | **List[str]** | Selected genes, symbols or Ensembl IDs; none exports every filtered gene | [optional] 
+**genes** | **List[str]** | Selected genes, symbols or Ensembl IDs, kept only if the search criteria keep them; none exports every filtered gene | [optional] 
 **search_criteria** | [**List[SearchCriterion]**](SearchCriterion.md) |  | [optional] 
 **sort** | [**List[SortBody]**](SortBody.md) |  | [optional] 
 

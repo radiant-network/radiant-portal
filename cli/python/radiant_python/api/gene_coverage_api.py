@@ -68,7 +68,7 @@ class GeneCoverageApi:
     ) -> str:
         """Export the gene coverage of a sample as CSV
 
-        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -152,7 +152,7 @@ class GeneCoverageApi:
     ) -> ApiResponse[str]:
         """Export the gene coverage of a sample as CSV
 
-        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -236,7 +236,7 @@ class GeneCoverageApi:
     ) -> RESTResponseType:
         """Export the gene coverage of a sample as CSV
 
-        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+        Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
 
         :param tenant: Tenant code (required)
         :type tenant: str

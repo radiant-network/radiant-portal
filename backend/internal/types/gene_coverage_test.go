@@ -71,12 +71,22 @@ func Test_NewGeneCoverageListQuery_RejectsInvalidBodies(t *testing.T) {
 func Test_NewGeneCoverageExportQuery_SelectionIsOneMoreGeneCriterion(t *testing.T) {
 	query, err := NewGeneCoverageExportQuery(GermlineGeneCoverageRule, GeneCoverageExportBody{
 		SearchCriteria: geneCoverageCriterion("gene", "in", "BRCA1", "SCN1A"),
-		Genes:          []string{"BRCA1"},
+		Genes:          []string{" brca1 ", "BRCA1", "SMN1"},
 	})
 
 	require.NoError(t, err)
-	assert.Equal(t, [][]string{{"BRCA1", "SCN1A"}, {"BRCA1"}}, query.Genes)
+	assert.Equal(t, [][]string{{"BRCA1", "SCN1A"}, {"brca1", "SMN1"}}, query.Genes)
 	assert.Nil(t, query.Pagination)
+}
+
+func Test_NewGeneCoverageExportQuery_BlankSelection_EveryFilteredGene(t *testing.T) {
+	query, err := NewGeneCoverageExportQuery(GermlineGeneCoverageRule, GeneCoverageExportBody{
+		SearchCriteria: geneCoverageCriterion("gene", "in", "SCN1A"),
+		Genes:          []string{" ", ""},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, [][]string{{"SCN1A"}}, query.Genes)
 }
 
 func Test_NewGeneCoverageExportQuery_UnknownSortField_Error(t *testing.T) {

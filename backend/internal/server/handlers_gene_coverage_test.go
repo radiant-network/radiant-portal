@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -169,6 +170,23 @@ func Test_MatchGeneCoverageHandler_SplitsTheEntries(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.JSONEq(t, `{"matched":[{"entry":"brca1","symbol":"BRCA1"}],"unmatched":["BRCAX"]}`, w.Body.String())
+}
+
+func Test_GeneCoverageHandlers_GenesCap_20000(t *testing.T) {
+	genesBody := func(count int) string {
+		genes := make([]string, count)
+		for i := range genes {
+			genes[i] = fmt.Sprintf(`"GENE%d"`, i)
+		}
+		return `{"genes":[` + strings.Join(genes, ",") + `]}`
+	}
+	for _, route := range []string{"export", "match"} {
+		atMax := serveGeneCoverage(&mockGeneCoverageReader{sample: germlineCoverageSample}, http.MethodPost, "1/1/gene_coverage/"+route, genesBody(20000))
+		pastMax := serveGeneCoverage(&mockGeneCoverageReader{sample: germlineCoverageSample}, http.MethodPost, "1/1/gene_coverage/"+route, genesBody(20001))
+
+		assert.Equal(t, http.StatusOK, atMax.Code, route)
+		assert.Equal(t, http.StatusBadRequest, pastMax.Code, route)
+	}
 }
 
 func Test_MatchGeneCoverageHandler_NoEntry_400(t *testing.T) {
