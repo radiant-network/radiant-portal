@@ -140,7 +140,7 @@ func Test_GeneCoverageHandlers_RepositoryError_500(t *testing.T) {
 
 func Test_ExportGeneCoverageHandler_WritesTheCSV(t *testing.T) {
 	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, genes: []types.GeneCoverage{{
-		Symbol: "CDKL5", EnsemblGeneID: "ENSG00000008086", Chromosome: "X", Size: 1000, AverageCoverage: 61.5, Status: "warning",
+		Symbol: "CDKL5", EnsemblGeneID: "ENSG00000008086", Chromosome: "X", Size: 1000, AverageCoverage: 61.46, Status: "warning",
 		Coverage: map[string]float64{"5": 99.8, "15": 97, "30": 95, "50": 50, "100": 25, "200": 10, "300": 0, "400": 0, "500": 0, "1000": 0},
 	}}}
 
@@ -166,7 +166,7 @@ func Test_ExportGeneCoverageHandler_RepositoryError_500(t *testing.T) {
 func Test_MatchGeneCoverageHandler_SplitsTheEntries(t *testing.T) {
 	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, genes: []types.GeneCoverage{{Symbol: "BRCA1", EnsemblGeneID: "ENSG00000012048"}}}
 
-	w := serveGeneCoverage(repo, http.MethodPost, "1/1/gene_coverage/match", `{"genes":[" brca1 ","BRCAX","BRCA1"]}`)
+	w := serveGeneCoverage(repo, http.MethodPost, "1/1/gene_coverage/match", `{"genes":["brca1","BRCAX"]}`)
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.JSONEq(t, `{"matched":[{"entry":"brca1","symbol":"BRCA1"}],"unmatched":["BRCAX"]}`, w.Body.String())

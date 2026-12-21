@@ -15335,7 +15335,7 @@ export class DocumentsApi extends BaseAPI {
 export const GeneCoverageApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
          * @summary Export the gene coverage of a sample as CSV
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
@@ -15599,7 +15599,7 @@ export const GeneCoverageApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GeneCoverageApiAxiosParamCreator(configuration)
     return {
         /**
-         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
          * @summary Export the gene coverage of a sample as CSV
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
@@ -15688,7 +15688,7 @@ export const GeneCoverageApiFactory = function (configuration?: Configuration, b
     const localVarFp = GeneCoverageApiFp(configuration)
     return {
         /**
-         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+         * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
          * @summary Export the gene coverage of a sample as CSV
          * @param {string} tenant Tenant code
          * @param {number} caseId Case ID
@@ -15762,7 +15762,7 @@ export const GeneCoverageApiFactory = function (configuration?: Configuration, b
  */
 export class GeneCoverageApi extends BaseAPI {
     /**
-     * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
+     * Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of the request, with no page limit. It takes the criteria, the search criteria and the sort of the list, and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean coverage is rounded to one decimal too, as the table shows it. A selection is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are trimmed and kept once, case ignored.  Columns: `gene`, `ensembl_gene_id`, `chromosome`, `status`, `size_bp`, `mean_coverage`, `pct_5x` to `pct_1000x`, then the applied `depth` and `completeness`.
      * @summary Export the gene coverage of a sample as CSV
      * @param {string} tenant Tenant code
      * @param {number} caseId Case ID

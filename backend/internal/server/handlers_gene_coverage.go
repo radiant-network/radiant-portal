@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/csv"
 	"errors"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -168,7 +169,8 @@ func ListGeneCoveragePanelsHandler(repo geneCoverageReader) gin.HandlerFunc {
 // @Id exportGeneCoverage
 // @Description Returns a CSV of the selected genes, or of every filtered gene when `genes` is empty, in the sort of
 // @Description the request, with no page limit. It takes the criteria, the search criteria and the sort of the list,
-// @Description and its values: % rounded to one decimal, statuses at the applied depth and completeness. A selection
+// @Description and its values: % rounded to one decimal, statuses at the applied depth and completeness. The mean
+// @Description coverage is rounded to one decimal too, as the table shows it. A selection
 // @Description is narrowed by the search criteria: a selected gene that the filters hide is not exported. Entries are
 // @Description trimmed and kept once, case ignored.
 // @Description
@@ -270,7 +272,7 @@ func geneCoverageCSVHeader(query types.GeneCoverageQuery) []string {
 }
 
 func geneCoverageCSVRecord(query types.GeneCoverageQuery, gene types.GeneCoverage) []string {
-	record := []string{gene.Symbol, gene.EnsemblGeneID, gene.Chromosome, string(gene.Status), strconv.Itoa(gene.Size), formatCSVFloat(gene.AverageCoverage)}
+	record := []string{gene.Symbol, gene.EnsemblGeneID, gene.Chromosome, string(gene.Status), strconv.Itoa(gene.Size), formatCSVFloat(math.Round(gene.AverageCoverage*10) / 10)}
 	for _, depth := range query.Rule.Depths {
 		record = append(record, formatCSVFloat(gene.Coverage[strconv.Itoa(depth)]))
 	}
