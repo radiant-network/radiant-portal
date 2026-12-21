@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"encoding/csv"
 	"errors"
 	"math"
 	"net/http"
@@ -208,9 +207,9 @@ func ExportGeneCoverageHandler(repo geneCoverageReader) gin.HandlerFunc {
 			HandleValidationError(c, err)
 			return
 		}
-		streamCSV(c, "gene coverage", "", geneCoverageCSVHeader(query), func(file *csv.Writer) error {
+		streamCSV(c, "gene coverage", "", geneCoverageCSVHeader(query), func(write func(record []string) error) error {
 			return repo.ExportGeneCoverage(c.Request.Context(), *sample, query, func(gene types.GeneCoverage) error {
-				return file.Write(geneCoverageCSVRecord(query, gene))
+				return write(geneCoverageCSVRecord(query, gene))
 			})
 		})
 	}

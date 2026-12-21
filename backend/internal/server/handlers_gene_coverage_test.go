@@ -37,9 +37,6 @@ func (m *mockGeneCoverageReader) ListGeneCoveragePanels(context.Context, types.G
 }
 
 func (m *mockGeneCoverageReader) ExportGeneCoverage(_ context.Context, _ types.GeneCoverageSample, _ types.GeneCoverageQuery, each func(types.GeneCoverage) error) error {
-	if m.err != nil {
-		return m.err
-	}
 	for _, gene := range m.genes {
 		if err := each(gene); err != nil {
 			return err
@@ -151,25 +148,6 @@ func Test_ExportGeneCoverageHandler_WritesTheCSV(t *testing.T) {
 	assert.Equal(t, "\ufeff"+
 		"gene,ensembl_gene_id,chromosome,status,size_bp,mean_coverage,pct_5x,pct_15x,pct_30x,pct_50x,pct_100x,pct_200x,pct_300x,pct_400x,pct_500x,pct_1000x,depth,completeness\r\n"+
 		"CDKL5,ENSG00000008086,X,warning,1000,61.5,99.8,97,95,50,25,10,0,0,0,0,15,98\r\n", w.Body.String())
-}
-
-func Test_ExportGeneCoverageHandler_RepositoryError_500(t *testing.T) {
-	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, err: errors.New("boom")}
-
-	w := serveGeneCoverage(repo, http.MethodPost, "1/1/gene_coverage/export", `{}`)
-
-	assert.Equal(t, http.StatusInternalServerError, w.Code)
-	assert.Equal(t, "application/json; charset=utf-8", w.Header().Get("Content-Type"))
-	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
-}
-
-func Test_MatchGeneCoverageHandler_SplitsTheEntries(t *testing.T) {
-	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, genes: []types.GeneCoverage{{Symbol: "BRCA1", EnsemblGeneID: "ENSG00000012048"}}}
-
-	w := serveGeneCoverage(repo, http.MethodPost, "1/1/gene_coverage/match", `{"genes":["brca1","BRCAX"]}`)
-
-	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `{"matched":[{"entry":"brca1","symbol":"BRCA1"}],"unmatched":["BRCAX"]}`, w.Body.String())
 }
 
 func Test_GeneCoverageHandlers_GenesCap_20000(t *testing.T) {

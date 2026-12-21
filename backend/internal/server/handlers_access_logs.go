@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"encoding/csv"
 	"fmt"
 	"net/http"
 	"time"
@@ -97,9 +96,14 @@ func ExportAccessLogsHandler(repo accessLogExporter) gin.HandlerFunc {
 			return
 		}
 		fileName := fmt.Sprintf("access-log-%s-%s.csv", tenant, time.Now().UTC().Format(time.DateOnly))
-		streamCSV(c, "access log", fileName, accessLogCSVHeader, func(file *csv.Writer) error {
+		streamCSV(c, "access log", fileName, accessLogCSVHeader, func(write func(record []string) error) error {
 			return repo.ExportAccessLogs(c.Request.Context(), tenant, query, func(row types.AccessLogExportRow) error {
-				return file.WriteAll(accessLogCSVRecords(row))
+				for _, record := range accessLogCSVRecords(row) {
+					if err := write(record); err != nil {
+						return err
+					}
+				}
+				return nil
 			})
 		})
 	}
