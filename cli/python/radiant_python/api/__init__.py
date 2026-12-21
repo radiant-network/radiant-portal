@@ -3,6 +3,7 @@
 # import apis into api package
 from radiant_python.api.access_logs_api import AccessLogsApi
 from radiant_python.api.actions_api import ActionsApi
+from radiant_python.api.analysis_catalog_api import AnalysisCatalogApi
 from radiant_python.api.auth_api import AuthApi
 from radiant_python.api.batches_api import BatchesApi
 from radiant_python.api.case_groups_api import CaseGroupsApi

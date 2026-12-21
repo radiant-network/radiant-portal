@@ -1,5 +1,11 @@
-import { useRef } from 'react';
-import { FlexRender, type OnChangeFn, type RowData, type RowSelectionState } from '@tanstack/react-table';
+import { useMemo, useRef } from 'react';
+import {
+  FlexRender,
+  type OnChangeFn,
+  type PaginationState,
+  type RowData,
+  type RowSelectionState,
+} from '@tanstack/react-table';
 import { SearchIcon } from 'lucide-react';
 
 import { Skeleton } from '@/components/base/shadcn/skeleton';
@@ -52,9 +58,15 @@ function DisplayTable({
 }: SimpleTableProps<any>) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
+  // The shared table hook paginates: one page as large as the data renders every row
+  const pagination = useMemo<PaginationState>(
+    () => ({ pageIndex: 0, pageSize: Math.max(data.length, 1) }),
+    [data.length],
+  );
   const table = useAppTable({
     state: {
       rowSelection,
+      pagination,
     },
     data,
     columns,

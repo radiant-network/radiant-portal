@@ -142,8 +142,7 @@ describe('Germline CNV occurrence table row', () => {
   it('shows a red dot when the gnomAD SF is under 1%', async () => {
     const screen = await renderRows();
 
-    await expect.element(cellOf(screen, 'gnomad_sf')).toBeInTheDocument();
-    expect(cellOf(screen, 'gnomad_sf').element().querySelector('.bg-red-500')).not.toBeNull();
+    await expect.element(cellOf(screen, 'gnomad_sf').getByRole('img', { name: 'Frequency under 1%' })).toBeVisible();
   });
 
   it('shows each call of the genotype', async () => {

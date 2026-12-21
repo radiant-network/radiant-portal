@@ -337,6 +337,89 @@ export interface AggregationBodyWithSqon {
     'sqon'?: Sqon;
 }
 /**
+ * Analysis of the tenant\'s catalog, with the values a case of it gets by default
+ * @export
+ * @interface AnalysisCatalogResult
+ */
+export interface AnalysisCatalogResult {
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'case_type_code'?: AnalysisCatalogResultCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'description'?: string;
+    /**
+     * 
+     * @type {Array<ValueSetItem>}
+     * @memberof AnalysisCatalogResult
+     */
+    'diagnosis_labs': Array<ValueSetItem>;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'name_fr'?: string;
+    /**
+     * 
+     * @type {ValueSetItem}
+     * @memberof AnalysisCatalogResult
+     */
+    'panel'?: ValueSetItem;
+    /**
+     * 
+     * @type {Array<Term>}
+     * @memberof AnalysisCatalogResult
+     */
+    'phenotypes': Array<Term>;
+    /**
+     * 
+     * @type {Term}
+     * @memberof AnalysisCatalogResult
+     */
+    'primary_condition'?: Term;
+    /**
+     * 
+     * @type {string}
+     * @memberof AnalysisCatalogResult
+     */
+    'priority_code': AnalysisCatalogResultPriorityCodeEnum;
+}
+
+export const AnalysisCatalogResultCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type AnalysisCatalogResultCaseTypeCodeEnum = typeof AnalysisCatalogResultCaseTypeCodeEnum[keyof typeof AnalysisCatalogResultCaseTypeCodeEnum];
+export const AnalysisCatalogResultPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type AnalysisCatalogResultPriorityCodeEnum = typeof AnalysisCatalogResultPriorityCodeEnum[keyof typeof AnalysisCatalogResultPriorityCodeEnum];
+
+/**
  * ApiError represents an error
  * @export
  * @interface ApiError
@@ -2564,6 +2647,77 @@ export const CoverageStatus = {
 
 export type CoverageStatus = typeof CoverageStatus[keyof typeof CoverageStatus];
 
+
+/**
+ * Payload to create an analysis in the tenant\'s catalog
+ * @export
+ * @interface CreateAnalysisCatalogRequest
+ */
+export interface CreateAnalysisCatalogRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'case_type_code': CreateAnalysisCatalogRequestCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'code': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'diagnosis_lab_codes': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'name_fr': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'phenotype_ids'?: Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'primary_condition'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateAnalysisCatalogRequest
+     */
+    'priority_code'?: CreateAnalysisCatalogRequestPriorityCodeEnum;
+}
+
+export const CreateAnalysisCatalogRequestCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type CreateAnalysisCatalogRequestCaseTypeCodeEnum = typeof CreateAnalysisCatalogRequestCaseTypeCodeEnum[keyof typeof CreateAnalysisCatalogRequestCaseTypeCodeEnum];
+export const CreateAnalysisCatalogRequestPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type CreateAnalysisCatalogRequestPriorityCodeEnum = typeof CreateAnalysisCatalogRequestPriorityCodeEnum[keyof typeof CreateAnalysisCatalogRequestPriorityCodeEnum];
 
 /**
  * CreateBatchResponse represents the response returned when creating a new batch
@@ -10764,6 +10918,71 @@ export interface Transcript {
 
 
 /**
+ * Payload to edit an analysis of the tenant\'s catalog
+ * @export
+ * @interface UpdateAnalysisCatalogRequest
+ */
+export interface UpdateAnalysisCatalogRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'case_type_code': UpdateAnalysisCatalogRequestCaseTypeCodeEnum;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'diagnosis_lab_codes': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'name_fr': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'phenotype_ids'?: Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'primary_condition'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateAnalysisCatalogRequest
+     */
+    'priority_code'?: UpdateAnalysisCatalogRequestPriorityCodeEnum;
+}
+
+export const UpdateAnalysisCatalogRequestCaseTypeCodeEnum = {
+    Germline: 'germline',
+    Somatic: 'somatic'
+} as const;
+
+export type UpdateAnalysisCatalogRequestCaseTypeCodeEnum = typeof UpdateAnalysisCatalogRequestCaseTypeCodeEnum[keyof typeof UpdateAnalysisCatalogRequestCaseTypeCodeEnum];
+export const UpdateAnalysisCatalogRequestPriorityCodeEnum = {
+    Routine: 'routine',
+    Urgent: 'urgent',
+    Asap: 'asap',
+    Stat: 'stat'
+} as const;
+
+export type UpdateAnalysisCatalogRequestPriorityCodeEnum = typeof UpdateAnalysisCatalogRequestPriorityCodeEnum[keyof typeof UpdateAnalysisCatalogRequestPriorityCodeEnum];
+
+/**
  * 
  * @export
  * @interface UpdateCaseAssignmentsRequest
@@ -12384,6 +12603,449 @@ export class ActionsApi extends BaseAPI {
      */
     public listActions(options?: RawAxiosRequestConfig) {
         return ActionsApiFp(this.configuration).listActions(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * AnalysisCatalogApi - axios parameter creator
+ * @export
+ */
+export const AnalysisCatalogApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAnalysisCatalog: async (tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('createAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'createAnalysisCatalogRequest' is not null or undefined
+            assertParamExists('createAnalysisCatalog', 'createAnalysisCatalogRequest', createAnalysisCatalogRequest)
+            const localVarPath = `/{tenant}/analysis_catalog`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createAnalysisCatalogRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteAnalysisCatalog: async (tenant: string, code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('deleteAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('deleteAnalysisCatalog', 'code', code)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAnalysisCatalog: async (tenant: string, code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('getAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getAnalysisCatalog', 'code', code)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAnalysisCatalog: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('listAnalysisCatalog', 'tenant', tenant)
+            const localVarPath = `/{tenant}/analysis_catalog`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateAnalysisCatalog: async (tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'tenant', tenant)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'code', code)
+            // verify required parameter 'updateAnalysisCatalogRequest' is not null or undefined
+            assertParamExists('updateAnalysisCatalog', 'updateAnalysisCatalogRequest', updateAnalysisCatalogRequest)
+            const localVarPath = `/{tenant}/analysis_catalog/{code}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"code"}}`, encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateAnalysisCatalogRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AnalysisCatalogApi - functional programming interface
+ * @export
+ */
+export const AnalysisCatalogApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AnalysisCatalogApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.createAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteAnalysisCatalog(tenant, code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.deleteAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AnalysisCatalogResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAnalysisCatalog(tenant, code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.getAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AnalysisCatalogResult>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listAnalysisCatalog(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.listAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AnalysisCatalogApi.updateAnalysisCatalog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AnalysisCatalogApi - factory interface
+ * @export
+ */
+export const AnalysisCatalogApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AnalysisCatalogApiFp(configuration)
+    return {
+        /**
+         * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+         * @summary Create an analysis
+         * @param {string} tenant Tenant code
+         * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+         * @summary Delete an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteAnalysisCatalog(tenant, code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+         * @summary Get one analysis of the tenant\'s catalog
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig): AxiosPromise<AnalysisCatalogResult> {
+            return localVarFp.getAnalysisCatalog(tenant, code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+         * @summary List the tenant\'s analysis catalog
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<AnalysisCatalogResult>> {
+            return localVarFp.listAnalysisCatalog(tenant, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+         * @summary Edit an analysis
+         * @param {string} tenant Tenant code
+         * @param {string} code Analysis code
+         * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AnalysisCatalogApi - object-oriented interface
+ * @export
+ * @class AnalysisCatalogApi
+ * @extends {BaseAPI}
+ */
+export class AnalysisCatalogApi extends BaseAPI {
+    /**
+     * Creates an analysis in the catalog of the tenant in the path. Requires the `can_manage_analysis_catalog` action. Returns an empty 201.  `code` is immutable after creation and unique per tenant, case-insensitive (409). `priority_code` defaults to `routine`. Each diagnosis lab must be a diagnostic laboratory of the tenant, `primary_condition` a MONDO term and each phenotype an HPO term (422). Phenotypes keep their order.
+     * @summary Create an analysis
+     * @param {string} tenant Tenant code
+     * @param {CreateAnalysisCatalogRequest} createAnalysisCatalogRequest Analysis to create
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public createAnalysisCatalog(tenant: string, createAnalysisCatalogRequest: CreateAnalysisCatalogRequest, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).createAnalysisCatalog(tenant, createAnalysisCatalogRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deletes the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 204. An analysis that a case uses cannot be deleted (409).
+     * @summary Delete an analysis
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public deleteAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).deleteAnalysisCatalog(tenant, code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the analysis with the code in the path (case-insensitive), in the shape the list serves it. Requires the `can_manage_analysis_catalog` action. An analysis of another tenant is not found.
+     * @summary Get one analysis of the tenant\'s catalog
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public getAnalysisCatalog(tenant: string, code: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).getAnalysisCatalog(tenant, code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns every analysis of the tenant in the path, sorted by code, with the values a case of it gets by default. Requires the `can_manage_analysis_catalog` action. The catalog is small, so it is returned unpaged. The panel is read-only here.
+     * @summary List the tenant\'s analysis catalog
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public listAnalysisCatalog(tenant: string, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).listAnalysisCatalog(tenant, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Replaces the editable fields of the analysis with the code in the path (case-insensitive). Requires the `can_manage_analysis_catalog` action. Returns an empty 200.  Full replacement, not a patch: an omitted optional field is cleared, and the labs and phenotypes listed become the whole lists. The code, the panel and the description stay as they are. A lab removed here stays the lab of the cases that have it. Same reference checks as the creation (422).
+     * @summary Edit an analysis
+     * @param {string} tenant Tenant code
+     * @param {string} code Analysis code
+     * @param {UpdateAnalysisCatalogRequest} updateAnalysisCatalogRequest Desired state of the analysis
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnalysisCatalogApi
+     */
+    public updateAnalysisCatalog(tenant: string, code: string, updateAnalysisCatalogRequest: UpdateAnalysisCatalogRequest, options?: RawAxiosRequestConfig) {
+        return AnalysisCatalogApiFp(this.configuration).updateAnalysisCatalog(tenant, code, updateAnalysisCatalogRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

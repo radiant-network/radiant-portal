@@ -306,6 +306,11 @@ func Test_OrgScopedRoutesResolveTheirOrg(t *testing.T) {
 
 // Every gated /:tenant route and the action it requires, mirroring setupRouter.
 var expectedTenantActions = map[string]string{
+	"GET /:tenant/analysis_catalog":                                                              types.ActionManageAnalysisCatalog,
+	"GET /:tenant/analysis_catalog/:code":                                                        types.ActionManageAnalysisCatalog,
+	"POST /:tenant/analysis_catalog":                                                             types.ActionManageAnalysisCatalog,
+	"PUT /:tenant/analysis_catalog/:code":                                                        types.ActionManageAnalysisCatalog,
+	"DELETE /:tenant/analysis_catalog/:code":                                                     types.ActionManageAnalysisCatalog,
 	"POST /:tenant/roles":                                                                        types.ActionManageRole,
 	"PUT /:tenant/roles/:code":                                                                   types.ActionManageRole,
 	"DELETE /:tenant/roles/:code":                                                                types.ActionManageRole,

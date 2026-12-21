@@ -17,6 +17,9 @@
     "badge": {
       "remove": "Remove"
     },
+    "boolean_cell": {
+      "true": "Yes"
+    },
     "breadcrumb": {
       "more": "More"
     },
@@ -62,13 +65,12 @@
       "grouped_by": "Grouped by {{value}}",
       "loading": "Loading",
       "pin_column": "Pin column",
-      "pin_row": "Pin row",
+      "reorder_column": "Reorder {{column}}",
       "select_page_rows": "Select all rows on this page",
       "select_row": "Select row",
       "sort": "Sort",
       "sorted_asc": "Sorted ascending",
-      "sorted_desc": "Sorted descending",
-      "unpin_row": "Unpin row"
+      "sorted_desc": "Sorted descending"
     },
     "distribution_filter": {
       "label": "Filter by category"
@@ -88,6 +90,10 @@
     },
     "gene_cell": {
       "add_to_query": "Add {{symbol}} to the query"
+    },
+    "gnomad_cell": {
+      "common": "Frequency of 1% or more",
+      "rare": "Frequency under 1%"
     },
     "lang_switcher": {
       "switch_to_en": "Switch to English (EN)",
@@ -166,6 +172,9 @@
     },
     "query_pill": {
       "remove": "Remove filter"
+    },
+    "rating": {
+      "value": "{{rating}} out of {{max}}"
     },
     "saved_filter": {
       "delete": "Delete filter",
@@ -2811,7 +2820,23 @@
           "compound_het": "Compound Het.",
           "potential_compound_het": "Potential Compound Het.",
           "inheritance": "Inheritance",
-          "parental_origin": "Parental Origin"
+          "parental_origin": "Parental Origin",
+          "mode": "Mode",
+          "origin": "Origin",
+          "parental_origin_values": {
+            "denovo": "De Novo",
+            "mother": "Maternal",
+            "father": "Paternal",
+            "both": "Biparental",
+            "ambiguous": "Ambiguous",
+            "possible_denovo": "Suspected De Novo",
+            "possible_mother": "Suspected Maternal",
+            "possible_father": "Suspected Paternal",
+            "unknown": "Unknown"
+          }
+        },
+        "pedigree": {
+          "not_sequenced": "Not sequenced"
         },
         "family": {
           "title": "Family",
@@ -2828,6 +2853,7 @@
           "sq": "Somatic Quality",
           "aq": "Systematic Noise (AQ)",
           "genotype_quality": "Genotype Quality",
+          "gq": "GQ",
           "filter": "Filter"
         }
       }

@@ -47,6 +47,8 @@ func Test_SecureRoutes(t *testing.T) {
 		// still rejected (401) by the Keycloak middleware before tenant resolution, so the
 		// tenant segment value is irrelevant here. Global routes (users/*) stay at root.
 		for _, route := range []string{
+			"radiant/analysis_catalog",
+			"radiant/analysis_catalog/WGA",
 			"radiant/sequencing/1/details",
 			"radiant/organizations",
 			"radiant/case_groups/run_1",
@@ -105,6 +107,7 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// POST requests
 		for _, route := range []string{
+			"radiant/analysis_catalog",
 			"radiant/organizations",
 			"radiant/case_groups",
 			"radiant/case_groups/run_1/notify",
@@ -144,6 +147,7 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// DELETE requests
 		for _, route := range []string{
+			"radiant/analysis_catalog/WGA",
 			"radiant/occurrences/flags/1/1/1/10000",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",
@@ -157,6 +161,7 @@ func Test_SecureRoutes(t *testing.T) {
 
 		// PUT requests
 		for _, route := range []string{
+			"radiant/analysis_catalog/WGA",
 			"radiant/organizations/CHOP",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",

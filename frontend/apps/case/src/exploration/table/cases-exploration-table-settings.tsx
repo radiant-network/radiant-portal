@@ -127,7 +127,7 @@ function getCaseExplorationColumns(t: TFunction<string, undefined>, onCaseChange
       id: 'case_type',
       cell: info => <AnalysisTypeCodeCell code={info.getValue()} />,
       header: () => (
-        <TooltipHeader tooltip={<AnalysisTypeCodeCellTooltip />}>
+        <TooltipHeader tooltip={<AnalysisTypeCodeCellTooltip t={t} />}>
           {t('case_exploration.case.headers.case_type')}
         </TooltipHeader>
       ),
