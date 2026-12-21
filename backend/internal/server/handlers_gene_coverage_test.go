@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -35,11 +36,26 @@ func (m *mockGeneCoverageReader) ListGeneCoveragePanels(context.Context, types.G
 	return nil, m.err
 }
 
+func (m *mockGeneCoverageReader) ExportGeneCoverage(_ context.Context, _ types.GeneCoverageSample, _ types.GeneCoverageQuery, each func(types.GeneCoverage) error) error {
+	for _, gene := range m.genes {
+		if err := each(gene); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *mockGeneCoverageReader) FindGeneCoverageGenes(context.Context, types.GeneCoverageSample, []string) ([]types.GeneCoverage, error) {
+	return m.genes, m.err
+}
+
 func serveGeneCoverage(repo geneCoverageReader, method string, path string, body string) *httptest.ResponseRecorder {
 	router := gin.New()
 	router.POST("/:tenant/cases/:case_id/:seq_id/gene_coverage/list", ListGeneCoverageHandler(repo))
 	router.POST("/:tenant/cases/:case_id/:seq_id/gene_coverage/summary", SummarizeGeneCoverageHandler(repo))
 	router.GET("/:tenant/cases/:case_id/:seq_id/gene_coverage/panels", ListGeneCoveragePanelsHandler(repo))
+	router.POST("/:tenant/cases/:case_id/:seq_id/gene_coverage/export", ExportGeneCoverageHandler(repo))
+	router.POST("/:tenant/cases/:case_id/:seq_id/gene_coverage/match", MatchGeneCoverageHandler(repo))
 	req := httptest.NewRequest(method, "/radiant/cases/"+path, strings.NewReader(body))
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
@@ -88,7 +104,7 @@ func Test_ListGeneCoveragePanelsHandler_NoPanel_EmptyList(t *testing.T) {
 
 func Test_GeneCoverageHandlers_InvalidCriteria_400(t *testing.T) {
 	repo := &mockGeneCoverageReader{sample: germlineCoverageSample}
-	for _, path := range []string{"1/1/gene_coverage/list", "1/1/gene_coverage/summary"} {
+	for _, path := range []string{"1/1/gene_coverage/list", "1/1/gene_coverage/summary", "1/1/gene_coverage/export"} {
 		w := serveGeneCoverage(repo, http.MethodPost, path, `{"criteria":{"depth":20}}`)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -117,4 +133,44 @@ func Test_GeneCoverageHandlers_RepositoryError_500(t *testing.T) {
 
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
 	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
+}
+
+func Test_ExportGeneCoverageHandler_WritesTheCSV(t *testing.T) {
+	repo := &mockGeneCoverageReader{sample: germlineCoverageSample, genes: []types.GeneCoverage{{
+		Symbol: "CDKL5", EnsemblGeneID: "ENSG00000008086", Chromosome: "X", Size: 1000, AverageCoverage: 61.46, Status: "warning",
+		Coverage: map[string]float64{"5": 99.8, "15": 97, "30": 95, "50": 50, "100": 25, "200": 10, "300": 0, "400": 0, "500": 0, "1000": 0},
+	}}}
+
+	w := serveGeneCoverage(repo, http.MethodPost, "1/1/gene_coverage/export", `{"criteria":{"depth":15}}`)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "text/csv; charset=utf-8", w.Header().Get("Content-Type"))
+	assert.Equal(t, "\ufeff"+
+		"gene,ensembl_gene_id,chromosome,status,size_bp,mean_coverage,pct_5x,pct_15x,pct_30x,pct_50x,pct_100x,pct_200x,pct_300x,pct_400x,pct_500x,pct_1000x,depth,completeness\r\n"+
+		"CDKL5,ENSG00000008086,X,warning,1000,61.5,99.8,97,95,50,25,10,0,0,0,0,15,98\r\n", w.Body.String())
+}
+
+func Test_GeneCoverageHandlers_GenesCap_20000(t *testing.T) {
+	genesBody := func(count int) string {
+		genes := make([]string, count)
+		for i := range genes {
+			genes[i] = fmt.Sprintf(`"GENE%d"`, i)
+		}
+		return `{"genes":[` + strings.Join(genes, ",") + `]}`
+	}
+	for _, route := range []string{"export", "match"} {
+		atMax := serveGeneCoverage(&mockGeneCoverageReader{sample: germlineCoverageSample}, http.MethodPost, "1/1/gene_coverage/"+route, genesBody(20000))
+		pastMax := serveGeneCoverage(&mockGeneCoverageReader{sample: germlineCoverageSample}, http.MethodPost, "1/1/gene_coverage/"+route, genesBody(20001))
+
+		assert.Equal(t, http.StatusOK, atMax.Code, route)
+		assert.Equal(t, http.StatusBadRequest, pastMax.Code, route)
+	}
+}
+
+func Test_MatchGeneCoverageHandler_NoEntry_400(t *testing.T) {
+	for _, body := range []string{`{"genes":[]}`, `{"genes":[" ",""]}`} {
+		w := serveGeneCoverage(&mockGeneCoverageReader{sample: germlineCoverageSample}, http.MethodPost, "1/1/gene_coverage/match", body)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code, body)
+	}
 }

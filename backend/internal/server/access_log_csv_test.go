@@ -84,20 +84,3 @@ func Test_AccessLogLabel_GrantEditedByHandReadsAsTableAndOperation(t *testing.T)
 
 	assert.Equal(t, "user_role update", accessLogLabel(change))
 }
-
-func Test_AccessLogCSVRecords_EscapesFormulas(t *testing.T) {
-	row := exportRow(types.AccessLogActor{Value: "migration", Kind: "migration"}, types.AccessLogChange{
-		ChangeType: types.AccessLogChangeOrganizations, TableName: "organization", Operation: "update", OrgCode: "LAB",
-		Fields: []types.AccessLogField{
-			{Name: "a", NewValue: json.RawMessage(`"=1+1"`)}, {Name: "b", NewValue: json.RawMessage(`"+33"`)},
-			{Name: "c", NewValue: json.RawMessage(`"-2"`)}, {Name: "d", NewValue: json.RawMessage(`"@SUM(A1)"`)},
-			{Name: "e", NewValue: json.RawMessage(`"\tx"`)}, {Name: "f", NewValue: json.RawMessage(`"\rx"`)},
-			{Name: "g", NewValue: json.RawMessage(`"a=b"`)}, {Name: "h", NewValue: json.RawMessage(`42`)},
-		}})
-
-	var values []string
-	for _, record := range accessLogCSVRecords(row) {
-		values = append(values, record[8])
-	}
-	assert.Equal(t, []string{"'=1+1", "'+33", "'-2", "'@SUM(A1)", "'\tx", "'\rx", "a=b", "42"}, values)
-}

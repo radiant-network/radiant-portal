@@ -116,6 +116,8 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/cases/search",
 			"radiant/cases/1/1/gene_coverage/list",
 			"radiant/cases/1/1/gene_coverage/summary",
+			"radiant/cases/1/1/gene_coverage/export",
+			"radiant/cases/1/1/gene_coverage/match",
 			"radiant/patients/search",
 			"radiant/genes/search",
 			"radiant/interpretations/v2/germline/1/1/1/1",

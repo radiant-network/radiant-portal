@@ -351,6 +351,8 @@ var expectedTenantActions = map[string]string{
 	"POST /:tenant/cases/:case_id/:seq_id/gene_coverage/list":                                    types.ActionSearchCase,
 	"POST /:tenant/cases/:case_id/:seq_id/gene_coverage/summary":                                 types.ActionSearchCase,
 	"GET /:tenant/cases/:case_id/:seq_id/gene_coverage/panels":                                   types.ActionSearchCase,
+	"POST /:tenant/cases/:case_id/:seq_id/gene_coverage/export":                                  types.ActionSearchCase,
+	"POST /:tenant/cases/:case_id/:seq_id/gene_coverage/match":                                   types.ActionSearchCase,
 	"PATCH /:tenant/cases/:case_id":                                                              types.ActionEditCase,
 	"PUT /:tenant/gene_panels":                                                                   types.ActionManageAnalysisCatalog,
 	"GET /:tenant/gene_panels":                                                                   types.ActionSearchCase,
