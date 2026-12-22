@@ -118,6 +118,17 @@ The whole row stays clickable through the trigger's `::after`; the other control
 
 **Focus ring and `overflow-hidden`.** The 3px ring is drawn outside the element: a parent with `overflow-hidden` clips it when the element touches its edge. Give the parent a little padding (`pl-1 -ml-1`).
 
+### Virtualized lists and live filters
+
+A virtualized list or tree (`TreeView`) keeps only the rows in view in the DOM:
+
+- Each row states its own place (`aria-level`, `aria-setsize`, `aria-posinset`): a screen reader cannot count the rows that are not rendered.
+- The active row stays rendered when it scrolls out of view, so Tab still reaches the widget.
+- A key that moves to a row out of view scrolls to it, then focuses it.
+- The focus ring is drawn inside the row (`ring-inset`): the scroll container clips a ring drawn outside.
+
+A search that filters a list changes the content without moving the focus. Announce the result in a `role="status"` element present from the first render (`sr-only` when the count is not shown), as `HpoTree` does.
+
 ### Tooltips
 
 A tooltip is shown on hover, and Radix only links it to its trigger while it is open: a screen reader never reads the tooltip of an element that can't take focus (a column title, a label, a badge). Don't add a Tab stop for it; expose the text instead, so it is read at the same stop as the element.

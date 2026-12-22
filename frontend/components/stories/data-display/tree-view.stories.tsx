@@ -1,6 +1,12 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { SearchIcon } from 'lucide-react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Input } from '@/components/base/shadcn/input';
+import { buildTree, type OntologyTerm } from '@/components/base/tree/libs/tree-build';
+import { flattenTree } from '@/components/base/tree/libs/tree-checks';
+import { filterTree } from '@/components/base/tree/libs/tree-search';
 import TreeView, { type CheckBehavior, type TreeNode } from '@/components/base/tree/tree-view';
 
 import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
@@ -66,6 +72,95 @@ const EXPANDED = [
   `${KIDNEY}/HP:0012211/HP:0000083/HP:0012622`,
 ];
 
+const SYSTEMS = [
+  'kidney',
+  'heart',
+  'liver',
+  'lung',
+  'ear',
+  'eye',
+  'skin',
+  'brain',
+  'bone',
+  'muscle',
+  'blood',
+  'thyroid',
+];
+const FEATURES = ['morphology', 'physiology', 'function', 'development', 'size', 'position', 'structure', 'histology'];
+const LARGE_ROOT_ID = 'HP:0000118';
+const LARGE_TERM_COUNT = 700;
+
+const largeTermId = (index: number) => (index === 0 ? LARGE_ROOT_ID : `HP:${1000000 + index}`);
+
+// Each term hangs under one or two earlier terms: a DAG of about 2,000 positions
+function syntheticOntology(): OntologyTerm[] {
+  let seed = 7;
+  const random = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const pickParent = (below: number) => Math.floor(random() ** 1.22 * below);
+
+  const terms: OntologyTerm[] = [{ id: LARGE_ROOT_ID, name: 'Phenotypic abnormality', parents: [] }];
+  for (let index = 1; index < LARGE_TERM_COUNT; index++) {
+    const parents = new Set([pickParent(index)]);
+    if (random() < 0.2) parents.add(pickParent(index));
+    const system = SYSTEMS[index % SYSTEMS.length];
+    const feature = FEATURES[Math.floor(index / SYSTEMS.length) % FEATURES.length];
+    terms.push({
+      id: largeTermId(index),
+      name: `Abnormality of the ${system} ${feature}`,
+      parents: [...parents].map(largeTermId),
+    });
+  }
+  return terms;
+}
+
+let largeOntology: { nodes: TreeNode[]; positions: number } | undefined;
+
+const getLargeOntology = () => {
+  if (!largeOntology) {
+    const nodes = buildTree(syntheticOntology(), LARGE_ROOT_ID);
+    largeOntology = { nodes, positions: flattenTree(nodes).length };
+  }
+  return largeOntology;
+};
+
+function LargeTreeExample() {
+  const { nodes, positions } = getLargeOntology();
+  const rootIds = nodes.map(node => node.id);
+  const [visibleNodes, setVisibleNodes] = useState(nodes);
+  const [expanded, setExpanded] = useState(rootIds);
+
+  const search = (query: string) => {
+    const result = filterTree(nodes, query);
+    setVisibleNodes(result.nodes);
+    setExpanded(query.trim() ? result.expandedIds : rootIds);
+  };
+
+  return (
+    <div data-example="large" className="flex w-full max-w-2xl flex-col gap-2">
+      <p className="text-xs text-muted-foreground">
+        {positions.toLocaleString('en')} positions of {LARGE_TERM_COUNT.toLocaleString('en')} terms, some under several
+        parents. Only the rows in view are in the page.
+      </p>
+      <Input
+        type="search"
+        size="sm"
+        startIcon={SearchIcon}
+        placeholder="Search a term or a code"
+        aria-label="Search HPO terms"
+        onChange={event => search(event.target.value)}
+      />
+      <TreeView
+        nodes={visibleNodes}
+        aria-label="HPO terms, large tree"
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        checkable
+        className="h-96 rounded-md border"
+      />
+    </div>
+  );
+}
+
 const BEHAVIORS: { behavior: CheckBehavior; title: string; description: string }[] = [
   {
     behavior: 'implied',
@@ -95,7 +190,7 @@ const meta = {
 } satisfies Meta<typeof TreeView>;
 
 // The default 720 px viewport cuts the capture of this long story
-const TALL_SCREENSHOT = { screenshot: { viewports: { tall: [1280, 2200] } } };
+const TALL_SCREENSHOT = { screenshot: { viewports: { tall: [1280, 3400] } } };
 
 export default meta;
 
@@ -129,8 +224,15 @@ export const Default: Story = {
         </div>
       </StorySection>
 
+      <StorySection
+        title="Large tree"
+        description="Rows are measured and rendered only in view; the search opens the tree on the matches."
+      >
+        <LargeTreeExample />
+      </StorySection>
+
       <StorySection title="Without checkboxes">
-        <div data-example="readonly">
+        <div data-example="readonly" className="w-full">
           <TreeView nodes={NODES} aria-label="HPO terms, read only" defaultExpanded={['HP:0000118']} />
         </div>
       </StorySection>
@@ -176,5 +278,24 @@ export const Default: Story = {
     await expect(genitourinary).toHaveAttribute('aria-expanded', 'false');
     await userEvent.keyboard('{ArrowLeft}');
     await expect(root).toHaveFocus();
+
+    // Large tree: a search opens the tree on the matches, and few rows are in the page
+    const large = exampleOf(canvasElement, 'large');
+    const { positions } = getLargeOntology();
+    await expect(large.getAllByRole('treeitem').length).toBeLessThan(positions / 10);
+
+    await userEvent.type(large.getByRole('searchbox', { name: 'Search HPO terms' }), 'kidney');
+    await waitFor(() => expect(large.getAllByRole('treeitem', { name: /kidney/i }).length).toBeGreaterThan(0));
+    await expect(large.getByRole('treeitem', { name: /Phenotypic abnormality/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(large.getAllByRole('treeitem').length).toBeLessThan(positions / 10);
+
+    // The keyboard reaches a row outside the page by scrolling to it
+    large.getAllByRole('treeitem')[0].focus();
+    await userEvent.keyboard('{End}');
+    await waitFor(() => expect(Number(document.activeElement?.getAttribute('data-index'))).toBeGreaterThan(30));
+    await expect(large.getAllByRole('treeitem').length).toBeLessThan(positions / 10);
   },
 };
