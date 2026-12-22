@@ -30,12 +30,14 @@ class GeneCoverage(BaseModel):
     average_coverage: Union[StrictFloat, StrictInt]
     chromosome: Optional[StrictStr] = None
     coverage: Dict[str, Union[StrictFloat, StrictInt]] = Field(description="% of bases at each depth or above")
+    end: Optional[StrictInt] = None
     ensembl_gene_id: Optional[StrictStr] = None
     size: StrictInt
+    start: Optional[StrictInt] = Field(default=None, description="Ensembl position of the gene on its chromosome, left out when Ensembl does not know it")
     status: CoverageStatus
     status_by_depth: Dict[str, CoverageStatus] = Field(description="Up to the applied depth, empty for an unmappable gene")
     symbol: StrictStr = Field(description="Ensembl ID of a gene without a symbol")
-    __properties: ClassVar[List[str]] = ["average_coverage", "chromosome", "coverage", "ensembl_gene_id", "size", "status", "status_by_depth", "symbol"]
+    __properties: ClassVar[List[str]] = ["average_coverage", "chromosome", "coverage", "end", "ensembl_gene_id", "size", "start", "status", "status_by_depth", "symbol"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,8 +93,10 @@ class GeneCoverage(BaseModel):
             "average_coverage": obj.get("average_coverage"),
             "chromosome": obj.get("chromosome"),
             "coverage": obj.get("coverage"),
+            "end": obj.get("end"),
             "ensembl_gene_id": obj.get("ensembl_gene_id"),
             "size": obj.get("size"),
+            "start": obj.get("start"),
             "status": obj.get("status"),
             "status_by_depth": dict((_k, _v) for _k, _v in obj.get("status_by_depth").items()) if obj.get("status_by_depth") is not None else None,
             "symbol": obj.get("symbol")

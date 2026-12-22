@@ -4563,6 +4563,12 @@ export interface GeneCoverage {
     'coverage': { [key: string]: number; };
     /**
      * 
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'end'?: number;
+    /**
+     * 
      * @type {string}
      * @memberof GeneCoverage
      */
@@ -4573,6 +4579,12 @@ export interface GeneCoverage {
      * @memberof GeneCoverage
      */
     'size': number;
+    /**
+     * Ensembl position of the gene on its chromosome, left out when Ensembl does not know it
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'start'?: number;
     /**
      * 
      * @type {CoverageStatus}

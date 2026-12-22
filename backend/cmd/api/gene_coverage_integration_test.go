@@ -26,7 +26,7 @@ func Test_ListGeneCoverageHandler(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.JSONEq(t, `{"count":1,"list":[{
-			"symbol":"CDKL5","ensembl_gene_id":"ENSG00000008086","chromosome":"X","size":1000,"average_coverage":61,
+			"symbol":"CDKL5","ensembl_gene_id":"ENSG00000008086","chromosome":"X","start":18425583,"end":18653629,"size":1000,"average_coverage":61,
 			"coverage":{"5":99.8,"15":97,"30":95,"50":50,"100":25,"200":10,"300":0,"400":0,"500":0,"1000":0},
 			"status":"warning","status_by_depth":{"5":"warning","15":"warning"}
 		}]}`, w.Body.String())
