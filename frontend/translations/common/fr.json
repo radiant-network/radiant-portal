@@ -101,6 +101,12 @@
       "common": "Fréquence de 1 % ou plus",
       "rare": "Fréquence inférieure à 1 %"
     },
+    "hpo_tree": {
+      "search": "Rechercher dans les termes HPO",
+      "tree": "Termes HPO",
+      "results_one": "{{count}} terme correspondant",
+      "results_other": "{{count}} termes correspondants"
+    },
     "lang_switcher": {
       "switch_to_en": "Passer en anglais (EN)",
       "switch_to_fr": "Passer en français (FR)"
@@ -695,6 +701,11 @@
     "auto_complete": {
       "type_to_search": "Tapez pour rechercher",
       "no_data": "Aucune donnée"
+    },
+    "hpo_tree": {
+      "search_placeholder": "Rechercher un terme ou un code",
+      "no_result": "Aucun terme correspondant",
+      "error": "Impossible de charger les termes HPO"
     },
     "grid": {
       "charts": "Graphiques",
