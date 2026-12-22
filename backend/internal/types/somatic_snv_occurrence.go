@@ -89,6 +89,7 @@ type SomaticSNVOccurrence struct {
 }
 
 type ExpandedSomaticSNVOccurrence struct {
+	GeneKey                            string                   `json:"-"` // Joins the gene annotations: HGNC id, else symbol
 	LocusId                            string                   `json:"locus_id" validate:"required"`
 	Hgvsg                              string                   `json:"hgvsg" validate:"required"`
 	Locus                              string                   `json:"locus" validate:"required"`

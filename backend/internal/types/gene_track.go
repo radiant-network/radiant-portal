@@ -3,6 +3,7 @@ package types
 // GeneTrackGene is a gene of the gene track, with the exons of its reference transcript
 // @Description GeneTrackGene is a gene of the gene track, with the exons of its reference transcript (none when it has no reference transcript)
 type GeneTrackGene struct {
+	GeneKey     string          `json:"-"` // Joins the gene annotations: HGNC id, else symbol
 	GeneID      string          `json:"gene_id" validate:"required"`
 	Symbol      string          `json:"symbol" validate:"required"`
 	Chromosome  string          `json:"chromosome" validate:"required"`

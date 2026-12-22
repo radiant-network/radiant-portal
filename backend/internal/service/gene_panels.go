@@ -89,13 +89,16 @@ func indexGenes(genes []types.GeneResult) geneIndex {
 	for _, g := range genes {
 		idx.byID[strings.ToUpper(g.GeneID)] = g
 		symbol := strings.ToUpper(g.Name)
+		if g.HgncSymbol != "" {
+			symbol = strings.ToUpper(g.HgncSymbol)
+		}
 		idx.bySymbol[symbol] = append(idx.bySymbol[symbol], g)
 	}
 	return idx
 }
 
-// lookup returns the genes of a row: the Ensembl genes named by its symbol (all of them when
-// several share it), else the gene whose Ensembl ID the symbol is.
+// lookup returns the genes of a row: the genes named by its symbol, in Ensembl or in HGNC (all of them
+// when several share it), else the gene whose Ensembl ID the symbol is.
 func (idx geneIndex) lookup(row types.GenePanelRow) []types.GeneResult {
 	if genes := idx.bySymbol[strings.ToUpper(row.Symbol)]; len(genes) > 0 {
 		return genes

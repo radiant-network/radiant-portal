@@ -24,5 +24,6 @@ CREATE TABLE `snv__consequence_filter_partitioned`
     `gnomad_loeuf`            decimal(6, 5) NULL COMMENT "",
     `phyloP17way_primate`     decimal(7, 5) NULL COMMENT "",
     `phyloP100way_vertebrate` decimal(7, 5) NULL COMMENT "",
-    `vep_impact`              varchar(20) NULL COMMENT ""
+    `vep_impact`              varchar(20) NULL COMMENT "",
+    hgnc_id varchar(32) NULL
 ) ENGINE=OLAP;

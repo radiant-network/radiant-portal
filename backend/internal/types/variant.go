@@ -9,6 +9,7 @@ type VariantHeader = struct {
 } // @name VariantOverview
 
 type VariantOverview = struct {
+	GeneKey                            string                   `json:"-"` // Joins the gene annotations: HGNC id, else symbol
 	Symbol                             string                   `json:"symbol,omitempty"`
 	Consequences                       JsonArray[string]        `gorm:"type:json" json:"picked_consequences" validate:"required"`
 	ClinvarInterpretation              JsonArray[string]        `gorm:"type:json" json:"clinvar,omitempty"`

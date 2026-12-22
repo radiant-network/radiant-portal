@@ -25,7 +25,8 @@ go run ./cmd/refresh-tenants -code demo # one tenant
    view is `DROP` + `CREATE`, and a missing tenant database is created on the fly.
 3. **Per-tenant gene panel MV.** `<code>_tenant.gene_panel_mv` is created if missing, dropped and
    re-created if its definition changed (its `COMMENT` holds a hash of the DDL), then refreshed
-   synchronously from Postgres. Run this once for existing tenants before the gene panel
+   synchronously from Postgres. It reads `hgnc_id` from `ensembl_gene` in `SHARED_DATABASE` (default
+   `radiant`): set it as for the API. Run this once for existing tenants before the gene panel
    filter is exposed: without the MV the filter fails with "unknown table". Only this
    command (and `create-tenant`) does it, never the API startup refresh.
 4. **Global Ranger PII-masking policies.** The masking-subject marker role, SELECT on the

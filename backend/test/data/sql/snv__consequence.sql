@@ -36,5 +36,6 @@ CREATE TABLE `snv__consequence`
     `phyloP100way_vertebrate` float NULL COMMENT "",
     `vep_impact`              varchar(20) NULL COMMENT "",
     `aa_change`               varchar(1000) NULL COMMENT "",
-    `dna_change`              varchar(1000) NULL COMMENT ""
+    `dna_change`              varchar(1000) NULL COMMENT "",
+    hgnc_id varchar(32) NULL
 ) ENGINE=OLAP;

@@ -30,7 +30,7 @@ func prepareCNVQuery(ctx context.Context, db *gorm.DB, cnvTable types.Table, fre
 		selectedPanelsTables := utils.GetDistinctTablesFromFields(selectedPanelsField)
 		for _, panelsTable := range selectedPanelsTables {
 			tx = tx.
-				Joins(fmt.Sprintf("LEFT JOIN %s %s ON array_contains(%s.symbol, %s.symbol)", panelsTable.TenantQualifiedName(ctx), panelsTable.Alias, alias, panelsTable.Alias))
+				Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s", panelsTable.TenantQualifiedName(ctx), panelsTable.Alias, cnvPanelJoinCondition(alias, panelsTable.Alias)))
 		}
 	}
 	if userQuery != nil && userQuery.HasFieldFromTables(frequencyTable) {
@@ -40,6 +40,13 @@ func prepareCNVQuery(ctx context.Context, db *gorm.DB, cnvTable types.Table, fre
 		utils.AddWhere(userQuery, tx)
 	}
 	return tx, nil
+}
+
+// cnvPanelJoinCondition matches a panel gene to the genes of a CNV on the HGNC id. A panel gene without one
+// goes by its symbol, never by its NULL id: array_contains(hgnc_id, NULL) is true for a CNV that has any gene
+// without HGNC id.
+func cnvPanelJoinCondition(cnvAlias, panelAlias string) string {
+	return fmt.Sprintf("IF(%[2]s.hgnc_id IS NULL, array_contains(%[1]s.symbol, %[2]s.symbol), array_contains(%[1]s.hgnc_id, %[2]s.hgnc_id))", cnvAlias, panelAlias)
 }
 
 // joinCNVNoteAndFlag joins, as note and flag, the notes and the flag of the CNVs of a case and
@@ -86,7 +93,7 @@ func listCNVOccurrences[T any](ctx context.Context, db *gorm.DB, cnvTable types.
 		// and use any_value for other fields to satisfy sql requirements
 		// Example of query :
 		// SELECT cnvo.cnv_id as id,any_value(cnvo.seq_id) as seq_id,any_value(cnvo.aliquot) as aliquot,any_value(cnvo.chromosome) as chromosome,...
-		// LEFT JOIN omim_gene_panel om ON array_contains(cnvo.symbol, om.symbol)
+		// LEFT JOIN omim_gene_panel om ON IF(om.hgnc_id IS NULL, array_contains(cnvo.symbol, om.symbol), array_contains(cnvo.hgnc_id, om.hgnc_id))
 		// WHERE (seq_id = 1 and part=1) AND om.panel IN ('panel1', 'panel2') GROUP BY `cnv_id`
 		// ORDER BY name asc LIMIT 10
 		tx = tx.Group(fmt.Sprintf("%s.cnv_id", alias))
@@ -252,12 +259,12 @@ func cnvGenesOverlap(ctx context.Context, db *gorm.DB, cnvTable types.Table, seq
 	if err = query.Find(&overlaps).Error; err != nil {
 		return nil, fmt.Errorf("error query gene overlap: %w", err)
 	}
-	symbols := make([]string, len(overlaps))
+	geneKeys := make([]string, len(overlaps))
 	geneIDs := make([]string, len(overlaps))
 	for i, o := range overlaps {
-		symbols[i], geneIDs[i] = o.Symbol, o.GeneId
+		geneKeys[i], geneIDs[i] = o.GeneKey, o.GeneId
 	}
-	omim, err := omimGenes(ctx, db, symbols)
+	omim, err := omimGenes(ctx, db, geneKeys)
 	if err != nil {
 		return nil, fmt.Errorf("error fetching gene overlap omim phenotypes: %w", err)
 	}
@@ -269,7 +276,7 @@ func cnvGenesOverlap(ctx context.Context, db *gorm.DB, cnvTable types.Table, seq
 		if overlaps[i].TenantGenePanels == nil {
 			overlaps[i].TenantGenePanels = types.JsonArray[string]{}
 		}
-		overlaps[i].OmimInheritanceCode = omim[overlaps[i].Symbol].InheritanceCodes
+		overlaps[i].OmimInheritanceCode = omim[overlaps[i].GeneKey].InheritanceCodes
 		overlaps[i].GnomadPli, overlaps[i].GnomadLoeuf = constraints[overlaps[i].GeneId].Pli, constraints[overlaps[i].GeneId].Loeuf
 	}
 	return overlaps, nil
@@ -283,10 +290,12 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
 	tenantGenePanels := types.TenantGenePanelTable.TenantQualifiedName(ctx)
 	panel := types.PanelTable.TenantQualifiedName(ctx)
 	panelName := types.LocalizedName(ctx, types.PanelTable.Alias)
+	panelGeneKey := geneKey(types.TenantGenePanelTable.Alias, "symbol")
 	return fmt.Sprintf(`WITH gene_overlap AS (
     	SELECT
     	    g.gene_id,
     	    g.name AS symbol,
+    	    %s AS gene_key,
     	    g.biotype,
     	    g.strand,
     	    g.length AS gene_length,
@@ -326,16 +335,17 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
      ),
      gene_tenant_panels AS (
          SELECT
-             tgp.symbol,
+             %s AS gene_key,
              array_agg(distinct %s order by %s asc) AS panels
          FROM %s tgp
          JOIN %s %s ON %s.code = tgp.panel
-         WHERE tgp.symbol IN (SELECT symbol FROM gene_overlap)
-         GROUP BY tgp.symbol
+         WHERE %s IN (SELECT gene_key FROM gene_overlap)
+         GROUP BY %s
      )
 	SELECT
     	gc.cytoband,
     	go.symbol,
+    	go.gene_key,
     	go.gene_id,
     	go.biotype,
     	go.strand,
@@ -354,7 +364,8 @@ func cnvGenesOverlapSQL(ctx context.Context) string {
 		FROM gene_overlap go
     	     LEFT JOIN exon_overlap eo ON go.gene_id = eo.gene_id
     	     LEFT JOIN gene_overlap_cytoband gc ON go.gene_id=gc.gene_id
-    	     LEFT JOIN gene_tenant_panels gtp ON go.symbol = gtp.symbol
+    	     LEFT JOIN gene_tenant_panels gtp ON go.gene_key = gtp.gene_key
 		ORDER BY overlapping_gene_percent DESC, overlapping_cnv_percent DESC;`,
-		ensemblGene, referenceTranscript, ensemblExon, cytoband, panelName, panelName, tenantGenePanels, panel, types.PanelTable.Alias, types.PanelTable.Alias)
+		geneKey("g", "name"), ensemblGene, referenceTranscript, ensemblExon, cytoband, panelGeneKey, panelName, panelName,
+		tenantGenePanels, panel, types.PanelTable.Alias, types.PanelTable.Alias, panelGeneKey, panelGeneKey)
 }

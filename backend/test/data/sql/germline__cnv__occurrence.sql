@@ -54,7 +54,8 @@ CREATE TABLE IF NOT EXISTS `germline__cnv__occurrence` (
      exomiser_gene_combined_score FLOAT NULL,
      exomiser_moi varchar(10) NULL,
      exomiser_acmg_classification varchar(300) NULL,
-     exomiser_acmg_evidence array<varchar(10)> NULL
+     exomiser_acmg_evidence array<varchar(10)> NULL,
+     hgnc_id array<varchar(32)> NULL
 ) ENGINE=OLAP
 DUPLICATE KEY(part, seq_id, task_id, cnv_id)
 PARTITION BY (part);

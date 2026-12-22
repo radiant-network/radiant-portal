@@ -100,19 +100,30 @@ func (r *TranscriptReportRepository) ListReportConsequences(ctx context.Context,
 	return rows, nil
 }
 
-// ListReportOmim returns the OMIM phenotypes of the symbols, ordered by symbol then phenotype id.
-func (r *TranscriptReportRepository) ListReportOmim(ctx context.Context, symbols []string) ([]types.ReportOmimRow, error) {
+// ListReportOmim returns the OMIM phenotypes of the genes of the loci among the symbols, each under the symbol
+// of its consequence, ordered by symbol then phenotype id.
+func (r *TranscriptReportRepository) ListReportOmim(ctx context.Context, locusIds []int, symbols []string) ([]types.ReportOmimRow, error) {
 	if len(symbols) == 0 {
 		return nil, nil
 	}
-	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s omim", types.OmimGenePanelTable.TenantQualifiedName(ctx)))
-	tx = tx.Select("omim.symbol, omim.omim_phenotype_id, omim.panel, omim.inheritance_code")
-	tx = tx.Where("omim.omim_phenotype_id IS NOT NULL AND omim.symbol IN (?)", symbols)
-	tx = tx.Order("omim.symbol ASC, omim.omim_phenotype_id ASC")
-
-	var rows []types.ReportOmimRow
-	if err := tx.Find(&rows).Error; err != nil {
+	db := r.db.WithContext(ctx)
+	var genes []struct{ Symbol, GeneKey string }
+	if err := locusGenes(ctx, db, locusIds).Where("c.symbol IN ?", symbols).Order("symbol, gene_key").Find(&genes).Error; err != nil {
+		return nil, fmt.Errorf("fetch report genes: %w", err)
+	}
+	geneKeys := make([]string, len(genes))
+	for i, g := range genes {
+		geneKeys[i] = g.GeneKey
+	}
+	omim, err := omimGenes(ctx, db, geneKeys)
+	if err != nil {
 		return nil, fmt.Errorf("fetch report omim: %w", err)
+	}
+	var rows []types.ReportOmimRow
+	for _, g := range genes {
+		for _, c := range omim[g.GeneKey].Conditions {
+			rows = append(rows, types.ReportOmimRow{Symbol: g.Symbol, OmimPhenotypeID: c.OmimPhenotypeId, Panel: c.Panel, InheritanceCode: c.InheritanceCode})
+		}
 	}
 	return rows, nil
 }

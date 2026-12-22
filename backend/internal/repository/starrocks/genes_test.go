@@ -186,10 +186,10 @@ func Test_GetGeneTrack_GenesOfEveryBiotypeWithReferenceTranscriptExonsOmimInheri
 		genes, err := repo.GetGeneTrack(t.Context(), "1", 10100, 10600)
 		require.NoError(t, err)
 		assert.Equal(t, []types.GeneTrackGene{
-			{GeneID: "ENSG00000000003", Symbol: "TSPAN6", Chromosome: "1", Start: 10000, End: 10200, Strand: "-", Biotype: "protein_coding", Description: "tetraspanin 6",
+			{GeneKey: "TSPAN6", GeneID: "ENSG00000000003", Symbol: "TSPAN6", Chromosome: "1", Start: 10000, End: 10200, Strand: "-", Biotype: "protein_coding", Description: "tetraspanin 6",
 				Exons:          []types.GeneTrackExon{{Start: 10000, End: 10100}},
 				OmimConditions: []types.OmimGenePanel{{OmimPhenotypeId: "100000", Panel: "Tetraspanin disease"}}},
-			{GeneID: "ENSG00000000005", Symbol: "TNMD", Chromosome: "1", Start: 10000, End: 20000, Strand: "+", Biotype: "protein_coding", Description: "tenomodulin",
+			{GeneKey: "TNMD", GeneID: "ENSG00000000005", Symbol: "TNMD", Chromosome: "1", Start: 10000, End: 20000, Strand: "+", Biotype: "protein_coding", Description: "tenomodulin",
 				// The exons of its reference transcript ENST00000373031 only: not 10450-10650 of ENST00000485971.
 				Exons:               []types.GeneTrackExon{{Start: 10000, End: 10100}, {Start: 10150, End: 10250}, {Start: 10650, End: 10750}},
 				OmimInheritanceCode: []string{"AR", "XLR"},
@@ -199,7 +199,7 @@ func Test_GetGeneTrack_GenesOfEveryBiotypeWithReferenceTranscriptExonsOmimInheri
 				},
 				// The pLI and LOEUF of its reference transcript.
 				GnomadPli: ptr(float32(0.95)), GnomadLoeuf: ptr(float32(0.42))},
-			{GeneID: "ENSG00000000419", Symbol: "DPM1", Chromosome: "1", Start: 10250, End: 10750, Strand: "-", Biotype: "lncRNA", Description: "dolichyl-phosphate mannosyltransferase subunit 1",
+			{GeneKey: "DPM1", GeneID: "ENSG00000000419", Symbol: "DPM1", Chromosome: "1", Start: 10250, End: 10750, Strand: "-", Biotype: "lncRNA", Description: "dolichyl-phosphate mannosyltransferase subunit 1",
 				Exons: []types.GeneTrackExon{{Start: 10300, End: 10350}, {Start: 10600, End: 10700}}, GnomadPli: ptr(float32(0.5))},
 		}, genes)
 	})
@@ -221,7 +221,7 @@ func Test_GetGeneTrack_Mitochondrion(t *testing.T) {
 		genes, err := repo.GetGeneTrack(t.Context(), "M", 0, 16569)
 		require.NoError(t, err)
 		assert.Equal(t, []types.GeneTrackGene{
-			{GeneID: "ENSG00000198888", Symbol: "MT-ND1", Chromosome: "M", Start: 3307, End: 4262, Strand: "+", Biotype: "protein_coding", Description: "NADH dehydrogenase subunit 1",
+			{GeneKey: "MT-ND1", GeneID: "ENSG00000198888", Symbol: "MT-ND1", Chromosome: "M", Start: 3307, End: 4262, Strand: "+", Biotype: "protein_coding", Description: "NADH dehydrogenase subunit 1",
 				Exons: []types.GeneTrackExon{}},
 		}, genes)
 	})
@@ -233,7 +233,7 @@ func Test_GetGeneTrackBySymbol_IgnoresCase(t *testing.T) {
 		genes, err := repo.GetGeneTrackBySymbol(t.Context(), "tspan6")
 		require.NoError(t, err)
 		assert.Equal(t, []types.GeneTrackGene{
-			{GeneID: "ENSG00000000003", Symbol: "TSPAN6", Chromosome: "1", Start: 10000, End: 10200, Strand: "-", Biotype: "protein_coding", Description: "tetraspanin 6",
+			{GeneKey: "TSPAN6", GeneID: "ENSG00000000003", Symbol: "TSPAN6", Chromosome: "1", Start: 10000, End: 10200, Strand: "-", Biotype: "protein_coding", Description: "tetraspanin 6",
 				Exons:          []types.GeneTrackExon{{Start: 10000, End: 10100}},
 				OmimConditions: []types.OmimGenePanel{{OmimPhenotypeId: "100000", Panel: "Tetraspanin disease"}}},
 		}, genes)
@@ -246,7 +246,7 @@ func Test_GetGeneTrackBySymbol_AnyBiotype(t *testing.T) {
 		genes, err := repo.GetGeneTrackBySymbol(t.Context(), "DPM1")
 		require.NoError(t, err)
 		assert.Equal(t, []types.GeneTrackGene{
-			{GeneID: "ENSG00000000419", Symbol: "DPM1", Chromosome: "1", Start: 10250, End: 10750, Strand: "-", Biotype: "lncRNA", Description: "dolichyl-phosphate mannosyltransferase subunit 1",
+			{GeneKey: "DPM1", GeneID: "ENSG00000000419", Symbol: "DPM1", Chromosome: "1", Start: 10250, End: 10750, Strand: "-", Biotype: "lncRNA", Description: "dolichyl-phosphate mannosyltransferase subunit 1",
 				Exons: []types.GeneTrackExon{{Start: 10300, End: 10350}, {Start: 10600, End: 10700}}, GnomadPli: ptr(float32(0.5))},
 		}, genes)
 	})

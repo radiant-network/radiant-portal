@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS `somatic__cnv__occurrence` (
      gnomad_sf FLOAT NULL,
      gnomad_sc_hom int(11) NULL,
      gnomad_sc_het int(11) NULL,
-     gnomad_ac int(11) NULL
+     gnomad_ac int(11) NULL,
+     hgnc_id array<varchar(32)> NULL
 ) ENGINE=OLAP
 DUPLICATE KEY(part, seq_id, task_id, cnv_id)
 PARTITION BY (part);

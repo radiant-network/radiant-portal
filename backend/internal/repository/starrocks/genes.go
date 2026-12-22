@@ -109,19 +109,64 @@ func (r *GenesRepository) SearchGenes(ctx context.Context, inputs []string) (*[]
 
 const resolveGenesChunkSize = 1000
 
-// ResolveGenes runs SearchGenes in chunks on the root pool. ensembl_gene is public reference
+// ResolveGenes finds the genes named by the inputs: by Ensembl name or id, else by a symbol that HGNC gives
+// to a single gene, current or previous. It runs in chunks on the root pool: the tables are public reference
 // data, so this reads no tenant data, and the caller (the ETL account) needs no StarRocks access.
 func (r *GenesRepository) ResolveGenes(ctx context.Context, inputs []string) ([]GeneResult, error) {
 	ctx = database.ContextWithRootPool(ctx)
 	var genes []GeneResult
 	for start := 0; start < len(inputs); start += resolveGenesChunkSize {
-		chunk, err := r.SearchGenes(ctx, inputs[start:min(start+resolveGenesChunkSize, len(inputs))])
+		chunk := inputs[start:min(start+resolveGenesChunkSize, len(inputs))]
+		var found []GeneResult
+		result, err := r.SearchGenes(ctx, chunk)
 		if err != nil {
 			return nil, err
 		}
-		if chunk != nil {
-			genes = append(genes, *chunk...)
+		if result != nil {
+			found = *result
 		}
+		renamed, err := r.genesByHgncSymbol(ctx, unmatchedInputs(chunk, found))
+		if err != nil {
+			return nil, err
+		}
+		genes = append(append(genes, found...), renamed...)
+	}
+	return genes, nil
+}
+
+// unmatchedInputs returns, in upper case, the inputs that are neither the name nor the id of a gene.
+func unmatchedInputs(inputs []string, genes []GeneResult) []string {
+	matched := map[string]bool{}
+	for _, g := range genes {
+		matched[strings.ToUpper(g.Name)] = true
+		matched[strings.ToUpper(g.GeneID)] = true
+	}
+	var unmatched []string
+	for _, input := range inputs {
+		if upper := strings.ToUpper(input); !matched[upper] {
+			unmatched = append(unmatched, upper)
+		}
+	}
+	return unmatched
+}
+
+// genesByHgncSymbol finds the genes that Ensembl names otherwise. The lookup has no row for a symbol shared by
+// several genes. Its aliases are left out: they are not official names.
+func (r *GenesRepository) genesByHgncSymbol(ctx context.Context, upperSymbols []string) ([]GeneResult, error) {
+	if len(upperSymbols) == 0 {
+		return nil, nil
+	}
+	lookup := types.HgncGeneLookupTable
+	var genes []GeneResult
+	err := r.db.WithContext(ctx).
+		Table(fmt.Sprintf("%s %s", lookup.TenantQualifiedName(ctx), lookup.Alias)).
+		Joins(fmt.Sprintf("JOIN %s g ON g.hgnc_id = %s.hgnc_id", types.EnsemblGeneTable.TenantQualifiedName(ctx), lookup.Alias)).
+		Where(fmt.Sprintf("%[1]s.id_type = 'symbol' AND %[1]s.matched_by IN ('current', 'previous') AND UPPER(%[1]s.id) IN ?", lookup.Alias), upperSymbols).
+		Select(fmt.Sprintf("g.gene_id, g.name, %s.id AS hgnc_symbol", lookup.Alias)).
+		Order("g.name ASC, g.gene_id ASC").
+		Find(&genes).Error
+	if err != nil {
+		return nil, fmt.Errorf("error resolving genes by hgnc symbol: %w", err)
 	}
 	return genes, nil
 }
@@ -141,8 +186,8 @@ func (r *GenesRepository) GetGeneTrackBySymbol(ctx context.Context, symbol strin
 }
 
 func (r *GenesRepository) geneTrack(ctx context.Context, where string, args ...any) ([]types.GeneTrackGene, error) {
-	tx := r.db.WithContext(ctx).Table(types.EnsemblGeneTable.TenantQualifiedName(ctx))
-	tx = tx.Select("gene_id, name AS symbol, chromosome, start, end, strand, biotype, description")
+	tx := r.db.WithContext(ctx).Table(fmt.Sprintf("%s g", types.EnsemblGeneTable.TenantQualifiedName(ctx)))
+	tx = tx.Select(geneKey("g", "name") + " AS gene_key, gene_id, name AS symbol, chromosome, start, end, strand, biotype, description")
 	tx = tx.Where(where, args...)
 	tx = tx.Order("start, gene_id")
 
@@ -165,11 +210,11 @@ func (r *GenesRepository) geneTrack(ctx context.Context, where string, args ...a
 	if err != nil {
 		return nil, fmt.Errorf("error fetching gene track exons: %w", err)
 	}
-	symbols := make([]string, len(genes))
+	geneKeys := make([]string, len(genes))
 	for i, g := range genes {
-		symbols[i] = g.Symbol
+		geneKeys[i] = g.GeneKey
 	}
-	omim, err := omimGenes(ctx, r.db, symbols)
+	omim, err := omimGenes(ctx, r.db, geneKeys)
 	if err != nil {
 		return nil, fmt.Errorf("error fetching gene track omim phenotypes: %w", err)
 	}
@@ -182,8 +227,8 @@ func (r *GenesRepository) geneTrack(ctx context.Context, where string, args ...a
 		if genes[i].Exons == nil {
 			genes[i].Exons = []types.GeneTrackExon{}
 		}
-		genes[i].OmimInheritanceCode = omim[genes[i].Symbol].InheritanceCodes
-		genes[i].OmimConditions = omim[genes[i].Symbol].Conditions
+		genes[i].OmimInheritanceCode = omim[genes[i].GeneKey].InheritanceCodes
+		genes[i].OmimConditions = omim[genes[i].GeneKey].Conditions
 		genes[i].GnomadPli, genes[i].GnomadLoeuf = constraints[genes[i].GeneID].Pli, constraints[genes[i].GeneID].Loeuf
 	}
 	return genes, nil
