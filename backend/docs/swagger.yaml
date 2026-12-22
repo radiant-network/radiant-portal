@@ -651,6 +651,7 @@ components:
         case_id:
           type: integer
         case_type:
+          description: germline_family when the case has more than one sequenced member
           type: string
         created_on:
           type: string
@@ -1092,6 +1093,7 @@ components:
         case_id:
           type: integer
         case_type:
+          description: germline_family when the case has more than one sequenced member
           type: string
         created_on:
           type: string

@@ -1210,7 +1210,7 @@ export interface CaseEntity {
      */
     'case_id': number;
     /**
-     * 
+     * germline_family when the case has more than one sequenced member
      * @type {string}
      * @memberof CaseEntity
      */
@@ -1949,7 +1949,7 @@ export interface CaseResult {
      */
     'case_id': number;
     /**
-     * 
+     * germline_family when the case has more than one sequenced member
      * @type {string}
      * @memberof CaseResult
      */

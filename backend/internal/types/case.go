@@ -229,7 +229,7 @@ type CaseResult struct {
 	StatusCode                CaseStatus              `json:"status_code" validate:"required" enums:"draft,submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
 	AnalysisCatalogCode       string                  `json:"analysis_catalog_code,omitempty"`
 	AnalysisCatalogName       string                  `json:"analysis_catalog_name,omitempty"`
-	CaseType                  string                  `json:"case_type,omitempty"`
+	CaseType                  string                  `json:"case_type,omitempty"` // germline_family when the case has more than one sequenced member
 	PrimaryConditionID        string                  `json:"primary_condition_id,omitempty"`
 	PrimaryConditionName      string                  `json:"primary_condition_name,omitempty"`
 	OrderingOrganizationCode  string                  `json:"ordering_organization_code,omitempty"`
@@ -260,7 +260,7 @@ type CaseResult struct {
 type CaseEntity struct {
 	CaseID                   int                                       `json:"case_id" validate:"required"`
 	ProbandID                int                                       `json:"-"`
-	CaseType                 string                                    `json:"case_type,omitempty"`
+	CaseType                 string                                    `json:"case_type,omitempty"` // germline_family when the case has more than one sequenced member
 	AnalysisCatalogCode      string                                    `json:"analysis_catalog_code,omitempty"`
 	AnalysisCatalogName      string                                    `json:"analysis_catalog_name,omitempty"`
 	CaseTypeCode             string                                    `json:"-"`
