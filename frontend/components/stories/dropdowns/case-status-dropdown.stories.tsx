@@ -10,11 +10,7 @@ import { StoryLabel, StorySection, StoryShowcase } from '../story-section';
 
 const USER_APPLIED = Object.values(PatchCaseStatusCodeEnum);
 
-const SYSTEM_APPLIED: CaseStatus[] = [
-  CaseStatus.CaseStatusDraft,
-  CaseStatus.CaseStatusSubmitted,
-  CaseStatus.CaseStatusProcessing,
-];
+const SYSTEM_APPLIED: CaseStatus[] = [CaseStatus.CaseStatusSubmitted, CaseStatus.CaseStatusProcessing];
 
 const okHandler = http.patch(caseEntityApi, () => new HttpResponse(null, { status: 200 }));
 
@@ -63,7 +59,7 @@ export const ReadOnly: Story = {
     <StoryShowcase>
       <StorySection
         title="System-applied statuses"
-        description="Draft, Pending and Processing are set by the backend — the badge never opens a menu."
+        description="Pending and Processing are set by the backend — the badge never opens a menu."
       >
         <div className="flex flex-wrap gap-2">
           {SYSTEM_APPLIED.map(status => (

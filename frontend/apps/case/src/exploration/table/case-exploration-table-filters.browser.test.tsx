@@ -33,7 +33,7 @@ const CASE_FILTERS: CaseFilters = {
     { user_id: 'user-2', first_name: 'Jane', last_name: 'Doe' },
   ],
   priority_code: [bucket('asap'), bucket('routine'), bucket('stat'), bucket('urgent')],
-  status_code: [bucket('draft'), bucket('in_progress')],
+  status_code: [bucket('submitted'), bucket('in_progress')],
   case_type: [bucket('germline_family'), bucket('somatic')],
   diagnosis_lab_code: [bucket('LDM-CHUSJ', 'LDM CHU Sainte-Justine')],
   analysis_catalog_code: [bucket('WGA', 'Whole Genome Analysis')],
@@ -202,17 +202,17 @@ describe('CaseExplorationTableFilters search criteria', () => {
   it('sends the selected status', async () => {
     const { lastCriteria } = await renderCaseFilters();
 
-    await selectFilterOption('status_code', 'draft');
+    await selectFilterOption('status_code', 'submitted');
 
-    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['submitted'] }]);
   });
 
   it('removes the status cleared from its filter', async () => {
     const { lastCriteria } = await renderCaseFilters();
 
     await clickDataCy('filter-button-status_code');
-    await clickDataCy('filter-option-status_code-draft');
-    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+    await clickDataCy('filter-option-status_code-submitted');
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['submitted'] }]);
     expect(badge('status_code')).not.toBeNull();
     await clickDataCy('filter-clear-status_code');
 
@@ -223,8 +223,8 @@ describe('CaseExplorationTableFilters search criteria', () => {
   it('removes every filter with Clear', async () => {
     const { lastCriteria } = await renderCaseFilters();
 
-    await selectFilterOption('status_code', 'draft');
-    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['draft'] }]);
+    await selectFilterOption('status_code', 'submitted');
+    await expect.poll(lastCriteria).toEqual([{ field: 'status_code', value: ['submitted'] }]);
     expect(badge('status_code')).not.toBeNull();
     await clickDataCy('table-filters-clear');
 

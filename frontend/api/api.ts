@@ -2236,7 +2236,6 @@ export interface CaseSequencingExperimentBatch {
  */
 
 export const CaseStatus = {
-    CaseStatusDraft: 'draft',
     CaseStatusSubmitted: 'submitted',
     CaseStatusProcessing: 'processing',
     CaseStatusInProgress: 'in_progress',
@@ -2408,7 +2407,7 @@ export interface CasesSearchResponse {
     'list': Array<CaseResult>;
 }
 /**
- * Status changes to apply to cases. A change between two user statuses needs can_edit_case at the case\'s lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and is limited to submitted -> processing and processing -> in_progress.
+ * Status changes to apply to cases. A change between two user statuses needs can_edit_case at the case\'s lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and is limited to submitted -> processing and processing -> in_progress.
  * @export
  * @interface CasesStatusRequest
  */
@@ -14064,7 +14063,7 @@ export const CasesApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
+         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
          * @summary Set the status of cases
          * @param {string} tenant Tenant code
          * @param {CasesStatusRequest} casesStatusRequest Status changes
@@ -14449,7 +14448,7 @@ export const CasesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
+         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
          * @summary Set the status of cases
          * @param {string} tenant Tenant code
          * @param {CasesStatusRequest} casesStatusRequest Status changes
@@ -14643,7 +14642,7 @@ export const CasesApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.patchCaseBatch(tenant, patchCaseBatchBody, dryRun, options).then((request) => request(axios, basePath));
         },
         /**
-         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
+         * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
          * @summary Set the status of cases
          * @param {string} tenant Tenant code
          * @param {CasesStatusRequest} casesStatusRequest Status changes
@@ -14840,7 +14839,7 @@ export class CasesApi extends BaseAPI {
     }
 
     /**
-     * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
+     * Change the status of several cases. A change between two user statuses needs can_edit_case at the case\'s diagnosis lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and only submitted -> processing and processing -> in_progress are allowed; any other change is rejected with a 400. A single missing permission, or a case the tenant does not hold, refuses the whole request with a 403. Each change applies only if the case is still in one of expected_status_codes; otherwise the case is left unchanged and returned with updated false and its current status.
      * @summary Set the status of cases
      * @param {string} tenant Tenant code
      * @param {CasesStatusRequest} casesStatusRequest Status changes

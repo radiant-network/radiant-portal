@@ -264,7 +264,7 @@ def build(patients, pcx_data, id_base=0, loci=None):
         return ids[kind]
 
     portal = [p for rid, p in sorted(patients.items()) if p.demo["data_type_cohort"] == "radiant" and rid in diagnosis]
-    statuses = ["in_progress", "in_review", "completed", "in_progress", "draft", "resolved", "submitted", "completed"]
+    statuses = ["in_progress", "in_review", "completed", "in_progress", "reopened", "resolved", "submitted", "completed"]
     for n, p in enumerate(portal):
         rng = random.Random(h("genomics", p.rid))
         dx = diagnosis[p.rid] or ""

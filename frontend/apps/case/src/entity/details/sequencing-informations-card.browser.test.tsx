@@ -17,7 +17,7 @@ const EXPERIMENTS = [
     sample_type_code: 'rna',
     histology_code: 'tumoral',
     experimental_strategy_code: 'wgs',
-    status_code: 'in_progress',
+    status_code: 'submitted',
     updated_on: '2026-03-01T12:00:00Z',
   }),
   experiment({
@@ -37,7 +37,7 @@ const EXPERIMENTS = [
     sample_type_code: 'dna',
     histology_code: 'normal',
     experimental_strategy_code: 'rnaseq',
-    status_code: 'draft',
+    status_code: 'in_progress',
     updated_on: '2026-02-01T12:00:00Z',
   }),
 ];
