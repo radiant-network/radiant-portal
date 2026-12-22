@@ -4539,6 +4539,37 @@ components:
       - patient_key
       - vital_status
       type: object
+    PatientLookup:
+      description: A patient of the tenant, with the identity the case creation form
+        confirms before reusing it
+      properties:
+        date_of_birth:
+          example: "2020-01-31"
+          format: date
+          type: string
+        first_name:
+          type: string
+        id:
+          type: integer
+        jhn:
+          type: string
+        last_name:
+          type: string
+        life_status_code:
+          type: string
+        organization_code:
+          type: string
+        sex_code:
+          type: string
+        submitter_patient_id:
+          type: string
+      required:
+      - id
+      - life_status_code
+      - organization_code
+      - sex_code
+      - submitter_patient_id
+      type: object
     PatientPerformanceScore:
       description: Lansky or Karnofsky score. The date is when the result was released,
         not when it was assessed.
@@ -13875,6 +13906,73 @@ paths:
       security:
       - bearerauth: []
       summary: Get PatientFilters patient list filters
+      tags:
+      - patients
+  /{tenant}/patients/lookup:
+    get:
+      description: Returns the patient of the organization with this identifier, or
+        null when there is none. Requires can_read_pii at the organization. Leading
+        and trailing spaces are trimmed.
+      operationId: lookupPatient
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Organization code
+        in: query
+        name: organization_code
+        required: true
+        schema:
+          type: string
+      - description: Patient identifier at the organization
+        in: query
+        name: submitter_patient_id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientLookup'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Look up a patient by organization and identifier
       tags:
       - patients
   /{tenant}/patients/search:

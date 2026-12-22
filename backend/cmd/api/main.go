@@ -85,6 +85,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	repoSomaticSNVOccurrences := starrocks.NewSomaticSNVOccurrencesRepository(starrocksDB)
 	repoTerms := starrocks.NewTermsRepository(starrocksDB)
 	repoPcxPatients := starrocks.NewPcxPatientsRepository(starrocksDB)
+	repoPatients := starrocks.NewPatientsRepository(starrocksDB)
 	repoCases := starrocks.NewCasesRepository(starrocksDB).WithPcxPatientKeys(patientViewEnabled)
 	repoGenePanels := starrocks.NewGenePanelsRepository(starrocksDB)
 	pubmedClient := client.NewPubmedClient()
@@ -362,6 +363,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	patientsGroup := tenantRoutes.Group("/patients")
 	patientsGroup.POST("/batch", requireActionInTenant(types.ActionIngestData), server.PostPatientBatchHandler(repoBatches, auth))
 	patientsGroup.PUT("/batch", requireActionInTenant(types.ActionIngestData), server.PutPatientBatchHandler(repoBatches, auth))
+	patientsGroup.GET("/lookup", server.RequirePatientLookupParams, requireActionAt(types.ActionReadPII, server.OrgFromPatientLookupQuery), server.LookupPatientHandler(repoPatients))
 	if patientViewEnabled {
 		patientsGroup.POST("/search", requireAction(types.ActionSearchCase), server.SearchPatientsHandler(repoPcxPatients))
 		patientsGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.PatientsAutocompleteHandler(repoPcxPatients))
