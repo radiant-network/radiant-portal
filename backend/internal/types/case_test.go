@@ -132,8 +132,8 @@ func Test_ValidateCaseStatusChange_AcceptsUserToUser(t *testing.T) {
 }
 
 func Test_ValidateCaseStatusChange_RejectsSubmittedAsTarget(t *testing.T) {
-	err := ValidateCaseStatusChange(CaseStatusChange{CaseID: 1, StatusCode: CaseStatusSubmitted, ExpectedStatusCodes: []string{CaseStatusDraft}})
-	assert.EqualError(t, err, "case 1: draft -> submitted is not an allowed change, the only changes involving a system status are submitted -> processing and processing -> in_progress")
+	err := ValidateCaseStatusChange(CaseStatusChange{CaseID: 1, StatusCode: CaseStatusSubmitted, ExpectedStatusCodes: []string{CaseStatusProcessing}})
+	assert.EqualError(t, err, "case 1: processing -> submitted is not an allowed change, the only changes involving a system status are submitted -> processing and processing -> in_progress")
 }
 
 func Test_ValidateCaseStatusChange_RejectsSubmittedToInProgress(t *testing.T) {
@@ -186,7 +186,7 @@ func Test_IsSystemCaseStatusChange_SystemExpectedOnly(t *testing.T) {
 }
 
 func Test_IsSystemCaseStatusChange_OneSystemExpectedAmongUserOnes(t *testing.T) {
-	assert.True(t, IsSystemCaseStatusChange(CaseStatusChange{StatusCode: CaseStatusInReview, ExpectedStatusCodes: []string{CaseStatusInProgress, CaseStatusDraft}}))
+	assert.True(t, IsSystemCaseStatusChange(CaseStatusChange{StatusCode: CaseStatusInReview, ExpectedStatusCodes: []string{CaseStatusInProgress, CaseStatusSubmitted}}))
 }
 
 func Test_IsSystemCaseStatusChange_UserToUser(t *testing.T) {

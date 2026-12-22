@@ -26,7 +26,6 @@ class CaseStatus(str, Enum):
     """
     allowed enum values
     """
-    DRAFT = 'draft'
     SUBMITTED = 'submitted'
     PROCESSING = 'processing'
     IN_PROGRESS = 'in_progress'

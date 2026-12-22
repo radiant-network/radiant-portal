@@ -82,11 +82,11 @@ describe('Cases page request', () => {
     await renderPage();
 
     await selectFilterOption('priority_code', 'asap');
-    await selectFilterOption('status_code', 'draft');
+    await selectFilterOption('status_code', 'submitted');
 
     await expect.poll(searchCriteria).toEqual([
       { field: 'priority_code', value: ['asap'] },
-      { field: 'status_code', value: ['draft'] },
+      { field: 'status_code', value: ['submitted'] },
     ]);
   });
 

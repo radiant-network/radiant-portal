@@ -117,7 +117,7 @@ func (m *mockValueSetsDAO) GetCodes(_ context.Context, vsType postgres.ValueSetT
 	case postgres.ValueSetSequencingReadTechnology:
 		return []string{"short_read", "long_read"}, nil
 	case postgres.ValueSetStatus:
-		return []string{"draft", "in_progress", "completed"}, nil
+		return []string{"submitted", "in_progress", "completed"}, nil
 	case postgres.ValueSetPlatform:
 		return []string{"illumina", "pacbio", "nanopore"}, nil
 	default:
@@ -220,7 +220,7 @@ func Test_ValidateStatusCodeField_Allowed(t *testing.T) {
 	r.Context = &batchval.BatchValidationContext{
 		ValueSetsRepo: &mockValueSetsDAO{},
 	}
-	r.StatusCodes = []string{"draft", "in_progress", "completed"}
+	r.StatusCodes = []string{"submitted", "in_progress", "completed"}
 	r.SequencingExperiment.StatusCode = "in_progress"
 	err := r.validateStatusCodeField()
 	assert.NoError(t, err)
@@ -232,7 +232,7 @@ func Test_ValidateStatusCodeField_NotAllowed(t *testing.T) {
 	r.Context = &batchval.BatchValidationContext{
 		ValueSetsRepo: &mockValueSetsDAO{},
 	}
-	r.StatusCodes = []string{"draft", "in_progress", "completed"}
+	r.StatusCodes = []string{"submitted", "in_progress", "completed"}
 	r.SequencingExperiment.SampleOrganizationCode = "ORG"
 	r.SequencingExperiment.SubmitterSampleId = "S1"
 	r.SequencingExperiment.Aliquot = "A1"
@@ -241,7 +241,7 @@ func Test_ValidateStatusCodeField_NotAllowed(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, r.Errors, 1)
 	assert.Equal(t, "SEQ-002", r.Errors[0].Code)
-	assert.Equal(t, "Invalid field status_code for sequencing_experiment (ORG / S1 / A1). Reason: \"invalid\" is not a valid status code. Valid values [draft, in_progress, completed].", r.Errors[0].Message)
+	assert.Equal(t, "Invalid field status_code for sequencing_experiment (ORG / S1 / A1). Reason: \"invalid\" is not a valid status code. Valid values [submitted, in_progress, completed].", r.Errors[0].Message)
 	assert.Equal(t, "sequencing_experiment[0].status_code", r.Errors[0].Path)
 }
 
@@ -408,7 +408,7 @@ func Test_ValidateExistingAliquotForSequencingLabCode_DifferentFields_AddWarning
 			{
 				SequencingLabCode:            "LAB",
 				SampleID:                     1,
-				StatusCode:                   "draft",
+				StatusCode:                   "submitted",
 				ExperimentalStrategyCode:     "wxs",
 				SequencingReadTechnologyCode: "long_read",
 				PlatformCode:                 "OTHER",
@@ -473,7 +473,7 @@ func Test_ValidateSequencingExperimentRecord_Ok(t *testing.T) {
 		SequencingLabCode:            "LAB1",
 		ExperimentalStrategyCode:     "wgs",
 		SequencingReadTechnologyCode: "short_read",
-		StatusCode:                   "draft",
+		StatusCode:                   "submitted",
 		PlatformCode:                 "illumina",
 	}
 
@@ -526,7 +526,7 @@ func Test_ValidateSequencingExperimentBatch_DuplicateInBatch_AddsError(t *testin
 		SequencingLabCode:            "LAB1",
 		ExperimentalStrategyCode:     "wgs",
 		SequencingReadTechnologyCode: "short_read",
-		StatusCode:                   "draft",
+		StatusCode:                   "submitted",
 		PlatformCode:                 "illumina",
 	}
 	seq2 := seq1
@@ -775,7 +775,7 @@ func Test_ValidateUpdateSequencingExperimentRecord_MissingReportsError(t *testin
 		SequencingLabCode:            "LAB1",
 		ExperimentalStrategyCode:     "wgs",
 		SequencingReadTechnologyCode: "short_read",
-		StatusCode:                   "draft",
+		StatusCode:                   "submitted",
 		PlatformCode:                 "illumina",
 	}
 
@@ -814,7 +814,7 @@ func Test_ValidateUpdateSequencingExperimentRecord_ExistingNotSkipped(t *testing
 		SequencingLabCode:            "LAB1",
 		ExperimentalStrategyCode:     "wgs",
 		SequencingReadTechnologyCode: "short_read",
-		StatusCode:                   "draft",
+		StatusCode:                   "submitted",
 		PlatformCode:                 "illumina",
 	}
 

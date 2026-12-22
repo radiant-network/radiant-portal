@@ -3,8 +3,6 @@
 
 ## Enum
 
-* `DRAFT` (value: `'draft'`)
-
 * `SUBMITTED` (value: `'submitted'`)
 
 * `PROCESSING` (value: `'processing'`)

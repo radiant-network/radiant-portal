@@ -47,7 +47,6 @@ export const Default: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expectCases(canvasElement, {
-      draft: 'Draft',
       submitted: 'Pending',
       processing: 'Processing',
       in_progress: 'In Progress',
@@ -67,7 +66,6 @@ export const French: Story = {
   globals: { locale: 'fr' },
   play: async ({ canvasElement }) => {
     await expectCases(canvasElement, {
-      draft: 'En brouillon',
       submitted: 'En attente',
       processing: 'En traitement',
       in_progress: 'En cours',

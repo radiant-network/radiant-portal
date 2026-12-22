@@ -2037,7 +2037,6 @@
     },
     "status": {
       "completed": "Complété",
-      "draft": "En brouillon",
       "in_progress": "En cours",
       "in_review": "En révision",
       "inconclusive": "Non concluant",
@@ -3141,7 +3140,6 @@
       "status_code_tooltip": "Statut séquençage",
       "status_options": {
         "completed": "Completé",
-        "draft": "Brouillon",
         "in_progress": "En cours",
         "incomplete": "Incomplet",
         "revoke": "Refusé",

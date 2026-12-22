@@ -10,7 +10,6 @@ type StatusBadgeProps = {
 };
 
 export const statusColors: Record<CaseStatus, BadgeProps['variant'] & ButtonProps['variant']> = {
-  draft: 'neutral',
   submitted: 'outline',
   processing: 'yellow',
   in_progress: 'blue',

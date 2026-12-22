@@ -2036,7 +2036,6 @@
     },
     "status": {
       "completed": "Closed",
-      "draft": "Draft",
       "in_progress": "In Progress",
       "in_review": "In Review",
       "inconclusive": "Inconclusive",
@@ -3139,7 +3138,6 @@
       "status_code_tooltip": "Sequencing Experiment Status",
       "status_options": {
         "completed": "Completed",
-        "draft": "Draft",
         "in_progress": "In Progress",
         "incomplete": "Incomplete",
         "revoke": "Revoke",

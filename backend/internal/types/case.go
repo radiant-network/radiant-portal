@@ -92,7 +92,6 @@ func ValidateCasePriority(code string) error {
 type CaseStatus = string
 
 const (
-	CaseStatusDraft        CaseStatus = "draft"
 	CaseStatusSubmitted    CaseStatus = "submitted"
 	CaseStatusProcessing   CaseStatus = "processing"
 	CaseStatusInProgress   CaseStatus = "in_progress"
@@ -106,7 +105,6 @@ const (
 )
 
 var SystemAppliedCaseStatuses = []string{
-	CaseStatusDraft,
 	CaseStatusSubmitted,
 	CaseStatusProcessing,
 }
@@ -189,7 +187,7 @@ func ValidateCaseStatusChange(change CaseStatusChange) error {
 }
 
 // CasesStatusRequest is the body of PATCH /{tenant}/cases/status.
-// @Description Status changes to apply to cases. A change between two user statuses needs can_edit_case at the case's lab. A change involving a system status (draft, submitted, processing) needs can_ingest_data there, and is limited to submitted -> processing and processing -> in_progress.
+// @Description Status changes to apply to cases. A change between two user statuses needs can_edit_case at the case's lab. A change involving a system status (submitted, processing) needs can_ingest_data there, and is limited to submitted -> processing and processing -> in_progress.
 type CasesStatusRequest struct {
 	Cases []CaseStatusChange `json:"cases" validate:"required"`
 } // @name CasesStatusRequest
@@ -226,7 +224,7 @@ type CaseResult struct {
 	ProbandSubmitterSampleIds JsonArray[string]       `json:"proband_submitter_sample_ids" validate:"required"`
 	RunNames                  JsonArray[string]       `json:"run_names,omitempty"`
 	PriorityCode              string                  `json:"priority_code,omitempty"`
-	StatusCode                CaseStatus              `json:"status_code" validate:"required" enums:"draft,submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
+	StatusCode                CaseStatus              `json:"status_code" validate:"required" enums:"submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
 	AnalysisCatalogCode       string                  `json:"analysis_catalog_code,omitempty"`
 	AnalysisCatalogName       string                  `json:"analysis_catalog_name,omitempty"`
 	CaseType                  string                  `json:"case_type,omitempty"`
@@ -274,7 +272,7 @@ type CaseEntity struct {
 	DiagnosisLabCode         string                                    `json:"diagnosis_lab_code" validate:"required"`
 	DiagnosisLabName         string                                    `json:"diagnosis_lab_name,omitempty"`
 	PriorityCode             string                                    `json:"priority_code,omitempty"`
-	StatusCode               CaseStatus                                `json:"status_code" validate:"required" enums:"draft,submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
+	StatusCode               CaseStatus                                `json:"status_code" validate:"required" enums:"submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
 	PrimaryConditionID       string                                    `json:"primary_condition_id,omitempty"`
 	PrimaryConditionName     string                                    `json:"primary_condition_name,omitempty"`
 	Note                     string                                    `json:"note,omitempty"`
