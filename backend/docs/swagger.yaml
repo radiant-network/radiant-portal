@@ -2418,14 +2418,18 @@ components:
           description: '% of bases at each depth or above'
           type: object
         end:
+          description: End of the whole gene on its chromosome in Ensembl, not only
+            of the coding bases measured; left out when Ensembl does not know the
+            gene
           type: integer
         ensembl_gene_id:
           type: string
         size:
           type: integer
         start:
-          description: Ensembl position of the gene on its chromosome, left out when
-            Ensembl does not know it
+          description: Start of the whole gene on its chromosome in Ensembl, not only
+            of the coding bases measured; left out when Ensembl does not know the
+            gene
           type: integer
         status:
           $ref: '#/components/schemas/CoverageStatus'

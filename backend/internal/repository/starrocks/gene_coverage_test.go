@@ -73,14 +73,15 @@ func Test_ListGeneCoverage_DefaultCriteria_WorstStatusFirst(t *testing.T) {
 	})
 }
 
-// ensembl_gene holds MECP2 twice, and SMN1 not at all.
+// ensembl_gene holds MECP2 twice, SHOX on X and Y under one Ensembl ID, MT-CO1 on MT, and not SMN1.
 func Test_ListGeneCoverage_GeneValues(t *testing.T) {
 	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
-		genes, _ := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{criterion("gene", "in", "MECP2", "SMN1")}})
+		genes, _ := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{criterion("gene", "in", "MECP2", "SMN1", "SHOX", "MT-CO1")}})
 
-		require.Len(t, genes, 2)
+		require.Equal(t, []string{"SMN1", "MECP2", "SHOX", "MT-CO1"}, geneSymbols(genes))
 		assert.Empty(t, genes[0].StatusByDepth)
 		assert.Nil(t, genes[0].Start, "SMN1 is unknown to Ensembl")
+		assert.Nil(t, genes[0].End, "SMN1 is unknown to Ensembl")
 		assert.Equal(t, types.GeneCoverage{
 			Symbol: "MECP2", EnsemblGeneID: "ENSG00000169057", Chromosome: "X", Start: ptr(int64(154021573)), End: ptr(int64(154137103)),
 			Size: 1000, AverageCoverage: 75.4,
@@ -88,6 +89,11 @@ func Test_ListGeneCoverage_GeneValues(t *testing.T) {
 			Status:        types.CoverageStatusPass,
 			StatusByDepth: map[string]types.CoverageStatus{"5": "pass", "15": "pass", "30": "pass"},
 		}, genes[1])
+		assert.Equal(t, "X", genes[2].Chromosome)
+		assert.Equal(t, ptr(int64(624344)), genes[2].Start)
+		assert.Equal(t, "M", genes[3].Chromosome)
+		assert.Equal(t, ptr(int64(5904)), genes[3].Start)
+		assert.Equal(t, ptr(int64(7445)), genes[3].End)
 	})
 }
 
@@ -163,30 +169,6 @@ func Test_ListGeneCoverage_StatusAscending_BestFirst(t *testing.T) {
 
 		assert.Equal(t, "MECP2 pass", geneStatuses(genes)[0])
 		assert.Equal(t, "KCNQ2 fail", geneStatuses(genes)[10])
-	})
-}
-
-// ensembl_gene has SHOX on X and on Y under the same Ensembl ID.
-func Test_ListGeneCoverage_PseudoautosomalGene_OneRowWithItsXPosition(t *testing.T) {
-	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
-		genes, count := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{criterion("gene", "in", "SHOX")}})
-
-		assert.Equal(t, int64(1), count)
-		require.Len(t, genes, 1)
-		assert.Equal(t, "X", genes[0].Chromosome)
-		assert.Equal(t, ptr(int64(624344)), genes[0].Start)
-	})
-}
-
-// ensembl_gene names the mitochondrial chromosome MT, gene_coverage M.
-func Test_ListGeneCoverage_MitochondrialGene_HasItsPosition(t *testing.T) {
-	testutils.RunTest(t, geneCoverageNeed, func(t *testing.T, env *testutils.Env) {
-		genes, _ := listGeneCoverage(t, env, 1, 1, types.GeneCoverageListBody{SearchCriteria: []types.SearchCriterion{criterion("gene", "in", "MT-CO1")}})
-
-		require.Len(t, genes, 1)
-		assert.Equal(t, "M", genes[0].Chromosome)
-		assert.Equal(t, ptr(int64(5904)), genes[0].Start)
-		assert.Equal(t, ptr(int64(7445)), genes[0].End)
 	})
 }
 

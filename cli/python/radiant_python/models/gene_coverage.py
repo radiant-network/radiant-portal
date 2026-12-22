@@ -30,10 +30,10 @@ class GeneCoverage(BaseModel):
     average_coverage: Union[StrictFloat, StrictInt]
     chromosome: Optional[StrictStr] = None
     coverage: Dict[str, Union[StrictFloat, StrictInt]] = Field(description="% of bases at each depth or above")
-    end: Optional[StrictInt] = None
+    end: Optional[StrictInt] = Field(default=None, description="End of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene")
     ensembl_gene_id: Optional[StrictStr] = None
     size: StrictInt
-    start: Optional[StrictInt] = Field(default=None, description="Ensembl position of the gene on its chromosome, left out when Ensembl does not know it")
+    start: Optional[StrictInt] = Field(default=None, description="Start of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene")
     status: CoverageStatus
     status_by_depth: Dict[str, CoverageStatus] = Field(description="Up to the applied depth, empty for an unmappable gene")
     symbol: StrictStr = Field(description="Ensembl ID of a gene without a symbol")
