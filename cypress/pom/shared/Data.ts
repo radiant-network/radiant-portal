@@ -48,8 +48,6 @@ export const data = {
     no_result: 'zzz',
   },
   patientLookup: {
-    // A sequencing center: the accounts of the pool hold no can_read_pii there
-    organization_without_pii: 'CQGC',
     unknown_identifier: 'Cypress-Lookup-Unknown',
   },
   file: {
