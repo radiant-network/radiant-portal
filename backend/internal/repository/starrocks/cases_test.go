@@ -477,7 +477,7 @@ func Test_SearchCases_OnSubmitterCaseId_NoResult(t *testing.T) {
 	})
 }
 
-func Test_SearchCases_PrenatalSoloCase_CountsMotherAndFetusAsTwoMembers(t *testing.T) {
+func Test_SearchCases_PrenatalCaseWithTheMothersSample_IsFamily(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewCasesRepository(database.StarrocksDB{DB: env.Starrocks})
 		searchCriteria := []types.SearchCriterion{
