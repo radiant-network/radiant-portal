@@ -213,10 +213,13 @@ var membershipOnlyTenantRoutes = map[string]bool{
 	"GET /:tenant/organizations": true,
 }
 
-// RequireAnyAction: any one of the listed actions admits. Reads shared by several admin sections.
+// Any one of the listed actions admits: reads shared by several admin sections (RequireAnyAction),
+// and the HPO terms of the case creation form (RequireActionInTenant, can_create_case being org-scoped).
 var expectedTenantAnyActions = map[string][]string{
-	"GET /:tenant/roles":       {types.ActionManageRole, types.ActionManageUser},
-	"GET /:tenant/roles/:code": {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/roles":            {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/roles/:code":      {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/hpo/autocomplete": {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/hpo/tree":         {types.ActionSearchCase, types.ActionCreateCase},
 }
 
 // Checked against the resource's own organization: a resolver walks the resource back to its
@@ -246,8 +249,8 @@ var orgResolvedTenantRoutes = map[string]bool{
 }
 
 // Org-scoped action, but nothing in the request names an organization: these batch records are
-// not attached to a case yet, and a batch row carries no org. RequireActionInTenant admits the
-// action held anywhere in the tenant.
+// not attached to a case yet, a batch row carries no org, and the HPO terms serve any case. RequireActionInTenant
+// admits the action held anywhere in the tenant.
 //
 // RequireAction would be wrong here — it matches an org-scoped action only against '*' grants,
 // refusing every specific-org grantee.
@@ -261,6 +264,8 @@ var inTenantOrgActionRoutes = map[string]bool{
 	"PUT /:tenant/samples/batch":             true,
 	"POST /:tenant/sequencing/batch":         true,
 	"PUT /:tenant/sequencing/batch":          true,
+	"GET /:tenant/hpo/autocomplete":          true,
+	"GET /:tenant/hpo/tree":                  true,
 }
 
 // Test_OrgScopedRoutesResolveTheirOrg reads each action's scope from the catalog and fails if a
@@ -288,6 +293,17 @@ func Test_OrgScopedRoutesResolveTheirOrg(t *testing.T) {
 				"route %q is gated on the org-scoped action %q but resolves no org — gate it with requireActionAt and a resolver, then declare it in orgResolvedTenantRoutes, or gate it with requireActionInTenant and declare it in inTenantOrgActionRoutes if the request names no org", route, action)
 		}
 
+		for route, routeActions := range expectedTenantAnyActions {
+			for _, action := range routeActions {
+				scope, known := scopes[action]
+				assert.Truef(t, known, "route %q maps to unknown action %q", route, action)
+				if scope == types.ActionScopeOrg {
+					assert.Truef(t, inTenantOrgActionRoutes[route],
+						"route %q accepts the org-scoped action %q, which requireAnyAction matches only against '*' grants — gate it with requireActionInTenant and declare it in inTenantOrgActionRoutes", route, action)
+				}
+			}
+		}
+
 		for route, routeActions := range perChangeActionTenantRoutes {
 			for _, action := range routeActions {
 				assert.Equalf(t, types.ActionScopeOrg, scopes[action], "per-change route %q checks %q at each case's lab, so it must be an org-scoped action", route, action)
@@ -300,7 +316,8 @@ func Test_OrgScopedRoutesResolveTheirOrg(t *testing.T) {
 		}
 		for route := range inTenantOrgActionRoutes {
 			_, mapped := expectedTenantActions[route]
-			assert.Truef(t, mapped, "in-tenant route %q is no longer mapped — remove it from inTenantOrgActionRoutes", route)
+			_, mappedToAny := expectedTenantAnyActions[route]
+			assert.Truef(t, mapped || mappedToAny, "in-tenant route %q is no longer mapped — remove it from inTenantOrgActionRoutes", route)
 		}
 	})
 }
@@ -360,7 +377,6 @@ var expectedTenantActions = map[string]string{
 	"GET /:tenant/genes/autocomplete":                                                            types.ActionSearchCase,
 	"GET /:tenant/genes/track":                                                                   types.ActionSearchCase,
 	"POST /:tenant/genes/search":                                                                 types.ActionSearchCase,
-	"GET /:tenant/hpo/autocomplete":                                                              types.ActionSearchCase,
 	"GET /:tenant/igv/:case_id":                                                                  types.ActionDownloadFile,
 	"GET /:tenant/igv/public_tracks":                                                             types.ActionSearchCase,
 	"GET /:tenant/interpretations/pubmed/:citation_id":                                           types.ActionSearchCase,

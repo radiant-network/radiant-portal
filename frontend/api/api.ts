@@ -6263,6 +6263,31 @@ export interface GetBatchResponse {
 /**
  * 
  * @export
+ * @interface HPOTreeTerm
+ */
+export interface HPOTreeTerm {
+    /**
+     * 
+     * @type {string}
+     * @memberof HPOTreeTerm
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HPOTreeTerm
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof HPOTreeTerm
+     */
+    'parents': Array<string>;
+}
+/**
+ * 
+ * @export
  * @interface IGVPublicTrack
  */
 export interface IGVPublicTrack {
@@ -16497,6 +16522,44 @@ export const HpoApiAxiosParamCreator = function (configuration?: Configuration) 
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request\'s language, English when there is no translation.
+         * @summary Get the HPO phenotypic abnormality sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hpoTree: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('hpoTree', 'tenant', tenant)
+            const localVarPath = `/{tenant}/hpo/tree`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -16522,6 +16585,19 @@ export const HpoApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['HpoApi.hpoTermAutoComplete']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request\'s language, English when there is no translation.
+         * @summary Get the HPO phenotypic abnormality sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async hpoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<HPOTreeTerm>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.hpoTree(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HpoApi.hpoTree']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -16543,6 +16619,16 @@ export const HpoApiFactory = function (configuration?: Configuration, basePath?:
          */
         hpoTermAutoComplete(tenant: string, prefix: string, limit?: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<AutoCompleteTerm>> {
             return localVarFp.hpoTermAutoComplete(tenant, prefix, limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request\'s language, English when there is no translation.
+         * @summary Get the HPO phenotypic abnormality sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hpoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<HPOTreeTerm>> {
+            return localVarFp.hpoTree(tenant, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -16566,6 +16652,18 @@ export class HpoApi extends BaseAPI {
      */
     public hpoTermAutoComplete(tenant: string, prefix: string, limit?: string, options?: RawAxiosRequestConfig) {
         return HpoApiFp(this.configuration).hpoTermAutoComplete(tenant, prefix, limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request\'s language, English when there is no translation.
+     * @summary Get the HPO phenotypic abnormality sub-tree
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HpoApi
+     */
+    public hpoTree(tenant: string, options?: RawAxiosRequestConfig) {
+        return HpoApiFp(this.configuration).hpoTree(tenant, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

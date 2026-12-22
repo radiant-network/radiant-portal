@@ -110,3 +110,32 @@ func GetHPOTermAutoComplete(repo termAutoCompleter) gin.HandlerFunc {
 		c.JSON(http.StatusOK, hpoTerms)
 	}
 }
+
+type hpoTreeReader interface {
+	GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, error)
+}
+
+// GetHPOTreeHandler handles retrieving the HPO phenotypic abnormality sub-tree
+// @Summary Get the HPO phenotypic abnormality sub-tree
+// @Id hpoTree
+// @Description Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request's language, English when there is no translation.
+// @Tags hpo
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Produce json
+// @Success 200 {array} types.HPOTreeTerm
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/hpo/tree [get]
+func GetHPOTreeHandler(repo hpoTreeReader) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		tree, err := repo.GetHPOTree(c.Request.Context())
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, tree)
+	}
+}

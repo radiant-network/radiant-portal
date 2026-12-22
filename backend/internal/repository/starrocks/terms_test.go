@@ -63,3 +63,47 @@ func Test_GetTermNameByIdNoResult(t *testing.T) {
 		assert.Nil(t, term)
 	})
 }
+
+func hpoTreeByID(tree []types.HPOTreeTerm) map[string]types.HPOTreeTerm {
+	byID := map[string]types.HPOTreeTerm{}
+	for _, term := range tree {
+		byID[term.ID] = term
+	}
+	return byID
+}
+
+func Test_GetHPOTree_ListsEachTermOfTheSubTreeOnceWithItsParentsInside(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewTermsRepository(database.StarrocksDB{DB: env.Starrocks})
+		tree, err := repo.GetHPOTree(t.Context())
+		assert.NoError(t, err)
+
+		byID := hpoTreeByID(tree)
+		assert.Len(t, tree, 20)
+		assert.Len(t, byID, len(tree), "a term with several parents is listed once")
+
+		root := byID[types.HPORootID]
+		assert.Equal(t, "Phenotypic abnormality", root.Name)
+		assert.Equal(t, types.JsonArray[string]{}, root.Parents)
+		assert.Equal(t, types.JsonArray[string]{"HP:0000118"}, byID["HP:0000002"].Parents)
+		assert.ElementsMatch(t, types.JsonArray[string]{"HP:0012443", "HP:0000002"}, byID["HP:0007068"].Parents)
+		// HP:0010519 also has a parent in the mode of inheritance branch
+		assert.Equal(t, types.JsonArray[string]{"HP:0000118"}, byID["HP:0010519"].Parents)
+		// Above the root, in another branch, and without parents (obsolete)
+		for _, excluded := range []string{"HP:0000001", "HP:0000005", "HP:0000006", "HP:0040000"} {
+			assert.NotContains(t, byID, excluded)
+		}
+	})
+}
+
+func Test_GetHPOTree_NamesInFrenchWithEnglishFallback(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewTermsRepository(database.StarrocksDB{DB: env.Starrocks})
+		tree, err := repo.GetHPOTree(types.ContextWithLocale(t.Context(), types.LocaleFr))
+		assert.NoError(t, err)
+
+		byID := hpoTreeByID(tree)
+		assert.Equal(t, "Anomalie phénotypique", byID[types.HPORootID].Name)
+		assert.Equal(t, "Abnormality of body height", byID["HP:0000002"].Name)
+	})
+}

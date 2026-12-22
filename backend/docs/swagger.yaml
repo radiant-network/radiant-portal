@@ -3308,6 +3308,22 @@ components:
         username:
           type: string
       type: object
+    HPOTreeTerm:
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parents:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - id
+      - name
+      - parents
+      type: object
     IGVPublicTrack:
       properties:
         indexURL:
@@ -9292,6 +9308,58 @@ paths:
       security:
       - bearerauth: []
       summary: Get AutoCompleteTerm list of matching input string with highlighted
+      tags:
+      - hpo
+  /{tenant}/hpo/tree:
+    get:
+      description: Retrieve every HPO term under HP:0000118 (Phenotypic abnormality),
+        root included, each with its direct parents inside that sub-tree. A term with
+        several parents is listed once. Names are in the request's language, English
+        when there is no translation.
+      operationId: hpoTree
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/HPOTreeTerm'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Get the HPO phenotypic abnormality sub-tree
       tags:
       - hpo
   /{tenant}/igv/{case_id}:
