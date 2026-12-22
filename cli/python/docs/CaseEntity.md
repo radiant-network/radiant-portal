@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **case_category_code** | **str** |  | 
 **case_category_name** | **str** |  | 
 **case_id** | **int** |  | 
-**case_type** | **str** |  | [optional] 
+**case_type** | **str** | germline_family when the case has more than one sequenced member | [optional] 
 **created_on** | **str** |  | 
 **diagnosis_hypothesis** | **str** |  | [optional] 
 **diagnosis_lab_code** | **str** |  | 

@@ -229,7 +229,7 @@ type CaseResult struct {
 	StatusCode                CaseStatus              `json:"status_code" validate:"required" enums:"draft,submitted,processing,in_progress,in_review,completed,resolved,unresolved,inconclusive,reopened,revoked"`
 	AnalysisCatalogCode       string                  `json:"analysis_catalog_code,omitempty"`
 	AnalysisCatalogName       string                  `json:"analysis_catalog_name,omitempty"`
-	CaseType                  string                  `json:"case_type,omitempty"`
+	CaseType                  string                  `json:"case_type,omitempty"` // germline_family when the case has more than one sequenced member
 	PrimaryConditionID        string                  `json:"primary_condition_id,omitempty"`
 	PrimaryConditionName      string                  `json:"primary_condition_name,omitempty"`
 	OrderingOrganizationCode  string                  `json:"ordering_organization_code,omitempty"`
@@ -260,7 +260,7 @@ type CaseResult struct {
 type CaseEntity struct {
 	CaseID                   int                                       `json:"case_id" validate:"required"`
 	ProbandID                int                                       `json:"-"`
-	CaseType                 string                                    `json:"case_type,omitempty"`
+	CaseType                 string                                    `json:"case_type,omitempty"` // germline_family when the case has more than one sequenced member
 	AnalysisCatalogCode      string                                    `json:"analysis_catalog_code,omitempty"`
 	AnalysisCatalogName      string                                    `json:"analysis_catalog_name,omitempty"`
 	CaseTypeCode             string                                    `json:"-"`
@@ -317,6 +317,7 @@ type CaseSequencingExperiment struct {
 type CasePatientClinicalInformation struct {
 	RelationshipToProband string                       `json:"relationship_to_proband" validate:"required"`
 	AffectedStatusCode    string                       `json:"affected_status_code" validate:"required"`
+	IsSequenced           bool                         `json:"is_sequenced" validate:"required"` // Included in the analysis: the postnatal proband and the fetus from creation, any other member once a sequencing of theirs is attached to the case
 	PatientID             *int                         `json:"patient_id,omitempty"`
 	FetusID               *int                         `json:"fetus_id,omitempty"`
 	PatientKey            *string                      `json:"patient_key,omitempty" gorm:"-" format:"uuid"` // Key of the PCX patient page, absent when the patient view is off or the caller cannot see the patient there

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from radiant_python.models.case_assignee import CaseAssignee
 from radiant_python.models.case_status import CaseStatus
@@ -33,7 +33,7 @@ class CaseResult(BaseModel):
     assignees: List[CaseAssignee]
     case_category_code: Optional[StrictStr] = None
     case_id: StrictInt
-    case_type: Optional[StrictStr] = None
+    case_type: Optional[StrictStr] = Field(default=None, description="germline_family when the case has more than one sequenced member")
     created_on: StrictStr
     diagnosis_lab_code: StrictStr
     diagnosis_lab_name: Optional[StrictStr] = None

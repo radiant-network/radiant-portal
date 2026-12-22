@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **assignees** | [**List[CaseAssignee]**](CaseAssignee.md) |  | 
 **case_category_code** | **str** |  | [optional] 
 **case_id** | **int** |  | 
-**case_type** | **str** |  | [optional] 
+**case_type** | **str** | germline_family when the case has more than one sequenced member | [optional] 
 **created_on** | **str** |  | 
 **diagnosis_lab_code** | **str** |  | 
 **diagnosis_lab_name** | **str** |  | [optional] 

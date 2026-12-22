@@ -1210,7 +1210,7 @@ export interface CaseEntity {
      */
     'case_id': number;
     /**
-     * 
+     * germline_family when the case has more than one sequenced member
      * @type {string}
      * @memberof CaseEntity
      */
@@ -1822,6 +1822,12 @@ export interface CasePatientClinicalInformation {
      */
     'first_name'?: string;
     /**
+     * Included in the analysis: the postnatal proband and the fetus from creation, any other member once a sequencing of theirs is attached to the case
+     * @type {boolean}
+     * @memberof CasePatientClinicalInformation
+     */
+    'is_sequenced': boolean;
+    /**
      * 
      * @type {string}
      * @memberof CasePatientClinicalInformation
@@ -1943,7 +1949,7 @@ export interface CaseResult {
      */
     'case_id': number;
     /**
-     * 
+     * germline_family when the case has more than one sequenced member
      * @type {string}
      * @memberof CaseResult
      */
@@ -7426,7 +7432,7 @@ export interface PatientCase {
      */
     'case_id': number;
     /**
-     * As in the case list: germline_family when the case has more than one member
+     * As in the case list: germline_family when the case has more than one sequenced member
      * @type {string}
      * @memberof PatientCase
      */

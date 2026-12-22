@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from radiant_python.models.case_exam import CaseExam
 from radiant_python.models.case_family_history import CaseFamilyHistory
@@ -39,6 +39,7 @@ class CasePatientClinicalInformation(BaseModel):
     family_history: Optional[List[CaseFamilyHistory]] = None
     fetus_id: Optional[StrictInt] = None
     first_name: Optional[StrictStr] = None
+    is_sequenced: StrictBool = Field(description="Included in the analysis: the postnatal proband and the fetus from creation, any other member once a sequencing of theirs is attached to the case")
     jhn: Optional[StrictStr] = None
     last_menstrual_period: Optional[StrictStr] = None
     last_name: Optional[StrictStr] = None
@@ -53,7 +54,7 @@ class CasePatientClinicalInformation(BaseModel):
     relationship_to_proband: StrictStr
     sex_code: StrictStr
     submitter_patient_id: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["affected_status_code", "consanguinity", "date_of_birth", "estimated_due_date", "ethnicities", "exams", "family_history", "fetus_id", "first_name", "jhn", "last_menstrual_period", "last_name", "life_status_code", "non_observed_phenotypes", "notes", "observed_phenotypes", "organization_code", "organization_name", "patient_id", "patient_key", "relationship_to_proband", "sex_code", "submitter_patient_id"]
+    __properties: ClassVar[List[str]] = ["affected_status_code", "consanguinity", "date_of_birth", "estimated_due_date", "ethnicities", "exams", "family_history", "fetus_id", "first_name", "is_sequenced", "jhn", "last_menstrual_period", "last_name", "life_status_code", "non_observed_phenotypes", "notes", "observed_phenotypes", "organization_code", "organization_name", "patient_id", "patient_key", "relationship_to_proband", "sex_code", "submitter_patient_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -153,6 +154,7 @@ class CasePatientClinicalInformation(BaseModel):
             "family_history": [CaseFamilyHistory.from_dict(_item) for _item in obj["family_history"]] if obj.get("family_history") is not None else None,
             "fetus_id": obj.get("fetus_id"),
             "first_name": obj.get("first_name"),
+            "is_sequenced": obj.get("is_sequenced"),
             "jhn": obj.get("jhn"),
             "last_menstrual_period": obj.get("last_menstrual_period"),
             "last_name": obj.get("last_name"),
