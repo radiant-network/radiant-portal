@@ -14,10 +14,10 @@
 
 import unittest
 
-from radiant_python.models.hpo_tree_term import HPOTreeTerm
+from radiant_python.models.tree_term import TreeTerm
 
-class TestHPOTreeTerm(unittest.TestCase):
-    """HPOTreeTerm unit test stubs"""
+class TestTreeTerm(unittest.TestCase):
+    """TreeTerm unit test stubs"""
 
     def setUp(self):
         pass
@@ -25,16 +25,16 @@ class TestHPOTreeTerm(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def make_instance(self, include_optional) -> HPOTreeTerm:
-        """Test HPOTreeTerm
+    def make_instance(self, include_optional) -> TreeTerm:
+        """Test TreeTerm
             include_optional is a boolean, when False only required
             params are included, when True both required and
             optional params are included """
-        # uncomment below to create an instance of `HPOTreeTerm`
+        # uncomment below to create an instance of `TreeTerm`
         """
-        model = HPOTreeTerm()
+        model = TreeTerm()
         if include_optional:
-            return HPOTreeTerm(
+            return TreeTerm(
                 id = '',
                 name = '',
                 parents = [
@@ -42,7 +42,7 @@ class TestHPOTreeTerm(unittest.TestCase):
                     ]
             )
         else:
-            return HPOTreeTerm(
+            return TreeTerm(
                 id = '',
                 name = '',
                 parents = [
@@ -51,8 +51,8 @@ class TestHPOTreeTerm(unittest.TestCase):
         )
         """
 
-    def testHPOTreeTerm(self):
-        """Test HPOTreeTerm"""
+    def testTreeTerm(self):
+        """Test TreeTerm"""
         # inst_req_only = self.make_instance(include_optional=False)
         # inst_req_and_optional = self.make_instance(include_optional=True)
 

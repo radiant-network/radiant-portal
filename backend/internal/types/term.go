@@ -14,7 +14,7 @@ type Term struct {
 
 const HPORootID = "HP:0000118"
 
-type HPOTreeTerm struct {
+type TreeTerm struct {
 	ID      string            `json:"id" validate:"required"`
 	Name    string            `json:"name" validate:"required"`
 	Parents JsonArray[string] `json:"parents" validate:"required"`

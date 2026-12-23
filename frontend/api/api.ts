@@ -6263,31 +6263,6 @@ export interface GetBatchResponse {
 /**
  * 
  * @export
- * @interface HPOTreeTerm
- */
-export interface HPOTreeTerm {
-    /**
-     * 
-     * @type {string}
-     * @memberof HPOTreeTerm
-     */
-    'id': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof HPOTreeTerm
-     */
-    'name': string;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof HPOTreeTerm
-     */
-    'parents': Array<string>;
-}
-/**
- * 
- * @export
  * @interface IGVPublicTrack
  */
 export interface IGVPublicTrack {
@@ -11021,6 +10996,31 @@ export interface Transcript {
 }
 
 
+/**
+ * 
+ * @export
+ * @interface TreeTerm
+ */
+export interface TreeTerm {
+    /**
+     * 
+     * @type {string}
+     * @memberof TreeTerm
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof TreeTerm
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof TreeTerm
+     */
+    'parents': Array<string>;
+}
 /**
  * Payload to edit an analysis of the tenant\'s catalog
  * @export
@@ -16592,7 +16592,7 @@ export const HpoApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async hpoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<HPOTreeTerm>>> {
+        async hpoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TreeTerm>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.hpoTree(tenant, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['HpoApi.hpoTree']?.[localVarOperationServerIndex]?.url;
@@ -16627,7 +16627,7 @@ export const HpoApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        hpoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<HPOTreeTerm>> {
+        hpoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<TreeTerm>> {
             return localVarFp.hpoTree(tenant, options).then((request) => request(axios, basePath));
         },
     };

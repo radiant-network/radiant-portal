@@ -20,7 +20,7 @@ from pydantic import Field, StrictStr
 from typing import List, Optional
 from typing_extensions import Annotated
 from radiant_python.models.auto_complete_term import AutoCompleteTerm
-from radiant_python.models.hpo_tree_term import HPOTreeTerm
+from radiant_python.models.tree_term import TreeTerm
 
 from radiant_python.api_client import ApiClient, RequestSerialized
 from radiant_python.api_response import ApiResponse
@@ -360,7 +360,7 @@ class HpoApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> List[HPOTreeTerm]:
+    ) -> List[TreeTerm]:
         """Get the HPO phenotypic abnormality sub-tree
 
         Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request's language, English when there is no translation.
@@ -398,7 +398,7 @@ class HpoApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "List[HPOTreeTerm]",
+            '200': "List[TreeTerm]",
             '401': "ApiError",
             '403': "ApiError",
             '500': "ApiError",
@@ -430,7 +430,7 @@ class HpoApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[List[HPOTreeTerm]]:
+    ) -> ApiResponse[List[TreeTerm]]:
         """Get the HPO phenotypic abnormality sub-tree
 
         Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in the request's language, English when there is no translation.
@@ -468,7 +468,7 @@ class HpoApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "List[HPOTreeTerm]",
+            '200': "List[TreeTerm]",
             '401': "ApiError",
             '403': "ApiError",
             '500': "ApiError",
@@ -538,7 +538,7 @@ class HpoApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "List[HPOTreeTerm]",
+            '200': "List[TreeTerm]",
             '401': "ApiError",
             '403': "ApiError",
             '500': "ApiError",

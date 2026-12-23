@@ -112,7 +112,7 @@ func GetHPOTermAutoComplete(repo termAutoCompleter) gin.HandlerFunc {
 }
 
 type hpoTreeReader interface {
-	GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, error)
+	GetHPOTree(ctx context.Context) ([]types.TreeTerm, error)
 }
 
 // GetHPOTreeHandler handles retrieving the HPO phenotypic abnormality sub-tree
@@ -123,7 +123,7 @@ type hpoTreeReader interface {
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Produce json
-// @Success 200 {array} types.HPOTreeTerm
+// @Success 200 {array} types.TreeTerm
 // @Failure 401 {object} types.ApiError
 // @Failure 403 {object} types.ApiError
 // @Failure 500 {object} types.ApiError

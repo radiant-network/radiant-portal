@@ -105,8 +105,8 @@ func (r *TermsRepository) unknownTermIDs(ctx context.Context, table types.Table,
 }
 
 // GetHPOTree returns the terms of the sub-tree under the HPO root, ordered by id, each with its parents inside the sub-tree.
-func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, error) {
-	var rows []types.HPOTreeTerm
+func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.TreeTerm, error) {
+	var rows []types.TreeTerm
 	err := r.db.WithContext(ctx).Table(types.HPOTable.TenantQualifiedName(ctx) + " AS " + types.HPOTable.Alias).
 		Select("hpo.id, " + types.LocalizedName(ctx, types.HPOTable.Alias) + " AS name, hpo.parents").
 		Order("hpo.id asc").Find(&rows).Error
@@ -133,7 +133,7 @@ func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, 
 		}
 	}
 
-	tree := []types.HPOTreeTerm{}
+	tree := []types.TreeTerm{}
 	for _, row := range rows {
 		if !inTree[row.ID] {
 			continue
@@ -144,7 +144,7 @@ func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, 
 				parents = append(parents, parent)
 			}
 		}
-		tree = append(tree, types.HPOTreeTerm{ID: row.ID, Name: row.Name, Parents: parents})
+		tree = append(tree, types.TreeTerm{ID: row.ID, Name: row.Name, Parents: parents})
 	}
 	return tree, nil
 }

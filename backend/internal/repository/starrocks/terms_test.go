@@ -64,8 +64,8 @@ func Test_GetTermNameByIdNoResult(t *testing.T) {
 	})
 }
 
-func hpoTreeByID(tree []types.HPOTreeTerm) map[string]types.HPOTreeTerm {
-	byID := map[string]types.HPOTreeTerm{}
+func hpoTreeByID(tree []types.TreeTerm) map[string]types.TreeTerm {
+	byID := map[string]types.TreeTerm{}
 	for _, term := range tree {
 		byID[term.ID] = term
 	}

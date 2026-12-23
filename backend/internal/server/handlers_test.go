@@ -222,11 +222,11 @@ func (m *MockGeneTrackRepository) GetGeneTrackBySymbol(ctx context.Context, symb
 }
 
 type mockHPOTreeReader struct {
-	tree []types.HPOTreeTerm
+	tree []types.TreeTerm
 	err  error
 }
 
-func (m *mockHPOTreeReader) GetHPOTree(context.Context) ([]types.HPOTreeTerm, error) {
+func (m *mockHPOTreeReader) GetHPOTree(context.Context) ([]types.TreeTerm, error) {
 	return m.tree, m.err
 }
 
@@ -239,7 +239,7 @@ func serveHPOTree(repo hpoTreeReader) *httptest.ResponseRecorder {
 }
 
 func Test_GetHPOTreeHandler_ReturnsTheTerms(t *testing.T) {
-	w := serveHPOTree(&mockHPOTreeReader{tree: []types.HPOTreeTerm{
+	w := serveHPOTree(&mockHPOTreeReader{tree: []types.TreeTerm{
 		{ID: "HP:0000118", Name: "Phenotypic abnormality", Parents: types.JsonArray[string]{}},
 		{ID: "HP:0000002", Name: "Abnormality of body height", Parents: types.JsonArray[string]{"HP:0000118"}},
 	}})

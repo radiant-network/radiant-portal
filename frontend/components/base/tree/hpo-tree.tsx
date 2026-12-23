@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import useSWR from 'swr';
 
-import type { HPOTreeTerm } from '@/api/api';
+import type { TreeTerm } from '@/api/api';
 import Empty from '@/components/base/empties/empty';
 import { Input } from '@/components/base/shadcn/input';
 import { Spinner } from '@/components/base/spinner';
@@ -48,7 +48,7 @@ function HpoTree({ value, defaultValue = NO_CODES, onChange, className }: HpoTre
   const [uncontrolledCodes, setUncontrolledCodes] = useState(defaultValue);
   const [query, setQuery] = useState('');
   const [toggledIds, setToggledIds] = useState<string[]>();
-  const { data: terms, error } = useSWR<HPOTreeTerm[]>(
+  const { data: terms, error } = useSWR<TreeTerm[]>(
     `hpo-tree-${tenant}`,
     () => hpoApi.hpoTree(tenant).then(response => response.data),
     { revalidateOnFocus: false },

@@ -117,7 +117,6 @@ docs/GenesApi.md
 docs/GermlineCNVOccurrence.md
 docs/GermlineSNVOccurrence.md
 docs/GetBatchResponse.md
-docs/HPOTreeTerm.md
 docs/HpoApi.md
 docs/IGVPublicTrack.md
 docs/IGVTrackEnriched.md
@@ -216,6 +215,7 @@ docs/TaskOccurrenceType.md
 docs/TenantMembership.md
 docs/Term.md
 docs/Transcript.md
+docs/TreeTerm.md
 docs/UpdateAnalysisCatalogRequest.md
 docs/UpdateCaseAssignmentsRequest.md
 docs/UpdateCaseBatch.md
@@ -391,7 +391,6 @@ radiant_python/models/gene_track_gene.py
 radiant_python/models/germline_cnv_occurrence.py
 radiant_python/models/germline_snv_occurrence.py
 radiant_python/models/get_batch_response.py
-radiant_python/models/hpo_tree_term.py
 radiant_python/models/igv_public_track.py
 radiant_python/models/igv_track_enriched.py
 radiant_python/models/igv_tracks.py
@@ -476,6 +475,7 @@ radiant_python/models/task_occurrence_type.py
 radiant_python/models/tenant_membership.py
 radiant_python/models/term.py
 radiant_python/models/transcript.py
+radiant_python/models/tree_term.py
 radiant_python/models/update_analysis_catalog_request.py
 radiant_python/models/update_case_assignments_request.py
 radiant_python/models/update_case_batch.py

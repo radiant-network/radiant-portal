@@ -3308,22 +3308,6 @@ components:
         username:
           type: string
       type: object
-    HPOTreeTerm:
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        parents:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-      required:
-      - id
-      - name
-      - parents
-      type: object
     IGVPublicTrack:
       properties:
         indexURL:
@@ -5756,6 +5740,22 @@ components:
           type: string
         vep_impact:
           $ref: '#/components/schemas/VepImpact'
+      type: object
+    TreeTerm:
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parents:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - id
+      - name
+      - parents
       type: object
     UpdateAnalysisCatalogRequest:
       description: Payload to edit an analysis of the tenant's catalog
@@ -9330,7 +9330,7 @@ paths:
             application/json:
               schema:
                 items:
-                  $ref: '#/components/schemas/HPOTreeTerm'
+                  $ref: '#/components/schemas/TreeTerm'
                 type: array
           description: OK
         "401":

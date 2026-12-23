@@ -119,7 +119,6 @@ from radiant_python.models.gene_track_gene import GeneTrackGene
 from radiant_python.models.germline_cnv_occurrence import GermlineCNVOccurrence
 from radiant_python.models.germline_snv_occurrence import GermlineSNVOccurrence
 from radiant_python.models.get_batch_response import GetBatchResponse
-from radiant_python.models.hpo_tree_term import HPOTreeTerm
 from radiant_python.models.igv_public_track import IGVPublicTrack
 from radiant_python.models.igv_track_enriched import IGVTrackEnriched
 from radiant_python.models.igv_tracks import IGVTracks
@@ -204,6 +203,7 @@ from radiant_python.models.task_occurrence_type import TaskOccurrenceType
 from radiant_python.models.tenant_membership import TenantMembership
 from radiant_python.models.term import Term
 from radiant_python.models.transcript import Transcript
+from radiant_python.models.tree_term import TreeTerm
 from radiant_python.models.update_analysis_catalog_request import UpdateAnalysisCatalogRequest
 from radiant_python.models.update_case_assignments_request import UpdateCaseAssignmentsRequest
 from radiant_python.models.update_case_batch import UpdateCaseBatch
