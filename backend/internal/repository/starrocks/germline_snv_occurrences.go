@@ -94,7 +94,7 @@ func (r *GermlineSNVOccurrencesRepository) GetExpandedOccurrence(ctx context.Con
 	tx = tx.Where("g_snv_o.seq_id = ? AND g_snv_o.task_id = ? AND g_snv_o.locus_id = ?", seqId, taskId, locusId)
 	tx = tx.Joins(fmt.Sprintf("JOIN %s c ON g_snv_o.locus_id=c.locus_id AND c.is_picked = true", types.ConsequenceTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s v ON g_snv_o.locus_id=v.locus_id", types.VariantTable.TenantQualifiedName(ctx)))
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s g ON %s = %s", types.EnsemblGeneTable.TenantQualifiedName(ctx), geneKey("g", "name"), geneKey("v", "symbol")))
+	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s g ON %s = %s", types.EnsemblGeneTable.TenantQualifiedName(ctx), geneKey("g", "name"), geneKey("c", "symbol")))
 	tx = tx.Select("c.locus_id, v.hgvsg, v.locus, v.chromosome, v.start, v.end, v.symbol, v.transcript_id, v.is_canonical, " +
 		"v.is_mane_select, v.is_mane_plus, c.exon_rank, c.exon_total, v.dna_change, v.vep_impact, v.consequences, " +
 		"v.aa_change, v.rsnumber, v.clinvar_interpretation, c.gnomad_pli, c.gnomad_loeuf, c.spliceai_type, c.spliceai_ds, " +
@@ -102,7 +102,7 @@ func (r *GermlineSNVOccurrencesRepository) GetExpandedOccurrence(ctx context.Con
 		"c.dann_score, c.lrt_pred, c.lrt_score, c.polyphen2_hvar_pred, c.polyphen2_hvar_score, g_snv_o.zygosity, g_snv_o.transmission_mode, g_snv_o.parental_origin, " +
 		"g_snv_o.father_calls, g_snv_o.mother_calls, g_snv_o.father_zygosity, g_snv_o.mother_zygosity, g_snv_o.father_gq, g_snv_o.mother_gq, g_snv_o.info_qd, g_snv_o.ad_alt, g_snv_o.ad_total, g_snv_o.filter, g_snv_o.gq," +
 		"g_snv_o.exomiser_gene_combined_score, g_snv_o.exomiser_acmg_evidence, g_snv_o.exomiser_acmg_classification, g.gene_id as ensembl_gene_id, " +
-		geneKey("v", "symbol") + " AS gene_key, " +
+		geneKey("c", "symbol") + " AS gene_key, " +
 		SNVVariantFrequencyColumns())
 
 	var expandedOccurrence ExpandedGermlineSNVOccurrence

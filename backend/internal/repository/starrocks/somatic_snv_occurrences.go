@@ -88,7 +88,7 @@ func (r *SomaticSNVOccurrencesRepository) GetExpandedOccurrence(ctx context.Cont
 	tx = tx.Where("s_snv_o.tumor_seq_id = ? AND s_snv_o.task_id = ? AND s_snv_o.locus_id = ?", seqId, taskId, locusId)
 	tx = tx.Joins(fmt.Sprintf("JOIN %s c ON s_snv_o.locus_id=c.locus_id AND c.is_picked = true", types.ConsequenceTable.TenantQualifiedName(ctx)))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s v ON s_snv_o.locus_id=v.locus_id", types.VariantTable.TenantQualifiedName(ctx)))
-	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s g ON %s = %s", types.EnsemblGeneTable.TenantQualifiedName(ctx), geneKey("g", "name"), geneKey("v", "symbol")))
+	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s g ON %s = %s", types.EnsemblGeneTable.TenantQualifiedName(ctx), geneKey("g", "name"), geneKey("c", "symbol")))
 	tx = tx.Select("c.locus_id, v.hgvsg, v.locus, v.chromosome, v.start, v.end, v.symbol, v.transcript_id, v.is_canonical, " +
 		"v.is_mane_select, v.is_mane_plus, c.exon_rank, c.exon_total, v.dna_change, v.vep_impact, v.consequences, " +
 		"v.aa_change, v.rsnumber, v.clinvar_interpretation, c.gnomad_pli, c.gnomad_loeuf, c.spliceai_type, c.spliceai_ds, " +
@@ -98,7 +98,7 @@ func (r *SomaticSNVOccurrencesRepository) GetExpandedOccurrence(ctx context.Cont
 		"s_snv_o.info_qd, s_snv_o.tumor_sq as sq, s_snv_o.info_aq as aq, " +
 		"s_snv_o.tumor_ad_alt as ad_alt, s_snv_o.tumor_ad_total as ad_total, s_snv_o.tumor_ad_ratio as ad_ratio, s_snv_o.filter, " +
 		"g.gene_id as ensembl_gene_id, " +
-		geneKey("v", "symbol") + " AS gene_key, " +
+		geneKey("c", "symbol") + " AS gene_key, " +
 		"v.cmc_sample_mutated, v.cmc_sample_ratio, v.cmc_tier, v.cmc_mutation_url, " +
 		SNVVariantFrequencyColumns())
 
