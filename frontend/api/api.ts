@@ -4562,6 +4562,12 @@ export interface GeneCoverage {
      */
     'coverage': { [key: string]: number; };
     /**
+     * End of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'end'?: number;
+    /**
      * 
      * @type {string}
      * @memberof GeneCoverage
@@ -4573,6 +4579,12 @@ export interface GeneCoverage {
      * @memberof GeneCoverage
      */
     'size': number;
+    /**
+     * Start of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene
+     * @type {number}
+     * @memberof GeneCoverage
+     */
+    'start'?: number;
     /**
      * 
      * @type {CoverageStatus}

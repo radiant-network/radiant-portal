@@ -9,8 +9,10 @@ Name | Type | Description | Notes
 **average_coverage** | **float** |  | 
 **chromosome** | **str** |  | [optional] 
 **coverage** | **Dict[str, float]** | % of bases at each depth or above | 
+**end** | **int** | End of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene | [optional] 
 **ensembl_gene_id** | **str** |  | [optional] 
 **size** | **int** |  | 
+**start** | **int** | Start of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene | [optional] 
 **status** | [**CoverageStatus**](CoverageStatus.md) |  | 
 **status_by_depth** | [**Dict[str, CoverageStatus]**](CoverageStatus.md) | Up to the applied depth, empty for an unmappable gene | 
 **symbol** | **str** | Ensembl ID of a gene without a symbol | 

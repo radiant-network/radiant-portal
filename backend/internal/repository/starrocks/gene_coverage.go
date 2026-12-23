@@ -45,6 +45,8 @@ type geneCoverageRow struct {
 	Gene            string
 	EnsemblGeneID   string
 	Chromosome      string
+	GeneStart       *int64
+	GeneEnd         *int64
 	Size            int
 	AverageCoverage float64
 	Coverage        types.JsonArray[float64]
@@ -58,7 +60,8 @@ func (r *GeneCoverageRepository) ListGeneCoverage(ctx context.Context, sample ty
 		return nil, 0, fmt.Errorf("error counting the gene coverage of sequencing %d: %w", sample.SeqID, err)
 	}
 
-	tx := r.sortedGenes(ctx, sample, query)
+	tx := r.sortedGenes(ctx, sample, query, "gene_start", "gene_end").
+		Joins("LEFT JOIN (?) pos ON pos.gene_id = cov.ensembl_gene_id AND pos.gene_chromosome = cov.chromosome", r.genePositions(ctx))
 	utils.AddPagination(tx, query.Pagination)
 	var rows []geneCoverageRow
 	if err := tx.Find(&rows).Error; err != nil {
@@ -110,7 +113,16 @@ func (r *GeneCoverageRepository) FindGeneCoverageGenes(ctx context.Context, samp
 	return genes, nil
 }
 
-func (r *GeneCoverageRepository) sortedGenes(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery) *gorm.DB {
+// genePositions gives one position per Ensembl gene and chromosome: the key of ensembl_gene does not
+// make its rows unique. Its chromosome is renamed to the one of gene_coverage, which writes M for MT.
+func (r *GeneCoverageRepository) genePositions(ctx context.Context) *gorm.DB {
+	return r.db.WithContext(ctx).Table(types.EnsemblGeneTable.TenantQualifiedName(ctx)).
+		Select(fmt.Sprintf("gene_id, IF(chromosome = '%s', '%s', chromosome) AS gene_chromosome, MIN(`start`) AS gene_start, MAX(`end`) AS gene_end",
+			types.EnsemblMitochondrialChromosome, types.MitochondrialChromosome)).
+		Group("gene_id, chromosome")
+}
+
+func (r *GeneCoverageRepository) sortedGenes(ctx context.Context, sample types.GeneCoverageSample, query types.GeneCoverageQuery, extraColumns ...string) *gorm.DB {
 	var coverages, statuses []string
 	for _, depth := range query.Rule.Depths {
 		coverages = append(coverages, types.GeneCoverageDepthColumn(depth))
@@ -118,9 +130,10 @@ func (r *GeneCoverageRepository) sortedGenes(ctx context.Context, sample types.G
 	for _, depth := range query.DepthsUpToApplied() {
 		statuses = append(statuses, query.StatusSQL(depth))
 	}
+	columns := append([]string{"gene", "ensembl_gene_id", "chromosome"}, extraColumns...)
 	tx := r.filteredGenes(ctx, sample, query).Select(fmt.Sprintf(
-		"gene, ensembl_gene_id, chromosome, size, average_coverage, status, [%s] AS coverage, [%s] AS status_by_depth",
-		strings.Join(coverages, ", "), strings.Join(statuses, ", ")))
+		"%s, size, average_coverage, status, [%s] AS coverage, [%s] AS status_by_depth",
+		strings.Join(columns, ", "), strings.Join(coverages, ", "), strings.Join(statuses, ", ")))
 	for _, order := range query.OrderSQL() {
 		tx = tx.Order(order)
 	}
@@ -132,6 +145,8 @@ func (row geneCoverageRow) toGeneCoverage(query types.GeneCoverageQuery) types.G
 		Symbol:          row.Gene,
 		EnsemblGeneID:   row.EnsemblGeneID,
 		Chromosome:      row.Chromosome,
+		Start:           row.GeneStart,
+		End:             row.GeneEnd,
 		Size:            row.Size,
 		AverageCoverage: row.AverageCoverage,
 		Coverage:        types.ByDepth(query.Rule.Depths, row.Coverage),

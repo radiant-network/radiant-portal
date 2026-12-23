@@ -140,6 +140,8 @@ type GeneCoverage struct {
 	Symbol          string                    `json:"symbol" validate:"required"` // Ensembl ID of a gene without a symbol
 	EnsemblGeneID   string                    `json:"ensembl_gene_id,omitempty"`
 	Chromosome      string                    `json:"chromosome,omitempty"`
+	Start           *int64                    `json:"start,omitempty"` // Start of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene
+	End             *int64                    `json:"end,omitempty"`   // End of the whole gene on its chromosome in Ensembl, not only of the coding bases measured; left out when Ensembl does not know the gene
 	Size            int                       `json:"size" validate:"required"`
 	AverageCoverage float64                   `json:"average_coverage" validate:"required"`
 	Coverage        map[string]float64        `json:"coverage" validate:"required"` // % of bases at each depth or above
