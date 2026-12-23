@@ -404,7 +404,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`hpo_term`
     name  varchar(2000) NOT NULL,
     name_en varchar(2000) NULL,
     name_fr varchar(2000) NULL,
-    term  varchar(2000) NOT NULL
+    term  varchar(2000) NOT NULL,
+    parents array<varchar(16)> NULL
 );
 
 CREATE TABLE IF NOT EXISTS {shared}.`mondo_term`

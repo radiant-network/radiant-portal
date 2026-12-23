@@ -74,6 +74,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/cases/1/assignment_candidates",
 			"radiant/genes/autocomplete",
 			"radiant/hpo/autocomplete",
+			"radiant/hpo/tree",
 			"radiant/igv/1",
 			"radiant/interpretations/pubmed/1",
 			"radiant/interpretations/germline",

@@ -144,6 +144,7 @@ Class | Method | HTTP request | Description
 *GenesApi* | [**gene_search**](docs/GenesApi.md#gene_search) | **POST** /{tenant}/genes/search | Post search GeneResult list of matching input strings
 *GenesApi* | [**gene_track**](docs/GenesApi.md#gene_track) | **GET** /{tenant}/genes/track | List the genes of a region
 *HpoApi* | [**hpo_term_auto_complete**](docs/HpoApi.md#hpo_term_auto_complete) | **GET** /{tenant}/hpo/autocomplete | Get AutoCompleteTerm list of matching input string with highlighted
+*HpoApi* | [**hpo_tree**](docs/HpoApi.md#hpo_tree) | **GET** /{tenant}/hpo/tree | Get the HPO phenotypic abnormality sub-tree
 *IgvApi* | [**get_igv**](docs/IgvApi.md#get_igv) | **GET** /{tenant}/igv/{case_id} | Get IGV
 *IgvApi* | [**get_igv_public_tracks**](docs/IgvApi.md#get_igv_public_tracks) | **GET** /{tenant}/igv/public_tracks | Get IGV public tracks
 *InterpretationsApi* | [**get_interpretation_germline**](docs/InterpretationsApi.md#get_interpretation_germline) | **GET** /{tenant}/interpretations/v2/germline/{case_id}/{sequencing_id}/{locus_id}/{transcript_id} | Get interpretation germline
@@ -351,6 +352,7 @@ Class | Method | HTTP request | Description
  - [GermlineCNVOccurrence](docs/GermlineCNVOccurrence.md)
  - [GermlineSNVOccurrence](docs/GermlineSNVOccurrence.md)
  - [GetBatchResponse](docs/GetBatchResponse.md)
+ - [HPOTreeTerm](docs/HPOTreeTerm.md)
  - [IGVPublicTrack](docs/IGVPublicTrack.md)
  - [IGVTrackEnriched](docs/IGVTrackEnriched.md)
  - [IGVTracks](docs/IGVTracks.md)

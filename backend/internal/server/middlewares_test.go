@@ -411,11 +411,11 @@ func Test_RequireActionAtEvery_NoTenantInContext_Returns500(t *testing.T) {
 
 // --- RequireActionInTenant ---------------------------------------------------------------
 
-func inTenantActionTestRouter(repo *mockAuthRepository, auth *testutils.MockAuth, action string) *gin.Engine {
+func inTenantActionTestRouter(repo *mockAuthRepository, auth *testutils.MockAuth, actions ...string) *gin.Engine {
 	router := gin.New()
 	tenantGroup := router.Group("/:tenant")
 	tenantGroup.Use(RequireTenantAccess(auth, repo))
-	tenantGroup.GET("/cases/filters", RequireActionInTenant(auth, repo, action), func(c *gin.Context) {
+	tenantGroup.GET("/cases/filters", RequireActionInTenant(auth, repo, actions...), func(c *gin.Context) {
 		c.Status(http.StatusOK)
 	})
 	return router
@@ -428,6 +428,15 @@ func Test_RequireActionInTenant_HoldsAction_Allows(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Empty(t, repo.gotOrgCodes, "the org is never consulted, so HasAction is not the query used")
+}
+
+func Test_RequireActionInTenant_HoldsSecondAction_Allows(t *testing.T) {
+	repo := &mockAuthRepository{hasTenantAccess: true, actionsHeld: map[string]bool{types.ActionCreateCase: true}}
+	auth := &testutils.MockAuth{Id: mockUserID}
+	w := doActionRequest(inTenantActionTestRouter(repo, auth, types.ActionSearchCase, types.ActionCreateCase))
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, []string{types.ActionSearchCase, types.ActionCreateCase}, repo.gotActions)
 }
 
 func Test_RequireActionInTenant_LacksAction_Returns403(t *testing.T) {

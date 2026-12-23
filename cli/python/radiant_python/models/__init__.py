@@ -119,6 +119,7 @@ from radiant_python.models.gene_track_gene import GeneTrackGene
 from radiant_python.models.germline_cnv_occurrence import GermlineCNVOccurrence
 from radiant_python.models.germline_snv_occurrence import GermlineSNVOccurrence
 from radiant_python.models.get_batch_response import GetBatchResponse
+from radiant_python.models.hpo_tree_term import HPOTreeTerm
 from radiant_python.models.igv_public_track import IGVPublicTrack
 from radiant_python.models.igv_track_enriched import IGVTrackEnriched
 from radiant_python.models.igv_tracks import IGVTracks

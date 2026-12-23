@@ -117,6 +117,7 @@ docs/GenesApi.md
 docs/GermlineCNVOccurrence.md
 docs/GermlineSNVOccurrence.md
 docs/GetBatchResponse.md
+docs/HPOTreeTerm.md
 docs/HpoApi.md
 docs/IGVPublicTrack.md
 docs/IGVTrackEnriched.md
@@ -390,6 +391,7 @@ radiant_python/models/gene_track_gene.py
 radiant_python/models/germline_cnv_occurrence.py
 radiant_python/models/germline_snv_occurrence.py
 radiant_python/models/get_batch_response.py
+radiant_python/models/hpo_tree_term.py
 radiant_python/models/igv_public_track.py
 radiant_python/models/igv_track_enriched.py
 radiant_python/models/igv_tracks.py

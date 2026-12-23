@@ -12,6 +12,14 @@ type Term struct {
 	OnsetCode string `json:"onset_code,omitempty"`
 }
 
+const HPORootID = "HP:0000118"
+
+type HPOTreeTerm struct {
+	ID      string            `json:"id" validate:"required"`
+	Name    string            `json:"name" validate:"required"`
+	Parents JsonArray[string] `json:"parents" validate:"required"`
+}
+
 var MondoTable = Table{
 	Name:  "mondo_term",
 	Alias: "mondo",

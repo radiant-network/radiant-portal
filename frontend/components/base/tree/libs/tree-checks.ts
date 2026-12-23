@@ -1,6 +1,8 @@
 export type TreeNode = {
   /** Unique position in the tree: a term with several parents appears under several ids */
   id: string;
+  /** What the node stands for, e.g. a term code, shared by the positions of a term */
+  value?: string;
   label: string;
   /** Muted text after the label, e.g. the term code */
   description?: string;
@@ -25,8 +27,12 @@ const CHECKED: NodeCheckState = { checked: true, disabled: false };
 const IMPLIED: NodeCheckState = { checked: true, disabled: true };
 const INDETERMINATE: NodeCheckState = { checked: 'indeterminate', disabled: false };
 
-export function flattenTree(nodes: TreeNode[]): TreeNode[] {
-  return nodes.flatMap(node => [node, ...flattenTree(node.children ?? [])]);
+export function flattenTree(nodes: TreeNode[], flat: TreeNode[] = []): TreeNode[] {
+  nodes.forEach(node => {
+    flat.push(node);
+    if (node.children) flattenTree(node.children, flat);
+  });
+  return flat;
 }
 
 function getCascadeState(isChecked: boolean, childStates: NodeCheckState[]): NodeCheckState {
@@ -78,18 +84,19 @@ export function toggleChecked(nodes: TreeNode[], checked: string[], id: string, 
     return checked.includes(id) ? checked.filter(checkedId => checkedId !== id) : [...checked, id];
   }
 
-  const node = flattenTree(nodes).find(treeNode => treeNode.id === id);
+  const allNodes = flattenTree(nodes);
+  const node = allNodes.find(treeNode => treeNode.id === id);
   if (!node) return checked;
 
   // Work on the checked leaves only: the parents follow them
   const states = getCheckStates(nodes, checked, behavior);
   const isChecked = states.get(id)?.checked === true;
-  const checkedLeaves = new Set(checkedIdsOf(flattenTree(nodes).filter(isLeaf), states));
+  const checkedLeaves = new Set(checkedIdsOf(allNodes.filter(isLeaf), states));
   flattenTree([node])
     .filter(isLeaf)
     .forEach(leaf => (isChecked ? checkedLeaves.delete(leaf.id) : checkedLeaves.add(leaf.id)));
 
-  return checkedIdsOf(flattenTree(nodes), getCheckStates(nodes, [...checkedLeaves], behavior));
+  return checkedIdsOf(allNodes, getCheckStates(nodes, [...checkedLeaves], behavior));
 }
 
 const isLeaf = (node: TreeNode) => !node.children?.length;

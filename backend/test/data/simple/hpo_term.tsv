@@ -1,21 +1,25 @@
-id	name	name_en	name_fr	term
-HP:0000001	Nocturia	Nocturia	NULL	HP:0000001 Nocturia
-HP:0000002	Abnormality of body height	Abnormality of body height	NULL	HP:0000002 Abnormality of body height
-HP:0000003	Multicystic kidney dysplasia	Multicystic kidney dysplasia	NULL	HP:0000003 Multicystic kidney dysplasia
-HP:0010818	Generalized tonic seizure	Generalized tonic seizure	Crise tonique généralisée	HP:0010818 Generalized tonic seizure
-HP:0002011	Morphological central nervous system abnormality	Morphological central nervous system abnormality	NULL	HP:0002011 Morphological central nervous system abnormality
-HP:0004325	Decreased body weight	Decreased body weight	NULL	HP:0004325 Decreased body weight
-HP:0007068	Inferior cerebellar vermis hypoplasia	Inferior cerebellar vermis hypoplasia	NULL	HP:0007068 Inferior cerebellar vermis hypoplasia
-HP:0010819	Atonic seizure	Atonic seizure	NULL	HP:0010819 Atonic seizure
-HP:0012443	Abnormal brain morphology	Abnormal brain morphology	NULL	HP:0012443 Abnormal brain morphology
-HP:0009800	Maternal diabetes	Maternal diabetes	Diabète maternel	HP:0009800 Maternal diabetes
-HP:0010519	Increased fetal movement	Increased fetal movement	NULL	HP:0010519 Increased fetal movement
-HP:0100622	Maternal seizure	Maternal seizure	Crise épileptique maternelle	HP:0100622 Maternal seizure
-HP:0000479	Abnormal retinal morphology	Abnormal retinal morphology	NULL	HP:0000479 Abnormal retinal morphology
-HP:0001562	Oligohydramnios	Oligohydramnios	NULL	HP:0001562 Oligohydramnios
-HP:0001561	Polyhydramnios	Polyhydramnios	NULL	HP:0001561 Polyhydramnios
-HP:0000717	Autism	Autism	Autisme	HP:0000717 Autism
-HP:0001263	Global developmental delay	Global developmental delay	NULL	HP:0001263 Global developmental delay
-HP:0003457	EMG abnormality	EMG abnormality	Anomalie à l'électromyographie	HP:0003457 EMG abnormality
-HP:0003458	EMG: myopathic abnormalities	EMG: myopathic abnormalities	NULL	HP:0003458 EMG: myopathic abnormalities
-HP:0001698	Pericardial effusion	Pericardial effusion	Épanchement péricardique	HP:0001698 Pericardial effusion
+id	name	name_en	name_fr	term	parents
+HP:0000001	Nocturia	Nocturia	NULL	HP:0000001 Nocturia	NULL
+HP:0000002	Abnormality of body height	Abnormality of body height	NULL	HP:0000002 Abnormality of body height	["HP:0000118"]
+HP:0000003	Multicystic kidney dysplasia	Multicystic kidney dysplasia	NULL	HP:0000003 Multicystic kidney dysplasia	["HP:0000118"]
+HP:0010818	Generalized tonic seizure	Generalized tonic seizure	Crise tonique généralisée	HP:0010818 Generalized tonic seizure	["HP:0002011"]
+HP:0002011	Morphological central nervous system abnormality	Morphological central nervous system abnormality	NULL	HP:0002011 Morphological central nervous system abnormality	["HP:0000118"]
+HP:0004325	Decreased body weight	Decreased body weight	NULL	HP:0004325 Decreased body weight	["HP:0000118"]
+HP:0007068	Inferior cerebellar vermis hypoplasia	Inferior cerebellar vermis hypoplasia	NULL	HP:0007068 Inferior cerebellar vermis hypoplasia	["HP:0012443","HP:0000002"]
+HP:0010819	Atonic seizure	Atonic seizure	NULL	HP:0010819 Atonic seizure	["HP:0002011"]
+HP:0012443	Abnormal brain morphology	Abnormal brain morphology	NULL	HP:0012443 Abnormal brain morphology	["HP:0002011"]
+HP:0009800	Maternal diabetes	Maternal diabetes	Diabète maternel	HP:0009800 Maternal diabetes	["HP:0000118"]
+HP:0010519	Increased fetal movement	Increased fetal movement	NULL	HP:0010519 Increased fetal movement	["HP:0000118","HP:0000006"]
+HP:0100622	Maternal seizure	Maternal seizure	Crise épileptique maternelle	HP:0100622 Maternal seizure	["HP:0000118"]
+HP:0000479	Abnormal retinal morphology	Abnormal retinal morphology	NULL	HP:0000479 Abnormal retinal morphology	["HP:0000118"]
+HP:0001562	Oligohydramnios	Oligohydramnios	NULL	HP:0001562 Oligohydramnios	["HP:0000118"]
+HP:0001561	Polyhydramnios	Polyhydramnios	NULL	HP:0001561 Polyhydramnios	["HP:0000118"]
+HP:0000717	Autism	Autism	Autisme	HP:0000717 Autism	["HP:0000118"]
+HP:0001263	Global developmental delay	Global developmental delay	NULL	HP:0001263 Global developmental delay	["HP:0000118"]
+HP:0003457	EMG abnormality	EMG abnormality	Anomalie à l'électromyographie	HP:0003457 EMG abnormality	["HP:0000118"]
+HP:0003458	EMG: myopathic abnormalities	EMG: myopathic abnormalities	NULL	HP:0003458 EMG: myopathic abnormalities	["HP:0003457"]
+HP:0001698	Pericardial effusion	Pericardial effusion	Épanchement péricardique	HP:0001698 Pericardial effusion	["HP:0000118"]
+HP:0000118	Phenotypic abnormality	Phenotypic abnormality	Anomalie phénotypique	HP:0000118 Phenotypic abnormality	["HP:0000001"]
+HP:0000005	Mode of inheritance	Mode of inheritance	NULL	HP:0000005 Mode of inheritance	["HP:0000001"]
+HP:0000006	Autosomal dominant inheritance	Autosomal dominant inheritance	NULL	HP:0000006 Autosomal dominant inheritance	["HP:0000005"]
+HP:0040000	Obsolete term	Obsolete term	NULL	HP:0040000 Obsolete term	NULL

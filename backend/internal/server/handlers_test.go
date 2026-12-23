@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -218,4 +219,38 @@ func (m *MockGeneTrackRepository) GetGeneTrack(ctx context.Context, chromosome s
 func (m *MockGeneTrackRepository) GetGeneTrackBySymbol(ctx context.Context, symbol string) ([]types.GeneTrackGene, error) {
 	m.symbol = symbol
 	return m.genes, nil
+}
+
+type mockHPOTreeReader struct {
+	tree []types.HPOTreeTerm
+	err  error
+}
+
+func (m *mockHPOTreeReader) GetHPOTree(context.Context) ([]types.HPOTreeTerm, error) {
+	return m.tree, m.err
+}
+
+func serveHPOTree(repo hpoTreeReader) *httptest.ResponseRecorder {
+	router := gin.New()
+	router.GET("/:tenant/hpo/tree", GetHPOTreeHandler(repo))
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/radiant/hpo/tree", nil))
+	return w
+}
+
+func Test_GetHPOTreeHandler_ReturnsTheTerms(t *testing.T) {
+	w := serveHPOTree(&mockHPOTreeReader{tree: []types.HPOTreeTerm{
+		{ID: "HP:0000118", Name: "Phenotypic abnormality", Parents: types.JsonArray[string]{}},
+		{ID: "HP:0000002", Name: "Abnormality of body height", Parents: types.JsonArray[string]{"HP:0000118"}},
+	}})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `[{"id":"HP:0000118","name":"Phenotypic abnormality","parents":[]},{"id":"HP:0000002","name":"Abnormality of body height","parents":["HP:0000118"]}]`, w.Body.String())
+}
+
+func Test_GetHPOTreeHandler_RepositoryError_Returns500(t *testing.T) {
+	w := serveHPOTree(&mockHPOTreeReader{err: errors.New("boom")})
+
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
 }

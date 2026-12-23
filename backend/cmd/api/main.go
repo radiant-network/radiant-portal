@@ -178,8 +178,8 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	}
 	// For an org-scoped action on a request that names no organization: check it anywhere in
 	// the tenant. requireAction would pass an empty org, which matches only '*' grants.
-	requireActionInTenant := func(action string) gin.HandlerFunc {
-		return server.RequireActionInTenant(auth, repoAuth, action)
+	requireActionInTenant := func(actions ...string) gin.HandlerFunc {
+		return server.RequireActionInTenant(auth, repoAuth, actions...)
 	}
 	orgFromCase := server.OrgFromCaseParam(repoAuth)
 	orgFromCaseBody := server.OrgFromCaseBody(repoAuth)
@@ -221,7 +221,9 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	geneGroup.POST("/search", requireAction(types.ActionSearchCase), server.SearchGenesHandler(repoGenes))
 
 	hpoGroup := tenantRoutes.Group("/hpo")
-	hpoGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.GetHPOTermAutoComplete(repoTerms))
+	// The case creation form picks its phenotypes here, so a prescriber without can_search_case reads them too
+	hpoGroup.GET("/autocomplete", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetHPOTermAutoComplete(repoTerms))
+	hpoGroup.GET("/tree", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetHPOTreeHandler(repoTerms))
 
 	igvGroup := tenantRoutes.Group("/igv")
 	igvGroup.GET("/public_tracks", requireAction(types.ActionSearchCase), server.GetIGVPublicTracksHandler(s3Presigner, igvPublicTracksPrefix))
