@@ -66,7 +66,7 @@ describe('Uninterpreted cases table row', () => {
 
   it.each([
     ['en', 'Affected'],
-    ['fr', 'Affecté'],
+    ['fr', 'Atteint'],
   ])('shows the affected status in a red badge (%s)', async (language, label) => {
     await i18n.changeLanguage(language);
     const screen = await renderRows(language);

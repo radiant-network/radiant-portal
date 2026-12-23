@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { AudioWaveform, ClipboardList, FileIcon } from 'lucide-react';
+import { AudioWaveform, Award, ClipboardList, FileIcon } from 'lucide-react';
 import useSWR from 'swr';
 
 import type { ApiError, CaseEntity } from '@/api/api';
@@ -11,6 +11,7 @@ import { Button } from '@/components/base/shadcn/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
 import { CaseEntityTabs } from '@/components/cores/types/case-tabs';
 import { useI18n } from '@/components/hooks/i18n';
+import useFeatureFlags from '@/components/hooks/use-feature-flags';
 import { useLocalPath } from '@/components/hooks/use-local-path';
 import { useTenant } from '@/components/hooks/use-tenant';
 import { caseApi } from '@/utils/api';
@@ -19,6 +20,8 @@ import { useCaseIdFromParam } from '@/utils/helper';
 import DetailsTab from './details/details-tab';
 import FilesTab from './files/files-tab';
 import Header from './layout/header';
+import { getQcSequencingExperiments } from './qc/qc-sequencing-experiments';
+import QcTab from './qc/qc-tab';
 import GermlineVariantsTab from './variants/germline-variants-tab';
 import SomaticVariantsTab from './variants/somatic-variants-tab';
 import { CaseEntityContext } from './case-entity-context';
@@ -38,6 +41,8 @@ export default function App() {
   const localPath = useLocalPath();
   const { tenant } = useTenant();
   const caseId = useCaseIdFromParam();
+  const { caseQc } = useFeatureFlags();
+  const qcReasonId = useId();
   const mainRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<CaseEntityTabs>(
@@ -57,6 +62,10 @@ export default function App() {
   );
 
   const hasVariants = (data?.sequencing_experiments ?? []).some(seqExp => seqExp.has_variants);
+  const hasQcSamples = getQcSequencingExperiments(data).length > 0;
+  // Wait for the case before judging its samples, or a valid QC link would fall back to Details
+  const isQcUnavailable = !caseQc || (data !== undefined && !hasQcSamples);
+  const shownTab = activeTab === CaseEntityTabs.QC && isQcUnavailable ? CaseEntityTabs.Details : activeTab;
   const handleOnTabChange = useCallback(
     (value: CaseEntityTabs) => {
       if (value == CaseEntityTabs.Variants) {
@@ -92,6 +101,12 @@ export default function App() {
       return;
     }
   }, [searchParams.get('tab')]);
+
+  useEffect(() => {
+    if (isQcUnavailable && searchParams.get('tab') === CaseEntityTabs.QC) {
+      setSearchParams({ tab: CaseEntityTabs.Details }, { replace: true });
+    }
+  }, [isQcUnavailable, searchParams.get('tab')]);
 
   /**
    * Reset scroll position when changing tab
@@ -129,7 +144,7 @@ export default function App() {
           onPriorityChange={mutate}
           onAssignmentChange={mutate}
         />
-        <TabsNav value={activeTab} onValueChange={handleOnTabChange}>
+        <TabsNav value={shownTab} onValueChange={handleOnTabChange}>
           <TabsList className="pt-4 px-3 bg-background" contentClassName="mx-auto">
             <TabsListItem data-cy="details-tab" value={CaseEntityTabs.Details}>
               <ClipboardList />
@@ -152,6 +167,28 @@ export default function App() {
                 <TooltipContent>{t('case_entity.details.no_variants')}</TooltipContent>
               </Tooltip>
             )}
+            {caseQc &&
+              (hasQcSamples ? (
+                <TabsListItem data-cy="qc-tab" value={CaseEntityTabs.QC}>
+                  <Award />
+                  {t('case_entity.qc.title')}
+                </TabsListItem>
+              ) : (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <TabsListItem disabled value={CaseEntityTabs.QC} aria-describedby={qcReasonId}>
+                        <Award />
+                        {t('case_entity.qc.title')}
+                      </TabsListItem>
+                    </TooltipTrigger>
+                    <TooltipContent>{t('case_entity.qc.no_samples')}</TooltipContent>
+                  </Tooltip>
+                  <span id={qcReasonId} hidden>
+                    {t('case_entity.qc.no_samples')}
+                  </span>
+                </>
+              ))}
             <TabsListItem data-cy="files-tab" value={CaseEntityTabs.Files}>
               <FileIcon />
               {t('case_entity.files.title')}
@@ -170,6 +207,11 @@ export default function App() {
                 <GermlineVariantsTab isLoading={isLoading} caseEntity={data} />
               ))}
           </TabsContent>
+          {caseQc && (
+            <TabsContent value={CaseEntityTabs.QC} className="p-0 md:p-3">
+              <QcTab caseEntity={data} />
+            </TabsContent>
+          )}
           <TabsContent value={CaseEntityTabs.Files} className="p-0 md:p-3">
             <FilesTab />
           </TabsContent>

@@ -213,6 +213,19 @@
       "next": "Onglets suivants",
       "previous": "Onglets précédents"
     },
+    "qc_tab": {
+      "views": "Vues du CQ"
+    },
+    "sample_select": {
+      "label": "Échantillon : {{sample}}",
+      "empty": "Échantillon"
+    },
+    "gene_coverage": {
+      "legend": "Légende des statuts",
+      "open_snv": "Ouvrir les SNV de {{gene}} dans un nouvel onglet",
+      "open_cnv": "Ouvrir les CNV de {{gene}} dans un nouvel onglet",
+      "open_igv": "Ouvrir {{gene}} dans IGV"
+    },
     "spinner": {
       "loading": "Chargement en cours"
     },
@@ -2871,8 +2884,8 @@
           "tn": "Tumeur-normal",
           "cosmic": "COSMIC",
           "cosmic_tooltip": "Nombre d’échantillons dans COSMIC avec cette mutation suivi de son ratio",
-          "affected_sequencing": "Affectés ({{sequencingType}})",
-          "non_affected_sequencing": "Non affectés ({{sequencingType}})",
+          "affected_sequencing": "Atteints ({{sequencingType}})",
+          "non_affected_sequencing": "Non atteints ({{sequencingType}})",
           "to_sequencing": "Tumeur seule ({{sequencingType}})",
           "tn_sequencing": "Tumeur-normal ({{sequencingType}})",
           "gnomad": "gnomAD"
@@ -2931,8 +2944,8 @@
           "title": "Famille",
           "mother_genotype": "Génotype de la mère",
           "father_genotype": "Génotype du père",
-          "affected_tooltip": "Affecté",
-          "not_affected_tooltip": "Non affecté"
+          "affected_tooltip": "Atteint",
+          "not_affected_tooltip": "Non atteint"
         },
         "metrics": {
           "title": "Métriques",
@@ -2988,10 +3001,10 @@
     },
     "frequencies": {
       "title": "Fréquences",
-      "affected": "Affectés",
-      "non_affected": "Non affectés",
-      "affected_tooltip": "Patients affectés",
-      "non_affected_tooltip": "Patients non affectés",
+      "affected": "Atteints",
+      "non_affected": "Non atteints",
+      "affected_tooltip": "Patients atteints",
+      "non_affected_tooltip": "Patients non atteints",
       "gnomad": "gnomAD"
     },
     "functional_scores": {
@@ -3028,8 +3041,8 @@
       "title": "Famille",
       "mother_genotype": "Génotype de la mère",
       "father_genotype": "Génotype du père",
-      "affected_tooltip": "Affecté",
-      "not_affected_tooltip": "Non affecté"
+      "affected_tooltip": "Atteint",
+      "not_affected_tooltip": "Non atteint"
     },
     "metrics": {
       "title": "Métriques",
@@ -3162,8 +3175,8 @@
       "filters": {
         "proband": "Cas index",
         "affected_status_code": {
-          "affected": "Affecté",
-          "non_affected": "Non-affecté",
+          "affected": "Atteint",
+          "non_affected": "Non atteint",
           "unknown": "Inconnu"
         },
         "cnv_type": {
@@ -3283,6 +3296,59 @@
           "no_gene": "Aucun gène ne chevauche ce CNV.",
           "no_omim_condition": "Aucune condition OMIM pour ce gène.",
           "links": "Liens"
+        }
+      }
+    },
+    "qc": {
+      "title": "CQ",
+      "no_samples": "Aucun échantillon séquencé pour ce cas",
+      "views": {
+        "overview": "Aperçu",
+        "gene_coverage": "Couverture des gènes",
+        "metrics": "Métriques"
+      },
+      "gene_coverage": {
+        "criteria": "Critères de couverture",
+        "depth": "Profondeur",
+        "completeness": "Bases ≥",
+        "depth_value": "{{depth}}x",
+        "percent": "{{value}} %",
+        "reset": "Réinitialiser",
+        "reset_tooltip": "Revenir aux valeurs par défaut ({{depth}}x, {{completeness}})",
+        "legend": {
+          "pass": "Conforme : {{completeness}} des bases à {{depth}}x",
+          "warning": "Attention : {{floor}} à {{completeness}}",
+          "fail": "Échec : moins de {{limit}}",
+          "tints": "Les teintes appliquent la même règle à chaque profondeur."
+        },
+        "status": {
+          "pass": "Conforme",
+          "warning": "Attention",
+          "fail": "Échec",
+          "unmappable": "Non mappable"
+        },
+        "all": "Tous",
+        "genes_one": "{{value}} gène",
+        "genes_other": "{{value}} gènes",
+        "all_genes": "Tous les gènes de l'analyse",
+        "summary_criteria": "{{depth}}x sur {{completeness}} des bases",
+        "table": {
+          "gene": "Gène",
+          "status": "Statut",
+          "size": "Taille (pb)",
+          "average_coverage": "Couv. moyenne",
+          "coverage": "% ≥ {{depth}}x",
+          "open_in": "Ouvrir dans"
+        },
+        "show_all_depths": "Afficher toutes les profondeurs",
+        "export": "Exporter (CSV)",
+        "export_soon": "L'export sera bientôt disponible",
+        "no_coverage_title": "Aucune couverture des gènes pour cet échantillon",
+        "no_coverage_description": "Le rapport de couverture par gène de cet échantillon n'est pas encore chargé.",
+        "open_in": {
+          "somatic": "Non disponible pour un cas somatique",
+          "no_symbol": "Ce gène n'a pas de symbole pour filtrer les variants",
+          "no_position": "La position de ce gène est inconnue"
         }
       }
     },
@@ -3470,8 +3536,8 @@
       "tab": "Cas",
       "description": "Cas du réseau porteurs de ce variant, répartis par statut d'interprétation.",
       "affected_status": {
-        "affected": "Affecté",
-        "non_affected": "Non affecté",
+        "affected": "Atteint",
+        "non_affected": "Non atteint",
         "unknown": "Inconnu"
       },
       "common_headers": {
@@ -3531,8 +3597,8 @@
           "ad_ratio_tooltip": "Ratio allélique ALT/(ALT+REF)",
           "ad_total": "ALT + REF",
           "ad_total_tooltip": "Profondeur totale ALT + REF",
-          "affected_status": "Statut aff.",
-          "affected_status_tooltip": "Statut affecté",
+          "affected_status": "Statut att.",
+          "affected_status_tooltip": "Statut d'atteinte",
           "case": "Cas",
           "case_tooltip": "ID du cas et du séquençage",
           "date": "Date",

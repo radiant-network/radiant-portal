@@ -7,6 +7,9 @@ import { CaseEntityTabs } from '@/components/cores/types/case-tabs';
 /** URL param holding the active variants sub-tab, e.g. `variant_section=snv-to`. */
 export const VARIANT_SECTION_PARAM = 'variant_section';
 
+/** URL param of a gene symbol the variants table opens filtered on, e.g. `gene=BRCA1`. Read once, then removed. */
+export const GENE_PARAM = 'gene';
+
 /**
  * Utils function to setup default seqId value on load
  */

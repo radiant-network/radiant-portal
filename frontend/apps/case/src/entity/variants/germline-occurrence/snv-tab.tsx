@@ -14,6 +14,7 @@ import { useCaseIdFromParam, useTaskIdFromSearchParam } from '@/utils/helper';
 
 import { useCanDownloadVariantsReport } from '../../../permissions/use-case-permissions';
 import AnnotationsTableQuickfilters from '../filters/annotations-table-quickfilters';
+import GeneSearchParamFilter from '../filters/gene-search-param-filter';
 import VariantsOnboardingWizard from '../onboardings/variants-onboarding-wizard';
 import VariantsReportButton from '../table/variants-report-button';
 
@@ -106,6 +107,7 @@ function SNVTab({ seqId, patientSelected, caseEntity }: SNVTabProps) {
           }
           extras={[
             <SliderGermlineOccurrenceSheet key="germline-snv-occurrence-sheet" patientSelected={patientSelected} />,
+            <GeneSearchParamFilter key="gene-search-param-filter" />,
           ]}
         />
       </QueryBuilder>

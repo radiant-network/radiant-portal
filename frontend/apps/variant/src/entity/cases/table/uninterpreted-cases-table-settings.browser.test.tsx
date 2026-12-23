@@ -62,7 +62,7 @@ const EN: ExpectedColumnHeader[] = [
 const FR: ExpectedColumnHeader[] = [
   { id: 'case_id', label: 'Cas', tooltip: 'ID du cas et du séquençage' },
   { id: 'relationship_to_proband_code', label: 'Relation' },
-  { id: 'affected_status', label: 'Statut aff.', tooltip: 'Statut affecté' },
+  { id: 'affected_status', label: 'Statut att.', tooltip: "Statut d'atteinte" },
   { id: 'observed_phenotypes', label: 'Phénotype (HPO)' },
   { id: 'filter_is_pass', label: 'Filtre' },
   { id: 'zygosity', label: 'Zygosité' },

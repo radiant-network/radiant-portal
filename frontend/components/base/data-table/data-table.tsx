@@ -984,6 +984,15 @@ function DataTable<T extends RowData>({
     };
   }, []);
 
+  // A sort on a column that is gone falls back to the default sort
+  useEffect(() => {
+    const columnIds = new Set(table.getAllLeafColumns().map(column => column.id));
+    setSorting(previous => {
+      const kept = previous.filter(sort => columnIds.has(sort.id));
+      return kept.length === previous.length ? previous : kept;
+    });
+  }, [columns]);
+
   /**
    * Manage Empty State
    */
