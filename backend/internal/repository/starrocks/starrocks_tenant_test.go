@@ -240,9 +240,10 @@ func Test_BuildGenePanelMVStatement_CreatesDeferredManualMVInTenantDatabaseIfNot
 func Test_BuildGenePanelMVStatement_JoinsPanelAndGenesOverFederationFilteredToTenant(t *testing.T) {
 	stmt, err := BuildGenePanelMVStatement("demo")
 	require.NoError(t, err)
-	assert.Contains(t, stmt, "SELECT DISTINCT p.code AS panel, g.symbol AS symbol")
+	assert.Contains(t, stmt, "SELECT DISTINCT p.code AS panel, g.symbol AS symbol, eg.hgnc_id AS hgnc_id")
 	assert.Contains(t, stmt, "FROM radiant_jdbc.public.panel p")
 	assert.Contains(t, stmt, "JOIN radiant_jdbc.public.panel_has_genes g ON g.panel_id = p.id")
+	assert.Contains(t, stmt, "LEFT JOIN `radiant`.`ensembl_gene` eg ON eg.gene_id = g.ensembl_id")
 	assert.Contains(t, stmt, "WHERE p.tenant_code = 'demo'")
 }
 

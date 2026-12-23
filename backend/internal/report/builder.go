@@ -16,7 +16,7 @@ type dataReader interface {
 	ListGermlineReportOccurrences(ctx context.Context, part int, seqId int, taskId int, locusIds []int) ([]types.ReportOccurrenceRow, error)
 	ListSomaticReportOccurrences(ctx context.Context, part int, seqId int, taskId int, locusIds []int) ([]types.ReportOccurrenceRow, error)
 	ListReportConsequences(ctx context.Context, locusIds []int) ([]types.ReportConsequenceRow, error)
-	ListReportOmim(ctx context.Context, symbols []string) ([]types.ReportOmimRow, error)
+	ListReportOmim(ctx context.Context, locusIds []int, symbols []string) ([]types.ReportOmimRow, error)
 }
 
 type interpretationLister interface {
@@ -171,7 +171,7 @@ func (b *Builder) build(ctx context.Context, caseId int, seqId int, taskId int, 
 		}
 	}
 
-	omimRows, err := b.data.ListReportOmim(ctx, sortedKeys(symbols))
+	omimRows, err := b.data.ListReportOmim(ctx, foundLoci, sortedKeys(symbols))
 	if err != nil {
 		return nil, err
 	}

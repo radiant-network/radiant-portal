@@ -83,5 +83,6 @@ CREATE TABLE `snv__variant_partitioned`
     somatic_hom_to_wgs INT(11),
     somatic_af_to_wgs DOUBLE,
     somatic_hom_to_wxs INT(11),
-    somatic_af_to_wxs DOUBLE
+    somatic_af_to_wxs DOUBLE,
+    hgnc_id varchar(32) NULL
     ) DUPLICATE KEY(part, locus_id)

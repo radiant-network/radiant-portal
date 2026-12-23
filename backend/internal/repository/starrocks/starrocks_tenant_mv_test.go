@@ -22,8 +22,10 @@ type panelSymbol struct {
 // own panels. Its StarRocks database is left behind: the test connection cannot DROP. Tests that
 // use it need ExclusivePostgres: with tenant views off, the case filters list the panels of every
 // tenant.
-func mvScratchTenant(t *testing.T, pg *gorm.DB) string {
+func mvScratchTenant(t *testing.T, env *testutils.Env) string {
 	t.Helper()
+	testutils.UseFixtureAsSharedDatabase(t, env.Starrocks)
+	pg := env.Postgres
 	code := fmt.Sprintf("mvtest_%d", time.Now().UnixNano())
 	require.NoError(t, pg.Exec("INSERT INTO tenant (code, name) VALUES (?, ?)", code, code).Error)
 	t.Cleanup(func() {
@@ -60,7 +62,7 @@ func readGenePanelMV(t *testing.T, sr *gorm.DB, tenantCode string) []panelSymbol
 
 func Test_EnsureGenePanelMV_LoadsTenantPanelsAtCreation(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A", "ENSG02": "KCNQ2"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
@@ -73,8 +75,8 @@ func Test_EnsureGenePanelMV_LoadsTenantPanelsAtCreation(t *testing.T) {
 
 func Test_EnsureGenePanelMV_ExcludesOtherTenantsPanels(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
-		other := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
+		other := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A"})
 		insertPanel(t, env.Postgres, other, "HRT", "Heart", map[string]string{"ENSG03": "MYH7"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
@@ -88,7 +90,7 @@ func Test_EnsureGenePanelMV_ExcludesOtherTenantsPanels(t *testing.T) {
 
 func Test_EnsureGenePanelMV_IncludesPrescriptionPanels(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A"})
 		insertPanelOfType(t, env.Postgres, code, "physical", "PRESC", "Epilepsy prescription", map[string]string{"ENSG02": "KCNQ2"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
@@ -102,7 +104,7 @@ func Test_EnsureGenePanelMV_IncludesPrescriptionPanels(t *testing.T) {
 
 func Test_EnsureGenePanelMV_DeduplicatesSymbolsSharedByTwoEnsemblIDs(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A", "ENSG99": "SCN1A"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
@@ -113,9 +115,27 @@ func Test_EnsureGenePanelMV_DeduplicatesSymbolsSharedByTwoEnsemblIDs(t *testing.
 	})
 }
 
+func Test_EnsureGenePanelMV_TakesTheHgncIDFromEnsemblGene(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "renamed_gene", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		code := mvScratchTenant(t, env)
+		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG00000000460": "C1orf112", "ENSG99": "NOHGNC1"})
+		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
+		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
+
+		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
+
+		var rows []struct{ HgncID *string }
+		require.NoError(t, env.Starrocks.Raw(fmt.Sprintf("SELECT hgnc_id FROM `%s_tenant`.`gene_panel_mv` ORDER BY symbol", code)).Scan(&rows).Error)
+		require.Len(t, rows, 2, "a gene that Ensembl lacks stays in its panel")
+		require.NotNil(t, rows[0].HgncID)
+		assert.Equal(t, "HGNC:25565", *rows[0].HgncID)
+		assert.Nil(t, rows[1].HgncID)
+	})
+}
+
 func Test_EnsureGenePanelMV_IsIdempotent(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
 
@@ -132,7 +152,7 @@ func Test_EnsureGenePanelMV_IsIdempotent(t *testing.T) {
 
 func Test_EnsureGenePanelMV_RecreatesAnMVWithAnotherDefinition(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
@@ -159,7 +179,7 @@ func Test_genePanelMVIsCurrent_FailsWhenTheMVIsMissing(t *testing.T) {
 
 func Test_RefreshGenePanelMV_ReflectsPostgresWritesSinceCreation(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		insertPanel(t, env.Postgres, code, "EPI", "Epilepsy", map[string]string{"ENSG01": "SCN1A"})
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
@@ -178,7 +198,7 @@ func Test_RefreshGenePanelMV_ReflectsPostgresWritesSinceCreation(t *testing.T) {
 
 func Test_RefreshGenePanelMV_RunsOnRootPoolEvenWithAUserPoolBound(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
-		code := mvScratchTenant(t, env.Postgres)
+		code := mvScratchTenant(t, env)
 		repo := NewStarrocksTenantRepository(database.StarrocksDB{DB: env.Starrocks})
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))

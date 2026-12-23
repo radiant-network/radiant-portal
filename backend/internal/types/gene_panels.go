@@ -47,7 +47,7 @@ var OrphanetGenePanelField = Field{
 	Table:           OrphanetGenePanelTable,
 }
 
-// TenantGenePanelTable is the tenant's gene panel MV (panel, symbol), in the tenant database.
+// TenantGenePanelTable is the tenant's gene panel MV (panel, symbol, hgnc_id), in the tenant database.
 var TenantGenePanelTable = Table{
 	Name:      TenantGenePanelMV,
 	Alias:     "tgp",

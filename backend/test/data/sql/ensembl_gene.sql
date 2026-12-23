@@ -17,6 +17,7 @@ CREATE TABLE `ensembl_gene` (
     `ensembl_phase` varchar(10) NULL COMMENT "",
     `external_name` varchar(128) NULL COMMENT "",
     `logic_name` varchar(500) NULL COMMENT "",
-    `length` bigint(20) NULL COMMENT ""
+    `length` bigint(20) NULL COMMENT "",
+    hgnc_id varchar(32) NULL
     ) ENGINE=OLAP
     DUPLICATE KEY(`gene_id`, `chromosome`);

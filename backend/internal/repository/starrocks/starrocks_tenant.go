@@ -134,7 +134,8 @@ func (r *StarrocksTenantRepository) RefreshGenePanelMV(ctx context.Context, tena
 // BuildGenePanelMVStatement builds the DDL of the tenant's gene panel MV. IF NOT EXISTS keeps
 // it idempotent. DEFERRED: no refresh at creation, EnsureGenePanelMV refreshes it synchronously.
 // DISTINCT, because panel_has_genes is keyed by Ensembl ID and two IDs can share a symbol. Every
-// panel type: the upload fills the genes of the analysis catalog's panels too.
+// panel type: the upload fills the genes of the analysis catalog's panels too. The HGNC id comes from
+// ensembl_gene, so it follows the HGNC releases at each refresh, and that table must exist first.
 func BuildGenePanelMVStatement(tenantCode string) (string, error) {
 	stmt, _, err := genePanelMVStatement(tenantCode)
 	return stmt, err
@@ -149,11 +150,13 @@ func genePanelMVStatement(tenantCode string) (stmt, definition string, err error
 	ddl := fmt.Sprintf("CREATE MATERIALIZED VIEW IF NOT EXISTS `%s`.`%s` "+
 		"DISTRIBUTED BY HASH(`symbol`) "+
 		"REFRESH DEFERRED MANUAL "+
-		"AS SELECT DISTINCT p.code AS panel, g.symbol AS symbol "+
+		"AS SELECT DISTINCT p.code AS panel, g.symbol AS symbol, eg.hgnc_id AS hgnc_id "+
 		"FROM radiant_jdbc.public.panel p "+
 		"JOIN radiant_jdbc.public.panel_has_genes g ON g.panel_id = p.id "+
+		"LEFT JOIN `%s`.`%s` eg ON eg.gene_id = g.ensembl_id "+
 		"WHERE p.tenant_code = '%s'",
-		types.TenantDatabase(tenantCode), types.TenantGenePanelMV, tenantCode)
+		types.TenantDatabase(tenantCode), types.TenantGenePanelMV,
+		types.SharedDatabase, types.EnsemblGeneTable.Name, tenantCode)
 	sum := sha256.Sum256([]byte(ddl))
 	definition = "definition " + hex.EncodeToString(sum[:8])
 	return strings.Replace(ddl, "DISTRIBUTED BY", `COMMENT "`+definition+`" DISTRIBUTED BY`, 1), definition, nil

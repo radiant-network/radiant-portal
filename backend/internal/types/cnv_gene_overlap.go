@@ -3,6 +3,7 @@ package types
 // CNVGeneOverlap represents a gene overlap with a CNV
 // @Description CNVGeneOverlap represents a gene overlap with a CNV
 type CNVGeneOverlap struct {
+	GeneKey                string            `json:"-"` // Joins the gene annotations: HGNC id, else symbol
 	Symbol                 string            `json:"symbol" validate:"required"`
 	GeneId                 string            `json:"gene_id" validate:"required"`
 	GeneLength             int               `json:"gene_length" validate:"required"`

@@ -147,6 +147,16 @@ func Test_GenePanelUploader_Upload_SymbolThatIsAnEnsemblIDKeepsTheGeneName(t *te
 	}, result.Warnings)
 }
 
+func Test_GenePanelUploader_Upload_PreviousSymbolKeepsTheCurrentGene(t *testing.T) {
+	uploader, _, store, _ := newTestUploader(types.GeneResult{GeneID: "ENSG00000000460", Name: "FIRRM", HgncSymbol: "C1orf112"})
+
+	result, err := uploader.Upload(t.Context(), "radiant", strings.NewReader("symbol\tpanels\nC1orf112\tEPILEP\n"), true)
+
+	require.NoError(t, err)
+	assert.Equal(t, []types.GenePanelGene{{EnsemblID: "ENSG00000000460", Symbol: "FIRRM"}}, store.got[0].Genes)
+	assert.Equal(t, "Ensembl gene ENSG00000000460 is named FIRRM, FIRRM kept", result.Warnings[0].Message)
+}
+
 func Test_GenePanelUploader_Upload_TwoRowsOnOneGeneKeepsTheFirst(t *testing.T) {
 	uploader, _, store, _ := newTestUploader(scn1a)
 

@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`snv__consequence`
     `phyloP100way_vertebrate` float NULL COMMENT "",
     `vep_impact`              varchar(20) NULL COMMENT "",
     `aa_change`               varchar(1000) NULL COMMENT "",
-    `dna_change`              varchar(1000) NULL COMMENT ""
+    `dna_change`              varchar(1000) NULL COMMENT "",
+    hgnc_id varchar(32) NULL
     ) ENGINE=OLAP;
 
 CREATE TABLE IF NOT EXISTS {shared}.`clinvar`
@@ -106,7 +107,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`snv__consequence_filter_partitioned`
     `gnomad_loeuf`            decimal(6, 5) NULL COMMENT "",
     `phyloP17way_primate`     decimal(7, 5) NULL COMMENT "",
     `phyloP100way_vertebrate` decimal(7, 5) NULL COMMENT "",
-    `vep_impact`              varchar(20) NULL COMMENT ""
+    `vep_impact`              varchar(20) NULL COMMENT "",
+    hgnc_id varchar(32) NULL
     ) ENGINE=OLAP;
 
 CREATE TABLE IF NOT EXISTS {tenant}.`germline__snv__occurrence`
@@ -267,7 +269,8 @@ CREATE TABLE IF NOT EXISTS {tenant}.`snv__variant`(
                                              somatic_hom_to_wgs INT(11),
                                              somatic_af_to_wgs DOUBLE,
                                              somatic_hom_to_wxs INT(11),
-                                             somatic_af_to_wxs DOUBLE
+                                             somatic_af_to_wxs DOUBLE,
+                                             hgnc_id varchar(32) NULL
 ) PRIMARY KEY(locus_id);
 
 CREATE TABLE IF NOT EXISTS {tenant}.`snv__variant_partitioned`(
@@ -354,7 +357,8 @@ CREATE TABLE IF NOT EXISTS {tenant}.`snv__variant_partitioned`(
                                              somatic_hom_to_wgs INT(11),
                                              somatic_af_to_wgs DOUBLE,
                                              somatic_hom_to_wxs INT(11),
-                                             somatic_af_to_wxs DOUBLE
+                                             somatic_af_to_wxs DOUBLE,
+                                             hgnc_id varchar(32) NULL
 )
 ENGINE = OLAP
 DUPLICATE KEY(`part`, `locus_id`)
@@ -395,7 +399,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`hpo_gene_panel`
     symbol varchar(20)  NOT NULL,
     panel  varchar(250) NOT NULL,
     hpo_term_name  varchar(200) NOT NULL,
-    hpo_term_id  varchar(200) NOT NULL
+    hpo_term_id  varchar(200) NOT NULL,
+    hgnc_id varchar(32) NULL
 );
 
 CREATE TABLE IF NOT EXISTS {shared}.`hpo_term`
@@ -422,7 +427,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`omim_gene_panel`
     `inheritance_code`  array<varchar(5)>  NULL COMMENT "",
     `inheritance`       array<varchar(50)>  NULL COMMENT "",
     `omim_gene_id`      int NULL COMMENT "",
-    `omim_phenotype_id` int NULL COMMENT ""
+    `omim_phenotype_id` int NULL COMMENT "",
+    hgnc_id varchar(32) NULL
 ) ENGINE=OLAP
          DUPLICATE KEY(`symbol`, `panel`);
 
@@ -432,7 +438,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`orphanet_gene_panel`
     panel  varchar(250) NOT NULL,
     disorder_id bigint NULL,
     type_of_inheritance array<varchar(200)> NULL,
-    inheritance_code array<varchar(3)> NULL
+    inheritance_code array<varchar(3)> NULL,
+    hgnc_id varchar(32) NULL
 );
 
 CREATE TABLE IF NOT EXISTS {shared}.`staging_sequencing_experiment`
@@ -571,7 +578,8 @@ CREATE TABLE IF NOT EXISTS {tenant}.`germline__cnv__occurrence` (
      exomiser_gene_combined_score FLOAT NULL,
      exomiser_moi varchar(10) NULL,
      exomiser_acmg_classification varchar(300) NULL,
-     exomiser_acmg_evidence array<varchar(10)> NULL
+     exomiser_acmg_evidence array<varchar(10)> NULL,
+     hgnc_id array<varchar(32)> NULL
 ) ENGINE=OLAP
 DUPLICATE KEY(part, seq_id, task_id, cnv_id)
 PARTITION BY (part);
@@ -622,7 +630,8 @@ CREATE TABLE IF NOT EXISTS {tenant}.`somatic__cnv__occurrence` (
      gnomad_sf FLOAT NULL,
      gnomad_sc_hom int(11) NULL,
      gnomad_sc_het int(11) NULL,
-     gnomad_ac int(11) NULL
+     gnomad_ac int(11) NULL,
+     hgnc_id array<varchar(32)> NULL
 ) ENGINE=OLAP
 DUPLICATE KEY(part, seq_id, task_id, cnv_id)
 PARTITION BY (part);
@@ -750,7 +759,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`ensembl_gene` (
                                 `ensembl_phase` varchar(10) NULL COMMENT "",
                                 `external_name` varchar(128) NULL COMMENT "",
                                 `logic_name` varchar(500) NULL COMMENT "",
-                                `length` bigint(20) NULL COMMENT ""
+                                `length` bigint(20) NULL COMMENT "",
+                                hgnc_id varchar(32) NULL
 ) ENGINE=OLAP
     DUPLICATE KEY(`gene_id`, `chromosome`);
 
@@ -827,10 +837,22 @@ CREATE TABLE IF NOT EXISTS {shared}.`1000_genomes` (
 
 CREATE TABLE IF NOT EXISTS {shared}.`ddd_gene_panel` (
     symbol varchar(30) NOT NULL,
-    panel varchar(250) NOT NULL
+    panel varchar(250) NOT NULL,
+    hgnc_id varchar(32) NULL
 ) DUPLICATE KEY(`symbol`);
 
 CREATE TABLE IF NOT EXISTS {shared}.`cosmic_gene_panel` (
     symbol varchar(30) NOT NULL,
-    panel varchar(250) NOT NULL
+    panel varchar(250) NOT NULL,
+    hgnc_id varchar(32) NULL
 ) DUPLICATE KEY(`symbol`);
+
+CREATE TABLE IF NOT EXISTS {shared}.`hgnc_gene_lookup` (
+    `id_type` varchar(16) NOT NULL COMMENT "ensembl, entrez, symbol or hgnc",
+    `id` varchar(128) NOT NULL COMMENT "",
+    `hgnc_id` varchar(32) NOT NULL COMMENT "",
+    `symbol` varchar(128) NULL COMMENT "",
+    `matched_by` varchar(16) NOT NULL COMMENT "current, previous or alias"
+) ENGINE=OLAP
+PRIMARY KEY(`id_type`, `id`)
+DISTRIBUTED BY HASH(`id_type`, `id`) BUCKETS 1;

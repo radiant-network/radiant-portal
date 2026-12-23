@@ -1,0 +1,4 @@
+symbol	panel	omim_phenotype_id	inheritance_code	hgnc_id
+FIRRM	panel1	1111	["AR"]	HGNC:25565
+APOLO1	panel1	1111	["AR"]	HGNC:25565
+NOHGNC1	panel2	2222	["AD"]	NULL

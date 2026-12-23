@@ -60,7 +60,7 @@ func (r *VariantsRepository) GetVariantOverview(ctx context.Context, locusId int
 	tx := db.Table(fmt.Sprintf("%s %s", types.VariantTable.TenantQualifiedName(ctx), types.VariantTable.Alias))
 	tx = tx.Joins(fmt.Sprintf("JOIN %s c ON v.locus_id=c.locus_id AND v.locus_id = ? AND c.is_picked = true", types.ConsequenceTable.TenantQualifiedName(ctx)), locusId)
 	tx = tx.Joins(fmt.Sprintf("LEFT JOIN %s cl ON cl.locus_id = v.locus_id", types.Table{Name: "clinvar"}.TenantQualifiedName(ctx)))
-	tx = tx.Select("v.symbol, v.consequences, v.clinvar_interpretation, v.clinvar_name, v.germline_pc_wgs, v.germline_pf_wgs, v.germline_pn_wgs, v.gnomad_af, v.is_canonical, v.is_mane_select, c.is_mane_plus, c.exon_rank, c.exon_total, c.transcript_id, c.dna_change, v.rsnumber, v.vep_impact, v.aa_change, c.consequences, c.sift_pred, c.sift_score, c.revel_score,c.gnomad_loeuf, c.spliceai_ds, c.spliceai_type, v.locus, c.fathmm_pred, c.fathmm_score, c.cadd_phred, c.cadd_score, c.dann_score, c.lrt_pred, c.lrt_score, c.polyphen2_hvar_pred, c.polyphen2_hvar_score, c.phyloP17way_primate, c.gnomad_pli, cl.name as clinvar_id")
+	tx = tx.Select(geneKey("c", "symbol") + " AS gene_key, v.symbol, v.consequences, v.clinvar_interpretation, v.clinvar_name, v.germline_pc_wgs, v.germline_pf_wgs, v.germline_pn_wgs, v.gnomad_af, v.is_canonical, v.is_mane_select, c.is_mane_plus, c.exon_rank, c.exon_total, c.transcript_id, c.dna_change, v.rsnumber, v.vep_impact, v.aa_change, c.consequences, c.sift_pred, c.sift_score, c.revel_score,c.gnomad_loeuf, c.spliceai_ds, c.spliceai_type, v.locus, c.fathmm_pred, c.fathmm_score, c.cadd_phred, c.cadd_score, c.dann_score, c.lrt_pred, c.lrt_score, c.polyphen2_hvar_pred, c.polyphen2_hvar_score, c.phyloP17way_primate, c.gnomad_pli, cl.name as clinvar_id")
 
 	var variantOverview VariantOverview
 	if err := tx.Take(&variantOverview).Error; err != nil {
@@ -71,20 +71,11 @@ func (r *VariantsRepository) GetVariantOverview(ctx context.Context, locusId int
 		}
 	}
 
-	txOmim := db.Table(fmt.Sprintf("%s omim", types.OmimGenePanelTable.TenantQualifiedName(ctx)))
-	txOmim = txOmim.Select("omim.omim_phenotype_id, omim.panel, omim.inheritance_code")
-	txOmim = txOmim.Where("omim.omim_phenotype_id is not null and omim.symbol = ?", variantOverview.Symbol)
-	txOmim = txOmim.Order("omim.omim_phenotype_id asc")
-
-	var omimConditions []OmimGenePanel
-	if errOmim := txOmim.Find(&omimConditions).Error; errOmim != nil {
-		if !errors.Is(errOmim, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("error while fetching omim conditions: %w", errOmim)
-		} else {
-			return &variantOverview, errOmim
-		}
+	omim, err := omimGenes(ctx, db, []string{variantOverview.GeneKey})
+	if err != nil {
+		return nil, fmt.Errorf("error while fetching omim conditions: %w", err)
 	}
-	variantOverview.OmimConditions = omimConditions
+	variantOverview.OmimConditions = omim[variantOverview.GeneKey].Conditions
 
 	return &variantOverview, nil
 }

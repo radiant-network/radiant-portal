@@ -146,7 +146,7 @@ func Test_TranscriptReport_ListReportConsequences_NoRows(t *testing.T) {
 func Test_TranscriptReport_ListReportOmim(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "transcript_report"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewTranscriptReportRepository(database.StarrocksDB{DB: env.Starrocks})
-		rows, err := repo.ListReportOmim(t.Context(), []string{"BRAF", "LINC01"})
+		rows, err := repo.ListReportOmim(t.Context(), []int{1000}, []string{"BRAF", "LINC01"})
 		assert.NoError(t, err)
 		if assert.Len(t, rows, 2) {
 			assert.Equal(t, "BRAF", rows[0].Symbol)
@@ -162,7 +162,7 @@ func Test_TranscriptReport_ListReportOmim(t *testing.T) {
 func Test_TranscriptReport_ListReportOmim_NoSymbol(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "transcript_report"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewTranscriptReportRepository(database.StarrocksDB{DB: env.Starrocks})
-		rows, err := repo.ListReportOmim(t.Context(), nil)
+		rows, err := repo.ListReportOmim(t.Context(), []int{1000}, nil)
 		assert.NoError(t, err)
 		assert.Empty(t, rows)
 	})

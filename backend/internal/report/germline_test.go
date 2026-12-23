@@ -36,7 +36,7 @@ func (f *fakeData) ListReportConsequences(context.Context, []int) ([]types.Repor
 	return f.consequences, nil
 }
 
-func (f *fakeData) ListReportOmim(_ context.Context, symbols []string) ([]types.ReportOmimRow, error) {
+func (f *fakeData) ListReportOmim(_ context.Context, _ []int, symbols []string) ([]types.ReportOmimRow, error) {
 	f.omimSymbols = symbols
 	return f.omim, nil
 }

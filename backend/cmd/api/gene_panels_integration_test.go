@@ -66,6 +66,7 @@ func putGenePanelFile(t *testing.T, router *gin.Engine, tenant, query, content s
 // ExclusivePostgres: with tenant views off, the case filters list the panels of every tenant.
 func genePanelUploadTenant(t *testing.T, env *testutils.Env) string {
 	t.Helper()
+	testutils.UseFixtureAsSharedDatabase(t, env.Starrocks)
 	code := fmt.Sprintf("gpapi_%d", time.Now().UnixNano())
 	require.NoError(t, env.Postgres.Exec("INSERT INTO tenant (code, name) VALUES (?, ?)", code, code).Error)
 	t.Cleanup(func() {
@@ -163,10 +164,8 @@ const genePanelsFixtureDB = "gene_panels"
 
 // bindTenantToGenePanelsFixture makes the tenant read path resolve against the "gene_panels"
 // fixture: per-tenant occurrence tables become views in <tenant>_tenant over the fixture tables,
-// next to the real gene_panel_mv and the production panel view, and the shared database points at
-// the fixture database.
-// Changing types.SharedDatabase is safe only because the caller is serial (ExclusivePostgres):
-// Go starts the paused parallel tests after every sequential test has returned.
+// next to the real gene_panel_mv and the production panel view. genePanelUploadTenant points the shared
+// database at the fixture database.
 func bindTenantToGenePanelsFixture(t *testing.T, env *testutils.Env, tenant string) context.Context {
 	t.Helper()
 	for _, table := range []types.Table{types.GermlineSNVOccurrenceTable, types.SomaticSNVOccurrenceTable, types.VariantTable} {
@@ -180,9 +179,6 @@ func bindTenantToGenePanelsFixture(t *testing.T, env *testutils.Env, tenant stri
 	for _, view := range views {
 		require.NoError(t, env.Starrocks.Exec(view).Error)
 	}
-	shared := types.SharedDatabase
-	types.SharedDatabase = genePanelsFixtureDB
-	t.Cleanup(func() { types.SharedDatabase = shared })
 	return types.ContextWithTenant(t.Context(), tenant)
 }
 

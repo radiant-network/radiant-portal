@@ -34,43 +34,44 @@ func (r *GenePanelsRepository) GetVariantGenePanelConditions(ctx context.Context
 		return nil, fmt.Errorf("error while fetching variant gene panel conditions: %s", err)
 	}
 
-	txGene := db.Table(types.ConsequenceTable.TenantQualifiedName(ctx)).Where("locus_id = ?", locusId).Distinct("symbol")
+	genes := locusGenes(ctx, db, []int{locusId})
 
-	tx := db.Table((*table).TenantQualifiedName(ctx))
-	tx = tx.Where("symbol in (?)", txGene)
+	// The conditions are listed under the symbol of the variant: the panel can hold another name of the gene.
+	tx := db.Table(fmt.Sprintf("%s gp", table.TenantQualifiedName(ctx)))
+	tx = tx.Joins(fmt.Sprintf("JOIN (?) genes ON genes.gene_key = %s", geneKey("gp", "symbol")), genes)
 
 	switch *table {
 	case types.OmimGenePanelTable:
-		tx = tx.Select("symbol, panel as panel_name, inheritance_code, omim_phenotype_id as panel_id")
+		tx = tx.Select("genes.symbol, gp.panel as panel_name, gp.inheritance_code, gp.omim_phenotype_id as panel_id")
 
 	case types.HpoGenePanelTable:
-		tx = tx.Select("symbol, hpo_term_name as panel_name, hpo_term_id as panel_id")
+		tx = tx.Select("genes.symbol, gp.hpo_term_name as panel_name, gp.hpo_term_id as panel_id")
 		panelColumnName = "hpo_term_name"
 
 	case types.OrphanetGenePanelTable:
-		tx = tx.Select("symbol, panel as panel_name, disorder_id as panel_id, inheritance_code")
+		tx = tx.Select("genes.symbol, gp.panel as panel_name, gp.disorder_id as panel_id, gp.inheritance_code")
 
 	default:
 		return nil, fmt.Errorf("error while fetching variant gene panel conditions: invalid table")
 	}
 
 	if len(conditionFilter) > 0 {
-		tx = tx.Where(fmt.Sprintf("LOWER(%s) like ?", panelColumnName), strings.ToLower(like))
+		tx = tx.Where(fmt.Sprintf("LOWER(gp.%s) like ?", panelColumnName), strings.ToLower(like))
 	}
 
 	tx = tx.Order("panel_name asc")
 
-	countOmim, err := r.CountGenePanel(ctx, types.OmimGenePanelTable, "panel", conditionFilter, txGene)
+	countOmim, err := r.CountGenePanel(ctx, types.OmimGenePanelTable, "panel", "omim_phenotype_id", conditionFilter, genes)
 	if err != nil {
 		return nil, fmt.Errorf("error while counting gene panel: %w", err)
 	}
 
-	countOrphanet, err := r.CountGenePanel(ctx, types.OrphanetGenePanelTable, "panel", conditionFilter, txGene)
+	countOrphanet, err := r.CountGenePanel(ctx, types.OrphanetGenePanelTable, "panel", "disorder_id", conditionFilter, genes)
 	if err != nil {
 		return nil, fmt.Errorf("error while counting gene panel: %w", err)
 	}
 
-	countHpo, err := r.CountGenePanel(ctx, types.HpoGenePanelTable, "hpo_term_name", conditionFilter, txGene)
+	countHpo, err := r.CountGenePanel(ctx, types.HpoGenePanelTable, "hpo_term_name", "hpo_term_id", conditionFilter, genes)
 	if err != nil {
 		return nil, fmt.Errorf("error while counting gene panel: %w", err)
 	}
@@ -83,7 +84,15 @@ func (r *GenePanelsRepository) GetVariantGenePanelConditions(ctx context.Context
 		}
 	}
 
+	type condition struct{ symbol, name, id string }
+	seen := map[condition]bool{}
 	for _, s := range genePanelConditions {
+		// OMIM has one row per symbol of a gene, aliases included.
+		key := condition{s.Symbol, s.PanelName, s.PanelID}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
 		if value, ok := genePanelConditionsPerSymbol[s.Symbol]; ok {
 			genePanelConditionsPerSymbol[s.Symbol] = append(value, s)
 		} else {
@@ -115,14 +124,19 @@ func retrieveTableByPanelType(panelType string) (*types.Table, error) {
 	}
 }
 
-func (r *GenePanelsRepository) CountGenePanel(ctx context.Context, table types.Table, panelColumnName string, conditionFilter string, geneFilter *gorm.DB) (*int64, error) {
+// CountGenePanel counts the conditions of the genes in the panel table, each once per gene.
+func (r *GenePanelsRepository) CountGenePanel(ctx context.Context, table types.Table, panelColumnName string, idColumnName string, conditionFilter string, genes *gorm.DB) (*int64, error) {
 	var count int64
 	like := fmt.Sprintf("%%%s%%", conditionFilter)
-	txCount := r.db.WithContext(ctx).Table(table.TenantQualifiedName(ctx)).Where("symbol in (?)", geneFilter)
+	db := r.db.WithContext(ctx)
+	key := geneKey("gp", "symbol")
+	conditions := db.Table(fmt.Sprintf("%s gp", table.TenantQualifiedName(ctx))).
+		Joins(fmt.Sprintf("LEFT SEMI JOIN (?) genes ON genes.gene_key = %s", key), genes).
+		Distinct(fmt.Sprintf("%s AS gene_key, gp.%s, gp.%s", key, panelColumnName, idColumnName))
 	if len(conditionFilter) > 0 {
-		txCount = txCount.Where(fmt.Sprintf("LOWER(%s) like ?", panelColumnName), strings.ToLower(like))
+		conditions = conditions.Where(fmt.Sprintf("LOWER(gp.%s) like ?", panelColumnName), strings.ToLower(like))
 	}
-	if err := txCount.Count(&count).Error; err != nil {
+	if err := db.Table("(?) conditions", conditions).Count(&count).Error; err != nil {
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, fmt.Errorf("error while counting %s gene panel conditions: %w", table.Name, err)
 		} else {

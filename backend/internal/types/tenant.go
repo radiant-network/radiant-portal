@@ -20,8 +20,8 @@ func ValidateTenantCode(code string) error {
 	return nil
 }
 
-// TenantGenePanelMV is the per-tenant materialized view (panel code, symbol) over the tenant's
-// panel / panel_has_genes rows.
+// TenantGenePanelMV is the per-tenant materialized view (panel code, symbol, HGNC id) over the tenant's
+// panel / panel_has_genes rows and ensembl_gene.
 const TenantGenePanelMV = "gene_panel_mv"
 
 // ViewTables are the tables the API reads through the radiant_jdbc federation; each gets a

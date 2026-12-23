@@ -125,15 +125,15 @@ func PrepareSNVListOrCountQuery(snvTable types.Table, caseId int, seqId int, tas
 		if userQuery.Filters() != nil && (userQuery.HasFieldFromTables(types.ConsequenceFilterTable) || userQuery.HasFieldFromTables(types.GenePanelsTables...)) {
 			if userQuery.HasFieldFromTables(types.GenePanelsTables...) {
 				// In this case we need to build a subquery that join the consequences_filter_partitioned table with the gene panels tables
-				// This subquery will join the consequences_filter_partitioned table with the gene panels tables on symbol column and will be used to filter the occurrences
+				// This subquery will join the consequences_filter_partitioned table with the gene panels tables on the gene key and will be used to filter the occurrences
 
 				// Example of the generated query:
 				// SELECT o.locus_id as locus_id, ... FROM occurrences o
 				// LEFT SEMI JOIN (
 				//		SELECT cf.locus_id,cf.part,om.panel as omim_gene_panel,hpo.panel as hpo_gene_panel,cf.impact_score as impact_score
 				//		FROM consequences_filter_partitioned cf
-				//		LEFT JOIN omim_gene_panel om ON om.symbol=cf.symbol
-				//		LEFT JOIN hpo_gene_panel hpo ON hpo.symbol=cf.symbol
+				//		LEFT JOIN omim_gene_panel om ON COALESCE(om.hgnc_id, om.symbol) = COALESCE(cf.hgnc_id, cf.symbol)
+				//		LEFT JOIN hpo_gene_panel hpo ON COALESCE(hpo.hgnc_id, hpo.symbol) = COALESCE(cf.hgnc_id, cf.symbol)
 				//		WHERE part = 1
 				//	) cf ON cf.locus_id=o.locus_id
 				//		AND cf.part = o.part
@@ -153,7 +153,7 @@ func PrepareSNVListOrCountQuery(snvTable types.Table, caseId int, seqId int, tas
 				overrideTableAliases := map[string]string{"cf": "cf"}
 				for _, panelsTable := range selectedPanelsTables {
 					consequenceFilterTable = consequenceFilterTable.
-						Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.symbol=cf.symbol", panelsTable.TenantQualifiedName(utils.CtxOf(db)), panelsTable.Alias, panelsTable.Alias))
+						Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s = %s", panelsTable.TenantQualifiedName(utils.CtxOf(db)), panelsTable.Alias, geneKey(panelsTable.Alias, "symbol"), geneKey("cf", "symbol")))
 					overrideTableAliases[panelsTable.Alias] = "cf"
 				}
 
@@ -197,7 +197,7 @@ func PrepareSNVAggOrStatisticsQuery(snvTable types.Table, seqId int, taskId int,
 			selectedPanelsTables := utils.GetDistinctTablesFromFields(userQuery.GetFieldsFromTables(types.GenePanelsTables...))
 			for _, panelsTable := range selectedPanelsTables {
 				tx = tx.
-					Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s.symbol=cf.symbol", panelsTable.TenantQualifiedName(utils.CtxOf(db)), panelsTable.Alias, panelsTable.Alias))
+					Joins(fmt.Sprintf("LEFT JOIN %s %s ON %s = %s", panelsTable.TenantQualifiedName(utils.CtxOf(db)), panelsTable.Alias, geneKey(panelsTable.Alias, "symbol"), geneKey("cf", "symbol")))
 			}
 		}
 		if userQuery.HasFieldFromTables(types.TopmedTable) {
