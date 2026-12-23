@@ -188,6 +188,10 @@ func Test_DocumentIdsAutoComplete(t *testing.T) {
 	assertDocumentIdsAutoComplete(t, "simple", "1", 5, expected)
 }
 
+func Test_DocumentIdsAutoComplete_NoMatch(t *testing.T) {
+	assertDocumentIdsAutoComplete(t, "simple", "unknownDoc", 10, `[]`)
+}
+
 func assertGetDocumentsFilters(t *testing.T, data string, expected string) {
 	testutils.RunTest(t, testutils.Need{Starrocks: data}, func(t *testing.T, env *testutils.Env) {
 		repo := starrocks.NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})

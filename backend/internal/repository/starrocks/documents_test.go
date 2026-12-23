@@ -441,6 +441,15 @@ func Test_Documents_SearchById(t *testing.T) {
 	})
 }
 
+func Test_Documents_SearchById_NoMatch_ReturnsEmptyList(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
+		autocompleteResult, err := repo.SearchById(t.Context(), "unknownDoc", 10)
+		require.NoError(t, err)
+		assert.Equal(t, []AutocompleteResult{}, *autocompleteResult)
+	})
+}
+
 func Test_Documents_SearchById_CaseWithoutFileNotSuggested(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		repo := NewDocumentsRepository(database.StarrocksDB{DB: env.Starrocks})
