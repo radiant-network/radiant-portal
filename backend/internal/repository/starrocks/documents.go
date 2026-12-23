@@ -54,7 +54,7 @@ func (r *DocumentsRepository) SearchDocuments(ctx context.Context, userQuery typ
 }
 
 func (r *DocumentsRepository) SearchById(ctx context.Context, prefix string, limit int) (*[]AutocompleteResult, error) {
-	var autocompleteResult []AutocompleteResult
+	autocompleteResult := []AutocompleteResult{} // Scan leaves it untouched when no row matches: nil would serialize as null
 	searchInput := fmt.Sprintf("%s%%", prefix)
 
 	// Each suggestion is read from the visible documents' rows, on the field its pick filters on, so it always returns a file.
