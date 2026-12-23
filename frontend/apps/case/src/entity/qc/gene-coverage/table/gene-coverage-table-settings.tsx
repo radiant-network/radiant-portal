@@ -70,7 +70,7 @@ export function getGeneCoverageColumns(
     columnHelper.accessor(row => row.symbol, {
       id: 'gene',
       header: t('case_entity.qc.gene_coverage.table.gene'),
-      cell: info => <GeneCoverageGeneCell symbol={info.getValue()} />,
+      cell: info => <GeneCoverageGeneCell symbol={info.getValue()} ensemblGeneId={info.row.original.ensembl_gene_id} />,
     }),
     columnHelper.accessor(row => row.status, {
       id: 'status',

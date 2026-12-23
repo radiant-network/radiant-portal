@@ -23,7 +23,12 @@ const BRCA2 = {
   status_by_depth: { '5': 'pass', '15': 'pass', '30': 'fail' },
 } as unknown as GeneCoverage;
 const TP53 = { ...BRCA2, symbol: 'TP53', status: 'warning' } as GeneCoverage;
-const NO_SYMBOL = { ...BRCA2, symbol: 'ENSG00000280071', status: 'pass' } as GeneCoverage;
+const NO_SYMBOL = {
+  ...BRCA2,
+  symbol: 'ENSG00000280071',
+  ensembl_gene_id: 'ENSG00000280071',
+  status: 'pass',
+} as GeneCoverage;
 const SRY = { ...BRCA2, symbol: 'SRY', status: 'unmappable', status_by_depth: {} } as unknown as GeneCoverage;
 const ROWS = [BRCA2, TP53, NO_SYMBOL, SRY];
 

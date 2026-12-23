@@ -11,6 +11,8 @@ import { useLocalPath } from '@/components/hooks/use-local-path';
 import { GERMLINE_VARIANT_SECTIONS, GermlineVariantInterface } from '../../../../variants/germline-variants-tab';
 import { GENE_PARAM, VARIANT_SECTION_PARAM } from '../../../../variants/hooks/use-variant-search-params';
 
+import { hasNoSymbol } from './gene-coverage-gene-cell';
+
 export type OpenInSample = {
   caseId: number;
   seqId: number;
@@ -20,11 +22,8 @@ export type OpenInSample = {
   hasIgvFiles: boolean;
 };
 
-// TODO: drop once the gene coverage API returns the gene position and the client is regenerated
-export type PositionedGeneCoverage = GeneCoverage & { start?: number; end?: number };
-
 type OpenInCellProps = {
-  gene: PositionedGeneCoverage;
+  gene: GeneCoverage;
   sample: OpenInSample;
 };
 
@@ -72,8 +71,8 @@ function OpenInCell({ gene, sample }: OpenInCellProps) {
   const { t } = useI18n();
   const localPath = useLocalPath();
   const [igvOpen, setIgvOpen] = useState(false);
-  const { symbol, chromosome, start, end } = gene;
-  const hasSymbol = !symbol.startsWith('ENSG');
+  const { symbol, ensembl_gene_id: ensemblGeneId, chromosome, start, end } = gene;
+  const hasSymbol = !hasNoSymbol(symbol, ensemblGeneId);
   const hasPosition = chromosome !== undefined && start !== undefined && end !== undefined;
 
   const variantsPath = (variantInterface: GermlineVariantInterface) => {
