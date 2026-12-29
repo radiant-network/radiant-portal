@@ -2782,6 +2782,55 @@ export interface CreateCaseBatchBody {
     'cases': Array<CaseBatch>;
 }
 /**
+ * Payload to create a gene panel with its first version. The code is saved in upper case.
+ * @export
+ * @interface CreateGenePanelRequest
+ */
+export interface CreateGenePanelRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGenePanelRequest
+     */
+    'code': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGenePanelRequest
+     */
+    'description'?: string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateGenePanelRequest
+     */
+    'gene_ids': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGenePanelRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGenePanelRequest
+     */
+    'name_fr'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGenePanelRequest
+     */
+    'note': string;
+    /**
+     * Panel that this one duplicates. Its genes that Ensembl no longer knows are copied as they are.
+     * @type {number}
+     * @memberof CreateGenePanelRequest
+     */
+    'source_panel_id'?: number;
+}
+/**
  * 
  * @export
  * @interface CreateOccurrenceNoteInput
@@ -5230,6 +5279,57 @@ export const GenePanelHgncChangeStatusEnum = {
 export type GenePanelHgncChangeStatusEnum = typeof GenePanelHgncChangeStatusEnum[keyof typeof GenePanelHgncChangeStatusEnum];
 
 /**
+ * Entries split into those that name genes and the others.
+ * @export
+ * @interface GenePanelMatch
+ */
+export interface GenePanelMatch {
+    /**
+     * 
+     * @type {Array<GenePanelMatchedEntry>}
+     * @memberof GenePanelMatch
+     */
+    'matched': Array<GenePanelMatchedEntry>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GenePanelMatch
+     */
+    'unmatched': Array<string>;
+}
+/**
+ * Entries to look up: symbols or Ensembl gene IDs.
+ * @export
+ * @interface GenePanelMatchBody
+ */
+export interface GenePanelMatchBody {
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GenePanelMatchBody
+     */
+    'inputs': Array<string>;
+}
+/**
+ * Genes that an entry names: several when they share the symbol.
+ * @export
+ * @interface GenePanelMatchedEntry
+ */
+export interface GenePanelMatchedEntry {
+    /**
+     * 
+     * @type {string}
+     * @memberof GenePanelMatchedEntry
+     */
+    'entry': string;
+    /**
+     * 
+     * @type {Array<GenePanelGene>}
+     * @memberof GenePanelMatchedEntry
+     */
+    'genes': Array<GenePanelGene>;
+}
+/**
  * Gene panel of the tenant with its current version. A panel without genes has version 0 and no version date.
  * @export
  * @interface GenePanelSummary
@@ -5431,6 +5531,31 @@ export interface GenePanelVersionGene {
      * @memberof GenePanelVersionGene
      */
     'symbol': string;
+}
+/**
+ * Result of a write that changes the genes of a panel. When `filters_refreshed` is false the change is saved, but the variant filters still use the previous genes.
+ * @export
+ * @interface GenePanelWriteResult
+ */
+export interface GenePanelWriteResult {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GenePanelWriteResult
+     */
+    'filters_refreshed': boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof GenePanelWriteResult
+     */
+    'id': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GenePanelWriteResult
+     */
+    'version': number;
 }
 /**
  * 
@@ -9582,6 +9707,31 @@ export interface PatientsSearchResponse {
     'list': Array<PatientListItem>;
 }
 /**
+ * Payload to publish a new version of a gene panel: its whole gene list.
+ * @export
+ * @interface PublishGenePanelVersionRequest
+ */
+export interface PublishGenePanelVersionRequest {
+    /**
+     * Current version that the change starts from, 0 for a panel without genes.
+     * @type {number}
+     * @memberof PublishGenePanelVersionRequest
+     */
+    'base_version': number;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof PublishGenePanelVersionRequest
+     */
+    'gene_ids': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof PublishGenePanelVersionRequest
+     */
+    'note': string;
+}
+/**
  * 
  * @export
  * @interface PubmedCitation
@@ -11599,6 +11749,31 @@ export interface UpdateCaseBatchBody {
      * @memberof UpdateCaseBatchBody
      */
     'cases': Array<UpdateCaseBatch>;
+}
+/**
+ * Payload to edit the label and the description of a gene panel. An omitted optional field is cleared.
+ * @export
+ * @interface UpdateGenePanelRequest
+ */
+export interface UpdateGenePanelRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateGenePanelRequest
+     */
+    'description'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateGenePanelRequest
+     */
+    'name_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateGenePanelRequest
+     */
+    'name_fr'?: string;
 }
 /**
  * 
@@ -16314,6 +16489,92 @@ export class GeneCoverageApi extends BaseAPI {
 export const GenePanelsApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.  `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids` holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Create a gene panel
+         * @param {string} tenant Tenant code
+         * @param {CreateGenePanelRequest} createGenePanelRequest Gene panel to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createGenePanel: async (tenant: string, createGenePanelRequest: CreateGenePanelRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('createGenePanel', 'tenant', tenant)
+            // verify required parameter 'createGenePanelRequest' is not null or undefined
+            assertParamExists('createGenePanel', 'createGenePanelRequest', createGenePanelRequest)
+            const localVarPath = `/{tenant}/gene_panels`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createGenePanelRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Delete a gene panel with its history
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteGenePanel: async (tenant: string, panelId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('deleteGenePanel', 'tenant', tenant)
+            // verify required parameter 'panelId' is not null or undefined
+            assertParamExists('deleteGenePanel', 'panelId', panelId)
+            const localVarPath = `/{tenant}/gene_panels/{panel_id}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"panel_id"}}`, encodeURIComponent(String(panelId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
          * @param {string} tenant Tenant code
@@ -16569,6 +16830,98 @@ export const GenePanelsApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
+         * Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID, or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept once. Requires the `can_manage_analysis_catalog` action.
+         * @summary Find the genes that a list names
+         * @param {string} tenant Tenant code
+         * @param {GenePanelMatchBody} genePanelMatchBody Entries to look up
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        matchGenePanelGenes: async (tenant: string, genePanelMatchBody: GenePanelMatchBody, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('matchGenePanelGenes', 'tenant', tenant)
+            // verify required parameter 'genePanelMatchBody' is not null or undefined
+            assertParamExists('matchGenePanelGenes', 'genePanelMatchBody', genePanelMatchBody)
+            const localVarPath = `/{tenant}/gene_panels/match`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(genePanelMatchBody, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.  `base_version` is the version the change started from: 409 when it is no longer the current one, so that nobody overwrites the version of someone else. A list with the genes of the current version gives 400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Publish a new version of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {PublishGenePanelVersionRequest} publishGenePanelVersionRequest Genes of the new version
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        publishGenePanelVersion: async (tenant: string, panelId: number, publishGenePanelVersionRequest: PublishGenePanelVersionRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('publishGenePanelVersion', 'tenant', tenant)
+            // verify required parameter 'panelId' is not null or undefined
+            assertParamExists('publishGenePanelVersion', 'panelId', panelId)
+            // verify required parameter 'publishGenePanelVersionRequest' is not null or undefined
+            assertParamExists('publishGenePanelVersion', 'publishGenePanelVersionRequest', publishGenePanelVersionRequest)
+            const localVarPath = `/{tenant}/gene_panels/{panel_id}/versions`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"panel_id"}}`, encodeURIComponent(String(panelId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(publishGenePanelVersionRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
          * @summary Upload the genes of the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -16622,6 +16975,54 @@ export const GenePanelsApiAxiosParamCreator = function (configuration?: Configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Replaces the label and the description: an omitted optional field is cleared. The code and the genes stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+         * @summary Edit the label and the description of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {UpdateGenePanelRequest} updateGenePanelRequest Desired label and description
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateGenePanel: async (tenant: string, panelId: number, updateGenePanelRequest: UpdateGenePanelRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('updateGenePanel', 'tenant', tenant)
+            // verify required parameter 'panelId' is not null or undefined
+            assertParamExists('updateGenePanel', 'panelId', panelId)
+            // verify required parameter 'updateGenePanelRequest' is not null or undefined
+            assertParamExists('updateGenePanel', 'updateGenePanelRequest', updateGenePanelRequest)
+            const localVarPath = `/{tenant}/gene_panels/{panel_id}`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)))
+                .replace(`{${"panel_id"}}`, encodeURIComponent(String(panelId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateGenePanelRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -16632,6 +17033,34 @@ export const GenePanelsApiAxiosParamCreator = function (configuration?: Configur
 export const GenePanelsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GenePanelsApiAxiosParamCreator(configuration)
     return {
+        /**
+         * Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.  `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids` holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Create a gene panel
+         * @param {string} tenant Tenant code
+         * @param {CreateGenePanelRequest} createGenePanelRequest Gene panel to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createGenePanel(tenant: string, createGenePanelRequest: CreateGenePanelRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GenePanelWriteResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createGenePanel(tenant, createGenePanelRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.createGenePanel']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Delete a gene panel with its history
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteGenePanel(tenant: string, panelId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GenePanelWriteResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteGenePanel(tenant, panelId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.deleteGenePanel']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
         /**
          * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
@@ -16717,6 +17146,35 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID, or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept once. Requires the `can_manage_analysis_catalog` action.
+         * @summary Find the genes that a list names
+         * @param {string} tenant Tenant code
+         * @param {GenePanelMatchBody} genePanelMatchBody Entries to look up
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async matchGenePanelGenes(tenant: string, genePanelMatchBody: GenePanelMatchBody, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GenePanelMatch>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.matchGenePanelGenes(tenant, genePanelMatchBody, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.matchGenePanelGenes']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.  `base_version` is the version the change started from: 409 when it is no longer the current one, so that nobody overwrites the version of someone else. A list with the genes of the current version gives 400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Publish a new version of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {PublishGenePanelVersionRequest} publishGenePanelVersionRequest Genes of the new version
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async publishGenePanelVersion(tenant: string, panelId: number, publishGenePanelVersionRequest: PublishGenePanelVersionRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GenePanelWriteResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.publishGenePanelVersion(tenant, panelId, publishGenePanelVersionRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.publishGenePanelVersion']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
          * @summary Upload the genes of the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -16731,6 +17189,21 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.putGenePanels']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Replaces the label and the description: an omitted optional field is cleared. The code and the genes stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+         * @summary Edit the label and the description of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {UpdateGenePanelRequest} updateGenePanelRequest Desired label and description
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateGenePanel(tenant: string, panelId: number, updateGenePanelRequest: UpdateGenePanelRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateGenePanel(tenant, panelId, updateGenePanelRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GenePanelsApi.updateGenePanel']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -16741,6 +17214,28 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
 export const GenePanelsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = GenePanelsApiFp(configuration)
     return {
+        /**
+         * Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.  `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids` holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Create a gene panel
+         * @param {string} tenant Tenant code
+         * @param {CreateGenePanelRequest} createGenePanelRequest Gene panel to create
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createGenePanel(tenant: string, createGenePanelRequest: CreateGenePanelRequest, options?: RawAxiosRequestConfig): AxiosPromise<GenePanelWriteResult> {
+            return localVarFp.createGenePanel(tenant, createGenePanelRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Delete a gene panel with its history
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteGenePanel(tenant: string, panelId: number, options?: RawAxiosRequestConfig): AxiosPromise<GenePanelWriteResult> {
+            return localVarFp.deleteGenePanel(tenant, panelId, options).then((request) => request(axios, basePath));
+        },
         /**
          * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
@@ -16808,6 +17303,29 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
             return localVarFp.listGenePanels(tenant, gene, options).then((request) => request(axios, basePath));
         },
         /**
+         * Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID, or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept once. Requires the `can_manage_analysis_catalog` action.
+         * @summary Find the genes that a list names
+         * @param {string} tenant Tenant code
+         * @param {GenePanelMatchBody} genePanelMatchBody Entries to look up
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        matchGenePanelGenes(tenant: string, genePanelMatchBody: GenePanelMatchBody, options?: RawAxiosRequestConfig): AxiosPromise<GenePanelMatch> {
+            return localVarFp.matchGenePanelGenes(tenant, genePanelMatchBody, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.  `base_version` is the version the change started from: 409 when it is no longer the current one, so that nobody overwrites the version of someone else. A list with the genes of the current version gives 400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+         * @summary Publish a new version of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {PublishGenePanelVersionRequest} publishGenePanelVersionRequest Genes of the new version
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        publishGenePanelVersion(tenant: string, panelId: number, publishGenePanelVersionRequest: PublishGenePanelVersionRequest, options?: RawAxiosRequestConfig): AxiosPromise<GenePanelWriteResult> {
+            return localVarFp.publishGenePanelVersion(tenant, panelId, publishGenePanelVersionRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
          * @summary Upload the genes of the tenant\'s gene panels
          * @param {string} tenant Tenant code
@@ -16819,6 +17337,18 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
         putGenePanels(tenant: string, file: File, strict?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<GenePanelUploadResult> {
             return localVarFp.putGenePanels(tenant, file, strict, options).then((request) => request(axios, basePath));
         },
+        /**
+         * Replaces the label and the description: an omitted optional field is cleared. The code and the genes stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+         * @summary Edit the label and the description of a gene panel
+         * @param {string} tenant Tenant code
+         * @param {number} panelId Gene panel ID
+         * @param {UpdateGenePanelRequest} updateGenePanelRequest Desired label and description
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateGenePanel(tenant: string, panelId: number, updateGenePanelRequest: UpdateGenePanelRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.updateGenePanel(tenant, panelId, updateGenePanelRequest, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -16829,6 +17359,32 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
  * @extends {BaseAPI}
  */
 export class GenePanelsApi extends BaseAPI {
+    /**
+     * Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.  `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids` holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+     * @summary Create a gene panel
+     * @param {string} tenant Tenant code
+     * @param {CreateGenePanelRequest} createGenePanelRequest Gene panel to create
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public createGenePanel(tenant: string, createGenePanelRequest: CreateGenePanelRequest, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).createGenePanel(tenant, createGenePanelRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+     * @summary Delete a gene panel with its history
+     * @param {string} tenant Tenant code
+     * @param {number} panelId Gene panel ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public deleteGenePanel(tenant: string, panelId: number, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).deleteGenePanel(tenant, panelId, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
      * @summary Export gene panels to Excel
@@ -16908,6 +17464,33 @@ export class GenePanelsApi extends BaseAPI {
     }
 
     /**
+     * Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID, or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept once. Requires the `can_manage_analysis_catalog` action.
+     * @summary Find the genes that a list names
+     * @param {string} tenant Tenant code
+     * @param {GenePanelMatchBody} genePanelMatchBody Entries to look up
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public matchGenePanelGenes(tenant: string, genePanelMatchBody: GenePanelMatchBody, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).matchGenePanelGenes(tenant, genePanelMatchBody, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.  `base_version` is the version the change started from: 409 when it is no longer the current one, so that nobody overwrites the version of someone else. A list with the genes of the current version gives 400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the unknown ones in `detail.gene_ids`). The filters use the change when the call returns, unless `filters_refreshed` is false: the change is saved, and must not be sent again.
+     * @summary Publish a new version of a gene panel
+     * @param {string} tenant Tenant code
+     * @param {number} panelId Gene panel ID
+     * @param {PublishGenePanelVersionRequest} publishGenePanelVersionRequest Genes of the new version
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public publishGenePanelVersion(tenant: string, panelId: number, publishGenePanelVersionRequest: PublishGenePanelVersionRequest, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).publishGenePanelVersion(tenant, panelId, publishGenePanelVersionRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Sets the genes of the tenant\'s panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
      * @summary Upload the genes of the tenant\'s gene panels
      * @param {string} tenant Tenant code
@@ -16919,6 +17502,20 @@ export class GenePanelsApi extends BaseAPI {
      */
     public putGenePanels(tenant: string, file: File, strict?: boolean, options?: RawAxiosRequestConfig) {
         return GenePanelsApiFp(this.configuration).putGenePanels(tenant, file, strict, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Replaces the label and the description: an omitted optional field is cleared. The code and the genes stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+     * @summary Edit the label and the description of a gene panel
+     * @param {string} tenant Tenant code
+     * @param {number} panelId Gene panel ID
+     * @param {UpdateGenePanelRequest} updateGenePanelRequest Desired label and description
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GenePanelsApi
+     */
+    public updateGenePanel(tenant: string, panelId: number, updateGenePanelRequest: UpdateGenePanelRequest, options?: RawAxiosRequestConfig) {
+        return GenePanelsApiFp(this.configuration).updateGenePanel(tenant, panelId, updateGenePanelRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

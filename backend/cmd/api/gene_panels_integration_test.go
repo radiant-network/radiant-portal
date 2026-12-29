@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"mime/multipart"
 	"net/http"
@@ -29,18 +30,22 @@ type genePanelMVRow struct {
 	Symbol string
 }
 
-// genePanelUploadRouter serves the upload and the HGNC changes of the gene panels with the real repositories. The tenant
+// genePanelUploadRouter serves the writes of the gene panels with the real repositories. The tenant
 // is set from the path: access and action checks have their own tests.
 func genePanelUploadRouter(env *testutils.Env) *gin.Engine {
 	sr := database.StarrocksDB{DB: env.Starrocks}
 	genes, panels, mviews := starrocks.NewGenesRepository(sr), postgres.NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres}), starrocks.NewStarrocksTenantRepository(sr)
 	auth := &testutils.MockAuth{Id: "gene-panel-user"}
-	admin := service.NewGenePanelAdmin(genes, panels)
+	admin := service.NewGenePanelAdmin(genes, panels, mviews)
 	router := gin.New()
 	group := router.Group("/:tenant")
 	group.Use(func(c *gin.Context) { c.Set(server.TenantContextKey, c.Param("tenant")) })
 	group.PUT("/gene_panels", server.PutGenePanelsHandler(service.NewGenePanelUploader(genes, panels, mviews), auth))
+	group.POST("/gene_panels", server.PostGenePanelHandler(admin, auth))
+	group.POST("/gene_panels/match", server.MatchGenePanelGenesHandler(admin))
 	group.GET("/gene_panels/hgnc_changes", server.ListGenePanelHgncChangesHandler(admin))
+	group.POST("/gene_panels/:panel_id/versions", server.PostGenePanelVersionHandler(admin, auth))
+	group.DELETE("/gene_panels/:panel_id", server.DeleteGenePanelHandler(admin))
 	return router
 }
 
@@ -247,6 +252,80 @@ func callGenePanels(router *gin.Engine, method, path, body string) *httptest.Res
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
 	return w
+}
+
+func createdGenePanelID(t *testing.T, w *httptest.ResponseRecorder) int {
+	t.Helper()
+	require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
+	var result types.GenePanelWriteResult
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &result))
+	assert.True(t, result.FiltersRefreshed)
+	return result.ID
+}
+
+func Test_PostGenePanel_CreatedPanelIsInTheTenantMV(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelUploadTenant(t, env)
+		router := genePanelUploadRouter(env)
+
+		createdGenePanelID(t, callGenePanels(router, http.MethodPost, "/"+tenant+"/gene_panels",
+			`{"code":"gpnew","name_en":"New","note":"Initial version.","gene_ids":["ENSG00000000005"]}`))
+
+		assert.Equal(t, []genePanelMVRow{{"GPNEW", "TNMD"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+	})
+}
+
+func Test_PostGenePanel_UnknownGeneIsRefused(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelUploadTenant(t, env)
+
+		w := callGenePanels(genePanelUploadRouter(env), http.MethodPost, "/"+tenant+"/gene_panels",
+			`{"code":"GPNEW","name_en":"New","note":"Initial version.","gene_ids":["ENSG00000000005","ENSG99"]}`)
+
+		assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
+		assert.JSONEq(t, `{"status":422,"message":"gene_ids: unknown ENSG99","detail":{"gene_ids":["ENSG99"]}}`, w.Body.String())
+		assert.Empty(t, readTenantGenePanelMV(t, env.Starrocks, tenant))
+	})
+}
+
+func Test_PostGenePanelVersion_OnlyTheNewVersionFeedsTheFilters(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: genePanelsFixtureDB, Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelUploadTenant(t, env)
+		router := genePanelUploadRouter(env)
+		var match types.GenePanelMatch
+		require.NoError(t, json.Unmarshal(callGenePanels(router, http.MethodPost, "/"+tenant+"/gene_panels/match", `{"inputs":["BRAF","TP53"]}`).Body.Bytes(), &match))
+		require.Len(t, match.Matched, 2)
+		braf, tp53 := match.Matched[0].Genes[0].EnsemblID, match.Matched[1].Genes[0].EnsemblID
+		id := createdGenePanelID(t, callGenePanels(router, http.MethodPost, "/"+tenant+"/gene_panels",
+			fmt.Sprintf(`{"code":"GPONC","name_en":"Oncology","note":"Initial version.","gene_ids":[%q,%q]}`, braf, tp53)))
+
+		w := callGenePanels(router, http.MethodPost, fmt.Sprintf("/%s/gene_panels/%d/versions", tenant, id),
+			fmt.Sprintf(`{"base_version":1,"note":"BRAF removed.","gene_ids":[%q]}`, tp53))
+
+		assert.Equal(t, http.StatusCreated, w.Code)
+		assert.JSONEq(t, fmt.Sprintf(`{"id":%d,"version":2,"filters_refreshed":true}`, id), w.Body.String())
+		assert.Equal(t, []genePanelMVRow{{"GPONC", "TP53"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		ctx := bindTenantToGenePanelsFixture(t, env, tenant)
+		germline := starrocks.NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
+		assert.Equal(t, []types.Aggregation{{Bucket: "GPONC", Label: "Oncology", Count: 2}},
+			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
+				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
+			}))
+	})
+}
+
+func Test_DeleteGenePanel_LeavesTheTenantMV(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelUploadTenant(t, env)
+		router := genePanelUploadRouter(env)
+		id := createdGenePanelID(t, callGenePanels(router, http.MethodPost, "/"+tenant+"/gene_panels",
+			`{"code":"GPNEW","name_en":"New","note":"Initial version.","gene_ids":["ENSG00000000005"]}`))
+
+		w := callGenePanels(router, http.MethodDelete, fmt.Sprintf("/%s/gene_panels/%d", tenant, id), "")
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		assert.Empty(t, readTenantGenePanelMV(t, env.Starrocks, tenant))
+	})
 }
 
 func Test_ListGenePanelHgncChanges_MarksARenamedAndAWithdrawnGene(t *testing.T) {

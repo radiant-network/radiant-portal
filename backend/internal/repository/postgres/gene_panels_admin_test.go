@@ -169,3 +169,161 @@ func Test_ListCurrentGenes_GroupsThePanelsOfAGene(t *testing.T) {
 		assert.Equal(t, []types.GenePanelUsedGene{{GenePanelGene: scn1a, PanelIDs: []int{epilepsy, other}}}, genes)
 	})
 }
+
+func createPanel(t *testing.T, repo *GenePanelsRepository, tenant, code string, genes ...types.GenePanelGene) int {
+	t.Helper()
+	req := types.CreateGenePanelRequest{Code: types.TrimmedString(code), Note: "Initial version."}
+	req.NameEn = types.TrimmedString(code + " name")
+	id, err := repo.CreatePanel(t.Context(), tenant, "", req, genes)
+	require.NoError(t, err)
+	return id
+}
+
+func Test_CreatePanel_SavesTheFieldsAndAVersionOneWithItsAuthor(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		userID := tenant + "-user"
+		require.NoError(t, pg.Exec("INSERT INTO users (user_id, email, first_name, last_name) VALUES (?, ?, 'Test', 'Author')", userID, userID+"@lab.invalid").Error)
+		t.Cleanup(func() { pg.Exec("DELETE FROM users WHERE user_id = ?", userID) })
+		req := types.CreateGenePanelRequest{Code: "GPNEW", Note: "Initial version."}
+		req.NameEn, req.NameFr, req.Description = "New", "Nouveau", "For tests"
+
+		id, err := repo.CreatePanel(t.Context(), tenant, userID, req, []types.GenePanelGene{scn1a, kcnq2})
+		require.NoError(t, err)
+
+		panel, err := repo.GetPanel(t.Context(), tenant, id)
+		require.NoError(t, err)
+		assert.WithinDuration(t, time.Now(), *panel.CreatedOn, time.Minute)
+		assert.Equal(t, types.GenePanelSummary{ID: id, Code: "GPNEW", NameEn: "New", NameFr: "Nouveau", Description: "For tests",
+			CreatedOn: panel.CreatedOn, Version: 1, VersionDate: panel.VersionDate, VersionAuthor: "Test Author", GeneCount: 2}, panel.GenePanelSummary)
+		require.Len(t, panel.Versions, 1)
+		assert.Equal(t, "Test Author", panel.Versions[0].Author)
+		assert.Equal(t, []types.GenePanelGene{kcnq2, scn1a}, panel.Versions[0].Genes)
+	})
+}
+
+func Test_CreatePanel_ACodeTakenInAnotherCaseIsRefused(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, _ *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{{Code: "gpepi", Name: "gpepi", Genes: epilepsyPanel.Genes}}))
+
+		_, err := repo.CreatePanel(t.Context(), tenant, "", types.CreateGenePanelRequest{Code: "GPEPI", Note: "x"}, []types.GenePanelGene{scn1a})
+
+		assert.ErrorIs(t, err, types.ErrGenePanelCodeExists)
+	})
+}
+
+func Test_PublishVersion_KeepsTheHistoryWithItsChangesNewestFirst(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, _ *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a, kcnq2)
+
+		version, err := repo.PublishVersion(t.Context(), tenant, "", id, 1, "MYH7 in, KCNQ2 out.", []types.GenePanelGene{scn1a, myh7})
+		require.NoError(t, err)
+		assert.Equal(t, 2, version)
+
+		panel, err := repo.GetPanel(t.Context(), tenant, id)
+		require.NoError(t, err)
+		assert.Equal(t, 2, panel.Version)
+		require.Len(t, panel.Versions, 2)
+		assert.Equal(t, 2, panel.Versions[0].Version)
+		assert.Equal(t, "MYH7 in, KCNQ2 out.", panel.Versions[0].Note)
+		assert.Equal(t, []types.GenePanelGene{myh7}, panel.Versions[0].Added)
+		assert.Equal(t, []types.GenePanelGene{kcnq2}, panel.Versions[0].Removed)
+		assert.Equal(t, []types.GenePanelGene{kcnq2, scn1a}, panel.Versions[1].Genes, "a published version does not change")
+	})
+}
+
+func Test_PublishVersion_AnOutdatedBaseVersionIsRefused(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a)
+		_, err := repo.PublishVersion(t.Context(), tenant, "", id, 1, "First.", []types.GenePanelGene{scn1a, kcnq2})
+		require.NoError(t, err)
+
+		_, err = repo.PublishVersion(t.Context(), tenant, "", id, 1, "Second.", []types.GenePanelGene{scn1a, myh7})
+
+		assert.ErrorIs(t, err, types.ErrGenePanelVersionConflict)
+		assert.Equal(t, []int{1, 2}, panelVersionNumbers(t, pg, tenant, "GPEPI"))
+	})
+}
+
+func Test_PublishVersion_TheGenesOfTheCurrentVersionAreRefused(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, _ *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a, kcnq2)
+
+		_, err := repo.PublishVersion(t.Context(), tenant, "", id, 1, "Nothing.", []types.GenePanelGene{kcnq2, scn1a})
+
+		assert.ErrorIs(t, err, types.ErrGenePanelUnchanged)
+	})
+}
+
+func Test_PublishVersion_APanelWithoutGenesStartsAtVersionOne(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		var id int
+		require.NoError(t, pg.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('PRESC', 'Prescription', 'physical', ?) RETURNING id", tenant).Scan(&id).Error)
+
+		version, err := repo.PublishVersion(t.Context(), tenant, "", id, 0, "First genes.", []types.GenePanelGene{scn1a})
+
+		require.NoError(t, err)
+		assert.Equal(t, 1, version)
+	})
+}
+
+func Test_GenePanelWrites_DoNotReachAnotherTenant(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a)
+		other := genePanelScratchTenant(t, pg)
+
+		_, publishErr := repo.PublishVersion(t.Context(), other, "", id, 1, "x", []types.GenePanelGene{kcnq2})
+		_, readErr := repo.GetPanel(t.Context(), other, id)
+		_, genesErr := repo.GetVersionGenes(t.Context(), other, id, 1)
+		_, currentErr := repo.CurrentPanelGenes(t.Context(), other, id)
+
+		assert.ErrorIs(t, publishErr, types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, readErr, types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, genesErr, types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, currentErr, types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, repo.UpdatePanel(t.Context(), other, id, types.UpdateGenePanelRequest{NameEn: "x"}), types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, repo.DeletePanel(t.Context(), other, id), types.ErrGenePanelNotFound)
+		assert.Len(t, readTenantPanels(t, pg, tenant), 1)
+	})
+}
+
+func Test_UpdatePanel_ChangesTheLabelsWithoutANewVersion(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a)
+
+		require.NoError(t, repo.UpdatePanel(t.Context(), tenant, id, types.UpdateGenePanelRequest{NameEn: "Renamed", Description: "Now described"}))
+
+		panel, err := repo.GetPanel(t.Context(), tenant, id)
+		require.NoError(t, err)
+		assert.Equal(t, "Renamed", panel.NameEn)
+		assert.Equal(t, "Now described", panel.Description)
+		assert.Equal(t, "GPEPI", panel.Code)
+		assert.Equal(t, []int{1}, panelVersionNumbers(t, pg, tenant, "GPEPI"))
+	})
+}
+
+func Test_DeletePanel_RemovesThePanelWithItsVersions(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a)
+
+		require.NoError(t, repo.DeletePanel(t.Context(), tenant, id))
+
+		assert.Empty(t, readTenantPanels(t, pg, tenant))
+		var versions int
+		require.NoError(t, pg.Raw("SELECT count(*) FROM panel_version WHERE panel_id = ?", id).Scan(&versions).Error)
+		assert.Zero(t, versions)
+	})
+}
+
+func Test_DeletePanel_APanelThatAnAnalysisUsesIsRefusedAndTheAnalysisNamed(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := createPanel(t, repo, tenant, "GPEPI", scn1a)
+		insertCatalogUsingPanel(t, pg, 9040, tenant, "GPEPI")
+
+		err := repo.DeletePanel(t.Context(), tenant, id)
+
+		var inUse *types.GenePanelInUseError
+		require.ErrorAs(t, err, &inUse)
+		assert.Equal(t, []string{"GPTEST"}, inUse.Analyses)
+		assert.Len(t, readTenantPanels(t, pg, tenant), 1)
+	})
+}

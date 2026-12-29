@@ -5,8 +5,8 @@ import (
 	"regexp"
 )
 
-// PanelTypeUploaded marks the gene lists that a file upload created, as opposed to the panels of
-// the analysis catalog (migration 000041).
+// PanelTypeUploaded marks the gene lists, created by a file upload or in the admin, as opposed to the
+// panels of the analysis catalog (migration 000041).
 const PanelTypeUploaded = "uploaded"
 
 var genePanelCodePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,49}$`)

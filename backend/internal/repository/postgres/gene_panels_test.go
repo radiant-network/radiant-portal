@@ -34,6 +34,18 @@ func genePanelScratchTenant(t *testing.T, pg *gorm.DB) string {
 	return code
 }
 
+// insertCatalogUsingPanel takes an explicit id: the seeded catalog rows set theirs, so the identity
+// sequence lags behind, and MAX(id)+1 collides between tests running in parallel. Each caller uses
+// its own id, outside the ids other tests insert (cases_test.go 9020/9021/9030, worker 9000).
+func insertCatalogUsingPanel(t *testing.T, pg *gorm.DB, id int, tenantCode, panelCode string) {
+	t.Helper()
+	require.NoError(t, pg.Exec(`
+		INSERT INTO analysis_catalog (id, code, name_en, panel_id, tenant_code)
+		SELECT ?, 'GPTEST', 'Gene panel test', id, tenant_code
+		FROM panel WHERE tenant_code = ? AND code = ?`,
+		id, tenantCode, panelCode).Error)
+}
+
 func readTenantPanels(t *testing.T, pg *gorm.DB, tenantCode string) []storedPanelGene {
 	t.Helper()
 	var rows []storedPanelGene

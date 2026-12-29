@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/radiant-network/radiant-api/internal/report"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/internal/utils"
 )
 
 type genePanelLister interface {
@@ -166,6 +167,248 @@ func ListGenePanelHgncChangesHandler(panels genePanelHgncReader) gin.HandlerFunc
 	}
 }
 
+type genePanelMatcher interface {
+	Match(ctx context.Context, inputs []string) (*types.GenePanelMatch, error)
+}
+
+// MatchGenePanelGenesHandler
+// @Summary Find the genes that a list names
+// @Id matchGenePanelGenes
+// @Description Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID,
+// @Description or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not
+// @Description recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept
+// @Description once. Requires the `can_manage_analysis_catalog` action.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param message body types.GenePanelMatchBody true "Entries to look up"
+// @Accept json
+// @Produce json
+// @Success 200 {object} types.GenePanelMatch
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels/match [post]
+func MatchGenePanelGenesHandler(panels genePanelMatcher) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var body types.GenePanelMatchBody
+		if err := c.ShouldBindJSON(&body); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		match, err := panels.Match(c.Request.Context(), body.Inputs)
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, match)
+	}
+}
+
+type genePanelCreator interface {
+	Create(ctx context.Context, tenantCode, userID string, req types.CreateGenePanelRequest) (*types.GenePanelWriteResult, error)
+}
+
+// PostGenePanelHandler
+// @Summary Create a gene panel
+// @Id createGenePanel
+// @Description Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.
+// @Description
+// @Description `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids`
+// @Description holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`).
+// @Description The filters use the change when the call returns, unless `filters_refreshed` is false: the
+// @Description change is saved, and must not be sent again.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param message body types.CreateGenePanelRequest true "Gene panel to create"
+// @Accept json
+// @Produce json
+// @Success 201 {object} types.GenePanelWriteResult
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 409 {object} types.ApiError
+// @Failure 422 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels [post]
+func PostGenePanelHandler(panels genePanelCreator, auth utils.Auth) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var req types.CreateGenePanelRequest
+		if err := c.ShouldBindJSON(&req); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		if err := req.Validate(); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		tenant, err := GetTenant(c)
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		userID, err := auth.RetrieveUserIdFromToken(c)
+		if err != nil {
+			HandleUnauthorizedError(c)
+			return
+		}
+		result, err := panels.Create(c.Request.Context(), *tenant, *userID, req)
+		if err != nil {
+			handleGenePanelError(c, err)
+			return
+		}
+		c.JSON(http.StatusCreated, result)
+	}
+}
+
+type genePanelUpdater interface {
+	UpdatePanel(ctx context.Context, tenantCode string, panelID int, req types.UpdateGenePanelRequest) error
+}
+
+// PutGenePanelHandler
+// @Summary Edit the label and the description of a gene panel
+// @Id updateGenePanel
+// @Description Replaces the label and the description: an omitted optional field is cleared. The code and the genes
+// @Description stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param panel_id path int true "Gene panel ID"
+// @Param message body types.UpdateGenePanelRequest true "Desired label and description"
+// @Accept json
+// @Produce json
+// @Success 200
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels/{panel_id} [put]
+func PutGenePanelHandler(repo genePanelUpdater) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var req types.UpdateGenePanelRequest
+		if err := c.ShouldBindJSON(&req); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		tenant, panelID, ok := genePanelParams(c)
+		if !ok {
+			return
+		}
+		if err := repo.UpdatePanel(c.Request.Context(), tenant, panelID, req); err != nil {
+			handleGenePanelError(c, err)
+			return
+		}
+		c.Status(http.StatusOK)
+	}
+}
+
+type genePanelPublisher interface {
+	Publish(ctx context.Context, tenantCode, userID string, panelID int, req types.PublishGenePanelVersionRequest) (*types.GenePanelWriteResult, error)
+}
+
+// PostGenePanelVersionHandler
+// @Summary Publish a new version of a gene panel
+// @Id publishGenePanelVersion
+// @Description Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.
+// @Description
+// @Description `base_version` is the version the change started from: 409 when it is no longer the current one, so
+// @Description that nobody overwrites the version of someone else. A list with the genes of the current version gives
+// @Description 400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the
+// @Description unknown ones in `detail.gene_ids`).
+// @Description The filters use the change when the call returns, unless `filters_refreshed` is false: the
+// @Description change is saved, and must not be sent again.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param panel_id path int true "Gene panel ID"
+// @Param message body types.PublishGenePanelVersionRequest true "Genes of the new version"
+// @Accept json
+// @Produce json
+// @Success 201 {object} types.GenePanelWriteResult
+// @Failure 400 {object} types.ApiError
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 409 {object} types.ApiError
+// @Failure 422 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels/{panel_id}/versions [post]
+func PostGenePanelVersionHandler(panels genePanelPublisher, auth utils.Auth) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var req types.PublishGenePanelVersionRequest
+		if err := c.ShouldBindJSON(&req); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		if err := req.Validate(); err != nil {
+			HandleValidationError(c, err)
+			return
+		}
+		tenant, panelID, ok := genePanelParams(c)
+		if !ok {
+			return
+		}
+		userID, err := auth.RetrieveUserIdFromToken(c)
+		if err != nil {
+			HandleUnauthorizedError(c)
+			return
+		}
+		result, err := panels.Publish(c.Request.Context(), tenant, *userID, panelID, req)
+		if err != nil {
+			handleGenePanelError(c, err)
+			return
+		}
+		c.JSON(http.StatusCreated, result)
+	}
+}
+
+type genePanelDeleter interface {
+	Delete(ctx context.Context, tenantCode string, panelID int) (*types.GenePanelWriteResult, error)
+}
+
+// DeleteGenePanelHandler
+// @Summary Delete a gene panel with its history
+// @Id deleteGenePanel
+// @Description Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that
+// @Description the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`).
+// @Description The filters use the change when the call returns, unless `filters_refreshed` is false: the
+// @Description change is saved, and must not be sent again.
+// @Tags gene_panels
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Param panel_id path int true "Gene panel ID"
+// @Produce json
+// @Success 200 {object} types.GenePanelWriteResult
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 404 {object} types.ApiError
+// @Failure 409 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/gene_panels/{panel_id} [delete]
+func DeleteGenePanelHandler(panels genePanelDeleter) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		tenant, panelID, ok := genePanelParams(c)
+		if !ok {
+			return
+		}
+		result, err := panels.Delete(c.Request.Context(), tenant, panelID)
+		if err != nil {
+			handleGenePanelError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
+	}
+}
+
 // ExportGenePanelsHandler
 // @Summary Export gene panels to Excel
 // @Id exportGenePanels
@@ -265,11 +508,25 @@ func genePanelParams(c *gin.Context) (string, int, bool) {
 }
 
 func handleGenePanelError(c *gin.Context, err error) {
+	var (
+		inUse   *types.GenePanelInUseError
+		unknown *types.UnknownGenesError
+	)
 	switch {
 	case errors.Is(err, types.ErrGenePanelNotFound):
 		HandleNotFoundError(c, "gene panel")
 	case errors.Is(err, types.ErrGenePanelVersionNotFound):
 		HandleNotFoundError(c, "gene panel version")
+	case errors.Is(err, types.ErrGenePanelCodeExists):
+		HandleFieldConflictError(c, err.Error(), types.GenePanelFieldCode)
+	case errors.Is(err, types.ErrGenePanelVersionConflict):
+		HandleConflictError(c, err.Error())
+	case errors.Is(err, types.ErrGenePanelUnchanged):
+		HandleValidationError(c, err)
+	case errors.As(err, &inUse):
+		c.JSON(http.StatusConflict, types.ApiError{Status: http.StatusConflict, Message: inUse.Error(), Detail: gin.H{"analyses": inUse.Analyses}})
+	case errors.As(err, &unknown):
+		c.JSON(http.StatusUnprocessableEntity, types.ApiError{Status: http.StatusUnprocessableEntity, Message: unknown.Error(), Detail: gin.H{types.GenePanelFieldGenes: unknown.IDs}})
 	default:
 		HandleError(c, err)
 	}

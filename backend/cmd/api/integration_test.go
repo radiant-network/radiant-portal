@@ -145,7 +145,10 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/variants/germline/1/cases/interpreted",
 			"radiant/variants/germline/1/cases/uninterpreted",
 			"radiant/notes",
+			"radiant/gene_panels",
+			"radiant/gene_panels/match",
 			"radiant/gene_panels/export",
+			"radiant/gene_panels/1/versions",
 		} {
 			resp, err = http.Post(fmt.Sprintf("http://localhost:%d/%s", randomPort, route), "application/json", nil)
 			assert.NoError(t, err)
@@ -155,6 +158,7 @@ func Test_SecureRoutes(t *testing.T) {
 		// DELETE requests
 		for _, route := range []string{
 			"radiant/analysis_catalog/WGA",
+			"radiant/gene_panels/1",
 			"radiant/occurrences/flags/1/1/1/10000",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",
@@ -169,6 +173,7 @@ func Test_SecureRoutes(t *testing.T) {
 		// PUT requests
 		for _, route := range []string{
 			"radiant/analysis_catalog/WGA",
+			"radiant/gene_panels/1",
 			"radiant/organizations/CHOP",
 			"radiant/roles/researcher",
 			"radiant/users/b3f1-keycloak-sub",

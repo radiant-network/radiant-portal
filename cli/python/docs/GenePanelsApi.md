@@ -4,14 +4,200 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**create_gene_panel**](GenePanelsApi.md#create_gene_panel) | **POST** /{tenant}/gene_panels | Create a gene panel
+[**delete_gene_panel**](GenePanelsApi.md#delete_gene_panel) | **DELETE** /{tenant}/gene_panels/{panel_id} | Delete a gene panel with its history
 [**export_gene_panels**](GenePanelsApi.md#export_gene_panels) | **POST** /{tenant}/gene_panels/export | Export gene panels to Excel
 [**get_gene_panel**](GenePanelsApi.md#get_gene_panel) | **GET** /{tenant}/gene_panels/{panel_id} | Get a gene panel with its version history
 [**get_gene_panel_version_genes**](GenePanelsApi.md#get_gene_panel_version_genes) | **GET** /{tenant}/gene_panels/{panel_id}/versions/{version}/genes | List the genes of a version of a gene panel
 [**get_gene_panels**](GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels for the filters
 [**list_gene_panel_hgnc_changes**](GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions that HGNC renamed or withdrew
 [**list_gene_panels**](GenePanelsApi.md#list_gene_panels) | **GET** /{tenant}/gene_panels/list | List the gene panels of the tenant with their current version
+[**match_gene_panel_genes**](GenePanelsApi.md#match_gene_panel_genes) | **POST** /{tenant}/gene_panels/match | Find the genes that a list names
+[**publish_gene_panel_version**](GenePanelsApi.md#publish_gene_panel_version) | **POST** /{tenant}/gene_panels/{panel_id}/versions | Publish a new version of a gene panel
 [**put_gene_panels**](GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Upload the genes of the tenant&#39;s gene panels
+[**update_gene_panel**](GenePanelsApi.md#update_gene_panel) | **PUT** /{tenant}/gene_panels/{panel_id} | Edit the label and the description of a gene panel
 
+
+# **create_gene_panel**
+> GenePanelWriteResult create_gene_panel(tenant, create_gene_panel_request)
+
+Create a gene panel
+
+Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.
+
+`code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids`
+holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`).
+The filters use the change when the call returns, unless `filters_refreshed` is false: the
+change is saved, and must not be sent again.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerauth):
+
+```python
+import radiant_python
+from radiant_python.models.create_gene_panel_request import CreateGenePanelRequest
+from radiant_python.models.gene_panel_write_result import GenePanelWriteResult
+from radiant_python.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = radiant_python.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerauth
+configuration = radiant_python.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with radiant_python.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = radiant_python.GenePanelsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    create_gene_panel_request = radiant_python.CreateGenePanelRequest() # CreateGenePanelRequest | Gene panel to create
+
+    try:
+        # Create a gene panel
+        api_response = api_instance.create_gene_panel(tenant, create_gene_panel_request)
+        print("The response of GenePanelsApi->create_gene_panel:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling GenePanelsApi->create_gene_panel: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **tenant** | **str**| Tenant code | 
+ **create_gene_panel_request** | [**CreateGenePanelRequest**](CreateGenePanelRequest.md)| Gene panel to create | 
+
+### Return type
+
+[**GenePanelWriteResult**](GenePanelWriteResult.md)
+
+### Authorization
+
+[bearerauth](../README.md#bearerauth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**201** | Created |  -  |
+**400** | Bad Request |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**404** | Not Found |  -  |
+**409** | Conflict |  -  |
+**422** | Unprocessable Entity |  -  |
+**500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **delete_gene_panel**
+> GenePanelWriteResult delete_gene_panel(tenant, panel_id)
+
+Delete a gene panel with its history
+
+Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that
+the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`).
+The filters use the change when the call returns, unless `filters_refreshed` is false: the
+change is saved, and must not be sent again.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerauth):
+
+```python
+import radiant_python
+from radiant_python.models.gene_panel_write_result import GenePanelWriteResult
+from radiant_python.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = radiant_python.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerauth
+configuration = radiant_python.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with radiant_python.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = radiant_python.GenePanelsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    panel_id = 56 # int | Gene panel ID
+
+    try:
+        # Delete a gene panel with its history
+        api_response = api_instance.delete_gene_panel(tenant, panel_id)
+        print("The response of GenePanelsApi->delete_gene_panel:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling GenePanelsApi->delete_gene_panel: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **tenant** | **str**| Tenant code | 
+ **panel_id** | **int**| Gene panel ID | 
+
+### Return type
+
+[**GenePanelWriteResult**](GenePanelWriteResult.md)
+
+### Authorization
+
+[bearerauth](../README.md#bearerauth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**404** | Not Found |  -  |
+**409** | Conflict |  -  |
+**500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_gene_panels**
 > str export_gene_panels(tenant, gene_panel_export_body, accept_language=accept_language)
@@ -527,6 +713,191 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **match_gene_panel_genes**
+> GenePanelMatch match_gene_panel_genes(tenant, gene_panel_match_body)
+
+Find the genes that a list names
+
+Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID,
+or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not
+recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept
+once. Requires the `can_manage_analysis_catalog` action.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerauth):
+
+```python
+import radiant_python
+from radiant_python.models.gene_panel_match import GenePanelMatch
+from radiant_python.models.gene_panel_match_body import GenePanelMatchBody
+from radiant_python.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = radiant_python.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerauth
+configuration = radiant_python.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with radiant_python.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = radiant_python.GenePanelsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    gene_panel_match_body = radiant_python.GenePanelMatchBody() # GenePanelMatchBody | Entries to look up
+
+    try:
+        # Find the genes that a list names
+        api_response = api_instance.match_gene_panel_genes(tenant, gene_panel_match_body)
+        print("The response of GenePanelsApi->match_gene_panel_genes:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling GenePanelsApi->match_gene_panel_genes: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **tenant** | **str**| Tenant code | 
+ **gene_panel_match_body** | [**GenePanelMatchBody**](GenePanelMatchBody.md)| Entries to look up | 
+
+### Return type
+
+[**GenePanelMatch**](GenePanelMatch.md)
+
+### Authorization
+
+[bearerauth](../README.md#bearerauth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**400** | Bad Request |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **publish_gene_panel_version**
+> GenePanelWriteResult publish_gene_panel_version(tenant, panel_id, publish_gene_panel_version_request)
+
+Publish a new version of a gene panel
+
+Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.
+
+`base_version` is the version the change started from: 409 when it is no longer the current one, so
+that nobody overwrites the version of someone else. A list with the genes of the current version gives
+400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the
+unknown ones in `detail.gene_ids`).
+The filters use the change when the call returns, unless `filters_refreshed` is false: the
+change is saved, and must not be sent again.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerauth):
+
+```python
+import radiant_python
+from radiant_python.models.gene_panel_write_result import GenePanelWriteResult
+from radiant_python.models.publish_gene_panel_version_request import PublishGenePanelVersionRequest
+from radiant_python.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = radiant_python.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerauth
+configuration = radiant_python.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with radiant_python.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = radiant_python.GenePanelsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    panel_id = 56 # int | Gene panel ID
+    publish_gene_panel_version_request = radiant_python.PublishGenePanelVersionRequest() # PublishGenePanelVersionRequest | Genes of the new version
+
+    try:
+        # Publish a new version of a gene panel
+        api_response = api_instance.publish_gene_panel_version(tenant, panel_id, publish_gene_panel_version_request)
+        print("The response of GenePanelsApi->publish_gene_panel_version:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling GenePanelsApi->publish_gene_panel_version: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **tenant** | **str**| Tenant code | 
+ **panel_id** | **int**| Gene panel ID | 
+ **publish_gene_panel_version_request** | [**PublishGenePanelVersionRequest**](PublishGenePanelVersionRequest.md)| Genes of the new version | 
+
+### Return type
+
+[**GenePanelWriteResult**](GenePanelWriteResult.md)
+
+### Authorization
+
+[bearerauth](../README.md#bearerauth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**201** | Created |  -  |
+**400** | Bad Request |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**404** | Not Found |  -  |
+**409** | Conflict |  -  |
+**422** | Unprocessable Entity |  -  |
+**500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **put_gene_panels**
 > GenePanelUploadResult put_gene_panels(tenant, file, strict=strict)
 
@@ -629,6 +1000,94 @@ Name | Type | Description  | Notes
 **403** | Forbidden |  -  |
 **413** | Request Entity Too Large |  -  |
 **422** | Unprocessable Entity |  -  |
+**500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **update_gene_panel**
+> object update_gene_panel(tenant, panel_id, update_gene_panel_request)
+
+Edit the label and the description of a gene panel
+
+Replaces the label and the description: an omitted optional field is cleared. The code and the genes
+stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerauth):
+
+```python
+import radiant_python
+from radiant_python.models.update_gene_panel_request import UpdateGenePanelRequest
+from radiant_python.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = radiant_python.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerauth
+configuration = radiant_python.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with radiant_python.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = radiant_python.GenePanelsApi(api_client)
+    tenant = 'tenant_example' # str | Tenant code
+    panel_id = 56 # int | Gene panel ID
+    update_gene_panel_request = radiant_python.UpdateGenePanelRequest() # UpdateGenePanelRequest | Desired label and description
+
+    try:
+        # Edit the label and the description of a gene panel
+        api_response = api_instance.update_gene_panel(tenant, panel_id, update_gene_panel_request)
+        print("The response of GenePanelsApi->update_gene_panel:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling GenePanelsApi->update_gene_panel: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **tenant** | **str**| Tenant code | 
+ **panel_id** | **int**| Gene panel ID | 
+ **update_gene_panel_request** | [**UpdateGenePanelRequest**](UpdateGenePanelRequest.md)| Desired label and description | 
+
+### Return type
+
+**object**
+
+### Authorization
+
+[bearerauth](../README.md#bearerauth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**400** | Bad Request |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**404** | Not Found |  -  |
 **500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

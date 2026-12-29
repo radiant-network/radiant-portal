@@ -10,6 +10,11 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	panelCodeKey   = "panel_code_key"
+	panelCodeCIKey = "panel_code_ci_key"
+)
+
 type GenePanelsRepository struct {
 	db *gorm.DB
 }
@@ -134,13 +139,21 @@ func ensurePanel(tx *gorm.DB, tenantCode string, panel types.GenePanel) (int, er
 	if len(ids) > 0 {
 		return ids[0], nil
 	}
+	return insertPanel(tx, tenantCode, panel.Code, types.UpdateGenePanelRequest{NameEn: types.TrimmedString(panel.Name)})
+}
+
+func insertPanel(tx *gorm.DB, tenantCode, code string, fields types.UpdateGenePanelRequest) (int, error) {
 	var id int
 	if err := tx.Raw(`
-		INSERT INTO panel (code, name, name_en, type_code, tenant_code)
-		VALUES (?, ?, ?, ?, ?)
+		INSERT INTO panel (code, name_en, name_fr, description, type_code, tenant_code)
+		VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), ?, ?)
 		RETURNING id`,
-		panel.Code, panel.Name, panel.Name, types.PanelTypeUploaded, tenantCode).Scan(&id).Error; err != nil {
-		return 0, fmt.Errorf("insert panel %q of %q: %w", panel.Code, tenantCode, err)
+		code, fields.NameEn.String(), fields.NameFr.String(), fields.Description.String(),
+		types.PanelTypeUploaded, tenantCode).Scan(&id).Error; err != nil {
+		if uniqueViolationOn(err, panelCodeKey) || uniqueViolationOn(err, panelCodeCIKey) {
+			return 0, types.ErrGenePanelCodeExists
+		}
+		return 0, fmt.Errorf("insert panel %q of %q: %w", code, tenantCode, err)
 	}
 	return id, nil
 }

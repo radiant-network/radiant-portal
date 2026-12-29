@@ -122,6 +122,7 @@ from radiant_python.models.coverage_status import CoverageStatus
 from radiant_python.models.create_analysis_catalog_request import CreateAnalysisCatalogRequest
 from radiant_python.models.create_batch_response import CreateBatchResponse
 from radiant_python.models.create_case_batch_body import CreateCaseBatchBody
+from radiant_python.models.create_gene_panel_request import CreateGenePanelRequest
 from radiant_python.models.create_occurrence_note_input import CreateOccurrenceNoteInput
 from radiant_python.models.create_organization_request import CreateOrganizationRequest
 from radiant_python.models.create_patient_batch_body import CreatePatientBatchBody
@@ -162,11 +163,15 @@ from radiant_python.models.gene_panel_export_item import GenePanelExportItem
 from radiant_python.models.gene_panel_filter_value import GenePanelFilterValue
 from radiant_python.models.gene_panel_gene import GenePanelGene
 from radiant_python.models.gene_panel_hgnc_change import GenePanelHgncChange
+from radiant_python.models.gene_panel_match import GenePanelMatch
+from radiant_python.models.gene_panel_match_body import GenePanelMatchBody
+from radiant_python.models.gene_panel_matched_entry import GenePanelMatchedEntry
 from radiant_python.models.gene_panel_summary import GenePanelSummary
 from radiant_python.models.gene_panel_upload_result import GenePanelUploadResult
 from radiant_python.models.gene_panel_upload_warning import GenePanelUploadWarning
 from radiant_python.models.gene_panel_version import GenePanelVersion
 from radiant_python.models.gene_panel_version_gene import GenePanelVersionGene
+from radiant_python.models.gene_panel_write_result import GenePanelWriteResult
 from radiant_python.models.gene_result import GeneResult
 from radiant_python.models.gene_search_body import GeneSearchBody
 from radiant_python.models.gene_track_exon import GeneTrackExon
@@ -236,6 +241,7 @@ from radiant_python.models.patient_trial_enrollment import PatientTrialEnrollmen
 from radiant_python.models.patient_tumor_board import PatientTumorBoard
 from radiant_python.models.patient_tumor_board_session import PatientTumorBoardSession
 from radiant_python.models.patients_search_response import PatientsSearchResponse
+from radiant_python.models.publish_gene_panel_version_request import PublishGenePanelVersionRequest
 from radiant_python.models.pubmed_citation import PubmedCitation
 from radiant_python.models.pubmed_citation_details import PubmedCitationDetails
 from radiant_python.models.role_action_result import RoleActionResult
@@ -263,6 +269,7 @@ from radiant_python.models.update_analysis_catalog_request import UpdateAnalysis
 from radiant_python.models.update_case_assignments_request import UpdateCaseAssignmentsRequest
 from radiant_python.models.update_case_batch import UpdateCaseBatch
 from radiant_python.models.update_case_batch_body import UpdateCaseBatchBody
+from radiant_python.models.update_gene_panel_request import UpdateGenePanelRequest
 from radiant_python.models.update_occurrence_note_input import UpdateOccurrenceNoteInput
 from radiant_python.models.update_organization_request import UpdateOrganizationRequest
 from radiant_python.models.update_role_request import UpdateRoleRequest
