@@ -62,6 +62,10 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/cases/filters",
 			"radiant/cases/autocomplete",
 			"radiant/gene_panels",
+			"radiant/gene_panels/list",
+			"radiant/gene_panels/hgnc_changes",
+			"radiant/gene_panels/1",
+			"radiant/gene_panels/1/versions/1/genes",
 			"radiant/patients/autocomplete",
 			"radiant/patients/filters",
 			"radiant/patients/0b8c3a52-6f2e-4b55-9d7a-2c1f0e4a9b31",
@@ -141,6 +145,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/variants/germline/1/cases/interpreted",
 			"radiant/variants/germline/1/cases/uninterpreted",
 			"radiant/notes",
+			"radiant/gene_panels/export",
 		} {
 			resp, err = http.Post(fmt.Sprintf("http://localhost:%d/%s", randomPort, route), "application/json", nil)
 			assert.NoError(t, err)

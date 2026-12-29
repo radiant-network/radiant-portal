@@ -146,10 +146,6 @@ func (r *GenePanelsRepository) CountGenePanel(ctx context.Context, table types.T
 	return &count, nil
 }
 
-func (r *GenePanelsRepository) ListTenantGenePanels(ctx context.Context) ([]types.FiltersValue, error) {
-	return utils.GetLocalizedFilter(r.db.WithContext(ctx), types.PanelTable, nil)
-}
-
 // orderedAggregation orders the grouped buckets of an aggregation. A tenant gene panel bucket is a panel code,
 // named in the request's language from the tenant's panels.
 func orderedAggregation(db *gorm.DB, aggCol types.Field, grouped *gorm.DB) *gorm.DB {

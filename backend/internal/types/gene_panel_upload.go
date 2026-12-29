@@ -29,13 +29,6 @@ type GenePanelInput struct {
 	Rows []GenePanelRow
 }
 
-// GenePanelGene is a gene as a panel version saves it.
-type GenePanelGene struct {
-	EnsemblID string
-	Symbol    string
-	HgncID    string
-}
-
 type GenePanel struct {
 	Code  string
 	Name  string

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/radiant-network/radiant-api/internal/database"
@@ -169,6 +170,50 @@ func (r *GenesRepository) genesByHgncSymbol(ctx context.Context, upperSymbols []
 		return nil, fmt.Errorf("error resolving genes by hgnc symbol: %w", err)
 	}
 	return genes, nil
+}
+
+// LookupHgncSymbols finds the current HGNC symbol of genes known by their HGNC or Ensembl id. It returns nil
+// when the lookup holds no HGNC id at all: every gene would look withdrawn. Like ResolveGenes, it reads public
+// reference data on the root pool.
+func (r *GenesRepository) LookupHgncSymbols(ctx context.Context, hgncIDs, ensemblIDs []string) (*types.HgncLookup, error) {
+	ctx = database.ContextWithRootPool(ctx)
+	table := types.HgncGeneLookupTable.TenantQualifiedName(ctx)
+	var loaded []int
+	if err := r.db.WithContext(ctx).Raw(fmt.Sprintf("SELECT 1 FROM %s WHERE id_type = 'hgnc' LIMIT 1", table)).Scan(&loaded).Error; err != nil {
+		return nil, fmt.Errorf("check the hgnc gene lookup: %w", err)
+	}
+	if len(loaded) == 0 {
+		return nil, nil
+	}
+	byHgncID, err := r.hgncSymbolsByID(ctx, "hgnc", hgncIDs)
+	if err != nil {
+		return nil, err
+	}
+	byEnsemblID, err := r.hgncSymbolsByID(ctx, "ensembl", ensemblIDs)
+	if err != nil {
+		return nil, err
+	}
+	return &types.HgncLookup{ByHgncID: byHgncID, ByEnsemblID: byEnsemblID}, nil
+}
+
+func (r *GenesRepository) hgncSymbolsByID(ctx context.Context, idType string, ids []string) (map[string]string, error) {
+	symbols := map[string]string{}
+	for chunk := range slices.Chunk(ids, resolveGenesChunkSize) {
+		var rows []struct {
+			ID     string
+			Symbol string
+		}
+		if err := r.db.WithContext(ctx).Table(types.HgncGeneLookupTable.TenantQualifiedName(ctx)).
+			Select("id, COALESCE(symbol, '') AS symbol").
+			Where("id_type = ? AND id IN ?", idType, chunk).
+			Find(&rows).Error; err != nil {
+			return nil, fmt.Errorf("look up the hgnc symbols of %s ids: %w", idType, err)
+		}
+		for _, row := range rows {
+			symbols[row.ID] = row.Symbol
+		}
+	}
+	return symbols, nil
 }
 
 // GetGeneTrack lists the genes of every biotype overlapping a region, each with the exons of its
