@@ -221,12 +221,16 @@ func (m *MockGeneTrackRepository) GetGeneTrackBySymbol(ctx context.Context, symb
 	return m.genes, nil
 }
 
-type mockHPOTreeReader struct {
-	tree []types.HPOTreeTerm
+type mockTreeReader struct {
+	tree []types.TreeTerm
 	err  error
 }
 
-func (m *mockHPOTreeReader) GetHPOTree(context.Context) ([]types.HPOTreeTerm, error) {
+func (m *mockTreeReader) GetHPOTree(context.Context) ([]types.TreeTerm, error) {
+	return m.tree, m.err
+}
+
+func (m *mockTreeReader) GetMondoTree(context.Context) ([]types.TreeTerm, error) {
 	return m.tree, m.err
 }
 
@@ -239,7 +243,7 @@ func serveHPOTree(repo hpoTreeReader) *httptest.ResponseRecorder {
 }
 
 func Test_GetHPOTreeHandler_ReturnsTheTerms(t *testing.T) {
-	w := serveHPOTree(&mockHPOTreeReader{tree: []types.HPOTreeTerm{
+	w := serveHPOTree(&mockTreeReader{tree: []types.TreeTerm{
 		{ID: "HP:0000118", Name: "Phenotypic abnormality", Parents: types.JsonArray[string]{}},
 		{ID: "HP:0000002", Name: "Abnormality of body height", Parents: types.JsonArray[string]{"HP:0000118"}},
 	}})
@@ -249,8 +253,20 @@ func Test_GetHPOTreeHandler_ReturnsTheTerms(t *testing.T) {
 }
 
 func Test_GetHPOTreeHandler_RepositoryError_Returns500(t *testing.T) {
-	w := serveHPOTree(&mockHPOTreeReader{err: errors.New("boom")})
+	w := serveHPOTree(&mockTreeReader{err: errors.New("boom")})
 
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
 	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
+}
+
+func Test_GetMondoTreeHandler_ReturnsTheTerms(t *testing.T) {
+	router := gin.New()
+	router.GET("/:tenant/mondo/tree", GetMondoTreeHandler(&mockTreeReader{tree: []types.TreeTerm{
+		{ID: "MONDO:0700096", Name: "human disease", Parents: types.JsonArray[string]{}},
+	}}))
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/radiant/mondo/tree", nil))
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `[{"id":"MONDO:0700096","name":"human disease","parents":[]}]`, w.Body.String())
 }

@@ -94,7 +94,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **hpo_tree**
-> List[HPOTreeTerm] hpo_tree(tenant)
+> List[TreeTerm] hpo_tree(tenant)
 
 Get the HPO phenotypic abnormality sub-tree
 
@@ -106,7 +106,7 @@ Retrieve every HPO term under HP:0000118 (Phenotypic abnormality), root included
 
 ```python
 import radiant_python
-from radiant_python.models.hpo_tree_term import HPOTreeTerm
+from radiant_python.models.tree_term import TreeTerm
 from radiant_python.rest import ApiException
 from pprint import pprint
 
@@ -152,7 +152,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**List[HPOTreeTerm]**](HPOTreeTerm.md)
+[**List[TreeTerm]**](TreeTerm.md)
 
 ### Authorization
 

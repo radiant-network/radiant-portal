@@ -82,6 +82,7 @@ func Test_SecureRoutes(t *testing.T) {
 			"radiant/interpretations/v2/germline/1/1/1/1",
 			"radiant/interpretations/v2/somatic/1/1/1/1",
 			"radiant/mondo/autocomplete",
+			"radiant/mondo/tree",
 			"radiant/occurrences/germline/snv/1/1/1/1/expanded",
 			"radiant/occurrences/germline/snv/1/1/1/reports/transcripts?locus_ids=1",
 			"radiant/occurrences/somatic/snv/1/1/1/reports/transcripts?locus_ids=1",

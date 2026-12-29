@@ -417,7 +417,8 @@ CREATE TABLE IF NOT EXISTS {shared}.`mondo_term`
 (
     id varchar(2000)  NOT NULL,
     name  varchar(2000) NOT NULL,
-    term  varchar(2000) NOT NULL
+    term  varchar(2000) NOT NULL,
+    parents array<varchar(16)> NULL
 );
 
 CREATE TABLE IF NOT EXISTS {shared}.`omim_gene_panel`

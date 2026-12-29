@@ -322,7 +322,7 @@ type tenantActionChecker interface {
 // RequireActionInTenant gates a route on holding any one of the actions anywhere in the tenant,
 // ignoring the org of an org-scoped grant. It serves the requests that name no organization to
 // check against: the patient, sample and sequencing batches, whose records are not attached to a
-// case yet, reading a batch, and the HPO terms a case creation form picks from. Passing
+// case yet, reading a batch, and the HPO and MONDO terms a case creation form picks from. Passing
 // TenantWideOrg to RequireAction would instead admit only '*' grantees and refuse everyone holding
 // the action at a specific org.
 func RequireActionInTenant(auth utils.Auth, repo tenantActionChecker, actions ...string) gin.HandlerFunc {

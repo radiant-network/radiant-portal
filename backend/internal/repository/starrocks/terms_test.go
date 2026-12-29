@@ -64,8 +64,8 @@ func Test_GetTermNameByIdNoResult(t *testing.T) {
 	})
 }
 
-func hpoTreeByID(tree []types.HPOTreeTerm) map[string]types.HPOTreeTerm {
-	byID := map[string]types.HPOTreeTerm{}
+func treeByID(tree []types.TreeTerm) map[string]types.TreeTerm {
+	byID := map[string]types.TreeTerm{}
 	for _, term := range tree {
 		byID[term.ID] = term
 	}
@@ -78,7 +78,7 @@ func Test_GetHPOTree_ListsEachTermOfTheSubTreeOnceWithItsParentsInside(t *testin
 		tree, err := repo.GetHPOTree(t.Context())
 		assert.NoError(t, err)
 
-		byID := hpoTreeByID(tree)
+		byID := treeByID(tree)
 		assert.Len(t, tree, 20)
 		assert.Len(t, byID, len(tree), "a term with several parents is listed once")
 
@@ -102,8 +102,24 @@ func Test_GetHPOTree_NamesInFrenchWithEnglishFallback(t *testing.T) {
 		tree, err := repo.GetHPOTree(types.ContextWithLocale(t.Context(), types.LocaleFr))
 		assert.NoError(t, err)
 
-		byID := hpoTreeByID(tree)
+		byID := treeByID(tree)
 		assert.Equal(t, "Anomalie phénotypique", byID[types.HPORootID].Name)
 		assert.Equal(t, "Abnormality of body height", byID["HP:0000002"].Name)
+	})
+}
+
+func Test_GetMondoTree_ListsTheHumanDiseaseSubTreeInEnglish(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		repo := NewTermsRepository(database.StarrocksDB{DB: env.Starrocks})
+		tree, err := repo.GetMondoTree(types.ContextWithLocale(t.Context(), types.LocaleFr))
+		assert.NoError(t, err)
+
+		// MONDO:0000001 is above the root and has no parents, MONDO:0005583 is in another branch
+		assert.Equal(t, []types.TreeTerm{
+			{ID: "MONDO:0000002", Name: "blood vessel neoplasm", Parents: types.JsonArray[string]{"MONDO:0700096", "MONDO:0700092"}},
+			{ID: "MONDO:0000003", Name: "colorblindness, partial", Parents: types.JsonArray[string]{"MONDO:0700096"}},
+			{ID: "MONDO:0700092", Name: "neurodevelopmental disorder", Parents: types.JsonArray[string]{"MONDO:0700096"}},
+			{ID: types.MondoRootID, Name: "human disease", Parents: types.JsonArray[string]{}},
+		}, tree)
 	})
 }

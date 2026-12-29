@@ -221,7 +221,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	geneGroup.POST("/search", requireAction(types.ActionSearchCase), server.SearchGenesHandler(repoGenes))
 
 	hpoGroup := tenantRoutes.Group("/hpo")
-	// The case creation form picks its phenotypes here, so a prescriber without can_search_case reads them too
+	// The case creation form picks its phenotypes here and its primary condition under /mondo, so a prescriber without can_search_case reads them too
 	hpoGroup.GET("/autocomplete", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetHPOTermAutoComplete(repoTerms))
 	hpoGroup.GET("/tree", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetHPOTreeHandler(repoTerms))
 
@@ -243,7 +243,8 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	interpretationsSomaticGroup.POST("", requireActionAt(types.ActionInterpretVariant, orgFromCase), server.PostInterpretationSomatic(repoInterpretations))
 
 	mondoGroup := tenantRoutes.Group("/mondo")
-	mondoGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.GetMondoTermAutoComplete(repoTerms))
+	mondoGroup.GET("/autocomplete", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetMondoTermAutoComplete(repoTerms))
+	mondoGroup.GET("/tree", requireActionInTenant(types.ActionSearchCase, types.ActionCreateCase), server.GetMondoTreeHandler(repoTerms))
 
 	notesGroup := tenantRoutes.Group("/notes")
 	notesGroup.POST("", requireActionAt(types.ActionCommentVariant, orgFromCaseBody), server.PostOccurrenceNoteHandler(repoOccurrenceNotes, auth))

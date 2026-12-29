@@ -155,6 +155,7 @@ Class | Method | HTTP request | Description
 *InterpretationsApi* | [**search_interpretation_germline**](docs/InterpretationsApi.md#search_interpretation_germline) | **GET** /{tenant}/interpretations/germline | Search interpretation germline
 *InterpretationsApi* | [**search_interpretation_somatic**](docs/InterpretationsApi.md#search_interpretation_somatic) | **GET** /{tenant}/interpretations/somatic | Search interpretation somatic
 *MondoApi* | [**mondo_term_auto_complete**](docs/MondoApi.md#mondo_term_auto_complete) | **GET** /{tenant}/mondo/autocomplete | Get AutoCompleteTerm list of matching input string with highlighted
+*MondoApi* | [**mondo_tree**](docs/MondoApi.md#mondo_tree) | **GET** /{tenant}/mondo/tree | Get the MONDO human disease sub-tree
 *OccurrenceFlagsApi* | [**delete_occurrence_flag**](docs/OccurrenceFlagsApi.md#delete_occurrence_flag) | **DELETE** /{tenant}/occurrences/flags/{case_id}/{seq_id}/{task_id}/{occurrence_id} | Delete the flag on an occurrence
 *OccurrenceFlagsApi* | [**upsert_occurrence_flag**](docs/OccurrenceFlagsApi.md#upsert_occurrence_flag) | **POST** /{tenant}/occurrences/flags/{case_id}/{seq_id}/{task_id}/{occurrence_id} | Set or change the flag on an occurrence
 *OccurrenceNotesApi* | [**count_occurrence_notes**](docs/OccurrenceNotesApi.md#count_occurrence_notes) | **GET** /{tenant}/notes/{case_id}/{seq_id}/{task_id}/{occurrence_id}/count | Count notes for an occurrence
@@ -352,7 +353,6 @@ Class | Method | HTTP request | Description
  - [GermlineCNVOccurrence](docs/GermlineCNVOccurrence.md)
  - [GermlineSNVOccurrence](docs/GermlineSNVOccurrence.md)
  - [GetBatchResponse](docs/GetBatchResponse.md)
- - [HPOTreeTerm](docs/HPOTreeTerm.md)
  - [IGVPublicTrack](docs/IGVPublicTrack.md)
  - [IGVTrackEnriched](docs/IGVTrackEnriched.md)
  - [IGVTracks](docs/IGVTracks.md)
@@ -437,6 +437,7 @@ Class | Method | HTTP request | Description
  - [TenantMembership](docs/TenantMembership.md)
  - [Term](docs/Term.md)
  - [Transcript](docs/Transcript.md)
+ - [TreeTerm](docs/TreeTerm.md)
  - [UpdateAnalysisCatalogRequest](docs/UpdateAnalysisCatalogRequest.md)
  - [UpdateCaseAssignmentsRequest](docs/UpdateCaseAssignmentsRequest.md)
  - [UpdateCaseBatch](docs/UpdateCaseBatch.md)

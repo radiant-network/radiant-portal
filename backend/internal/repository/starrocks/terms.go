@@ -104,14 +104,22 @@ func (r *TermsRepository) unknownTermIDs(ctx context.Context, table types.Table,
 	return slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return slices.Contains(known, id) }), nil
 }
 
-// GetHPOTree returns the terms of the sub-tree under the HPO root, ordered by id, each with its parents inside the sub-tree.
-func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, error) {
-	var rows []types.HPOTreeTerm
-	err := r.db.WithContext(ctx).Table(types.HPOTable.TenantQualifiedName(ctx) + " AS " + types.HPOTable.Alias).
-		Select("hpo.id, " + types.LocalizedName(ctx, types.HPOTable.Alias) + " AS name, hpo.parents").
-		Order("hpo.id asc").Find(&rows).Error
+func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.TreeTerm, error) {
+	return r.termTree(ctx, types.HPOTable, types.LocalizedName(ctx, types.HPOTable.Alias), types.HPORootID)
+}
+
+func (r *TermsRepository) GetMondoTree(ctx context.Context) ([]types.TreeTerm, error) {
+	return r.termTree(ctx, types.MondoTable, types.MondoTable.Alias+".name", types.MondoRootID)
+}
+
+// termTree returns the terms of the sub-tree under rootID, ordered by id, each with its parents inside the sub-tree.
+func (r *TermsRepository) termTree(ctx context.Context, table types.Table, nameColumn, rootID string) ([]types.TreeTerm, error) {
+	var rows []types.TreeTerm
+	err := r.db.WithContext(ctx).Table(table.TenantQualifiedName(ctx) + " AS " + table.Alias).
+		Select(table.Alias + ".id, " + nameColumn + " AS name, " + table.Alias + ".parents").
+		Order(table.Alias + ".id asc").Find(&rows).Error
 	if err != nil {
-		return nil, fmt.Errorf("error while fetching the hpo terms: %w", err)
+		return nil, fmt.Errorf("error while fetching the %s tree: %w", table.Name, err)
 	}
 
 	children := map[string][]string{}
@@ -120,8 +128,8 @@ func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, 
 			children[parent] = append(children[parent], row.ID)
 		}
 	}
-	inTree := map[string]bool{types.HPORootID: true}
-	stack := []string{types.HPORootID}
+	inTree := map[string]bool{rootID: true}
+	stack := []string{rootID}
 	for len(stack) > 0 {
 		id := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
@@ -133,7 +141,7 @@ func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, 
 		}
 	}
 
-	tree := []types.HPOTreeTerm{}
+	tree := []types.TreeTerm{}
 	for _, row := range rows {
 		if !inTree[row.ID] {
 			continue
@@ -144,7 +152,7 @@ func (r *TermsRepository) GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, 
 				parents = append(parents, parent)
 			}
 		}
-		tree = append(tree, types.HPOTreeTerm{ID: row.ID, Name: row.Name, Parents: parents})
+		tree = append(tree, types.TreeTerm{ID: row.ID, Name: row.Name, Parents: parents})
 	}
 	return tree, nil
 }

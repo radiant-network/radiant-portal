@@ -1,5 +1,7 @@
-id	name	term
-MONDO:0000001	blood group incompatibility	MONDO:0000001 blood group incompatibility
-MONDO:0000002	blood vessel neoplasm	MONDO:0000002 blood vessel neoplasm
-MONDO:0000003	colorblindness, partial	MONDO:0000003 colorblindness, partial
-MONDO:0700092	neurodevelopmental disorder	MONDO:0700092 neurodevelopmental disorder
+id	name	term	parents
+MONDO:0000001	blood group incompatibility	MONDO:0000001 blood group incompatibility	NULL
+MONDO:0000002	blood vessel neoplasm	MONDO:0000002 blood vessel neoplasm	["MONDO:0700096","MONDO:0700092"]
+MONDO:0000003	colorblindness, partial	MONDO:0000003 colorblindness, partial	["MONDO:0700096","MONDO:0005583"]
+MONDO:0700092	neurodevelopmental disorder	MONDO:0700092 neurodevelopmental disorder	["MONDO:0700096"]
+MONDO:0700096	human disease	MONDO:0700096 human disease	["MONDO:0000001"]
+MONDO:0005583	non-human animal disease	MONDO:0005583 non-human animal disease	["MONDO:0000001"]

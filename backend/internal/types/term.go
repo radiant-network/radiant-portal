@@ -12,9 +12,13 @@ type Term struct {
 	OnsetCode string `json:"onset_code,omitempty"`
 }
 
-const HPORootID = "HP:0000118"
+const (
+	HPORootID = "HP:0000118"
+	// human disease: MONDO:0000001 (disease) also holds the non-human animal diseases
+	MondoRootID = "MONDO:0700096"
+)
 
-type HPOTreeTerm struct {
+type TreeTerm struct {
 	ID      string            `json:"id" validate:"required"`
 	Name    string            `json:"name" validate:"required"`
 	Parents JsonArray[string] `json:"parents" validate:"required"`

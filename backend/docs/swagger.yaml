@@ -3308,22 +3308,6 @@ components:
         username:
           type: string
       type: object
-    HPOTreeTerm:
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        parents:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-      required:
-      - id
-      - name
-      - parents
-      type: object
     IGVPublicTrack:
       properties:
         indexURL:
@@ -5756,6 +5740,22 @@ components:
           type: string
         vep_impact:
           $ref: '#/components/schemas/VepImpact'
+      type: object
+    TreeTerm:
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parents:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - id
+      - name
+      - parents
       type: object
     UpdateAnalysisCatalogRequest:
       description: Payload to edit an analysis of the tenant's catalog
@@ -9330,7 +9330,7 @@ paths:
             application/json:
               schema:
                 items:
-                  $ref: '#/components/schemas/HPOTreeTerm'
+                  $ref: '#/components/schemas/TreeTerm'
                 type: array
           description: OK
         "401":
@@ -10027,6 +10027,57 @@ paths:
       security:
       - bearerauth: []
       summary: Get AutoCompleteTerm list of matching input string with highlighted
+      tags:
+      - mondo
+  /{tenant}/mondo/tree:
+    get:
+      description: Retrieve every MONDO term under MONDO:0700096 (human disease),
+        root included, each with its direct parents inside that sub-tree. A term with
+        several parents is listed once. Names are in English.
+      operationId: mondoTree
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TreeTerm'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Get the MONDO human disease sub-tree
       tags:
       - mondo
   /{tenant}/notes:

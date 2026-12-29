@@ -107,6 +107,12 @@
       "results_one": "{{count}} matching term",
       "results_other": "{{count}} matching terms"
     },
+    "mondo_tree": {
+      "search": "Search MONDO conditions",
+      "tree": "MONDO conditions",
+      "results_one": "{{count}} matching condition",
+      "results_other": "{{count}} matching conditions"
+    },
     "lang_switcher": {
       "switch_to_en": "Switch to English (EN)",
       "switch_to_fr": "Switch to French (FR)"
@@ -719,6 +725,11 @@
       "search_placeholder": "Search a term or a code",
       "no_result": "No matching term",
       "error": "Unable to load the HPO terms"
+    },
+    "mondo_tree": {
+      "search_placeholder": "Search a condition or a code",
+      "no_result": "No matching condition",
+      "error": "Unable to load the MONDO conditions"
     },
     "grid": {
       "charts": "Charts",

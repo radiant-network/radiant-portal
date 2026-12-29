@@ -6263,31 +6263,6 @@ export interface GetBatchResponse {
 /**
  * 
  * @export
- * @interface HPOTreeTerm
- */
-export interface HPOTreeTerm {
-    /**
-     * 
-     * @type {string}
-     * @memberof HPOTreeTerm
-     */
-    'id': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof HPOTreeTerm
-     */
-    'name': string;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof HPOTreeTerm
-     */
-    'parents': Array<string>;
-}
-/**
- * 
- * @export
  * @interface IGVPublicTrack
  */
 export interface IGVPublicTrack {
@@ -11021,6 +10996,31 @@ export interface Transcript {
 }
 
 
+/**
+ * 
+ * @export
+ * @interface TreeTerm
+ */
+export interface TreeTerm {
+    /**
+     * 
+     * @type {string}
+     * @memberof TreeTerm
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof TreeTerm
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof TreeTerm
+     */
+    'parents': Array<string>;
+}
 /**
  * Payload to edit an analysis of the tenant\'s catalog
  * @export
@@ -16592,7 +16592,7 @@ export const HpoApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async hpoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<HPOTreeTerm>>> {
+        async hpoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TreeTerm>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.hpoTree(tenant, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['HpoApi.hpoTree']?.[localVarOperationServerIndex]?.url;
@@ -16627,7 +16627,7 @@ export const HpoApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        hpoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<HPOTreeTerm>> {
+        hpoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<TreeTerm>> {
             return localVarFp.hpoTree(tenant, options).then((request) => request(axios, basePath));
         },
     };
@@ -17604,6 +17604,44 @@ export const MondoApiAxiosParamCreator = function (configuration?: Configuration
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Retrieve every MONDO term under MONDO:0700096 (human disease), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in English.
+         * @summary Get the MONDO human disease sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mondoTree: async (tenant: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tenant' is not null or undefined
+            assertParamExists('mondoTree', 'tenant', tenant)
+            const localVarPath = `/{tenant}/mondo/tree`
+                .replace(`{${"tenant"}}`, encodeURIComponent(String(tenant)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerauth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -17629,6 +17667,19 @@ export const MondoApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['MondoApi.mondoTermAutoComplete']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Retrieve every MONDO term under MONDO:0700096 (human disease), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in English.
+         * @summary Get the MONDO human disease sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async mondoTree(tenant: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TreeTerm>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mondoTree(tenant, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MondoApi.mondoTree']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -17650,6 +17701,16 @@ export const MondoApiFactory = function (configuration?: Configuration, basePath
          */
         mondoTermAutoComplete(tenant: string, prefix: string, limit?: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<AutoCompleteTerm>> {
             return localVarFp.mondoTermAutoComplete(tenant, prefix, limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Retrieve every MONDO term under MONDO:0700096 (human disease), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in English.
+         * @summary Get the MONDO human disease sub-tree
+         * @param {string} tenant Tenant code
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mondoTree(tenant: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<TreeTerm>> {
+            return localVarFp.mondoTree(tenant, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -17673,6 +17734,18 @@ export class MondoApi extends BaseAPI {
      */
     public mondoTermAutoComplete(tenant: string, prefix: string, limit?: string, options?: RawAxiosRequestConfig) {
         return MondoApiFp(this.configuration).mondoTermAutoComplete(tenant, prefix, limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retrieve every MONDO term under MONDO:0700096 (human disease), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in English.
+     * @summary Get the MONDO human disease sub-tree
+     * @param {string} tenant Tenant code
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof MondoApi
+     */
+    public mondoTree(tenant: string, options?: RawAxiosRequestConfig) {
+        return MondoApiFp(this.configuration).mondoTree(tenant, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

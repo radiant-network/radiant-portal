@@ -1,4 +1,4 @@
-# HPOTreeTerm
+# TreeTerm
 
 
 ## Properties
@@ -12,19 +12,19 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from radiant_python.models.hpo_tree_term import HPOTreeTerm
+from radiant_python.models.tree_term import TreeTerm
 
 # TODO update the JSON string below
 json = "{}"
-# create an instance of HPOTreeTerm from a JSON string
-hpo_tree_term_instance = HPOTreeTerm.from_json(json)
+# create an instance of TreeTerm from a JSON string
+tree_term_instance = TreeTerm.from_json(json)
 # print the JSON string representation of the object
-print(HPOTreeTerm.to_json())
+print(TreeTerm.to_json())
 
 # convert the object into a dict
-hpo_tree_term_dict = hpo_tree_term_instance.to_dict()
-# create an instance of HPOTreeTerm from a dict
-hpo_tree_term_from_dict = HPOTreeTerm.from_dict(hpo_tree_term_dict)
+tree_term_dict = tree_term_instance.to_dict()
+# create an instance of TreeTerm from a dict
+tree_term_from_dict = TreeTerm.from_dict(tree_term_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 
