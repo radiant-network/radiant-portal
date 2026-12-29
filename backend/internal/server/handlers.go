@@ -111,8 +111,41 @@ func GetHPOTermAutoComplete(repo termAutoCompleter) gin.HandlerFunc {
 	}
 }
 
+func termTreeHandler(getTree func(context.Context) ([]types.TreeTerm, error)) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		tree, err := getTree(c.Request.Context())
+		if err != nil {
+			HandleError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, tree)
+	}
+}
+
+type mondoTreeReader interface {
+	GetMondoTree(ctx context.Context) ([]types.TreeTerm, error)
+}
+
+// GetMondoTreeHandler handles retrieving the MONDO human disease sub-tree
+// @Summary Get the MONDO human disease sub-tree
+// @Id mondoTree
+// @Description Retrieve every MONDO term under MONDO:0700096 (human disease), root included, each with its direct parents inside that sub-tree. A term with several parents is listed once. Names are in English.
+// @Tags mondo
+// @Security bearerauth
+// @Param tenant path string true "Tenant code"
+// @Produce json
+// @Success 200 {array} types.TreeTerm
+// @Failure 401 {object} types.ApiError
+// @Failure 403 {object} types.ApiError
+// @Failure 500 {object} types.ApiError
+// @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
+// @Router /{tenant}/mondo/tree [get]
+func GetMondoTreeHandler(repo mondoTreeReader) gin.HandlerFunc {
+	return termTreeHandler(repo.GetMondoTree)
+}
+
 type hpoTreeReader interface {
-	GetHPOTree(ctx context.Context) ([]types.HPOTreeTerm, error)
+	GetHPOTree(ctx context.Context) ([]types.TreeTerm, error)
 }
 
 // GetHPOTreeHandler handles retrieving the HPO phenotypic abnormality sub-tree
@@ -123,19 +156,12 @@ type hpoTreeReader interface {
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
 // @Produce json
-// @Success 200 {array} types.HPOTreeTerm
+// @Success 200 {array} types.TreeTerm
 // @Failure 401 {object} types.ApiError
 // @Failure 403 {object} types.ApiError
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Router /{tenant}/hpo/tree [get]
 func GetHPOTreeHandler(repo hpoTreeReader) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		tree, err := repo.GetHPOTree(c.Request.Context())
-		if err != nil {
-			HandleError(c, err)
-			return
-		}
-		c.JSON(http.StatusOK, tree)
-	}
+	return termTreeHandler(repo.GetHPOTree)
 }

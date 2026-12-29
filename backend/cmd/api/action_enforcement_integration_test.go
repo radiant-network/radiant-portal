@@ -214,12 +214,14 @@ var membershipOnlyTenantRoutes = map[string]bool{
 }
 
 // Any one of the listed actions admits: reads shared by several admin sections (RequireAnyAction),
-// and the HPO terms of the case creation form (RequireActionInTenant, can_create_case being org-scoped).
+// and the HPO and MONDO terms of the case creation form (RequireActionInTenant, can_create_case being org-scoped).
 var expectedTenantAnyActions = map[string][]string{
-	"GET /:tenant/roles":            {types.ActionManageRole, types.ActionManageUser},
-	"GET /:tenant/roles/:code":      {types.ActionManageRole, types.ActionManageUser},
-	"GET /:tenant/hpo/autocomplete": {types.ActionSearchCase, types.ActionCreateCase},
-	"GET /:tenant/hpo/tree":         {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/roles":              {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/roles/:code":        {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/hpo/autocomplete":   {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/hpo/tree":           {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/mondo/autocomplete": {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/mondo/tree":         {types.ActionSearchCase, types.ActionCreateCase},
 }
 
 // Checked against the resource's own organization: a resolver walks the resource back to its
@@ -249,7 +251,7 @@ var orgResolvedTenantRoutes = map[string]bool{
 }
 
 // Org-scoped action, but nothing in the request names an organization: these batch records are
-// not attached to a case yet, a batch row carries no org, and the HPO terms serve any case. RequireActionInTenant
+// not attached to a case yet, a batch row carries no org, and the HPO and MONDO terms serve any case. RequireActionInTenant
 // admits the action held anywhere in the tenant.
 //
 // RequireAction would be wrong here — it matches an org-scoped action only against '*' grants,
@@ -266,6 +268,8 @@ var inTenantOrgActionRoutes = map[string]bool{
 	"PUT /:tenant/sequencing/batch":          true,
 	"GET /:tenant/hpo/autocomplete":          true,
 	"GET /:tenant/hpo/tree":                  true,
+	"GET /:tenant/mondo/autocomplete":        true,
+	"GET /:tenant/mondo/tree":                true,
 }
 
 // Test_OrgScopedRoutesResolveTheirOrg reads each action's scope from the catalog and fails if a
@@ -386,7 +390,6 @@ var expectedTenantActions = map[string]string{
 	"POST /:tenant/interpretations/v2/germline/:case_id/:sequencing_id/:locus_id/:transcript_id": types.ActionInterpretVariant,
 	"GET /:tenant/interpretations/v2/somatic/:case_id/:sequencing_id/:locus_id/:transcript_id":   types.ActionSearchCase,
 	"POST /:tenant/interpretations/v2/somatic/:case_id/:sequencing_id/:locus_id/:transcript_id":  types.ActionInterpretVariant,
-	"GET /:tenant/mondo/autocomplete":                                                            types.ActionSearchCase,
 	"POST /:tenant/notes":                                                                        types.ActionCommentVariant,
 	"PUT /:tenant/notes/:id":                                                                     types.ActionCommentVariant,
 	"DELETE /:tenant/notes/:id":                                                                  types.ActionCommentVariant,

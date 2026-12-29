@@ -3533,6 +3533,35 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Tree",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{radiant-api-url}}/{{tenant}}/mondo/tree",
+              "host": [
+                "{{radiant-api-url}}"
+              ],
+              "path": [
+                "{{tenant}}",
+                "mondo",
+                "tree"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
