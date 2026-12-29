@@ -135,7 +135,7 @@ func Test_ResolveGenes_PreviousSymbolGivesTheCurrentGeneAndAliasGivesNone(t *tes
 	testutils.RunTest(t, renamedGene, func(t *testing.T, env *testutils.Env) {
 		genes, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).ResolveGenes(t.Context(), []string{"C1ORF112", "APOLO1"})
 		require.NoError(t, err)
-		assert.Equal(t, []GeneResult{{GeneID: "ENSG00000000460", Name: "FIRRM", HgncSymbol: "C1orf112"}}, genes)
+		assert.Equal(t, []GeneResult{{GeneID: "ENSG00000000460", Name: "FIRRM", HgncSymbol: "C1orf112", HgncID: "HGNC:25565"}}, genes)
 	})
 }
 

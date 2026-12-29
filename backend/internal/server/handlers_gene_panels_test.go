@@ -13,6 +13,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,13 +22,14 @@ type mockGenePanelUploader struct {
 	err       error
 	called    bool
 	gotTenant string
+	gotUser   string
 	gotFile   string
 	gotStrict bool
 }
 
-func (m *mockGenePanelUploader) Upload(_ context.Context, tenantCode string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
+func (m *mockGenePanelUploader) Upload(_ context.Context, tenantCode, userID string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
 	content, _ := io.ReadAll(file)
-	m.called, m.gotTenant, m.gotFile, m.gotStrict = true, tenantCode, string(content), strict
+	m.called, m.gotTenant, m.gotUser, m.gotFile, m.gotStrict = true, tenantCode, userID, string(content), strict
 	return m.result, m.err
 }
 
@@ -47,7 +49,7 @@ func servePutGenePanels(uploader genePanelUploader, query string, body io.Reader
 	router := gin.New()
 	group := router.Group("/:tenant")
 	group.Use(func(c *gin.Context) { c.Set(TenantContextKey, c.Param("tenant")) })
-	group.PUT("/gene_panels", PutGenePanelsHandler(uploader))
+	group.PUT("/gene_panels", PutGenePanelsHandler(uploader, &testutils.MockAuth{Id: "user-1"}))
 	req, _ := http.NewRequest(http.MethodPut, "/radiant/gene_panels"+query, body)
 	req.Header.Set("Content-Type", contentType)
 	w := httptest.NewRecorder()
@@ -68,6 +70,7 @@ func Test_PutGenePanelsHandler_PassesFileTenantAndStrict(t *testing.T) {
 		{"line":3,"symbol":"NOTAGENE","message":"symbol matches no Ensembl gene, row skipped"}
 	]}`, w.Body.String())
 	assert.Equal(t, "radiant", uploader.gotTenant)
+	assert.Equal(t, "user-1", uploader.gotUser)
 	assert.Equal(t, "symbol\tpanels\n", uploader.gotFile)
 	assert.True(t, uploader.gotStrict)
 }
@@ -146,16 +149,6 @@ func Test_PutGenePanelsHandler_UnmatchedGenesGives422WithWarnings(t *testing.T) 
 	assert.JSONEq(t, `{"status":422,"message":"1 row(s) match no Ensembl gene","detail":{"warnings":[
 		{"line":3,"symbol":"NOTAGENE","message":"symbol matches no Ensembl gene, row skipped"}
 	]}}`, w.Body.String())
-}
-
-func Test_PutGenePanelsHandler_ConflictGives409(t *testing.T) {
-	uploader := &mockGenePanelUploader{err: &types.GenePanelConflictError{Message: "an uploaded panel missing from the file is used by the analysis catalog"}}
-	body, contentType := multipartBody(t, "file", "x")
-
-	w := servePutGenePanels(uploader, "", body, contentType)
-
-	assert.Equal(t, http.StatusConflict, w.Code)
-	assert.JSONEq(t, `{"status":409,"message":"an uploaded panel missing from the file is used by the analysis catalog"}`, w.Body.String())
 }
 
 func Test_PutGenePanelsHandler_OtherErrorGives500(t *testing.T) {

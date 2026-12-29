@@ -5,7 +5,7 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**get_gene_panels**](GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels
-[**put_gene_panels**](GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Replace the tenant&#39;s gene panels
+[**put_gene_panels**](GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Upload the genes of the tenant&#39;s gene panels
 
 
 # **get_gene_panels**
@@ -94,13 +94,13 @@ Name | Type | Description  | Notes
 # **put_gene_panels**
 > GenePanelUploadResult put_gene_panels(tenant, file, strict=strict)
 
-Replace the tenant's gene panels
+Upload the genes of the tenant's gene panels
 
-Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the
-file that the tenant already has (same code, any case), such as a panel of the
-analysis catalog, keeps its name and settings and gets the genes of the file. A new
-code creates a panel named by its code. The file is the tenant's full list: a panel
-missing from it loses its genes, and a panel created by an earlier upload is removed.
+Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes
+change gets a new version; its previous versions stay in its history. A panel of the file
+that the tenant already has (same code, any case), such as a panel of the analysis
+catalog, keeps its name and settings. A new code creates a panel named by its code. A
+panel missing from the file is left as it is.
 The change is all or nothing, and the genes are available for variant filtering when
 the call returns. Requires the `can_manage_analysis_catalog` action.
 Sending the same file again gives the same result, so a retry is safe.
@@ -112,9 +112,9 @@ duplicate symbol, a bad panel code, or two codes that differ only by case give 4
 with the line in `detail.line`.
 
 Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an
-unknown gene is skipped and returned in `warnings`; with `strict=true` the file is
-rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from
-the file that the analysis catalog still uses gives 409.
+unknown gene is skipped and returned in `warnings`, and a panel left without any gene is
+not changed; with `strict=true` the file is rejected instead (422, the rows in
+`detail.warnings`).
 
 ### Example
 
@@ -151,7 +151,7 @@ with radiant_python.ApiClient(configuration) as api_client:
     strict = True # bool | Reject the file when a row matches no Ensembl gene (optional)
 
     try:
-        # Replace the tenant's gene panels
+        # Upload the genes of the tenant's gene panels
         api_response = api_instance.put_gene_panels(tenant, file, strict=strict)
         print("The response of GenePanelsApi->put_gene_panels:\n")
         pprint(api_response)
@@ -191,7 +191,6 @@ Name | Type | Description  | Notes
 **400** | Bad Request |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden |  -  |
-**409** | Conflict |  -  |
 **413** | Request Entity Too Large |  -  |
 **422** | Unprocessable Entity |  -  |
 **500** | Internal Server Error |  * X-Correlation-ID - Unique id correlating this error with the server-side log entry <br>  |

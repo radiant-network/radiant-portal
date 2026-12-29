@@ -31,6 +31,7 @@ type GeneResult = struct {
 	Name   string `json:"symbol,omitempty"`
 	// HgncSymbol is the HGNC symbol that found the gene, when it is not its Ensembl name.
 	HgncSymbol string `json:"-"`
+	HgncID     string `json:"-"`
 }
 
 type AutoCompleteGene = AutoCompleteTerm

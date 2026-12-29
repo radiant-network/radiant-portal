@@ -32,15 +32,12 @@ type genePanelMVRow struct {
 // is set from the path: access and action checks have their own tests.
 func genePanelUploadRouter(env *testutils.Env) *gin.Engine {
 	sr := database.StarrocksDB{DB: env.Starrocks}
-	uploader := service.NewGenePanelUploader(
-		starrocks.NewGenesRepository(sr),
-		postgres.NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres}),
-		starrocks.NewStarrocksTenantRepository(sr),
-	)
+	genes, panels, mviews := starrocks.NewGenesRepository(sr), postgres.NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres}), starrocks.NewStarrocksTenantRepository(sr)
+	auth := &testutils.MockAuth{Id: "gene-panel-user"}
 	router := gin.New()
 	group := router.Group("/:tenant")
 	group.Use(func(c *gin.Context) { c.Set(server.TenantContextKey, c.Param("tenant")) })
-	group.PUT("/gene_panels", server.PutGenePanelsHandler(uploader))
+	group.PUT("/gene_panels", server.PutGenePanelsHandler(service.NewGenePanelUploader(genes, panels, mviews), auth))
 	return router
 }
 
@@ -70,7 +67,6 @@ func genePanelUploadTenant(t *testing.T, env *testutils.Env) string {
 	code := fmt.Sprintf("gpapi_%d", time.Now().UnixNano())
 	require.NoError(t, env.Postgres.Exec("INSERT INTO tenant (code, name) VALUES (?, ?)", code, code).Error)
 	t.Cleanup(func() {
-		env.Postgres.Exec("DELETE FROM panel_has_genes WHERE panel_id IN (SELECT id FROM panel WHERE tenant_code = ?)", code)
 		env.Postgres.Exec("DELETE FROM panel WHERE tenant_code = ?", code)
 		env.Postgres.Exec("DELETE FROM tenant WHERE code = ?", code)
 	})
@@ -104,7 +100,7 @@ func Test_PutGenePanels_UploadFillsTheTenantMV(t *testing.T) {
 	})
 }
 
-func Test_PutGenePanels_SecondUploadReplacesTheFirstInTheMV(t *testing.T) {
+func Test_PutGenePanels_SecondUploadLeavesThePanelsMissingFromIt(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelUploadTenant(t, env)
 		router := genePanelUploadRouter(env)
@@ -113,7 +109,7 @@ func Test_PutGenePanels_SecondUploadReplacesTheFirstInTheMV(t *testing.T) {
 		w := putGenePanelFile(t, router, tenant, "", "symbol\tpanels\nBRAF\tGPONC\n")
 
 		assert.Equal(t, http.StatusOK, w.Code)
-		assert.Equal(t, []genePanelMVRow{{"GPONC", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
+		assert.Equal(t, []genePanelMVRow{{"GPEPI", "TNMD"}, {"GPONC", "BRAF"}}, readTenantGenePanelMV(t, env.Starrocks, tenant))
 	})
 }
 
@@ -236,8 +232,8 @@ func Test_PutGenePanels_ReuploadUpdatesTheTenantGenePanelFacet(t *testing.T) {
 		ctx := bindTenantToGenePanelsFixture(t, env, tenant)
 		germline := starrocks.NewGermlineSNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks})
 
-		// GPEPI left the file, so it is gone; GPONC now holds TP53 only (loci 1000 and 1001).
-		assert.Equal(t, []types.Aggregation{{Bucket: "GPONC", Label: "GPONC", Count: 2}},
+		// GPEPI is not in the second file, so it keeps BRAF; GPONC now holds TP53 only (loci 1000 and 1001).
+		assert.Equal(t, []types.Aggregation{{Bucket: "GPEPI", Label: "GPEPI", Count: 2}, {Bucket: "GPONC", Label: "GPONC", Count: 2}},
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))

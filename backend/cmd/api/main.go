@@ -212,7 +212,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	casesGroup.PATCH("/:case_id", requireActionAt(types.ActionEditCase, orgFromCase), server.PatchCaseHandler(repoCasesWrite))
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")
-	genePanelsGroup.PUT("", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelsHandler(genePanelUploader))
+	genePanelsGroup.PUT("", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelsHandler(genePanelUploader, auth))
 	genePanelsGroup.GET("", requireAction(types.ActionSearchCase), server.GetGenePanelsHandler(repoGenePanels))
 
 	geneGroup := tenantRoutes.Group("/genes")
