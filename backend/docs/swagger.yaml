@@ -8949,11 +8949,11 @@ paths:
       - gene_panels
     put:
       description: |-
-        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the
-        file that the tenant already has (same code, any case), such as a panel of the
-        analysis catalog, keeps its name and settings and gets the genes of the file. A new
-        code creates a panel named by its code. The file is the tenant's full list: a panel
-        missing from it loses its genes, and a panel created by an earlier upload is removed.
+        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes
+        change gets a new version; its previous versions stay in its history. A panel of the file
+        that the tenant already has (same code, any case), such as a panel of the analysis
+        catalog, keeps its name and settings. A new code creates a panel named by its code. A
+        panel missing from the file is left as it is.
         The change is all or nothing, and the genes are available for variant filtering when
         the call returns. Requires the `can_manage_analysis_catalog` action.
         Sending the same file again gives the same result, so a retry is safe.
@@ -8965,9 +8965,9 @@ paths:
         with the line in `detail.line`.
 
         Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an
-        unknown gene is skipped and returned in `warnings`; with `strict=true` the file is
-        rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from
-        the file that the analysis catalog still uses gives 409.
+        unknown gene is skipped and returned in `warnings`, and a panel left without any gene is
+        not changed; with `strict=true` the file is rejected instead (422, the rows in
+        `detail.warnings`).
       operationId: putGenePanels
       parameters:
       - description: Tenant code
@@ -9013,12 +9013,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-          description: Conflict
         "413":
           content:
             application/json:
@@ -9045,7 +9039,7 @@ paths:
                 type: string
       security:
       - bearerauth: []
-      summary: Replace the tenant's gene panels
+      summary: Upload the genes of the tenant's gene panels
       tags:
       - gene_panels
   /{tenant}/genes/autocomplete:

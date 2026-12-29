@@ -90,7 +90,7 @@ func (r *GenesRepository) SearchGenes(ctx context.Context, inputs []string) (*[]
 	}
 
 	tx := r.db.WithContext(ctx).Table(types.EnsemblGeneTable.TenantQualifiedName(ctx))
-	tx = tx.Select("gene_id, name")
+	tx = tx.Select("gene_id, name, hgnc_id")
 	tx = tx.Where("UPPER(name) IN ? OR UPPER(gene_id) IN ?", upperInputs, upperInputs)
 	tx = tx.Order("name ASC")
 
@@ -162,7 +162,7 @@ func (r *GenesRepository) genesByHgncSymbol(ctx context.Context, upperSymbols []
 		Table(fmt.Sprintf("%s %s", lookup.TenantQualifiedName(ctx), lookup.Alias)).
 		Joins(fmt.Sprintf("JOIN %s g ON g.hgnc_id = %s.hgnc_id", types.EnsemblGeneTable.TenantQualifiedName(ctx), lookup.Alias)).
 		Where(fmt.Sprintf("%[1]s.id_type = 'symbol' AND %[1]s.matched_by IN ('current', 'previous') AND UPPER(%[1]s.id) IN ?", lookup.Alias), upperSymbols).
-		Select(fmt.Sprintf("g.gene_id, g.name, %s.id AS hgnc_symbol", lookup.Alias)).
+		Select(fmt.Sprintf("g.gene_id, g.name, g.hgnc_id, %s.id AS hgnc_symbol", lookup.Alias)).
 		Order("g.name ASC, g.gene_id ASC").
 		Find(&genes).Error
 	if err != nil {

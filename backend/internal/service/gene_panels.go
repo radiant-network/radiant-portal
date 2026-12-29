@@ -14,7 +14,7 @@ type GeneResolver interface {
 }
 
 type GenePanelStore interface {
-	ReplaceGenePanels(ctx context.Context, tenantCode string, panels []types.GenePanel) error
+	PublishGenePanels(ctx context.Context, tenantCode, userID, note string, panels []types.GenePanel) error
 }
 
 type GenePanelMVRefresher interface {
@@ -31,11 +31,14 @@ func NewGenePanelUploader(genes GeneResolver, store GenePanelStore, mviews GeneP
 	return &GenePanelUploader{genes: genes, store: store, mviews: mviews}
 }
 
-// Upload sets the genes of the tenant's panels from the file (see ReplaceGenePanels), then refreshes
+// uploadVersionNote is the note of the versions that an upload publishes.
+const uploadVersionNote = "Updated by a file upload."
+
+// Upload sets the genes of the tenant's panels from the file (see PublishGenePanels), then refreshes
 // the tenant's gene panel MV. A row that matches no Ensembl gene is skipped and reported, or, when
 // strict, rejects the file with a *types.UnmatchedGenesError. The MV refresh runs after the commit:
 // if it fails, the panels are saved and the same upload can be sent again.
-func (u *GenePanelUploader) Upload(ctx context.Context, tenantCode string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
+func (u *GenePanelUploader) Upload(ctx context.Context, tenantCode, userID string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
 	inputs, err := ParseGenePanelTSV(file)
 	if err != nil {
 		return nil, err
@@ -49,18 +52,21 @@ func (u *GenePanelUploader) Upload(ctx context.Context, tenantCode string, file 
 		return nil, &types.UnmatchedGenesError{Warnings: unmatched}
 	}
 
-	if err := u.store.ReplaceGenePanels(ctx, tenantCode, panels); err != nil {
+	if err := u.store.PublishGenePanels(ctx, tenantCode, userID, uploadVersionNote, panels); err != nil {
 		return nil, err
 	}
 	if err := u.mviews.RefreshGenePanelMV(ctx, tenantCode); err != nil {
 		return nil, fmt.Errorf("gene panels saved, but the gene panel mv refresh failed: %w", err)
 	}
 
-	genes := 0
+	withGenes, genes := 0, 0
 	for _, p := range panels {
+		if len(p.Genes) > 0 {
+			withGenes++
+		}
 		genes += len(p.Genes)
 	}
-	return &types.GenePanelUploadResult{Panels: len(panels), Genes: genes, Warnings: warnings}, nil
+	return &types.GenePanelUploadResult{Panels: withGenes, Genes: genes, Warnings: warnings}, nil
 }
 
 // genePanelLookupKeys returns each symbol once, in upper case.
@@ -153,8 +159,11 @@ func resolveGenePanels(inputs []types.GenePanelInput, idx geneIndex) ([]types.Ge
 					continue
 				}
 				lineByID[g.GeneID] = row.Line
-				panel.Genes = append(panel.Genes, types.GenePanelGene{EnsemblID: g.GeneID, Symbol: g.Name})
+				panel.Genes = append(panel.Genes, types.GenePanelGene{EnsemblID: g.GeneID, Symbol: g.Name, HgncID: g.HgncID})
 			}
+		}
+		if len(panel.Genes) == 0 && len(input.Rows) > 0 {
+			warn(input.Rows[0], fmt.Sprintf("panel %s has no known gene in the file, panel left unchanged", input.Code))
 		}
 		panels = append(panels, panel)
 	}

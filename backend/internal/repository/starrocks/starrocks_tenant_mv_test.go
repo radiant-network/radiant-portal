@@ -29,7 +29,6 @@ func mvScratchTenant(t *testing.T, env *testutils.Env) string {
 	code := fmt.Sprintf("mvtest_%d", time.Now().UnixNano())
 	require.NoError(t, pg.Exec("INSERT INTO tenant (code, name) VALUES (?, ?)", code, code).Error)
 	t.Cleanup(func() {
-		pg.Exec("DELETE FROM panel_has_genes WHERE panel_id IN (SELECT id FROM panel WHERE tenant_code = ?)", code)
 		pg.Exec("DELETE FROM panel WHERE tenant_code = ?", code)
 		pg.Exec("DELETE FROM tenant WHERE code = ?", code)
 	})
@@ -46,10 +45,7 @@ func insertPanelOfType(t *testing.T, pg *gorm.DB, tenantCode, typeCode, code, na
 	var id int
 	require.NoError(t, pg.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES (?, ?, ?, ?) RETURNING id",
 		code, name, typeCode, tenantCode).Scan(&id).Error)
-	for ensemblID, symbol := range genes {
-		require.NoError(t, pg.Exec("INSERT INTO panel_has_genes (panel_id, ensembl_id, symbol) VALUES (?, ?, ?)",
-			id, ensemblID, symbol).Error)
-	}
+	testutils.InsertPanelVersion(t, pg, id, 1, genes)
 }
 
 func readGenePanelMV(t *testing.T, sr *gorm.DB, tenantCode string) []panelSymbol {
@@ -185,7 +181,6 @@ func Test_RefreshGenePanelMV_ReflectsPostgresWritesSinceCreation(t *testing.T) {
 		require.NoError(t, env.Starrocks.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s_tenant`", code)).Error)
 		require.NoError(t, repo.EnsureGenePanelMV(t.Context(), code))
 
-		require.NoError(t, env.Postgres.Exec("DELETE FROM panel_has_genes WHERE panel_id IN (SELECT id FROM panel WHERE tenant_code = ?)", code).Error)
 		require.NoError(t, env.Postgres.Exec("DELETE FROM panel WHERE tenant_code = ?", code).Error)
 		insertPanel(t, env.Postgres, code, "HRT", "Heart", map[string]string{"ENSG03": "MYH7"})
 

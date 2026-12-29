@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/internal/utils"
 )
 
 // GenePanelUploadMaxBytes limits the whole multipart body of a gene panel upload: 10 MiB
@@ -17,17 +18,17 @@ import (
 const GenePanelUploadMaxBytes = 10 << 20
 
 type genePanelUploader interface {
-	Upload(ctx context.Context, tenantCode string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error)
+	Upload(ctx context.Context, tenantCode, userID string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error)
 }
 
 // PutGenePanelsHandler
-// @Summary Replace the tenant's gene panels
+// @Summary Upload the genes of the tenant's gene panels
 // @Id putGenePanels
-// @Description Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the
-// @Description file that the tenant already has (same code, any case), such as a panel of the
-// @Description analysis catalog, keeps its name and settings and gets the genes of the file. A new
-// @Description code creates a panel named by its code. The file is the tenant's full list: a panel
-// @Description missing from it loses its genes, and a panel created by an earlier upload is removed.
+// @Description Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes
+// @Description change gets a new version; its previous versions stay in its history. A panel of the file
+// @Description that the tenant already has (same code, any case), such as a panel of the analysis
+// @Description catalog, keeps its name and settings. A new code creates a panel named by its code. A
+// @Description panel missing from the file is left as it is.
 // @Description The change is all or nothing, and the genes are available for variant filtering when
 // @Description the call returns. Requires the `can_manage_analysis_catalog` action.
 // @Description Sending the same file again gives the same result, so a retry is safe.
@@ -39,9 +40,9 @@ type genePanelUploader interface {
 // @Description with the line in `detail.line`.
 // @Description
 // @Description Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an
-// @Description unknown gene is skipped and returned in `warnings`; with `strict=true` the file is
-// @Description rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from
-// @Description the file that the analysis catalog still uses gives 409.
+// @Description unknown gene is skipped and returned in `warnings`, and a panel left without any gene is
+// @Description not changed; with `strict=true` the file is rejected instead (422, the rows in
+// @Description `detail.warnings`).
 // @Tags gene_panels
 // @Security bearerauth
 // @Accept multipart/form-data
@@ -53,13 +54,12 @@ type genePanelUploader interface {
 // @Failure 400 {object} types.ApiError
 // @Failure 401 {object} types.ApiError
 // @Failure 403 {object} types.ApiError
-// @Failure 409 {object} types.ApiError
 // @Failure 413 {object} types.ApiError
 // @Failure 422 {object} types.ApiError
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Router /{tenant}/gene_panels [put]
-func PutGenePanelsHandler(uploader genePanelUploader) gin.HandlerFunc {
+func PutGenePanelsHandler(uploader genePanelUploader, auth utils.Auth) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		strict, err := strconv.ParseBool(c.DefaultQuery("strict", "false"))
 		if err != nil {
@@ -69,6 +69,11 @@ func PutGenePanelsHandler(uploader genePanelUploader) gin.HandlerFunc {
 		tenant, err := GetTenant(c)
 		if err != nil {
 			HandleError(c, err)
+			return
+		}
+		userID, err := auth.RetrieveUserIdFromToken(c)
+		if err != nil {
+			HandleUnauthorizedError(c)
 			return
 		}
 
@@ -93,9 +98,8 @@ func PutGenePanelsHandler(uploader genePanelUploader) gin.HandlerFunc {
 		var (
 			fileErr   *types.GenePanelFileError
 			unmatched *types.UnmatchedGenesError
-			conflict  *types.GenePanelConflictError
 		)
-		result, err := uploader.Upload(c.Request.Context(), *tenant, file, strict)
+		result, err := uploader.Upload(c.Request.Context(), *tenant, *userID, file, strict)
 		switch {
 		case err == nil:
 			c.JSON(http.StatusOK, result)
@@ -103,8 +107,6 @@ func PutGenePanelsHandler(uploader genePanelUploader) gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, types.ApiError{Status: http.StatusBadRequest, Message: fileErr.Error(), Detail: gin.H{"line": fileErr.Line}})
 		case errors.As(err, &unmatched):
 			c.JSON(http.StatusUnprocessableEntity, types.ApiError{Status: http.StatusUnprocessableEntity, Message: unmatched.Error(), Detail: gin.H{"warnings": unmatched.Warnings}})
-		case errors.As(err, &conflict):
-			HandleConflictError(c, conflict.Error())
 		default:
 			HandleError(c, err)
 		}

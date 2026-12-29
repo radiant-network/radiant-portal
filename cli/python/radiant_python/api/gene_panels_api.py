@@ -329,9 +329,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GenePanelUploadResult:
-        """Replace the tenant's gene panels
+        """Upload the genes of the tenant's gene panels
 
-        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant's full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
+        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -376,7 +376,6 @@ class GenePanelsApi:
             '400': "ApiError",
             '401': "ApiError",
             '403': "ApiError",
-            '409': "ApiError",
             '413': "ApiError",
             '422': "ApiError",
             '500': "ApiError",
@@ -411,9 +410,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GenePanelUploadResult]:
-        """Replace the tenant's gene panels
+        """Upload the genes of the tenant's gene panels
 
-        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant's full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
+        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -458,7 +457,6 @@ class GenePanelsApi:
             '400': "ApiError",
             '401': "ApiError",
             '403': "ApiError",
-            '409': "ApiError",
             '413': "ApiError",
             '422': "ApiError",
             '500': "ApiError",
@@ -493,9 +491,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Replace the tenant's gene panels
+        """Upload the genes of the tenant's gene panels
 
-        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings and gets the genes of the file. A new code creates a panel named by its code. The file is the tenant's full list: a panel missing from it loses its genes, and a panel created by an earlier upload is removed. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from the file that the analysis catalog still uses gives 409.
+        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes change gets a new version; its previous versions stay in its history. A panel of the file that the tenant already has (same code, any case), such as a panel of the analysis catalog, keeps its name and settings. A new code creates a panel named by its code. A panel missing from the file is left as it is. The change is all or nothing, and the genes are available for variant filtering when the call returns. Requires the `can_manage_analysis_catalog` action. Sending the same file again gives the same result, so a retry is safe.  File: UTF-8 TSV, max 10 MiB, one row per gene, with a header row. Column `symbol` holds the gene symbol, column `panels` the comma-separated codes of the panels the gene is in. Other columns, such as `version`, are ignored. A missing column, an empty or duplicate symbol, a bad panel code, or two codes that differ only by case give 400, with the line in `detail.line`.  Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an unknown gene is skipped and returned in `warnings`, and a panel left without any gene is not changed; with `strict=true` the file is rejected instead (422, the rows in `detail.warnings`).
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -540,7 +538,6 @@ class GenePanelsApi:
             '400': "ApiError",
             '401': "ApiError",
             '403': "ApiError",
-            '409': "ApiError",
             '413': "ApiError",
             '422': "ApiError",
             '500': "ApiError",
