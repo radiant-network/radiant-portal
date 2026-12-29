@@ -135,7 +135,27 @@ func Test_ResolveGenes_PreviousSymbolGivesTheCurrentGeneAndAliasGivesNone(t *tes
 	testutils.RunTest(t, renamedGene, func(t *testing.T, env *testutils.Env) {
 		genes, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).ResolveGenes(t.Context(), []string{"C1ORF112", "APOLO1"})
 		require.NoError(t, err)
-		assert.Equal(t, []GeneResult{{GeneID: "ENSG00000000460", Name: "FIRRM", HgncSymbol: "C1orf112"}}, genes)
+		assert.Equal(t, []GeneResult{{GeneID: "ENSG00000000460", Name: "FIRRM", HgncSymbol: "C1orf112", HgncID: "HGNC:25565"}}, genes)
+	})
+}
+
+func Test_LookupHgncSymbols_FindsTheCurrentSymbolByHgncAndEnsemblID(t *testing.T) {
+	testutils.RunTest(t, renamedGene, func(t *testing.T, env *testutils.Env) {
+		lookup, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).
+			LookupHgncSymbols(t.Context(), []string{"HGNC:25565", "HGNC:1"}, []string{"ENSG00000000460", "ENSG99"})
+		require.NoError(t, err)
+		assert.Equal(t, &types.HgncLookup{
+			ByHgncID:    map[string]string{"HGNC:25565": "FIRRM"},
+			ByEnsemblID: map[string]string{"ENSG00000000460": "FIRRM"},
+		}, lookup)
+	})
+}
+
+func Test_LookupHgncSymbols_WithoutHgncDataGivesNoLookup(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		lookup, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).LookupHgncSymbols(t.Context(), []string{"HGNC:25565"}, nil)
+		require.NoError(t, err)
+		assert.Nil(t, lookup)
 	})
 }
 

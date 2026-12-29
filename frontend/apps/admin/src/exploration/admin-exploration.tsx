@@ -6,6 +6,7 @@ import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 
 import AnalysisCatalogSection from './analysis-catalog/analysis-catalog-section';
+import GenePanelsSection from './gene-panels/gene-panels-section';
 import OrganizationsSection from './organizations/organizations-section';
 import RolesSection from './roles/roles-section';
 import UsersSection from './users/users-section';
@@ -56,6 +57,9 @@ export default function AdminExploration() {
             </TabsContent>
             <TabsContent value="analysis_catalog">
               <AnalysisCatalogSection />
+            </TabsContent>
+            <TabsContent value="gene_panels">
+              <GenePanelsSection canManage />
             </TabsContent>
           </main>
         </div>

@@ -10,9 +10,11 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/radiant-network/radiant-api/internal/types"
+	"github.com/radiant-network/radiant-api/test/testutils"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,13 +23,14 @@ type mockGenePanelUploader struct {
 	err       error
 	called    bool
 	gotTenant string
+	gotUser   string
 	gotFile   string
 	gotStrict bool
 }
 
-func (m *mockGenePanelUploader) Upload(_ context.Context, tenantCode string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
+func (m *mockGenePanelUploader) Upload(_ context.Context, tenantCode, userID string, file io.Reader, strict bool) (*types.GenePanelUploadResult, error) {
 	content, _ := io.ReadAll(file)
-	m.called, m.gotTenant, m.gotFile, m.gotStrict = true, tenantCode, string(content), strict
+	m.called, m.gotTenant, m.gotUser, m.gotFile, m.gotStrict = true, tenantCode, userID, string(content), strict
 	return m.result, m.err
 }
 
@@ -47,7 +50,7 @@ func servePutGenePanels(uploader genePanelUploader, query string, body io.Reader
 	router := gin.New()
 	group := router.Group("/:tenant")
 	group.Use(func(c *gin.Context) { c.Set(TenantContextKey, c.Param("tenant")) })
-	group.PUT("/gene_panels", PutGenePanelsHandler(uploader))
+	group.PUT("/gene_panels", PutGenePanelsHandler(uploader, &testutils.MockAuth{Id: "user-1"}))
 	req, _ := http.NewRequest(http.MethodPut, "/radiant/gene_panels"+query, body)
 	req.Header.Set("Content-Type", contentType)
 	w := httptest.NewRecorder()
@@ -68,6 +71,7 @@ func Test_PutGenePanelsHandler_PassesFileTenantAndStrict(t *testing.T) {
 		{"line":3,"symbol":"NOTAGENE","message":"symbol matches no Ensembl gene, row skipped"}
 	]}`, w.Body.String())
 	assert.Equal(t, "radiant", uploader.gotTenant)
+	assert.Equal(t, "user-1", uploader.gotUser)
 	assert.Equal(t, "symbol\tpanels\n", uploader.gotFile)
 	assert.True(t, uploader.gotStrict)
 }
@@ -148,16 +152,6 @@ func Test_PutGenePanelsHandler_UnmatchedGenesGives422WithWarnings(t *testing.T) 
 	]}}`, w.Body.String())
 }
 
-func Test_PutGenePanelsHandler_ConflictGives409(t *testing.T) {
-	uploader := &mockGenePanelUploader{err: &types.GenePanelConflictError{Message: "an uploaded panel missing from the file is used by the analysis catalog"}}
-	body, contentType := multipartBody(t, "file", "x")
-
-	w := servePutGenePanels(uploader, "", body, contentType)
-
-	assert.Equal(t, http.StatusConflict, w.Code)
-	assert.JSONEq(t, `{"status":409,"message":"an uploaded panel missing from the file is used by the analysis catalog"}`, w.Body.String())
-}
-
 func Test_PutGenePanelsHandler_OtherErrorGives500(t *testing.T) {
 	uploader := &mockGenePanelUploader{err: errors.New("gene panels saved, but the gene panel mv refresh failed")}
 	body, contentType := multipartBody(t, "file", "x")
@@ -168,39 +162,33 @@ func Test_PutGenePanelsHandler_OtherErrorGives500(t *testing.T) {
 	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())
 }
 
-type mockTenantGenePanelReader struct {
-	panels []types.FiltersValue
+type mockFilterGenePanelReader struct {
+	panels []types.GenePanelFilterValue
 	err    error
 }
 
-func (m *mockTenantGenePanelReader) ListTenantGenePanels(_ context.Context) ([]types.FiltersValue, error) {
+func (m *mockFilterGenePanelReader) ListFilterPanels(_ context.Context, _ string) ([]types.GenePanelFilterValue, error) {
 	return m.panels, m.err
 }
 
-func serveGetGenePanels(repo tenantGenePanelReader) *httptest.ResponseRecorder {
-	router := gin.New()
-	router.GET("/:tenant/gene_panels", GetGenePanelsHandler(repo))
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/radiant/gene_panels", nil))
-	return w
-}
+func Test_GetGenePanelsHandler_ReturnsThePanelsWithTheirVersion(t *testing.T) {
+	version, date := 3, time.Date(2026, 5, 4, 12, 0, 0, 0, time.UTC)
+	repo := &mockFilterGenePanelReader{panels: []types.GenePanelFilterValue{
+		{Key: "EPILEP", Label: "Épilepsie", Version: &version, VersionDate: &date},
+		{Key: "HEART", Label: "Heart"},
+	}}
 
-func Test_GetGenePanelsHandler_ReturnsThePanels(t *testing.T) {
-	w := serveGetGenePanels(&mockTenantGenePanelReader{panels: []types.FiltersValue{{Key: "EPILEP", Label: "Épilepsie"}}})
+	w := serveGenePanel(GetGenePanelsHandler(repo), http.MethodGet, "", "", "")
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `[{"key":"EPILEP","label":"Épilepsie"}]`, w.Body.String())
-}
-
-func Test_GetGenePanelsHandler_NoPanelGivesAnEmptyList(t *testing.T) {
-	w := serveGetGenePanels(&mockTenantGenePanelReader{})
-
-	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `[]`, w.Body.String())
+	assert.JSONEq(t, `[
+		{"key":"EPILEP","label":"Épilepsie","version":3,"version_date":"2026-05-04T12:00:00Z"},
+		{"key":"HEART","label":"Heart"}
+	]`, w.Body.String())
 }
 
 func Test_GetGenePanelsHandler_ErrorGives500(t *testing.T) {
-	w := serveGetGenePanels(&mockTenantGenePanelReader{err: errors.New("starrocks down")})
+	w := serveGenePanel(GetGenePanelsHandler(&mockFilterGenePanelReader{err: errors.New("postgres down")}), http.MethodGet, "", "", "")
 
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
 	assert.JSONEq(t, `{"status":500,"message":"Internal Server Error"}`, w.Body.String())

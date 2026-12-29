@@ -122,6 +122,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	caseGroupNotifier := notification.NewService(repoCaseGroups, repoOrganizationsWrite, notificationTemplates, notification.NewSMTPMailer())
 
 	genePanelUploader := service.NewGenePanelUploader(repoGenes, repoGenePanelPG, repoTenants)
+	genePanelAdmin := service.NewGenePanelAdmin(repoGenes, repoGenePanelPG, repoTenants)
 
 	// Adding a user provisions them across Keycloak, Postgres, Ranger and StarRocks, exactly as
 	// cmd/create-user does. The clients are lazy, so the Keycloak/Ranger settings only have to be
@@ -212,8 +213,19 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	casesGroup.PATCH("/:case_id", requireActionAt(types.ActionEditCase, orgFromCase), server.PatchCaseHandler(repoCasesWrite))
 
 	genePanelsGroup := tenantRoutes.Group("/gene_panels")
-	genePanelsGroup.PUT("", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelsHandler(genePanelUploader))
-	genePanelsGroup.GET("", requireAction(types.ActionSearchCase), server.GetGenePanelsHandler(repoGenePanels))
+	genePanelsGroup.PUT("", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelsHandler(genePanelUploader, auth))
+	genePanelsGroup.GET("", requireAction(types.ActionSearchCase), server.GetGenePanelsHandler(repoGenePanelPG))
+	requireGenePanelRead := requireAnyAction(types.ActionManageAnalysisCatalog, types.ActionViewKb)
+	genePanelsGroup.GET("/list", requireGenePanelRead, server.ListGenePanelsHandler(repoGenePanelPG))
+	genePanelsGroup.GET("/hgnc_changes", requireGenePanelRead, server.ListGenePanelHgncChangesHandler(genePanelAdmin))
+	genePanelsGroup.POST("/export", requireGenePanelRead, server.ExportGenePanelsHandler(repoGenePanelPG))
+	genePanelsGroup.GET("/:panel_id", requireGenePanelRead, server.GetGenePanelHandler(repoGenePanelPG))
+	genePanelsGroup.GET("/:panel_id/versions/:version/genes", requireGenePanelRead, server.GetGenePanelVersionGenesHandler(repoGenePanelPG))
+	genePanelsGroup.POST("", requireAction(types.ActionManageAnalysisCatalog), server.PostGenePanelHandler(genePanelAdmin, auth))
+	genePanelsGroup.POST("/match", requireAction(types.ActionManageAnalysisCatalog), server.MatchGenePanelGenesHandler(genePanelAdmin))
+	genePanelsGroup.PUT("/:panel_id", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelHandler(repoGenePanelPG))
+	genePanelsGroup.POST("/:panel_id/versions", requireAction(types.ActionManageAnalysisCatalog), server.PostGenePanelVersionHandler(genePanelAdmin, auth))
+	genePanelsGroup.DELETE("/:panel_id", requireAction(types.ActionManageAnalysisCatalog), server.DeleteGenePanelHandler(genePanelAdmin))
 
 	geneGroup := tenantRoutes.Group("/genes")
 	geneGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.GetGeneAutoCompleteHandler(repoGenes))

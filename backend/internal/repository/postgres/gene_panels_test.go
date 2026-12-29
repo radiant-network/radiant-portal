@@ -1,7 +1,6 @@
 package postgres
 
 import (
-	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -29,7 +28,6 @@ func genePanelScratchTenant(t *testing.T, pg *gorm.DB) string {
 	require.NoError(t, pg.Exec("INSERT INTO tenant (code, name) VALUES (?, ?)", code, code).Error)
 	t.Cleanup(func() {
 		pg.Exec("DELETE FROM analysis_catalog WHERE tenant_code = ?", code)
-		pg.Exec("DELETE FROM panel_has_genes WHERE panel_id IN (SELECT id FROM panel WHERE tenant_code = ?)", code)
 		pg.Exec("DELETE FROM panel WHERE tenant_code = ?", code)
 		pg.Exec("DELETE FROM tenant WHERE code = ?", code)
 	})
@@ -65,7 +63,7 @@ func insertPrescriptionPanel(t *testing.T, pg *gorm.DB, tenantCode, code string)
 	var id int
 	require.NoError(t, pg.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES (?, ?, 'physical', ?) RETURNING id",
 		code, code+" name", tenantCode).Scan(&id).Error)
-	require.NoError(t, pg.Exec("INSERT INTO panel_has_genes (panel_id, ensembl_id, symbol) VALUES (?, 'ENSG00000092054', 'MYH7')", id).Error)
+	testutils.InsertPanelVersion(t, pg, id, 1, map[string]string{"ENSG00000092054": "MYH7"})
 }
 
 var epilepsyPanel = types.GenePanel{Code: "GPEPI", Name: "GPEPI", Genes: []types.GenePanelGene{
@@ -77,28 +75,27 @@ var heartPanel = types.GenePanel{Code: "HRT", Name: "HRT", Genes: []types.GenePa
 	{EnsemblID: "ENSG00000118194", Symbol: "TNNT2"},
 }}
 
-func Test_ReplaceGenePanels_CreatesNewCodesAsUploadedPanelsNamedByCode(t *testing.T) {
+func Test_PublishGenePanels_CreatesNewCodesAsUploadedPanelsNamedByCode(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
 		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
 
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel, {Code: "EMPTY", Name: "EMPTY"}}))
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{epilepsyPanel}))
 
 		assert.Equal(t, []storedPanelGene{
-			{Code: "EMPTY", Name: "EMPTY", TypeCode: "uploaded"},
 			{Code: "GPEPI", Name: "GPEPI", TypeCode: "uploaded", EnsemblID: "ENSG00000075043", Symbol: "KCNQ2"},
 			{Code: "GPEPI", Name: "GPEPI", TypeCode: "uploaded", EnsemblID: "ENSG00000144285", Symbol: "SCN1A"},
 		}, readTenantPanels(t, env.Postgres, tenant))
 	})
 }
 
-func Test_ReplaceGenePanels_FillsTheGenesOfAnExistingPanelAndKeepsItsRow(t *testing.T) {
+func Test_PublishGenePanels_FillsTheGenesOfAnExistingPanelAndKeepsItsRow(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
 		insertPrescriptionPanel(t, env.Postgres, tenant, "GPEPI")
 		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
 
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{
 			{Code: "gpepi", Name: "gpepi", Genes: epilepsyPanel.Genes},
 		}))
 
@@ -109,94 +106,84 @@ func Test_ReplaceGenePanels_FillsTheGenesOfAnExistingPanelAndKeepsItsRow(t *test
 	})
 }
 
-func Test_ReplaceGenePanels_SecondUploadRemovesUploadedPanelsMissingFromIt(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
-		tenant := genePanelScratchTenant(t, env.Postgres)
-		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel, heartPanel}))
-
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{
-			{Code: "HRT", Name: "HRT", Genes: []types.GenePanelGene{{EnsemblID: "ENSG00000092054", Symbol: "MYH7"}}},
-		}))
-
-		assert.Equal(t, []storedPanelGene{
-			{Code: "HRT", Name: "HRT", TypeCode: "uploaded", EnsemblID: "ENSG00000092054", Symbol: "MYH7"},
-		}, readTenantPanels(t, env.Postgres, tenant))
-	})
+func panelVersionNumbers(t *testing.T, pg *gorm.DB, tenantCode, code string) []int {
+	t.Helper()
+	var numbers []int
+	require.NoError(t, pg.Raw(`
+		SELECT v.version FROM panel_version v JOIN panel p ON p.id = v.panel_id
+		WHERE p.tenant_code = ? AND p.code = ? ORDER BY v.version`, tenantCode, code).Scan(&numbers).Error)
+	return numbers
 }
 
-func Test_ReplaceGenePanels_ClearsTheGenesOfAPrescriptionPanelMissingFromTheFile(t *testing.T) {
+func Test_PublishGenePanels_LeavesThePanelsMissingFromTheListOrWithoutGenes(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
 		insertPrescriptionPanel(t, env.Postgres, tenant, "PRESC")
 		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{epilepsyPanel, heartPanel}))
+		before := readTenantPanels(t, env.Postgres, tenant)
 
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{heartPanel}))
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{{Code: "HRT", Name: "HRT"}, {Code: "NEW", Name: "NEW"}}))
 
-		assert.Equal(t, []storedPanelGene{
-			{Code: "HRT", Name: "HRT", TypeCode: "uploaded", EnsemblID: "ENSG00000118194", Symbol: "TNNT2"},
-			{Code: "PRESC", Name: "PRESC name", TypeCode: "physical"},
-		}, readTenantPanels(t, env.Postgres, tenant), "the catalog panel stays, with no gene")
+		assert.Equal(t, before, readTenantPanels(t, env.Postgres, tenant))
 	})
 }
 
-func Test_ReplaceGenePanels_SameUploadTwiceGivesSameResult(t *testing.T) {
+func Test_PublishGenePanels_ChangedGenesGiveANewVersionAndUnchangedOnesNone(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelScratchTenant(t, env.Postgres)
+		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{epilepsyPanel, heartPanel}))
+
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{
+			epilepsyPanel, {Code: "HRT", Name: "HRT", Genes: []types.GenePanelGene{{EnsemblID: "ENSG00000092054", Symbol: "MYH7"}}},
+		}))
+
+		assert.Equal(t, []int{1}, panelVersionNumbers(t, env.Postgres, tenant, "GPEPI"))
+		assert.Equal(t, []int{1, 2}, panelVersionNumbers(t, env.Postgres, tenant, "HRT"))
+	})
+}
+
+func Test_PublishGenePanels_ARenamedGeneGivesANewVersion(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelScratchTenant(t, env.Postgres)
+		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{heartPanel}))
+
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{
+			{Code: "HRT", Name: "HRT", Genes: []types.GenePanelGene{{EnsemblID: "ENSG00000118194", Symbol: "NEWNAME"}}},
+		}))
+
+		assert.Equal(t, []int{1, 2}, panelVersionNumbers(t, env.Postgres, tenant, "HRT"))
+	})
+}
+
+func Test_PublishGenePanels_SameUploadTwiceGivesSameResult(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
 		insertPrescriptionPanel(t, env.Postgres, tenant, "GPEPI")
 		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel, heartPanel}))
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{epilepsyPanel, heartPanel}))
 		first := readTenantPanels(t, env.Postgres, tenant)
 
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel, heartPanel}))
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{epilepsyPanel, heartPanel}))
 
 		assert.Equal(t, first, readTenantPanels(t, env.Postgres, tenant))
 	})
 }
 
-func Test_ReplaceGenePanels_LeavesOtherTenantsUntouched(t *testing.T) {
+func Test_PublishGenePanels_LeavesOtherTenantsUntouched(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
 		other := genePanelScratchTenant(t, env.Postgres)
 		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), other, []types.GenePanel{epilepsyPanel}))
+		require.NoError(t, repo.PublishGenePanels(t.Context(), other, "", "Upload.", []types.GenePanel{epilepsyPanel}))
 
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "", "Upload.", []types.GenePanel{
 			{Code: "GPEPI", Name: "GPEPI", Genes: heartPanel.Genes},
 		}))
 
 		assert.Len(t, readTenantPanels(t, env.Postgres, other), 2, "same code in another tenant is another panel")
-	})
-}
-
-func Test_ReplaceGenePanels_UploadedPanelUsedByAnalysisCatalogIsAConflictAndRollsBack(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
-		tenant := genePanelScratchTenant(t, env.Postgres)
-		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel, heartPanel}))
-		insertCatalogUsingPanel(t, env.Postgres, 9040, tenant, "GPEPI")
-		before := readTenantPanels(t, env.Postgres, tenant)
-
-		err := repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{
-			{Code: "HRT", Name: "HRT", Genes: epilepsyPanel.Genes},
-		})
-
-		var conflict *types.GenePanelConflictError
-		require.True(t, errors.As(err, &conflict), "want *GenePanelConflictError, got %v", err)
-		assert.Equal(t, "an uploaded panel missing from the file is used by the analysis catalog", conflict.Message)
-		assert.Equal(t, before, readTenantPanels(t, env.Postgres, tenant), "a failure keeps the previous panels")
-	})
-}
-
-func Test_ReplaceGenePanels_KeepingTheCatalogPanelInTheFileIsAccepted(t *testing.T) {
-	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
-		tenant := genePanelScratchTenant(t, env.Postgres)
-		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
-		require.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel}))
-		insertCatalogUsingPanel(t, env.Postgres, 9041, tenant, "GPEPI")
-
-		assert.NoError(t, repo.ReplaceGenePanels(t.Context(), tenant, []types.GenePanel{epilepsyPanel}),
-			"the panel keeps its id, so the catalog link holds")
 	})
 }
 

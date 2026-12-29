@@ -216,10 +216,15 @@ var membershipOnlyTenantRoutes = map[string]bool{
 // Any one of the listed actions admits: reads shared by several admin sections (RequireAnyAction),
 // and the HPO terms of the case creation form (RequireActionInTenant, can_create_case being org-scoped).
 var expectedTenantAnyActions = map[string][]string{
-	"GET /:tenant/roles":            {types.ActionManageRole, types.ActionManageUser},
-	"GET /:tenant/roles/:code":      {types.ActionManageRole, types.ActionManageUser},
-	"GET /:tenant/hpo/autocomplete": {types.ActionSearchCase, types.ActionCreateCase},
-	"GET /:tenant/hpo/tree":         {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/roles":                                         {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/roles/:code":                                   {types.ActionManageRole, types.ActionManageUser},
+	"GET /:tenant/hpo/autocomplete":                              {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/hpo/tree":                                      {types.ActionSearchCase, types.ActionCreateCase},
+	"GET /:tenant/gene_panels/list":                              {types.ActionManageAnalysisCatalog, types.ActionViewKb},
+	"GET /:tenant/gene_panels/hgnc_changes":                      {types.ActionManageAnalysisCatalog, types.ActionViewKb},
+	"POST /:tenant/gene_panels/export":                           {types.ActionManageAnalysisCatalog, types.ActionViewKb},
+	"GET /:tenant/gene_panels/:panel_id":                         {types.ActionManageAnalysisCatalog, types.ActionViewKb},
+	"GET /:tenant/gene_panels/:panel_id/versions/:version/genes": {types.ActionManageAnalysisCatalog, types.ActionViewKb},
 }
 
 // Checked against the resource's own organization: a resolver walks the resource back to its
@@ -374,6 +379,11 @@ var expectedTenantActions = map[string]string{
 	"PATCH /:tenant/cases/:case_id":                                                              types.ActionEditCase,
 	"PUT /:tenant/gene_panels":                                                                   types.ActionManageAnalysisCatalog,
 	"GET /:tenant/gene_panels":                                                                   types.ActionSearchCase,
+	"POST /:tenant/gene_panels":                                                                  types.ActionManageAnalysisCatalog,
+	"POST /:tenant/gene_panels/match":                                                            types.ActionManageAnalysisCatalog,
+	"PUT /:tenant/gene_panels/:panel_id":                                                         types.ActionManageAnalysisCatalog,
+	"POST /:tenant/gene_panels/:panel_id/versions":                                               types.ActionManageAnalysisCatalog,
+	"DELETE /:tenant/gene_panels/:panel_id":                                                      types.ActionManageAnalysisCatalog,
 	"GET /:tenant/genes/autocomplete":                                                            types.ActionSearchCase,
 	"GET /:tenant/genes/track":                                                                   types.ActionSearchCase,
 	"POST /:tenant/genes/search":                                                                 types.ActionSearchCase,

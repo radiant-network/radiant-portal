@@ -97,6 +97,21 @@
     "gene_cell": {
       "add_to_query": "Add {{symbol}} to the query"
     },
+    "gene_panels": {
+      "actions": "Actions of {{code}}",
+      "open_genes_one": "{{value}} gene in {{code}}",
+      "open_genes_other": "{{value}} genes in {{code}}",
+      "open_versions": "v{{version}}, versions of {{code}}",
+      "select_gene": "Select {{symbol}}",
+      "select_all_genes": "Select the filtered genes",
+      "remove_gene": "Remove {{symbol}}",
+      "select_version": "Select v{{version}}",
+      "select_all_versions": "Select all the versions",
+      "choose_versions": "Choose the versions of {{code}}",
+      "remove_panel": "Remove {{code}}",
+      "gene_present": "Present",
+      "gene_absent": "Absent"
+    },
     "gnomad_cell": {
       "common": "Frequency of 1% or more",
       "rare": "Frequency under 1%"
@@ -335,6 +350,186 @@
         "priority": "Priority"
       }
     },
+    "gene_panels": {
+      "count_one": "{{count}} gene panel",
+      "count_other": "{{count}} gene panels",
+      "subtitle": "Create, edit and version the gene panels of the network.",
+      "read_only": {
+        "title": "Gene Panels",
+        "subtitle": "The gene panels of the network, with their genes and versions."
+      },
+      "clear_selection": "Clear selection",
+      "details": "Details",
+      "shown_of_total": "{{shown}} shown of {{total}}",
+      "load_error": "Unable to load the panel.",
+      "filters_not_refreshed": "The change is saved, but the variant filters may still use the previous genes. Do not repeat it: contact support if the filters are not up to date in a few minutes.",
+      "tabs": {
+        "information": "Information",
+        "genes": "Genes",
+        "versions": "Versions"
+      },
+      "table": {
+        "panel": "Panel",
+        "genes": "Genes",
+        "version": "Version",
+        "last_version": "Last Version",
+        "created_on": "Created On"
+      },
+      "menu": {
+        "edit": "Edit",
+        "edit_genes": "Edit gene list",
+        "view_genes": "View genes",
+        "versions": "Version history",
+        "duplicate": "Duplicate"
+      },
+      "list": {
+        "search": "Search by code, label or gene",
+        "contains": "contains {{symbol}}",
+        "total_one": "{{value}} panel",
+        "total_other": "{{value}} panels",
+        "selected_one": "{{value}} panel selected",
+        "selected_other": "{{value}} panels selected",
+        "select_one": "Select at least one panel",
+        "select_two": "Select at least 2 panels"
+      },
+      "fields": {
+        "code": "Code",
+        "code_hint": "Uppercase letters, numbers, underscores and dashes. Cannot be changed after creation.",
+        "code_read_only": "Saved filters use the code, so it cannot be changed.",
+        "label": "Label",
+        "label_en": "Label (English)",
+        "label_fr": "Label (French)",
+        "label_hint": "In the language of your choice. Shown as is to every user, whatever the language of their interface.",
+        "description": "Description",
+        "description_placeholder": "Indications, scope of the panel… (optional)",
+        "genes": "Genes",
+        "genes_hint": "Add genes by pasting a list of identifiers or uploading a file. The list becomes version v1 of the panel."
+      },
+      "genes": {
+        "symbol": "Symbol",
+        "ensembl_id": "Ensembl ID",
+        "since": "Since",
+        "search": "Filter genes",
+        "add": "Add genes",
+        "edit": "Edit gene list",
+        "save": "Save…",
+        "none": "No genes yet",
+        "loading": "Loading genes…",
+        "error": "Unable to load the genes.",
+        "unknown": "These genes are not recognised: {{genes}}",
+        "no_change": "No change",
+        "remove_all": "Remove all",
+        "remove_selection": "Remove selection",
+        "select_one": "Select at least one gene",
+        "at_least_one": "The panel must contain at least one gene",
+        "total_one": "{{value}} gene",
+        "total_other": "{{value}} genes",
+        "selected_one": "{{value}} gene selected",
+        "selected_other": "{{value}} genes selected",
+        "added_one": "{{value}} gene added",
+        "added_other": "{{value}} genes added",
+        "removed_one": "{{value}} gene removed",
+        "removed_other": "{{value}} genes removed",
+        "added_title": "Added genes ({{value}})",
+        "removed_title": "Removed genes ({{value}})",
+        "already_listed_one": "{{count}} gene already in the list",
+        "already_listed_other": "{{count}} genes already in the list"
+      },
+      "versions": {
+        "current": "Current",
+        "total_one": "{{value}} version",
+        "total_other": "{{value}} versions",
+        "selected_one": "{{value}} version selected",
+        "selected_other": "{{value}} versions selected",
+        "select_one": "Select at least one version",
+        "select_two": "Select at least 2 versions"
+      },
+      "create": {
+        "action": "Add panel",
+        "title": "Add a panel",
+        "description": "A panel is a named and versioned list of genes.",
+        "submit": "Create panel",
+        "note": "Initial version.",
+        "notifications": {
+          "success": "Panel {{code}} created.",
+          "errors": {
+            "default": "Unable to create the panel."
+          }
+        }
+      },
+      "duplicate": {
+        "label": "{{label}} (copy)",
+        "note": "Initial version (copy of {{code}} v{{version}})."
+      },
+      "edit": {
+        "submit": "Save",
+        "no_version": "Changing the label or the description does not create a version. Only a change of the gene list does.",
+        "notifications": {
+          "success": "Panel {{code}} updated.",
+          "errors": {
+            "default": "Unable to update the panel."
+          }
+        }
+      },
+      "publish": {
+        "title": "Publish a new version?",
+        "note": "Version note (required)",
+        "note_placeholder": "Reason for the change, e.g. annual review, PanelApp v4.2",
+        "note_required": "Describe the reason for the change.",
+        "removed_warning_one": "{{value}} gene will be removed from the panel. Check that the list is complete.",
+        "removed_warning_other": "{{value}} genes will be removed from the panel. Check that the list is complete.",
+        "history": "Version v{{version}} stays available in the version history, to view, compare and export.",
+        "outdated": "Version v{{version}} was published in the meantime ({{author}}). Your changes are kept and now apply to it. Review them before you publish.",
+        "submit": "Publish v{{version}}",
+        "notifications": {
+          "success": "{{code}}: version v{{version}} published.",
+          "errors": {
+            "default": "Unable to publish the version."
+          }
+        }
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete this panel?",
+        "body": "<b>{{code}} — {{label}}</b> will be permanently deleted, with its version history.",
+        "submit": "Delete panel",
+        "notifications": {
+          "success": "Panel {{code}} deleted.",
+          "errors": {
+            "default": "Unable to delete the panel.",
+            "in_use": "This panel cannot be deleted: the analysis catalog uses it ({{analyses}})."
+          }
+        }
+      },
+      "export": {
+        "action": "Export (Excel)",
+        "loading": "Preparing the Excel file…",
+        "success": "Excel file downloaded.",
+        "error": "Unable to export the panels."
+      },
+      "compare": {
+        "action": "Compare",
+        "title": "Panel comparison",
+        "subtitle": "Compare the genes of several panels, or of several versions of a panel.",
+        "panels": "Panels",
+        "search_panel": "Search for a panel",
+        "select_all": "Select all",
+        "presence": "Presence",
+        "none": "No panel selected",
+        "none_description": "Choose at least one panel to compare.",
+        "filters": {
+          "all": "All ({{value}})",
+          "common": "Common to All ({{value}})",
+          "differences": "Differences ({{value}})"
+        }
+      },
+      "hgnc": {
+        "renamed": "Renamed {{symbol}} by HGNC",
+        "withdrawn": "Withdrawn by HGNC",
+        "changes_one": "{{count}} HGNC change",
+        "changes_other": "{{count}} HGNC changes"
+      }
+    },
     "organizations": {
       "add": "Add organization",
       "count_one": "{{count}} Organization",
@@ -489,6 +684,7 @@
     },
     "sections": {
       "analysis_catalog": "Analysis Catalog",
+      "gene_panels": "Gene Panels",
       "group_label": "Network settings",
       "organizations": "Organizations",
       "roles": "Roles & Permissions",
@@ -665,6 +861,8 @@
         "min_2": "Min 2 characters",
         "max_50": "Max 50 characters",
         "analysis_code_exists": "An analysis with this code already exists.",
+        "panel_code_exists": "A panel with this code already exists.",
+        "at_least_one_gene": "Add at least one gene.",
         "at_least_one_lab": "Select at least one lab.",
         "unknown_condition": "This condition is not in MONDO.",
         "unknown_lab": "Select only diagnostic labs of this network.",
@@ -1547,10 +1745,12 @@
       "badge_wxs": "WXS",
       "zygosity_divider_parental_analysis": "Parental Analysis",
       "with_dictionary": "Dictionary",
-      "more": "More"
+      "more": "More",
+      "panel_version": "v{{version}}, {{date}}"
     },
     "upload_id": {
       "clear": "Clear",
+      "error": "Unable to match the identifiers. Try again.",
       "upload_a_file": "Upload a file",
       "summary_table": "Summary table ({{matched}} mapped, {{unmatched}} unmapped)",
       "resume": "{{total}} submitted identifiers mapped to {{unique}} unique system identifier",
@@ -3693,7 +3893,8 @@
       "dashboard": "Dashboard",
       "data_exploration": "Data Exploration",
       "studies": "Studies",
-      "variants": "Variants"
+      "variants": "Variants",
+      "gene_panels": "Gene Panels"
     },
     "actions": {
       "community": "Community",

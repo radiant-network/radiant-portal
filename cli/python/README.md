@@ -138,8 +138,18 @@ Class | Method | HTTP request | Description
 *GeneCoverageApi* | [**list_gene_coverage_panels**](docs/GeneCoverageApi.md#list_gene_coverage_panels) | **GET** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels | List the gene panels of the tenant with their genes in a sample
 *GeneCoverageApi* | [**match_gene_coverage**](docs/GeneCoverageApi.md#match_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match | Match a gene list against the genes of a sample
 *GeneCoverageApi* | [**summarize_gene_coverage**](docs/GeneCoverageApi.md#summarize_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary | Summarize the gene coverage of a sample
-*GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels
-*GenePanelsApi* | [**put_gene_panels**](docs/GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Replace the tenant&#39;s gene panels
+*GenePanelsApi* | [**create_gene_panel**](docs/GenePanelsApi.md#create_gene_panel) | **POST** /{tenant}/gene_panels | Create a gene panel
+*GenePanelsApi* | [**delete_gene_panel**](docs/GenePanelsApi.md#delete_gene_panel) | **DELETE** /{tenant}/gene_panels/{panel_id} | Delete a gene panel with its history
+*GenePanelsApi* | [**export_gene_panels**](docs/GenePanelsApi.md#export_gene_panels) | **POST** /{tenant}/gene_panels/export | Export gene panels to Excel
+*GenePanelsApi* | [**get_gene_panel**](docs/GenePanelsApi.md#get_gene_panel) | **GET** /{tenant}/gene_panels/{panel_id} | Get a gene panel with its version history
+*GenePanelsApi* | [**get_gene_panel_version_genes**](docs/GenePanelsApi.md#get_gene_panel_version_genes) | **GET** /{tenant}/gene_panels/{panel_id}/versions/{version}/genes | List the genes of a version of a gene panel
+*GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels for the filters
+*GenePanelsApi* | [**list_gene_panel_hgnc_changes**](docs/GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions that HGNC renamed or withdrew
+*GenePanelsApi* | [**list_gene_panels**](docs/GenePanelsApi.md#list_gene_panels) | **GET** /{tenant}/gene_panels/list | List the gene panels of the tenant with their current version
+*GenePanelsApi* | [**match_gene_panel_genes**](docs/GenePanelsApi.md#match_gene_panel_genes) | **POST** /{tenant}/gene_panels/match | Find the genes that a list names
+*GenePanelsApi* | [**publish_gene_panel_version**](docs/GenePanelsApi.md#publish_gene_panel_version) | **POST** /{tenant}/gene_panels/{panel_id}/versions | Publish a new version of a gene panel
+*GenePanelsApi* | [**put_gene_panels**](docs/GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Upload the genes of the tenant&#39;s gene panels
+*GenePanelsApi* | [**update_gene_panel**](docs/GenePanelsApi.md#update_gene_panel) | **PUT** /{tenant}/gene_panels/{panel_id} | Edit the label and the description of a gene panel
 *GenesApi* | [**gene_auto_complete**](docs/GenesApi.md#gene_auto_complete) | **GET** /{tenant}/genes/autocomplete | Get AutoCompleteGene list of matching input string with highlighted
 *GenesApi* | [**gene_search**](docs/GenesApi.md#gene_search) | **POST** /{tenant}/genes/search | Post search GeneResult list of matching input strings
 *GenesApi* | [**gene_track**](docs/GenesApi.md#gene_track) | **GET** /{tenant}/genes/track | List the genes of a region
@@ -309,6 +319,7 @@ Class | Method | HTTP request | Description
  - [CreateAnalysisCatalogRequest](docs/CreateAnalysisCatalogRequest.md)
  - [CreateBatchResponse](docs/CreateBatchResponse.md)
  - [CreateCaseBatchBody](docs/CreateCaseBatchBody.md)
+ - [CreateGenePanelRequest](docs/CreateGenePanelRequest.md)
  - [CreateOccurrenceNoteInput](docs/CreateOccurrenceNoteInput.md)
  - [CreateOrganizationRequest](docs/CreateOrganizationRequest.md)
  - [CreatePatientBatchBody](docs/CreatePatientBatchBody.md)
@@ -343,8 +354,21 @@ Class | Method | HTTP request | Description
  - [GeneCoverageUnmappableLimits](docs/GeneCoverageUnmappableLimits.md)
  - [GenePanelCondition](docs/GenePanelCondition.md)
  - [GenePanelConditions](docs/GenePanelConditions.md)
+ - [GenePanelDetail](docs/GenePanelDetail.md)
+ - [GenePanelExportBody](docs/GenePanelExportBody.md)
+ - [GenePanelExportItem](docs/GenePanelExportItem.md)
+ - [GenePanelFilterValue](docs/GenePanelFilterValue.md)
+ - [GenePanelGene](docs/GenePanelGene.md)
+ - [GenePanelHgncChange](docs/GenePanelHgncChange.md)
+ - [GenePanelMatch](docs/GenePanelMatch.md)
+ - [GenePanelMatchBody](docs/GenePanelMatchBody.md)
+ - [GenePanelMatchedEntry](docs/GenePanelMatchedEntry.md)
+ - [GenePanelSummary](docs/GenePanelSummary.md)
  - [GenePanelUploadResult](docs/GenePanelUploadResult.md)
  - [GenePanelUploadWarning](docs/GenePanelUploadWarning.md)
+ - [GenePanelVersion](docs/GenePanelVersion.md)
+ - [GenePanelVersionGene](docs/GenePanelVersionGene.md)
+ - [GenePanelWriteResult](docs/GenePanelWriteResult.md)
  - [GeneResult](docs/GeneResult.md)
  - [GeneSearchBody](docs/GeneSearchBody.md)
  - [GeneTrackExon](docs/GeneTrackExon.md)
@@ -414,6 +438,7 @@ Class | Method | HTTP request | Description
  - [PatientTumorBoard](docs/PatientTumorBoard.md)
  - [PatientTumorBoardSession](docs/PatientTumorBoardSession.md)
  - [PatientsSearchResponse](docs/PatientsSearchResponse.md)
+ - [PublishGenePanelVersionRequest](docs/PublishGenePanelVersionRequest.md)
  - [PubmedCitation](docs/PubmedCitation.md)
  - [PubmedCitationDetails](docs/PubmedCitationDetails.md)
  - [RoleActionResult](docs/RoleActionResult.md)
@@ -441,6 +466,7 @@ Class | Method | HTTP request | Description
  - [UpdateCaseAssignmentsRequest](docs/UpdateCaseAssignmentsRequest.md)
  - [UpdateCaseBatch](docs/UpdateCaseBatch.md)
  - [UpdateCaseBatchBody](docs/UpdateCaseBatchBody.md)
+ - [UpdateGenePanelRequest](docs/UpdateGenePanelRequest.md)
  - [UpdateOccurrenceNoteInput](docs/UpdateOccurrenceNoteInput.md)
  - [UpdateOrganizationRequest](docs/UpdateOrganizationRequest.md)
  - [UpdateRoleRequest](docs/UpdateRoleRequest.md)

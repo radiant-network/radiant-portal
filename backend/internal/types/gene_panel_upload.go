@@ -5,8 +5,8 @@ import (
 	"regexp"
 )
 
-// PanelTypeUploaded marks the panels that a gene panel upload created, as opposed to the panels of
-// the analysis catalog. An upload removes the uploaded panels missing from its file (migration 000041).
+// PanelTypeUploaded marks the gene lists, created by a file upload or in the admin, as opposed to the
+// panels of the analysis catalog (migration 000041).
 const PanelTypeUploaded = "uploaded"
 
 var genePanelCodePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,49}$`)
@@ -27,11 +27,6 @@ type GenePanelInput struct {
 	Code string
 	Name string
 	Rows []GenePanelRow
-}
-
-type GenePanelGene struct {
-	EnsemblID string
-	Symbol    string
 }
 
 type GenePanel struct {
@@ -81,14 +76,4 @@ type UnmatchedGenesError struct {
 
 func (e *UnmatchedGenesError) Error() string {
 	return fmt.Sprintf("%d row(s) match no Ensembl gene", len(e.Warnings))
-}
-
-// GenePanelConflictError is an uploaded panel missing from the file that the analysis catalog
-// still references, so the upload cannot remove it.
-type GenePanelConflictError struct {
-	Message string
-}
-
-func (e *GenePanelConflictError) Error() string {
-	return e.Message
 }

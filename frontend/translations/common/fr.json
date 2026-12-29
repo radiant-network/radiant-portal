@@ -97,6 +97,21 @@
     "gene_cell": {
       "add_to_query": "Ajouter {{symbol}} à la requête"
     },
+    "gene_panels": {
+      "actions": "Actions de {{code}}",
+      "open_genes_one": "{{value}} gène dans {{code}}",
+      "open_genes_other": "{{value}} gènes dans {{code}}",
+      "open_versions": "v{{version}}, versions de {{code}}",
+      "select_gene": "Sélectionner {{symbol}}",
+      "select_all_genes": "Sélectionner les gènes filtrés",
+      "remove_gene": "Retirer {{symbol}}",
+      "select_version": "Sélectionner la v{{version}}",
+      "select_all_versions": "Sélectionner toutes les versions",
+      "choose_versions": "Choisir les versions de {{code}}",
+      "remove_panel": "Retirer {{code}}",
+      "gene_present": "Présent",
+      "gene_absent": "Absent"
+    },
     "gnomad_cell": {
       "common": "Fréquence de 1 % ou plus",
       "rare": "Fréquence inférieure à 1 %"
@@ -335,6 +350,186 @@
         "priority": "Priorité"
       }
     },
+    "gene_panels": {
+      "count_one": "{{count}} panel de gènes",
+      "count_other": "{{count}} panels de gènes",
+      "subtitle": "Créez, modifiez et versionnez les panels de gènes du réseau.",
+      "read_only": {
+        "title": "Panels de gènes",
+        "subtitle": "Les panels de gènes du réseau, avec leurs gènes et leurs versions."
+      },
+      "clear_selection": "Effacer la sélection",
+      "details": "Détails",
+      "shown_of_total": "{{shown}} affichés sur {{total}}",
+      "load_error": "Impossible de charger le panel.",
+      "filters_not_refreshed": "La modification est enregistrée, mais les filtres de variants peuvent encore utiliser les gènes précédents. Ne la refaites pas : contactez le soutien si les filtres ne sont pas à jour d'ici quelques minutes.",
+      "tabs": {
+        "information": "Informations",
+        "genes": "Gènes",
+        "versions": "Versions"
+      },
+      "table": {
+        "panel": "Panel",
+        "genes": "Gènes",
+        "version": "Version",
+        "last_version": "Dernière version",
+        "created_on": "Créé le"
+      },
+      "menu": {
+        "edit": "Modifier",
+        "edit_genes": "Modifier la liste de gènes",
+        "view_genes": "Voir les gènes",
+        "versions": "Historique des versions",
+        "duplicate": "Dupliquer"
+      },
+      "list": {
+        "search": "Rechercher par code, libellé ou gène",
+        "contains": "contient {{symbol}}",
+        "total_one": "{{value}} panel",
+        "total_other": "{{value}} panels",
+        "selected_one": "{{value}} panel sélectionné",
+        "selected_other": "{{value}} panels sélectionnés",
+        "select_one": "Sélectionnez au moins un panel",
+        "select_two": "Sélectionnez au moins 2 panels"
+      },
+      "fields": {
+        "code": "Code",
+        "code_hint": "Lettres majuscules, chiffres, traits de soulignement et tirets. Ne peut pas être modifié après la création.",
+        "code_read_only": "Les filtres enregistrés utilisent le code : il ne peut pas être modifié.",
+        "label": "Libellé",
+        "label_en": "Libellé (anglais)",
+        "label_fr": "Libellé (français)",
+        "label_hint": "Dans la langue de votre choix. Affiché tel quel à tous les utilisateurs, peu importe la langue de leur interface.",
+        "description": "Description",
+        "description_placeholder": "Indications, portée du panel… (facultatif)",
+        "genes": "Gènes",
+        "genes_hint": "Ajoutez des gènes en collant une liste d'identifiants ou en téléversant un fichier. La liste deviendra la version v1 du panel."
+      },
+      "genes": {
+        "symbol": "Symbole",
+        "ensembl_id": "ID Ensembl",
+        "since": "Présent depuis",
+        "search": "Filtrer les gènes",
+        "add": "Ajouter des gènes",
+        "edit": "Modifier la liste de gènes",
+        "save": "Enregistrer…",
+        "none": "Aucun gène pour l'instant",
+        "loading": "Chargement des gènes…",
+        "error": "Impossible de charger les gènes.",
+        "unknown": "Ces gènes ne sont pas reconnus : {{genes}}",
+        "no_change": "Aucun changement",
+        "remove_all": "Tout retirer",
+        "remove_selection": "Retirer la sélection",
+        "select_one": "Sélectionnez au moins un gène",
+        "at_least_one": "Le panel doit contenir au moins un gène",
+        "total_one": "{{value}} gène",
+        "total_other": "{{value}} gènes",
+        "selected_one": "{{value}} gène sélectionné",
+        "selected_other": "{{value}} gènes sélectionnés",
+        "added_one": "{{value}} gène ajouté",
+        "added_other": "{{value}} gènes ajoutés",
+        "removed_one": "{{value}} gène retiré",
+        "removed_other": "{{value}} gènes retirés",
+        "added_title": "Gènes ajoutés ({{value}})",
+        "removed_title": "Gènes retirés ({{value}})",
+        "already_listed_one": "{{count}} gène déjà dans la liste",
+        "already_listed_other": "{{count}} gènes déjà dans la liste"
+      },
+      "versions": {
+        "current": "Courante",
+        "total_one": "{{value}} version",
+        "total_other": "{{value}} versions",
+        "selected_one": "{{value}} version sélectionnée",
+        "selected_other": "{{value}} versions sélectionnées",
+        "select_one": "Sélectionnez au moins une version",
+        "select_two": "Sélectionnez au moins 2 versions"
+      },
+      "create": {
+        "action": "Ajouter un panel",
+        "title": "Ajouter un panel",
+        "description": "Un panel est une liste de gènes nommée et versionnée.",
+        "submit": "Créer le panel",
+        "note": "Version initiale.",
+        "notifications": {
+          "success": "Panel {{code}} créé.",
+          "errors": {
+            "default": "Impossible de créer le panel."
+          }
+        }
+      },
+      "duplicate": {
+        "label": "{{label}} (copie)",
+        "note": "Version initiale (copie de {{code}} v{{version}})."
+      },
+      "edit": {
+        "submit": "Enregistrer",
+        "no_version": "Modifier le libellé ou la description ne crée pas de version. Seul un changement de la liste de gènes en crée une.",
+        "notifications": {
+          "success": "Panel {{code}} mis à jour.",
+          "errors": {
+            "default": "Impossible de mettre à jour le panel."
+          }
+        }
+      },
+      "publish": {
+        "title": "Publier une nouvelle version ?",
+        "note": "Note de version (obligatoire)",
+        "note_placeholder": "Motif du changement, ex. revue annuelle, PanelApp v4.2",
+        "note_required": "Décrivez le motif du changement.",
+        "removed_warning_one": "{{value}} gène sera retiré du panel. Vérifiez que la liste est complète.",
+        "removed_warning_other": "{{value}} gènes seront retirés du panel. Vérifiez que la liste est complète.",
+        "history": "La version v{{version}} reste disponible dans l'historique des versions, pour la consulter, la comparer et l'exporter.",
+        "outdated": "La version v{{version}} a été publiée entre-temps ({{author}}). Vos changements sont conservés et s'y appliquent maintenant. Vérifiez-les avant de publier.",
+        "submit": "Publier la v{{version}}",
+        "notifications": {
+          "success": "{{code}} : version v{{version}} publiée.",
+          "errors": {
+            "default": "Impossible de publier la version."
+          }
+        }
+      },
+      "delete": {
+        "action": "Supprimer",
+        "title": "Supprimer ce panel ?",
+        "body": "<b>{{code}} — {{label}}</b> sera supprimé définitivement, avec son historique de versions.",
+        "submit": "Supprimer le panel",
+        "notifications": {
+          "success": "Panel {{code}} supprimé.",
+          "errors": {
+            "default": "Impossible de supprimer le panel.",
+            "in_use": "Ce panel ne peut pas être supprimé : le catalogue d'analyses l'utilise ({{analyses}})."
+          }
+        }
+      },
+      "export": {
+        "action": "Exporter (Excel)",
+        "loading": "Préparation du fichier Excel…",
+        "success": "Fichier Excel téléchargé.",
+        "error": "Impossible d'exporter les panels."
+      },
+      "compare": {
+        "action": "Comparer",
+        "title": "Comparaison de panels",
+        "subtitle": "Comparez les gènes de plusieurs panels, ou de plusieurs versions d'un même panel.",
+        "panels": "Panels",
+        "search_panel": "Rechercher un panel",
+        "select_all": "Tout sélectionner",
+        "presence": "Présence",
+        "none": "Aucun panel sélectionné",
+        "none_description": "Choisissez au moins un panel à comparer.",
+        "filters": {
+          "all": "Tous ({{value}})",
+          "common": "Communs à tous ({{value}})",
+          "differences": "Différences ({{value}})"
+        }
+      },
+      "hgnc": {
+        "renamed": "Renommé {{symbol}} par HGNC",
+        "withdrawn": "Retiré par HGNC",
+        "changes_one": "{{count}} changement HGNC",
+        "changes_other": "{{count}} changements HGNC"
+      }
+    },
     "organizations": {
       "add": "Ajouter une organisation",
       "count_one": "{{count}} organisation",
@@ -489,6 +684,7 @@
     },
     "sections": {
       "analysis_catalog": "Catalogue d'analyses",
+      "gene_panels": "Panels de gènes",
       "group_label": "Paramètres du réseau",
       "organizations": "Organisations",
       "roles": "Rôles et permissions",
@@ -665,6 +861,8 @@
         "min_2": "2 caractères minimum",
         "max_50": "50 caractères maximum",
         "analysis_code_exists": "Une analyse avec ce code existe déjà.",
+        "panel_code_exists": "Un panel avec ce code existe déjà.",
+        "at_least_one_gene": "Ajoutez au moins un gène.",
         "at_least_one_lab": "Sélectionnez au moins un laboratoire.",
         "unknown_condition": "Cette condition n'est pas dans MONDO.",
         "unknown_lab": "Sélectionnez uniquement des laboratoires de diagnostic de ce réseau.",
@@ -1548,10 +1746,12 @@
       "badge_wxs": "WXS",
       "zygosity_divider_parental_analysis": "Analyse parentale",
       "with_dictionary": "Dictionnaire",
-      "more": "Plus"
+      "more": "Plus",
+      "panel_version": "v{{version}}, {{date}}"
     },
     "upload_id": {
       "clear": "Supprimer",
+      "error": "Impossible de reconnaître les identifiants. Réessayez.",
       "upload_a_file": "Téléverser un fichier",
       "summary_table": "Résumé ({{matched}} reconnus, {{unmatched}} inconnus)",
       "resume": "{{total}} identifiants soumis correspondant à {{unique}} identifiants uniques au système",
@@ -3695,7 +3895,8 @@
       "dashboard": "Tableau de bord",
       "data_exploration": "Exploration des données",
       "studies": "Études",
-      "variants": "Variants"
+      "variants": "Variants",
+      "gene_panels": "Panels de gènes"
     },
     "actions": {
       "community": "Communauté",

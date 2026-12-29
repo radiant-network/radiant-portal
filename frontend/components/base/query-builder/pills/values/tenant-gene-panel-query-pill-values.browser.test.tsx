@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import type { FiltersValue } from '@/api/api';
+import type { GenePanelFilterValue } from '@/api/api';
 import { TermOperators } from '@/components/base/query-builder/type';
 import type { PortalConfig } from '@/components/cores/applications-config';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
@@ -9,7 +9,7 @@ import { worker } from '@/components/tests/setup-browser';
 
 import TenantGenePanelQueryPillValues from './tenant-gene-panel-query-pill-values';
 
-function renderPill(values: string[], panels: FiltersValue[]) {
+function renderPill(values: string[], panels: GenePanelFilterValue[]) {
   worker.use(http.get('*/api/:tenant/gene_panels', () => HttpResponse.json(panels)));
   return renderWithProviders(
     <TenantGenePanelQueryPillValues

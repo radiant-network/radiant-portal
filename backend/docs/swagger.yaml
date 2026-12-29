@@ -1579,6 +1579,35 @@ components:
       required:
       - cases
       type: object
+    CreateGenePanelRequest:
+      description: Payload to create a gene panel with its first version. The code
+        is saved in upper case.
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        gene_ids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        note:
+          type: string
+        source_panel_id:
+          description: Panel that this one duplicates. Its genes that Ensembl no longer
+            knows are copied as they are.
+          type: integer
+      required:
+      - code
+      - gene_ids
+      - name_en
+      - note
+      type: object
     CreateOccurrenceNoteInput:
       properties:
         case_id:
@@ -2717,6 +2746,209 @@ components:
       - count_omim
       - count_orphanet
       type: object
+    GenePanelDetail:
+      description: Gene panel with its version history, newest first.
+      properties:
+        code:
+          type: string
+        created_on:
+          description: Unknown for the panels older than the versioning.
+          type: string
+        description:
+          type: string
+        gene_count:
+          type: integer
+        id:
+          type: integer
+        matched_gene:
+          description: Symbol, in the current version, of the gene that the list was
+            searched for.
+          type: string
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        version:
+          type: integer
+        version_author:
+          description: Empty when no user of the portal made the version.
+          type: string
+        version_date:
+          type: string
+        versions:
+          items:
+            $ref: '#/components/schemas/GenePanelVersion'
+          type: array
+          uniqueItems: false
+      required:
+      - code
+      - gene_count
+      - id
+      - name_en
+      - version
+      - versions
+      type: object
+    GenePanelExportBody:
+      description: Panels to export in one workbook.
+      properties:
+        panels:
+          items:
+            $ref: '#/components/schemas/GenePanelExportItem'
+          minItems: 1
+          type: array
+          uniqueItems: false
+      required:
+      - panels
+      type: object
+    GenePanelExportItem:
+      description: 'Panel to export: the versions listed, or the current one when
+        none is.'
+      properties:
+        panel_id:
+          type: integer
+        versions:
+          items:
+            type: integer
+          type: array
+          uniqueItems: false
+      required:
+      - panel_id
+      type: object
+    GenePanelFilterValue:
+      description: Gene panel offered in the filters, with its current version. A
+        panel without genes has no version.
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        version:
+          type: integer
+        version_date:
+          type: string
+      required:
+      - key
+      type: object
+    GenePanelGene:
+      description: Gene of a gene panel version, as it was named when the version
+        was saved.
+      properties:
+        ensembl_id:
+          type: string
+        hgnc_id:
+          type: string
+        symbol:
+          type: string
+      required:
+      - ensembl_id
+      - symbol
+      type: object
+    GenePanelHgncChange:
+      description: Gene of the current version of one or more panels that HGNC renamed
+        or withdrew since it was saved.
+      properties:
+        current_symbol:
+          description: Set when the gene is renamed.
+          type: string
+        ensembl_id:
+          type: string
+        panel_ids:
+          items:
+            type: integer
+          type: array
+          uniqueItems: false
+        status:
+          enum:
+          - renamed
+          - withdrawn
+          type: string
+        symbol:
+          type: string
+      required:
+      - ensembl_id
+      - panel_ids
+      - status
+      - symbol
+      type: object
+    GenePanelMatch:
+      description: Entries split into those that name genes and the others.
+      properties:
+        matched:
+          items:
+            $ref: '#/components/schemas/GenePanelMatchedEntry'
+          type: array
+          uniqueItems: false
+        unmatched:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - matched
+      - unmatched
+      type: object
+    GenePanelMatchBody:
+      description: 'Entries to look up: symbols or Ensembl gene IDs.'
+      properties:
+        inputs:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      required:
+      - inputs
+      type: object
+    GenePanelMatchedEntry:
+      description: 'Genes that an entry names: several when they share the symbol.'
+      properties:
+        entry:
+          type: string
+        genes:
+          items:
+            $ref: '#/components/schemas/GenePanelGene'
+          type: array
+          uniqueItems: false
+      required:
+      - entry
+      - genes
+      type: object
+    GenePanelSummary:
+      description: Gene panel of the tenant with its current version. A panel without
+        genes has version 0 and no version date.
+      properties:
+        code:
+          type: string
+        created_on:
+          description: Unknown for the panels older than the versioning.
+          type: string
+        description:
+          type: string
+        gene_count:
+          type: integer
+        id:
+          type: integer
+        matched_gene:
+          description: Symbol, in the current version, of the gene that the list was
+            searched for.
+          type: string
+        name_en:
+          type: string
+        name_fr:
+          type: string
+        version:
+          type: integer
+        version_author:
+          description: Empty when no user of the portal made the version.
+          type: string
+        version_date:
+          type: string
+      required:
+      - code
+      - gene_count
+      - id
+      - name_en
+      - version
+      type: object
     GenePanelUploadForm:
       description: Multipart body of a gene panel upload.
       properties:
@@ -2750,6 +2982,71 @@ components:
           type: string
         symbol:
           type: string
+      type: object
+    GenePanelVersion:
+      description: Version of a gene panel, with the genes added and removed since
+        the previous one. The first version has none.
+      properties:
+        added:
+          items:
+            $ref: '#/components/schemas/GenePanelGene'
+          type: array
+          uniqueItems: false
+        author:
+          type: string
+        created_on:
+          type: string
+        gene_count:
+          type: integer
+        note:
+          type: string
+        removed:
+          items:
+            $ref: '#/components/schemas/GenePanelGene'
+          type: array
+          uniqueItems: false
+        version:
+          type: integer
+      required:
+      - added
+      - created_on
+      - gene_count
+      - note
+      - removed
+      - version
+      type: object
+    GenePanelVersionGene:
+      description: Gene of a version, with the version since which the panel has it
+        without interruption.
+      properties:
+        ensembl_id:
+          type: string
+        hgnc_id:
+          type: string
+        since_version:
+          type: integer
+        symbol:
+          type: string
+      required:
+      - ensembl_id
+      - since_version
+      - symbol
+      type: object
+    GenePanelWriteResult:
+      description: Result of a write that changes the genes of a panel. When `filters_refreshed`
+        is false the change is saved, but the variant filters still use the previous
+        genes.
+      properties:
+        filters_refreshed:
+          type: boolean
+        id:
+          type: integer
+        version:
+          type: integer
+      required:
+      - filters_refreshed
+      - id
+      - version
       type: object
     GeneResult:
       properties:
@@ -4908,6 +5205,27 @@ components:
       - count
       - list
       type: object
+    PublishGenePanelVersionRequest:
+      description: 'Payload to publish a new version of a gene panel: its whole gene
+        list.'
+      properties:
+        base_version:
+          description: Current version that the change starts from, 0 for a panel
+            without genes.
+          minimum: 0
+          type: integer
+        gene_ids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        note:
+          type: string
+      required:
+      - base_version
+      - gene_ids
+      - note
+      type: object
     PubmedCitation:
       properties:
         id:
@@ -5883,6 +6201,19 @@ components:
           uniqueItems: false
       required:
       - cases
+      type: object
+    UpdateGenePanelRequest:
+      description: Payload to edit the label and the description of a gene panel.
+        An omitted optional field is cleared.
+      properties:
+        description:
+          type: string
+        name_en:
+          type: string
+        name_fr:
+          type: string
+      required:
+      - name_en
       type: object
     UpdateOccurrenceNoteInput:
       properties:
@@ -8900,7 +9231,8 @@ paths:
       description: |-
         Returns every gene panel of the tenant, ordered by code: `key` is the code, `label` its
         name in the request language (`Accept-Language`; the English name when the panel has no
-        French one). Requires the `can_search_case` action.
+        French one), then its current version and the date of it, absent when the panel has no
+        gene. Requires the `can_search_case` action.
       operationId: getGenePanels
       parameters:
       - description: Tenant code
@@ -8915,7 +9247,7 @@ paths:
             application/json:
               schema:
                 items:
-                  $ref: '#/components/schemas/FiltersValue'
+                  $ref: '#/components/schemas/GenePanelFilterValue'
                 type: array
           description: OK
         "401":
@@ -8944,16 +9276,99 @@ paths:
                 type: string
       security:
       - bearerauth: []
-      summary: List the tenant's gene panels
+      summary: List the tenant's gene panels for the filters
+      tags:
+      - gene_panels
+    post:
+      description: |-
+        Creates a panel with its version 1. Requires the `can_manage_analysis_catalog` action.
+
+        `code` is immutable, saved in upper case and unique per tenant, case-insensitive (409). `gene_ids`
+        holds at least one Ensembl gene ID, each known (422, the unknown ones in `detail.gene_ids`).
+        The filters use the change when the call returns, unless `filters_refreshed` is false: the
+        change is saved, and must not be sent again.
+      operationId: createGenePanel
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGenePanelRequest'
+        description: Gene panel to create
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenePanelWriteResult'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Create a gene panel
       tags:
       - gene_panels
     put:
       description: |-
-        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel of the
-        file that the tenant already has (same code, any case), such as a panel of the
-        analysis catalog, keeps its name and settings and gets the genes of the file. A new
-        code creates a panel named by its code. The file is the tenant's full list: a panel
-        missing from it loses its genes, and a panel created by an earlier upload is removed.
+        Sets the genes of the tenant's panels from the attached `.tsv` file. A panel whose genes
+        change gets a new version; its previous versions stay in its history. A panel of the file
+        that the tenant already has (same code, any case), such as a panel of the analysis
+        catalog, keeps its name and settings. A new code creates a panel named by its code. A
+        panel missing from the file is left as it is.
         The change is all or nothing, and the genes are available for variant filtering when
         the call returns. Requires the `can_manage_analysis_catalog` action.
         Sending the same file again gives the same result, so a retry is safe.
@@ -8965,9 +9380,9 @@ paths:
         with the line in `detail.line`.
 
         Each symbol must be a known gene (an Ensembl gene ID is also accepted). A row with an
-        unknown gene is skipped and returned in `warnings`; with `strict=true` the file is
-        rejected instead (422, the rows in `detail.warnings`). An uploaded panel missing from
-        the file that the analysis catalog still uses gives 409.
+        unknown gene is skipped and returned in `warnings`, and a panel left without any gene is
+        not changed; with `strict=true` the file is rejected instead (422, the rows in
+        `detail.warnings`).
       operationId: putGenePanels
       parameters:
       - description: Tenant code
@@ -9013,12 +9428,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-          description: Conflict
         "413":
           content:
             application/json:
@@ -9045,7 +9454,627 @@ paths:
                 type: string
       security:
       - bearerauth: []
-      summary: Replace the tenant's gene panels
+      summary: Upload the genes of the tenant's gene panels
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/{panel_id}:
+    delete:
+      description: |-
+        Deletes the panel and all its versions, for good. Requires the `can_manage_analysis_catalog` action. A panel that
+        the analysis catalog uses cannot be deleted (409, the codes of the analyses in `detail.analyses`).
+        The filters use the change when the call returns, unless `filters_refreshed` is false: the
+        change is saved, and must not be sent again.
+      operationId: deleteGenePanel
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene panel ID
+        in: path
+        name: panel_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenePanelWriteResult'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Delete a gene panel with its history
+      tags:
+      - gene_panels
+    get:
+      description: |-
+        Returns the panel and its versions, newest first, each with the genes added and removed since the
+        previous one. A panel of another tenant is not found. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+      operationId: getGenePanel
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene panel ID
+        in: path
+        name: panel_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenePanelDetail'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Get a gene panel with its version history
+      tags:
+      - gene_panels
+    put:
+      description: |-
+        Replaces the label and the description: an omitted optional field is cleared. The code and the genes
+        stay, and no version is created. Requires the `can_manage_analysis_catalog` action. Returns an empty 200.
+      operationId: updateGenePanel
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene panel ID
+        in: path
+        name: panel_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGenePanelRequest'
+        description: Desired label and description
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Edit the label and the description of a gene panel
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/{panel_id}/versions:
+    post:
+      description: |-
+        Gives the panel the genes listed, as its next version. Requires the `can_manage_analysis_catalog` action.
+
+        `base_version` is the version the change started from: 409 when it is no longer the current one, so
+        that nobody overwrites the version of someone else. A list with the genes of the current version gives
+        400. `gene_ids` holds at least one Ensembl gene ID, each known or already in the panel (422, the
+        unknown ones in `detail.gene_ids`).
+        The filters use the change when the call returns, unless `filters_refreshed` is false: the
+        change is saved, and must not be sent again.
+      operationId: publishGenePanelVersion
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene panel ID
+        in: path
+        name: panel_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishGenePanelVersionRequest'
+        description: Genes of the new version
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenePanelWriteResult'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Publish a new version of a gene panel
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/{panel_id}/versions/{version}/genes:
+    get:
+      description: |-
+        Returns the genes ordered by symbol, as they were named when the version was saved, each with the
+        version since which the panel has it without interruption. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+      operationId: getGenePanelVersionGenes
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene panel ID
+        in: path
+        name: panel_id
+        required: true
+        schema:
+          type: integer
+      - description: Version number
+        in: path
+        name: version
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/GenePanelVersionGene'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the genes of a version of a gene panel
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/export:
+    post:
+      description: |-
+        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a
+        sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet
+        that tells which gene is in which (1 or 0). The headers follow the request language. At most 200
+        versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+      operationId: exportGenePanels
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: 'Language of the headers and labels: fr, otherwise en'
+        in: header
+        name: Accept-Language
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenePanelExportBody'
+        description: Panels to export
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                format: binary
+                type: string
+          description: xlsx workbook
+          headers:
+            Content-Disposition:
+              description: attachment; filename=panel_<code>_v<version>.xlsx
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Export gene panels to Excel
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/hgnc_changes:
+    get:
+      description: |-
+        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is
+        not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels.
+        Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+      operationId: listGenePanelHgncChanges
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/GenePanelHgncChange'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the genes of the current versions that HGNC renamed or withdrew
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/list:
+    get:
+      description: |-
+        Returns every gene panel of the tenant, ordered by code, unpaged. With `gene`, returns only the
+        panels whose current version has this gene, by symbol or Ensembl gene ID, case ignored, and gives its
+        symbol in `matched_gene`. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+      operationId: listGenePanels
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      - description: Gene symbol or Ensembl gene ID; keeps the panels that have it
+        in: query
+        name: gene
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/GenePanelSummary'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: List the gene panels of the tenant with their current version
+      tags:
+      - gene_panels
+  /{tenant}/gene_panels/match:
+    post:
+      description: |-
+        Splits the entries into those that name genes and the others. An entry is an Ensembl gene name or ID,
+        or a current or previous HGNC symbol that leads to one gene, case ignored. HGNC aliases are not
+        recognised. A symbol that several Ensembl genes share gives them all. Entries are trimmed and kept
+        once. Requires the `can_manage_analysis_catalog` action.
+      operationId: matchGenePanelGenes
+      parameters:
+      - description: Tenant code
+        in: path
+        name: tenant
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenePanelMatchBody'
+        description: Entries to look up
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenePanelMatch'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: Internal Server Error
+          headers:
+            X-Correlation-ID:
+              description: Unique id correlating this error with the server-side log
+                entry
+              schema:
+                type: string
+      security:
+      - bearerauth: []
+      summary: Find the genes that a list names
       tags:
       - gene_panels
   /{tenant}/genes/autocomplete:
