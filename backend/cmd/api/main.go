@@ -122,7 +122,7 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	caseGroupNotifier := notification.NewService(repoCaseGroups, repoOrganizationsWrite, notificationTemplates, notification.NewSMTPMailer())
 
 	genePanelUploader := service.NewGenePanelUploader(repoGenes, repoGenePanelPG, repoTenants)
-	genePanelAdmin := service.NewGenePanelAdmin(repoGenes, repoGenePanelPG)
+	genePanelAdmin := service.NewGenePanelAdmin(repoGenes, repoGenePanelPG, repoTenants)
 
 	// Adding a user provisions them across Keycloak, Postgres, Ranger and StarRocks, exactly as
 	// cmd/create-user does. The clients are lazy, so the Keycloak/Ranger settings only have to be
@@ -221,6 +221,11 @@ func setupRouter(dbStarrocks *gorm.DB, dbPostgres *gorm.DB, patientViewEnabled b
 	genePanelsGroup.POST("/export", requireGenePanelRead, server.ExportGenePanelsHandler(repoGenePanelPG))
 	genePanelsGroup.GET("/:panel_id", requireGenePanelRead, server.GetGenePanelHandler(repoGenePanelPG))
 	genePanelsGroup.GET("/:panel_id/versions/:version/genes", requireGenePanelRead, server.GetGenePanelVersionGenesHandler(repoGenePanelPG))
+	genePanelsGroup.POST("", requireAction(types.ActionManageAnalysisCatalog), server.PostGenePanelHandler(genePanelAdmin, auth))
+	genePanelsGroup.POST("/match", requireAction(types.ActionManageAnalysisCatalog), server.MatchGenePanelGenesHandler(genePanelAdmin))
+	genePanelsGroup.PUT("/:panel_id", requireAction(types.ActionManageAnalysisCatalog), server.PutGenePanelHandler(repoGenePanelPG))
+	genePanelsGroup.POST("/:panel_id/versions", requireAction(types.ActionManageAnalysisCatalog), server.PostGenePanelVersionHandler(genePanelAdmin, auth))
+	genePanelsGroup.DELETE("/:panel_id", requireAction(types.ActionManageAnalysisCatalog), server.DeleteGenePanelHandler(genePanelAdmin))
 
 	geneGroup := tenantRoutes.Group("/genes")
 	geneGroup.GET("/autocomplete", requireAction(types.ActionSearchCase), server.GetGeneAutoCompleteHandler(repoGenes))

@@ -3,16 +3,46 @@ package types
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
 )
 
+// adminPanelCodePattern is stricter than genePanelCodePattern, which also accepts the codes of older files.
+var adminPanelCodePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_-]{0,49}$`)
+
+const (
+	GenePanelFieldCode  = "code"
+	GenePanelFieldGenes = "gene_ids"
+)
+
 var (
 	ErrGenePanelNotFound        = errors.New("gene panel not found")
 	ErrGenePanelVersionNotFound = errors.New("gene panel version not found")
+	ErrGenePanelCodeExists      = errors.New("a gene panel with the same code already exists in this tenant")
+	ErrGenePanelVersionConflict = errors.New("another version of the gene panel was published in the meantime")
+	ErrGenePanelUnchanged       = errors.New("the genes are those of the current version")
 	ErrGenePanelExportTooLarge  = errors.New("the export has too many genes: select fewer panels or versions")
 )
+
+// GenePanelInUseError refuses to delete a panel that analyses of the catalog reference.
+type GenePanelInUseError struct {
+	Analyses []string
+}
+
+func (e *GenePanelInUseError) Error() string {
+	return fmt.Sprintf("the gene panel is used by the analysis catalog: %s", strings.Join(e.Analyses, ", "))
+}
+
+// UnknownGenesError lists the gene ids of a request that Ensembl does not know.
+type UnknownGenesError struct {
+	IDs []string
+}
+
+func (e *UnknownGenesError) Error() string {
+	return fmt.Sprintf("%s: unknown %s", GenePanelFieldGenes, strings.Join(e.IDs, ", "))
+}
 
 // @Description Gene panel offered in the filters, with its current version. A panel without genes has no version.
 type GenePanelFilterValue struct {
@@ -104,6 +134,11 @@ func geneIDSet(genes []GenePanelGene) map[string]bool {
 	return ids
 }
 
+// SameGeneIDs compares two lists that each hold a gene once.
+func SameGeneIDs(a, b []GenePanelGene) bool {
+	return len(a) == len(b) && len(genesNotIn(a, b)) == 0
+}
+
 // GenesSinceVersion lists the genes of the last of versions, sorted by ascending number.
 func GenesSinceVersion(versions []GenePanelVersion) []GenePanelVersionGene {
 	since := map[string]int{}
@@ -125,6 +160,74 @@ func GenesSinceVersion(versions []GenePanelVersion) []GenePanelVersionGene {
 	}
 	return genes
 }
+
+// @Description Payload to edit the label and the description of a gene panel. An omitted optional field is cleared.
+type UpdateGenePanelRequest struct {
+	NameEn      TrimmedString `json:"name_en" binding:"required"`
+	NameFr      TrimmedString `json:"name_fr,omitempty"`
+	Description TrimmedString `json:"description,omitempty"`
+} // @name UpdateGenePanelRequest
+
+// @Description Payload to create a gene panel with its first version. The code is saved in upper case.
+type CreateGenePanelRequest struct {
+	Code TrimmedString `json:"code" binding:"required"`
+	UpdateGenePanelRequest
+	GeneIDs TrimmedStrings `json:"gene_ids" binding:"required"`
+	Note    TrimmedString  `json:"note" binding:"required"`
+	// Panel that this one duplicates. Its genes that Ensembl no longer knows are copied as they are.
+	SourcePanelID int `json:"source_panel_id,omitempty"`
+} // @name CreateGenePanelRequest
+
+func (r *CreateGenePanelRequest) Validate() error {
+	r.Code = TrimmedString(strings.ToUpper(r.Code.String()))
+	if !adminPanelCodePattern.MatchString(r.Code.String()) {
+		return fmt.Errorf("code %q is invalid: must start with a letter and contain only letters, digits, underscores, or dashes (max 50)", r.Code)
+	}
+	return validateGeneIDs(r.GeneIDs)
+}
+
+// @Description Payload to publish a new version of a gene panel: its whole gene list.
+type PublishGenePanelVersionRequest struct {
+	// Current version that the change starts from, 0 for a panel without genes.
+	BaseVersion *int           `json:"base_version" binding:"required,min=0"`
+	GeneIDs     TrimmedStrings `json:"gene_ids" binding:"required"`
+	Note        TrimmedString  `json:"note" binding:"required"`
+} // @name PublishGenePanelVersionRequest
+
+func (r PublishGenePanelVersionRequest) Validate() error {
+	return validateGeneIDs(r.GeneIDs)
+}
+
+func validateGeneIDs(ids []string) error {
+	if len(ids) == 0 {
+		return fmt.Errorf("%s must list at least one gene", GenePanelFieldGenes)
+	}
+	return validateDistinctIDs(GenePanelFieldGenes, ids)
+}
+
+// @Description Result of a write that changes the genes of a panel. When `filters_refreshed` is false the change is saved, but the variant filters still use the previous genes.
+type GenePanelWriteResult struct {
+	ID               int  `json:"id" validate:"required"`
+	Version          int  `json:"version" validate:"required"`
+	FiltersRefreshed bool `json:"filters_refreshed" validate:"required"`
+} // @name GenePanelWriteResult
+
+// @Description Entries to look up: symbols or Ensembl gene IDs.
+type GenePanelMatchBody struct {
+	Inputs []string `json:"inputs" binding:"required"`
+} // @name GenePanelMatchBody
+
+// @Description Genes that an entry names: several when they share the symbol.
+type GenePanelMatchedEntry struct {
+	Entry string          `json:"entry" validate:"required"`
+	Genes []GenePanelGene `json:"genes" validate:"required"`
+} // @name GenePanelMatchedEntry
+
+// @Description Entries split into those that name genes and the others.
+type GenePanelMatch struct {
+	Matched   []GenePanelMatchedEntry `json:"matched" validate:"required"`
+	Unmatched []string                `json:"unmatched" validate:"required"`
+} // @name GenePanelMatch
 
 const (
 	HgncChangeRenamed   = "renamed"

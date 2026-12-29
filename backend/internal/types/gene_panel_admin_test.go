@@ -35,6 +35,12 @@ func Test_SetVersionChanges_TheFirstVersionHasNone(t *testing.T) {
 	assert.Equal(t, []GenePanelGene{}, versions[0].Removed)
 }
 
+func Test_SameGeneIDs_IgnoresTheOrder(t *testing.T) {
+	assert.True(t, SameGeneIDs(panelGenes("A", "B"), panelGenes("B", "A")))
+	assert.False(t, SameGeneIDs(panelGenes("A", "B"), panelGenes("A", "C")))
+	assert.False(t, SameGeneIDs(panelGenes("A"), panelGenes("A", "B")))
+}
+
 func usedGene(ensemblID, symbol, hgncID string) GenePanelUsedGene {
 	return GenePanelUsedGene{GenePanelGene: GenePanelGene{EnsemblID: ensemblID, Symbol: symbol, HgncID: hgncID}, PanelIDs: []int{1}}
 }
@@ -71,6 +77,35 @@ func Test_HgncChanges_AGeneSavedWithAndWithoutItsHgncIDGivesOneChange(t *testing
 
 func Test_HgncChanges_WithoutHgncDataMarksNothing(t *testing.T) {
 	assert.Empty(t, HgncChanges([]GenePanelUsedGene{usedGene("E1", "OLD", "HGNC:1")}, nil))
+}
+
+func createRequest(code string, geneIDs ...string) CreateGenePanelRequest {
+	return CreateGenePanelRequest{Code: TrimmedString(code), GeneIDs: geneIDs, Note: "x"}
+}
+
+func Test_CreateGenePanelRequest_Validate_SavesTheCodeInUpperCase(t *testing.T) {
+	req := createRequest("rgdi_2", "ENSG1")
+
+	assert.NoError(t, req.Validate())
+	assert.Equal(t, "RGDI_2", req.Code.String())
+}
+
+func Test_CreateGenePanelRequest_Validate_RefusesACodeThatStartsWithADigit(t *testing.T) {
+	req := createRequest("2RGDI", "ENSG1")
+
+	assert.ErrorContains(t, req.Validate(), `code "2RGDI" is invalid`)
+}
+
+func Test_CreateGenePanelRequest_Validate_RefusesAnEmptyGeneList(t *testing.T) {
+	req := createRequest("RGDI")
+
+	assert.EqualError(t, req.Validate(), "gene_ids must list at least one gene")
+}
+
+func Test_CreateGenePanelRequest_Validate_RefusesAGeneListedTwice(t *testing.T) {
+	req := createRequest("RGDI", "ENSG1", "ENSG1")
+
+	assert.EqualError(t, req.Validate(), `gene_ids lists "ENSG1" more than once`)
 }
 
 func Test_GenePanelExportBody_Validate_RefusesAPanelListedTwice(t *testing.T) {

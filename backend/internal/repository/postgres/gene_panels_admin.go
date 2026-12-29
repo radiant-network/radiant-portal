@@ -214,3 +214,94 @@ func (r *GenePanelsRepository) ListCurrentGenes(ctx context.Context, tenantCode 
 	}
 	return genes, nil
 }
+
+// CurrentPanelGenes returns the genes of the current version of a panel of the tenant.
+func (r *GenePanelsRepository) CurrentPanelGenes(ctx context.Context, tenantCode string, panelID int) ([]types.GenePanelGene, error) {
+	db := r.db.WithContext(ctx)
+	if err := checkPanel(db, tenantCode, panelID); err != nil {
+		return nil, err
+	}
+	_, genes, err := currentVersion(db, panelID)
+	return genes, err
+}
+
+// CreatePanel inserts a panel with its version 1 and returns its id.
+func (r *GenePanelsRepository) CreatePanel(ctx context.Context, tenantCode, userID string, req types.CreateGenePanelRequest, genes []types.GenePanelGene) (int, error) {
+	var id int
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockGenePanels(tx, tenantCode); err != nil {
+			return err
+		}
+		var err error
+		if id, err = insertPanel(tx, tenantCode, req.Code.String(), req.UpdateGenePanelRequest); err != nil {
+			return err
+		}
+		return insertPanelVersion(tx, id, 1, userID, req.Note.String(), genes)
+	})
+	return id, err
+}
+
+// PublishVersion adds a version to a panel and returns its number. It refuses a base version that is no
+// longer the current one, and a list with the genes of the current one.
+func (r *GenePanelsRepository) PublishVersion(ctx context.Context, tenantCode, userID string, panelID, baseVersion int, note string, genes []types.GenePanelGene) (int, error) {
+	var version int
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockGenePanels(tx, tenantCode); err != nil {
+			return err
+		}
+		if err := checkPanel(tx, tenantCode, panelID); err != nil {
+			return err
+		}
+		current, currentGenes, err := currentVersion(tx, panelID)
+		switch {
+		case err != nil:
+			return err
+		case current != baseVersion:
+			return types.ErrGenePanelVersionConflict
+		case types.SameGeneIDs(currentGenes, genes):
+			return types.ErrGenePanelUnchanged
+		}
+		version = current + 1
+		return insertPanelVersion(tx, panelID, version, userID, note, genes)
+	})
+	return version, err
+}
+
+// UpdatePanel replaces the label and the description of a panel. Its code, type and versions stay.
+func (r *GenePanelsRepository) UpdatePanel(ctx context.Context, tenantCode string, panelID int, req types.UpdateGenePanelRequest) error {
+	res := r.db.WithContext(ctx).Exec(`
+		UPDATE panel SET name_en = ?, name_fr = NULLIF(?, ''), description = NULLIF(?, '')
+		WHERE tenant_code = ? AND id = ?`,
+		req.NameEn.String(), req.NameFr.String(), req.Description.String(), tenantCode, panelID)
+	if res.Error != nil {
+		return fmt.Errorf("update gene panel %d of %q: %w", panelID, tenantCode, res.Error)
+	}
+	if res.RowsAffected == 0 {
+		return types.ErrGenePanelNotFound
+	}
+	return nil
+}
+
+// DeletePanel removes a panel with all its versions. One that analyses use is refused, and the
+// *types.GenePanelInUseError names them.
+func (r *GenePanelsRepository) DeletePanel(ctx context.Context, tenantCode string, panelID int) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockGenePanels(tx, tenantCode); err != nil {
+			return err
+		}
+		if err := checkPanel(tx, tenantCode, panelID); err != nil {
+			return err
+		}
+		inUse := &types.GenePanelInUseError{}
+		if err := tx.Raw("SELECT code FROM analysis_catalog WHERE panel_id = ? ORDER BY code", panelID).Scan(&inUse.Analyses).Error; err != nil {
+			return fmt.Errorf("list the analyses that use gene panel %d: %w", panelID, err)
+		}
+		if len(inUse.Analyses) > 0 {
+			return inUse
+		}
+		if err := tx.Exec("DELETE FROM panel WHERE id = ?", panelID).Error; err != nil {
+			return fmt.Errorf("delete gene panel %d of %q: %w", panelID, tenantCode, err)
+		}
+		return nil
+	})
+}
