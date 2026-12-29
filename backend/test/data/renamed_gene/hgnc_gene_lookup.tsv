@@ -1,3 +1,6 @@
 id_type	id	hgnc_id	symbol	matched_by
 symbol	C1orf112	HGNC:25565	FIRRM	previous
 symbol	APOLO1	HGNC:25565	FIRRM	alias
+hgnc	HGNC:25565	HGNC:25565	FIRRM	current
+ensembl	ENSG00000000460	HGNC:25565	FIRRM	current
+hgnc	HGNC:999999	HGNC:25565	FIRRM	previous

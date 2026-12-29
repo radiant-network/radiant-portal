@@ -138,7 +138,12 @@ Class | Method | HTTP request | Description
 *GeneCoverageApi* | [**list_gene_coverage_panels**](docs/GeneCoverageApi.md#list_gene_coverage_panels) | **GET** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/panels | List the gene panels of the tenant with their genes in a sample
 *GeneCoverageApi* | [**match_gene_coverage**](docs/GeneCoverageApi.md#match_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/match | Match a gene list against the genes of a sample
 *GeneCoverageApi* | [**summarize_gene_coverage**](docs/GeneCoverageApi.md#summarize_gene_coverage) | **POST** /{tenant}/cases/{case_id}/{seq_id}/gene_coverage/summary | Summarize the gene coverage of a sample
-*GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels
+*GenePanelsApi* | [**export_gene_panels**](docs/GenePanelsApi.md#export_gene_panels) | **POST** /{tenant}/gene_panels/export | Export gene panels to Excel
+*GenePanelsApi* | [**get_gene_panel**](docs/GenePanelsApi.md#get_gene_panel) | **GET** /{tenant}/gene_panels/{panel_id} | Get a gene panel with its version history
+*GenePanelsApi* | [**get_gene_panel_version_genes**](docs/GenePanelsApi.md#get_gene_panel_version_genes) | **GET** /{tenant}/gene_panels/{panel_id}/versions/{version}/genes | List the genes of a version of a gene panel
+*GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels for the filters
+*GenePanelsApi* | [**list_gene_panel_hgnc_changes**](docs/GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions whose HGNC name changed
+*GenePanelsApi* | [**list_gene_panels**](docs/GenePanelsApi.md#list_gene_panels) | **GET** /{tenant}/gene_panels/list | List the gene panels of the tenant with their current version
 *GenePanelsApi* | [**put_gene_panels**](docs/GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Upload the genes of the tenant&#39;s gene panels
 *GenesApi* | [**gene_auto_complete**](docs/GenesApi.md#gene_auto_complete) | **GET** /{tenant}/genes/autocomplete | Get AutoCompleteGene list of matching input string with highlighted
 *GenesApi* | [**gene_search**](docs/GenesApi.md#gene_search) | **POST** /{tenant}/genes/search | Post search GeneResult list of matching input strings
@@ -343,8 +348,17 @@ Class | Method | HTTP request | Description
  - [GeneCoverageUnmappableLimits](docs/GeneCoverageUnmappableLimits.md)
  - [GenePanelCondition](docs/GenePanelCondition.md)
  - [GenePanelConditions](docs/GenePanelConditions.md)
+ - [GenePanelDetail](docs/GenePanelDetail.md)
+ - [GenePanelExportBody](docs/GenePanelExportBody.md)
+ - [GenePanelExportItem](docs/GenePanelExportItem.md)
+ - [GenePanelFilterValue](docs/GenePanelFilterValue.md)
+ - [GenePanelGene](docs/GenePanelGene.md)
+ - [GenePanelHgncChange](docs/GenePanelHgncChange.md)
+ - [GenePanelSummary](docs/GenePanelSummary.md)
  - [GenePanelUploadResult](docs/GenePanelUploadResult.md)
  - [GenePanelUploadWarning](docs/GenePanelUploadWarning.md)
+ - [GenePanelVersion](docs/GenePanelVersion.md)
+ - [GenePanelVersionGene](docs/GenePanelVersionGene.md)
  - [GeneResult](docs/GeneResult.md)
  - [GeneSearchBody](docs/GeneSearchBody.md)
  - [GeneTrackExon](docs/GeneTrackExon.md)

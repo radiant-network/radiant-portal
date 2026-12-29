@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -28,16 +29,18 @@ type genePanelMVRow struct {
 	Symbol string
 }
 
-// genePanelUploadRouter serves PUT /:tenant/gene_panels with the real repositories. The tenant
+// genePanelUploadRouter serves the upload and the HGNC changes of the gene panels with the real repositories. The tenant
 // is set from the path: access and action checks have their own tests.
 func genePanelUploadRouter(env *testutils.Env) *gin.Engine {
 	sr := database.StarrocksDB{DB: env.Starrocks}
 	genes, panels, mviews := starrocks.NewGenesRepository(sr), postgres.NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres}), starrocks.NewStarrocksTenantRepository(sr)
 	auth := &testutils.MockAuth{Id: "gene-panel-user"}
+	admin := service.NewGenePanelAdmin(genes, panels)
 	router := gin.New()
 	group := router.Group("/:tenant")
 	group.Use(func(c *gin.Context) { c.Set(server.TenantContextKey, c.Param("tenant")) })
 	group.PUT("/gene_panels", server.PutGenePanelsHandler(service.NewGenePanelUploader(genes, panels, mviews), auth))
+	group.GET("/gene_panels/hgnc_changes", server.ListGenePanelHgncChangesHandler(admin))
 	return router
 }
 
@@ -237,5 +240,29 @@ func Test_PutGenePanels_ReuploadUpdatesTheTenantGenePanelFacet(t *testing.T) {
 			aggregateTenantGenePanel(t, ctx, types.GermlineSNVOccurrencesFields, func(ctx context.Context, q types.AggQuery) ([]types.Aggregation, error) {
 				return germline.AggregateOccurrences(ctx, 1, 1, 1, q)
 			}))
+	})
+}
+
+func callGenePanels(router *gin.Engine, method, path, body string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
+	return w
+}
+
+func Test_ListGenePanelHgncChanges_MarksARenamedAndAWithdrawnGene(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "renamed_gene", Postgres: testutils.ExclusivePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelUploadTenant(t, env)
+		var id int
+		require.NoError(t, env.Postgres.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('GPOLD', 'Old', 'uploaded', ?) RETURNING id", tenant).Scan(&id).Error)
+		testutils.InsertPanelVersion(t, env.Postgres, id, 1, map[string]string{"ENSG00000000460": "C1orf112", "ENSG99": "GONE1", "ENSG98": "NOHGNC1"})
+		require.NoError(t, env.Postgres.Exec("UPDATE panel_version_gene SET hgnc_id = 'HGNC:1' WHERE symbol = 'GONE1' AND panel_version_id IN (SELECT id FROM panel_version WHERE panel_id = ?)", id).Error)
+
+		w := callGenePanels(genePanelUploadRouter(env), http.MethodGet, "/"+tenant+"/gene_panels/hgnc_changes", "")
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		assert.JSONEq(t, fmt.Sprintf(`[
+			{"ensembl_id":"ENSG00000000460","symbol":"C1orf112","status":"renamed","current_symbol":"FIRRM","panel_ids":[%[1]d]},
+			{"ensembl_id":"ENSG99","symbol":"GONE1","status":"withdrawn","panel_ids":[%[1]d]}
+		]`, id), w.Body.String())
 	})
 }

@@ -139,6 +139,26 @@ func Test_ResolveGenes_PreviousSymbolGivesTheCurrentGeneAndAliasGivesNone(t *tes
 	})
 }
 
+func Test_LookupHgncSymbols_FindsTheCurrentSymbolByIDButNotThatOfAMergedGene(t *testing.T) {
+	testutils.RunTest(t, renamedGene, func(t *testing.T, env *testutils.Env) {
+		lookup, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).
+			LookupHgncSymbols(t.Context(), []string{"HGNC:25565", "HGNC:1", "HGNC:999999"}, []string{"ENSG00000000460", "ENSG99"})
+		require.NoError(t, err)
+		assert.Equal(t, &types.HgncLookup{
+			ByHgncID:    map[string]string{"HGNC:25565": "FIRRM"},
+			ByEnsemblID: map[string]string{"ENSG00000000460": "FIRRM"},
+		}, lookup)
+	})
+}
+
+func Test_LookupHgncSymbols_WithoutHgncDataGivesNoLookup(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
+		lookup, err := NewGenesRepository(database.StarrocksDB{DB: env.Starrocks}).LookupHgncSymbols(t.Context(), []string{"HGNC:25565"}, nil)
+		require.NoError(t, err)
+		assert.Nil(t, lookup)
+	})
+}
+
 func Test_RenamedGene_CNVGenesOverlap(t *testing.T) {
 	testutils.RunTest(t, renamedGene, func(t *testing.T, env *testutils.Env) {
 		overlaps, err := NewGermlineCNVOccurrencesRepository(database.StarrocksDB{DB: env.Starrocks}).GetGenesOverlap(t.Context(), 1, 1, 1, 1)
