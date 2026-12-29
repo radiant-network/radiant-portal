@@ -59,6 +59,16 @@ func Test_HgncChanges_ASymbolThatDiffersByCaseIsNotMarked(t *testing.T) {
 	assert.Empty(t, HgncChanges([]GenePanelUsedGene{usedGene("E1", "C1ORF1", "HGNC:1")}, &HgncLookup{ByHgncID: map[string]string{"HGNC:1": "C1orf1"}}))
 }
 
+func Test_HgncChanges_AGeneSavedWithAndWithoutItsHgncIDGivesOneChange(t *testing.T) {
+	with, without := usedGene("E1", "OLD", "HGNC:1"), usedGene("E1", "OLD", "")
+	with.PanelIDs, without.PanelIDs = []int{2}, []int{1, 3}
+	lookup := &HgncLookup{ByHgncID: map[string]string{"HGNC:1": "NEW"}, ByEnsemblID: map[string]string{"E1": "NEW"}}
+
+	changes := HgncChanges([]GenePanelUsedGene{without, with}, lookup)
+
+	assert.Equal(t, []GenePanelHgncChange{{EnsemblID: "E1", Symbol: "OLD", Status: HgncChangeRenamed, CurrentSymbol: "NEW", PanelIDs: []int{1, 2, 3}}}, changes)
+}
+
 func Test_HgncChanges_WithoutHgncDataMarksNothing(t *testing.T) {
 	assert.Empty(t, HgncChanges([]GenePanelUsedGene{usedGene("E1", "OLD", "HGNC:1")}, nil))
 }

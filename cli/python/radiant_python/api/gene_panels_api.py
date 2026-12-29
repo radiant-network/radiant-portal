@@ -66,7 +66,7 @@ class GenePanelsApi:
     ) -> str:
         """Export gene panels to Excel
 
-        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -146,7 +146,7 @@ class GenePanelsApi:
     ) -> ApiResponse[str]:
         """Export gene panels to Excel
 
-        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -226,7 +226,7 @@ class GenePanelsApi:
     ) -> RESTResponseType:
         """Export gene panels to Excel
 
-        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -1243,9 +1243,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> List[GenePanelHgncChange]:
-        """List the genes of the current versions that HGNC renamed or withdrew
+        """List the genes of the current versions whose HGNC name changed
 
-        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -1313,9 +1313,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[List[GenePanelHgncChange]]:
-        """List the genes of the current versions that HGNC renamed or withdrew
+        """List the genes of the current versions whose HGNC name changed
 
-        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str
@@ -1383,9 +1383,9 @@ class GenePanelsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """List the genes of the current versions that HGNC renamed or withdrew
+        """List the genes of the current versions whose HGNC name changed
 
-        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+        Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
         :param tenant: Tenant code (required)
         :type tenant: str

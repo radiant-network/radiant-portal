@@ -173,7 +173,8 @@ func (r *GenesRepository) genesByHgncSymbol(ctx context.Context, upperSymbols []
 }
 
 // LookupHgncSymbols finds the current HGNC symbol of genes known by their HGNC or Ensembl id. It returns nil
-// when the lookup holds no HGNC id at all: every gene would look withdrawn. Like ResolveGenes, it reads public
+// when the lookup holds no HGNC id at all: every gene would look withdrawn. An id that HGNC merged into another
+// gene is not found: the lookup gives it the symbol of that other gene. Like ResolveGenes, it reads public
 // reference data on the root pool.
 func (r *GenesRepository) LookupHgncSymbols(ctx context.Context, hgncIDs, ensemblIDs []string) (*types.HgncLookup, error) {
 	ctx = database.ContextWithRootPool(ctx)
@@ -205,7 +206,7 @@ func (r *GenesRepository) hgncSymbolsByID(ctx context.Context, idType string, id
 		}
 		if err := r.db.WithContext(ctx).Table(types.HgncGeneLookupTable.TenantQualifiedName(ctx)).
 			Select("id, COALESCE(symbol, '') AS symbol").
-			Where("id_type = ? AND id IN ?", idType, chunk).
+			Where("id_type = ? AND matched_by = 'current' AND id IN ?", idType, chunk).
 			Find(&rows).Error; err != nil {
 			return nil, fmt.Errorf("look up the hgnc symbols of %s ids: %w", idType, err)
 		}

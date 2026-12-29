@@ -75,12 +75,20 @@ func Test_GenePanelReads_DoNotReachAnotherTenant(t *testing.T) {
 
 		_, readErr := repo.GetPanel(t.Context(), other, id)
 		_, genesErr := repo.GetVersionGenes(t.Context(), other, id, 1)
+		_, exportErr := repo.ExportPanel(t.Context(), other, id, nil)
 		panels, listErr := repo.ListPanels(t.Context(), other, "")
+		filters, filterErr := repo.ListFilterPanels(t.Context(), other)
+		genes, usedErr := repo.ListCurrentGenes(t.Context(), other)
 
 		assert.ErrorIs(t, readErr, types.ErrGenePanelNotFound)
 		assert.ErrorIs(t, genesErr, types.ErrGenePanelNotFound)
+		assert.ErrorIs(t, exportErr, types.ErrGenePanelNotFound)
 		require.NoError(t, listErr)
 		assert.Empty(t, panels)
+		require.NoError(t, filterErr)
+		assert.Empty(t, filters)
+		require.NoError(t, usedErr)
+		assert.Empty(t, genes)
 	})
 }
 
@@ -154,6 +162,54 @@ func Test_GetVersionGenes_AnUnknownVersionIsNotFound(t *testing.T) {
 		_, err := repo.GetVersionGenes(t.Context(), tenant, id, 2)
 
 		assert.ErrorIs(t, err, types.ErrGenePanelVersionNotFound)
+	})
+}
+
+func exportedVersionNumbers(exports []types.GenePanelExport) []int {
+	numbers := make([]int, len(exports))
+	for i, e := range exports {
+		numbers[i] = e.Version.Version
+	}
+	return numbers
+}
+
+func Test_ExportPanel_GivesTheVersionsAskedForElseTheCurrentOne(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		uploadPanel(t, pg, repo, tenant, "", "GPEPI", scn1a)
+		uploadPanel(t, pg, repo, tenant, "", "GPEPI", scn1a, kcnq2)
+		id := uploadPanel(t, pg, repo, tenant, "", "GPEPI", myh7)
+
+		current, err := repo.ExportPanel(t.Context(), tenant, id, nil)
+		require.NoError(t, err)
+		asked, err := repo.ExportPanel(t.Context(), tenant, id, []int{2, 1})
+		require.NoError(t, err)
+
+		assert.Equal(t, []int{3}, exportedVersionNumbers(current))
+		assert.Equal(t, []int{2, 1}, exportedVersionNumbers(asked))
+		assert.Equal(t, []types.GenePanelGene{kcnq2, scn1a}, asked[0].Version.Genes)
+		assert.Equal(t, "GPEPI", asked[0].Panel.Code)
+	})
+}
+
+func Test_ExportPanel_AnUnknownVersionIsNotFound(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		id := uploadPanel(t, pg, repo, tenant, "", "GPEPI", scn1a)
+
+		_, err := repo.ExportPanel(t.Context(), tenant, id, []int{1, 2})
+
+		assert.ErrorIs(t, err, types.ErrGenePanelVersionNotFound)
+	})
+}
+
+func Test_ExportPanel_APanelWithoutGenesHasTheVersionZero(t *testing.T) {
+	runGenePanels(t, func(t *testing.T, pg *gorm.DB, repo *GenePanelsRepository, tenant string) {
+		var id int
+		require.NoError(t, pg.Raw("INSERT INTO panel (code, name_en, type_code, tenant_code) VALUES ('PRESC', 'No gene', 'physical', ?) RETURNING id", tenant).Scan(&id).Error)
+
+		exports, err := repo.ExportPanel(t.Context(), tenant, id, nil)
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{0}, exportedVersionNumbers(exports))
 	})
 }
 

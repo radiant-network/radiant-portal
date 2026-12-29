@@ -8,7 +8,7 @@ Method | HTTP request | Description
 [**get_gene_panel**](GenePanelsApi.md#get_gene_panel) | **GET** /{tenant}/gene_panels/{panel_id} | Get a gene panel with its version history
 [**get_gene_panel_version_genes**](GenePanelsApi.md#get_gene_panel_version_genes) | **GET** /{tenant}/gene_panels/{panel_id}/versions/{version}/genes | List the genes of a version of a gene panel
 [**get_gene_panels**](GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels for the filters
-[**list_gene_panel_hgnc_changes**](GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions that HGNC renamed or withdrew
+[**list_gene_panel_hgnc_changes**](GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions whose HGNC name changed
 [**list_gene_panels**](GenePanelsApi.md#list_gene_panels) | **GET** /{tenant}/gene_panels/list | List the gene panels of the tenant with their current version
 [**put_gene_panels**](GenePanelsApi.md#put_gene_panels) | **PUT** /{tenant}/gene_panels | Upload the genes of the tenant&#39;s gene panels
 
@@ -21,7 +21,7 @@ Export gene panels to Excel
 Returns a workbook of the versions asked for, or of the current one of each panel when none is: a
 sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet
 that tells which gene is in which (1 or 0). The headers follow the request language. At most 200
-versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
 ### Example
 
@@ -362,10 +362,12 @@ Name | Type | Description  | Notes
 # **list_gene_panel_hgnc_changes**
 > List[GenePanelHgncChange] list_gene_panel_hgnc_changes(tenant)
 
-List the genes of the current versions that HGNC renamed or withdrew
+List the genes of the current versions whose HGNC name changed
 
 Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is
-not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels.
+not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved
+without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is
+changed in the panels.
 Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 
 ### Example
@@ -401,7 +403,7 @@ with radiant_python.ApiClient(configuration) as api_client:
     tenant = 'tenant_example' # str | Tenant code
 
     try:
-        # List the genes of the current versions that HGNC renamed or withdrew
+        # List the genes of the current versions whose HGNC name changed
         api_response = api_instance.list_gene_panel_hgnc_changes(tenant)
         print("The response of GenePanelsApi->list_gene_panel_hgnc_changes:\n")
         pprint(api_response)

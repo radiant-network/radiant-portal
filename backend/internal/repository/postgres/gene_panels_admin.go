@@ -60,21 +60,17 @@ func (r *GenePanelsRepository) ListFilterPanels(ctx context.Context, tenantCode 
 // GetPanel returns a panel of the tenant with all its versions, newest first, each with its genes.
 func (r *GenePanelsRepository) GetPanel(ctx context.Context, tenantCode string, panelID int) (*types.GenePanelDetail, error) {
 	db := r.db.WithContext(ctx)
-	var panels []types.GenePanelSummary
-	if err := db.Raw(panelSummarySelect+panelCurrentVersionJoin+`
-		WHERE p.tenant_code = ? AND p.id = ?`, tenantCode, panelID).Scan(&panels).Error; err != nil {
-		return nil, fmt.Errorf("read gene panel %d of %q: %w", panelID, tenantCode, err)
+	panel, err := panelSummary(db, tenantCode, panelID)
+	if err != nil {
+		return nil, err
 	}
-	if len(panels) == 0 {
-		return nil, types.ErrGenePanelNotFound
-	}
-	versions, err := panelVersions(db, panelID)
+	versions, err := panelVersions(db, panelID, "true")
 	if err != nil {
 		return nil, err
 	}
 	types.SetVersionChanges(versions)
 	slices.Reverse(versions)
-	return &types.GenePanelDetail{GenePanelSummary: panels[0], Versions: versions}, nil
+	return &types.GenePanelDetail{GenePanelSummary: *panel, Versions: versions}, nil
 }
 
 // GetVersionGenes lists the genes of a version of a panel of the tenant, sorted by symbol.
@@ -83,15 +79,56 @@ func (r *GenePanelsRepository) GetVersionGenes(ctx context.Context, tenantCode s
 	if err := checkPanel(db, tenantCode, panelID); err != nil {
 		return nil, err
 	}
-	versions, err := panelVersions(db, panelID)
+	versions, err := panelVersions(db, panelID, "v.version <= ?", version)
 	if err != nil {
 		return nil, err
 	}
-	i := slices.IndexFunc(versions, func(v types.GenePanelVersion) bool { return v.Version == version })
-	if i < 0 {
+	if len(versions) == 0 || versions[len(versions)-1].Version != version {
 		return nil, types.ErrGenePanelVersionNotFound
 	}
-	return types.GenesSinceVersion(versions[:i+1]), nil
+	return types.GenesSinceVersion(versions), nil
+}
+
+// ExportPanel returns the versions asked for of a panel of the tenant, in that order, or its current one when
+// none is: version 0 for a panel without genes.
+func (r *GenePanelsRepository) ExportPanel(ctx context.Context, tenantCode string, panelID int, versions []int) ([]types.GenePanelExport, error) {
+	db := r.db.WithContext(ctx)
+	panel, err := panelSummary(db, tenantCode, panelID)
+	if err != nil {
+		return nil, err
+	}
+	if len(versions) == 0 {
+		versions = []int{panel.Version}
+	}
+	found, err := panelVersions(db, panelID, "v.version IN ?", versions)
+	if err != nil {
+		return nil, err
+	}
+	exports := make([]types.GenePanelExport, len(versions))
+	for i, version := range versions {
+		exports[i].Panel = *panel
+		if version == 0 && panel.Version == 0 {
+			continue
+		}
+		at := slices.IndexFunc(found, func(v types.GenePanelVersion) bool { return v.Version == version })
+		if at < 0 {
+			return nil, types.ErrGenePanelVersionNotFound
+		}
+		exports[i].Version = found[at]
+	}
+	return exports, nil
+}
+
+func panelSummary(db *gorm.DB, tenantCode string, panelID int) (*types.GenePanelSummary, error) {
+	var panels []types.GenePanelSummary
+	if err := db.Raw(panelSummarySelect+panelCurrentVersionJoin+`
+		WHERE p.tenant_code = ? AND p.id = ?`, tenantCode, panelID).Scan(&panels).Error; err != nil {
+		return nil, fmt.Errorf("read gene panel %d of %q: %w", panelID, tenantCode, err)
+	}
+	if len(panels) == 0 {
+		return nil, types.ErrGenePanelNotFound
+	}
+	return &panels[0], nil
 }
 
 func checkPanel(db *gorm.DB, tenantCode string, panelID int) error {
@@ -105,8 +142,10 @@ func checkPanel(db *gorm.DB, tenantCode string, panelID int) error {
 	return nil
 }
 
-// panelVersions returns the versions of a panel by ascending number, each with its genes sorted by symbol.
-func panelVersions(db *gorm.DB, panelID int) ([]types.GenePanelVersion, error) {
+// panelVersions returns the versions v of a panel that meet the condition, by ascending number, each with its
+// genes sorted by symbol.
+func panelVersions(db *gorm.DB, panelID int, condition string, args ...any) ([]types.GenePanelVersion, error) {
+	args = append([]any{panelID}, args...)
 	var rows []struct {
 		ID        int
 		Version   int
@@ -118,8 +157,8 @@ func panelVersions(db *gorm.DB, panelID int) ([]types.GenePanelVersion, error) {
 		SELECT v.id, v.version, v.note, v.created_on,
 		       concat_ws(' ', NULLIF(u.first_name, ''), NULLIF(u.last_name, '')) AS author
 		FROM panel_version v LEFT JOIN users u ON u.user_id = v.created_by
-		WHERE v.panel_id = ?
-		ORDER BY v.version`, panelID).Scan(&rows).Error; err != nil {
+		WHERE v.panel_id = ? AND `+condition+`
+		ORDER BY v.version`, args...).Scan(&rows).Error; err != nil {
 		return nil, fmt.Errorf("read the versions of gene panel %d: %w", panelID, err)
 	}
 	var genes []struct {
@@ -131,8 +170,8 @@ func panelVersions(db *gorm.DB, panelID int) ([]types.GenePanelVersion, error) {
 	if err := db.Raw(`
 		SELECT g.panel_version_id, g.ensembl_id, g.symbol, COALESCE(g.hgnc_id, '') AS hgnc_id
 		FROM panel_version_gene g JOIN panel_version v ON v.id = g.panel_version_id
-		WHERE v.panel_id = ?
-		ORDER BY g.symbol, g.ensembl_id`, panelID).Scan(&genes).Error; err != nil {
+		WHERE v.panel_id = ? AND `+condition+`
+		ORDER BY g.symbol, g.ensembl_id`, args...).Scan(&genes).Error; err != nil {
 		return nil, fmt.Errorf("read the genes of gene panel %d: %w", panelID, err)
 	}
 	genesByVersion := map[int][]types.GenePanelGene{}

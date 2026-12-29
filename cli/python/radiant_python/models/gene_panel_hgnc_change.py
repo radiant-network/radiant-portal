@@ -24,7 +24,7 @@ from typing_extensions import Self
 
 class GenePanelHgncChange(BaseModel):
     """
-    Gene of the current version of one or more panels that HGNC renamed or withdrew since it was saved.
+    Gene of the current version of one or more panels that HGNC now names otherwise, or no longer has as such.
     """ # noqa: E501
     current_symbol: Optional[StrictStr] = Field(default=None, description="Set when the gene is renamed.")
     ensembl_id: StrictStr
