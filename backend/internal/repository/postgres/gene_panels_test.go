@@ -132,6 +132,26 @@ func Test_PublishGenePanels_ChangedGenesGiveANewVersionAndUnchangedOnesNone(t *t
 	})
 }
 
+func Test_PublishGenePanels_SavesTheAuthorAndTheHgncIDOfEachGene(t *testing.T) {
+	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
+		tenant := genePanelScratchTenant(t, env.Postgres)
+		repo := NewGenePanelsRepository(database.PostgresDB{DB: env.Postgres})
+
+		require.NoError(t, repo.PublishGenePanels(t.Context(), tenant, "user-1", "Upload.", []types.GenePanel{
+			{Code: "HRT", Name: "HRT", Genes: []types.GenePanelGene{
+				{EnsemblID: "ENSG00000092054", Symbol: "MYH7", HgncID: "HGNC:7577"}, {EnsemblID: "ENSG00000118194", Symbol: "TNNT2"},
+			}},
+		}))
+
+		var saved []string
+		require.NoError(t, env.Postgres.Raw(`
+			SELECT concat_ws(' ', v.created_by, v.note, g.symbol, COALESCE(g.hgnc_id, 'NULL'))
+			FROM panel p JOIN panel_version v ON v.panel_id = p.id JOIN panel_version_gene g ON g.panel_version_id = v.id
+			WHERE p.tenant_code = ? ORDER BY g.symbol`, tenant).Scan(&saved).Error)
+		assert.Equal(t, []string{"user-1 Upload. MYH7 HGNC:7577", "user-1 Upload. TNNT2 NULL"}, saved)
+	})
+}
+
 func Test_PublishGenePanels_ARenamedGeneGivesANewVersion(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Postgres: testutils.WritePostgres}, func(t *testing.T, env *testutils.Env) {
 		tenant := genePanelScratchTenant(t, env.Postgres)
