@@ -1,6 +1,6 @@
 # GenePanelHgncChange
 
-Gene of the current version of one or more panels that HGNC renamed or withdrew since it was saved.
+Gene of the current version of one or more panels that HGNC now names otherwise, or no longer has as such.
 
 ## Properties
 

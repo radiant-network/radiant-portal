@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -136,10 +135,12 @@ type genePanelHgncReader interface {
 }
 
 // ListGenePanelHgncChangesHandler
-// @Summary List the genes of the current versions that HGNC renamed or withdrew
+// @Summary List the genes of the current versions whose HGNC name changed
 // @Id listGenePanelHgncChanges
 // @Description Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is
-// @Description not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels.
+// @Description not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved
+// @Description without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is
+// @Description changed in the panels.
 // @Description Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 // @Tags gene_panels
 // @Security bearerauth
@@ -409,13 +410,17 @@ func DeleteGenePanelHandler(panels genePanelDeleter) gin.HandlerFunc {
 	}
 }
 
+type genePanelExporter interface {
+	ExportPanel(ctx context.Context, tenantCode string, panelID int, versions []int) ([]types.GenePanelExport, error)
+}
+
 // ExportGenePanelsHandler
 // @Summary Export gene panels to Excel
 // @Id exportGenePanels
 // @Description Returns a workbook of the versions asked for, or of the current one of each panel when none is: a
 // @Description sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet
 // @Description that tells which gene is in which (1 or 0). The headers follow the request language. At most 200
-// @Description versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+// @Description versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
 // @Tags gene_panels
 // @Security bearerauth
 // @Param tenant path string true "Tenant code"
@@ -432,7 +437,7 @@ func DeleteGenePanelHandler(panels genePanelDeleter) gin.HandlerFunc {
 // @Failure 500 {object} types.ApiError
 // @Header 500 {string} X-Correlation-ID "Unique id correlating this error with the server-side log entry"
 // @Router /{tenant}/gene_panels/export [post]
-func ExportGenePanelsHandler(repo genePanelReader) gin.HandlerFunc {
+func ExportGenePanelsHandler(repo genePanelExporter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var body types.GenePanelExportBody
 		if err := c.ShouldBindJSON(&body); err != nil {
@@ -449,22 +454,25 @@ func ExportGenePanelsHandler(repo genePanelReader) gin.HandlerFunc {
 			return
 		}
 		var exports []types.GenePanelExport
+		genes := 0
 		for _, item := range body.Panels {
-			panel, err := repo.GetPanel(c.Request.Context(), *tenant, item.PanelID)
+			versions, err := repo.ExportPanel(c.Request.Context(), *tenant, item.PanelID, item.Versions)
 			if err != nil {
 				handleGenePanelError(c, err)
 				return
 			}
-			versions, err := exportedVersions(panel, item.Versions)
-			if err != nil {
-				handleGenePanelError(c, err)
+			for _, e := range versions {
+				genes += len(e.Version.Genes)
+			}
+			if genes > types.GenePanelExportMaxGenes {
+				handleGenePanelError(c, types.ErrGenePanelExportTooLarge)
 				return
 			}
 			exports = append(exports, versions...)
 		}
 		workbook, err := report.GenePanelsWorkbook(types.LocaleFromContext(c.Request.Context()), exports)
 		if err != nil {
-			HandleError(c, err)
+			handleGenePanelError(c, err)
 			return
 		}
 		c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", report.GenePanelsFileName(exports, time.Now())))
@@ -472,29 +480,8 @@ func ExportGenePanelsHandler(repo genePanelReader) gin.HandlerFunc {
 	}
 }
 
-// exportedVersions returns the versions asked for, or the current one when none is: version 0 for a panel
-// without genes.
-func exportedVersions(panel *types.GenePanelDetail, versions []int) ([]types.GenePanelExport, error) {
-	if len(versions) == 0 {
-		current := types.GenePanelExport{Panel: panel.GenePanelSummary}
-		if len(panel.Versions) > 0 {
-			current.Version = panel.Versions[0]
-		}
-		return []types.GenePanelExport{current}, nil
-	}
-	exports := make([]types.GenePanelExport, len(versions))
-	for i, version := range versions {
-		found := slices.IndexFunc(panel.Versions, func(v types.GenePanelVersion) bool { return v.Version == version })
-		if found < 0 {
-			return nil, types.ErrGenePanelVersionNotFound
-		}
-		exports[i] = types.GenePanelExport{Panel: panel.GenePanelSummary, Version: panel.Versions[found]}
-	}
-	return exports, nil
-}
-
 func genePanelParams(c *gin.Context) (string, int, bool) {
-	panelID, err := strconv.Atoi(c.Param("panel_id"))
+	panelID, err := strconv.ParseInt(c.Param("panel_id"), 10, 32)
 	if err != nil {
 		HandleNotFoundError(c, "gene panel")
 		return "", 0, false
@@ -504,7 +491,7 @@ func genePanelParams(c *gin.Context) (string, int, bool) {
 		HandleError(c, err)
 		return "", 0, false
 	}
-	return *tenant, panelID, true
+	return *tenant, int(panelID), true
 }
 
 func handleGenePanelError(c *gin.Context, err error) {
@@ -527,6 +514,8 @@ func handleGenePanelError(c *gin.Context, err error) {
 		c.JSON(http.StatusConflict, types.ApiError{Status: http.StatusConflict, Message: inUse.Error(), Detail: gin.H{"analyses": inUse.Analyses}})
 	case errors.As(err, &unknown):
 		c.JSON(http.StatusUnprocessableEntity, types.ApiError{Status: http.StatusUnprocessableEntity, Message: unknown.Error(), Detail: gin.H{types.GenePanelFieldGenes: unknown.IDs}})
+	case errors.Is(err, types.ErrGenePanelExportTooLarge):
+		HandleValidationError(c, err)
 	default:
 		HandleError(c, err)
 	}

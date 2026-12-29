@@ -144,7 +144,7 @@ Class | Method | HTTP request | Description
 *GenePanelsApi* | [**get_gene_panel**](docs/GenePanelsApi.md#get_gene_panel) | **GET** /{tenant}/gene_panels/{panel_id} | Get a gene panel with its version history
 *GenePanelsApi* | [**get_gene_panel_version_genes**](docs/GenePanelsApi.md#get_gene_panel_version_genes) | **GET** /{tenant}/gene_panels/{panel_id}/versions/{version}/genes | List the genes of a version of a gene panel
 *GenePanelsApi* | [**get_gene_panels**](docs/GenePanelsApi.md#get_gene_panels) | **GET** /{tenant}/gene_panels | List the tenant&#39;s gene panels for the filters
-*GenePanelsApi* | [**list_gene_panel_hgnc_changes**](docs/GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions that HGNC renamed or withdrew
+*GenePanelsApi* | [**list_gene_panel_hgnc_changes**](docs/GenePanelsApi.md#list_gene_panel_hgnc_changes) | **GET** /{tenant}/gene_panels/hgnc_changes | List the genes of the current versions whose HGNC name changed
 *GenePanelsApi* | [**list_gene_panels**](docs/GenePanelsApi.md#list_gene_panels) | **GET** /{tenant}/gene_panels/list | List the gene panels of the tenant with their current version
 *GenePanelsApi* | [**match_gene_panel_genes**](docs/GenePanelsApi.md#match_gene_panel_genes) | **POST** /{tenant}/gene_panels/match | Find the genes that a list names
 *GenePanelsApi* | [**publish_gene_panel_version**](docs/GenePanelsApi.md#publish_gene_panel_version) | **POST** /{tenant}/gene_panels/{panel_id}/versions | Publish a new version of a gene panel

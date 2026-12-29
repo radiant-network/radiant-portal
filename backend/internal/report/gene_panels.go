@@ -69,7 +69,11 @@ func GenePanelsWorkbook(locale types.Locale, exports []types.GenePanelExport) ([
 		}
 	}
 	if len(versions) > 1 {
-		if err := addSheet(f, names.claim(labels.combined, ""), combinedRows(labels, versions)); err != nil {
+		rows, err := combinedRows(labels, versions)
+		if err != nil {
+			return nil, err
+		}
+		if err := addSheet(f, names.claim(labels.combined, ""), rows); err != nil {
 			return nil, err
 		}
 	}
@@ -98,10 +102,13 @@ func panelLabel(locale types.Locale, panel types.GenePanelSummary) string {
 }
 
 func versionName(e types.GenePanelExport) string {
+	if e.Version.Version == 0 {
+		return e.Panel.Code
+	}
 	return fmt.Sprintf("%s_v%d", e.Panel.Code, e.Version.Version)
 }
 
-func combinedRows(labels genePanelLabels, versions []types.GenePanelExport) [][]any {
+func combinedRows(labels genePanelLabels, versions []types.GenePanelExport) ([][]any, error) {
 	header := []any{labels.symbol, labels.ensemblID}
 	present := make([]map[string]bool, len(versions))
 	var genes []types.GenePanelGene
@@ -116,6 +123,9 @@ func combinedRows(labels genePanelLabels, versions []types.GenePanelExport) [][]
 				genes = append(genes, g)
 			}
 		}
+	}
+	if len(genes)*len(versions) > types.GenePanelExportMaxCombinedCells {
+		return nil, types.ErrGenePanelExportTooLarge
 	}
 	slices.SortFunc(genes, func(a, b types.GenePanelGene) int {
 		return cmp.Or(cmp.Compare(a.Symbol, b.Symbol), cmp.Compare(a.EnsemblID, b.EnsemblID))
@@ -134,14 +144,16 @@ func combinedRows(labels genePanelLabels, versions []types.GenePanelExport) [][]
 		}
 		rows = append(rows, append(row, fmt.Sprintf("%d/%d", count, len(versions))))
 	}
-	return rows
+	return rows, nil
 }
 
 // genePanelSheetNames holds the names taken, in lower case: Excel refuses two that differ only by case.
 type genePanelSheetNames map[string]bool
 
-// claim returns base + suffix, base shortened to fit the limit of Excel and numbered when the name is taken.
+// claim returns base + suffix, base without the characters that Excel refuses, shortened to fit its limit and
+// numbered when the name is taken.
 func (n genePanelSheetNames) claim(base, suffix string) string {
+	base = strings.ReplaceAll(sheetNameIllegal.Replace(base), "'", "_")
 	name := truncate(base, sheetNameMax-len(suffix)) + suffix
 	for i := 2; n[strings.ToLower(name)]; i++ {
 		numbered := fmt.Sprintf("%s (%d)", suffix, i)
@@ -158,15 +170,23 @@ func addSheet(f *excelize.File, name string, rows [][]any) error {
 	return writeSheet(f, name, rows)
 }
 
+// writeSheet streams the rows: a sheet kept in memory takes many times its size.
 func writeSheet(f *excelize.File, name string, rows [][]any) error {
+	w, err := f.NewStreamWriter(name)
+	if err != nil {
+		return fmt.Errorf("open sheet %q: %w", name, err)
+	}
 	for i, row := range rows {
 		cell, err := excelize.CoordinatesToCellName(1, i+1)
 		if err != nil {
 			return fmt.Errorf("locate row %d of sheet %q: %w", i+1, name, err)
 		}
-		if err := f.SetSheetRow(name, cell, &row); err != nil {
+		if err := w.SetRow(cell, row); err != nil {
 			return fmt.Errorf("write row %d of sheet %q: %w", i+1, name, err)
 		}
+	}
+	if err := w.Flush(); err != nil {
+		return fmt.Errorf("save sheet %q: %w", name, err)
 	}
 	return nil
 }

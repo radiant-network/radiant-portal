@@ -23,6 +23,7 @@ var (
 	ErrGenePanelCodeExists      = errors.New("a gene panel with the same code already exists in this tenant")
 	ErrGenePanelVersionConflict = errors.New("another version of the gene panel was published in the meantime")
 	ErrGenePanelUnchanged       = errors.New("the genes are those of the current version")
+	ErrGenePanelExportTooLarge  = errors.New("the export has too many genes: select fewer panels or versions")
 )
 
 // GenePanelInUseError refuses to delete a panel that analyses of the catalog reference.
@@ -233,7 +234,7 @@ const (
 	HgncChangeWithdrawn = "withdrawn"
 )
 
-// @Description Gene of the current version of one or more panels that HGNC renamed or withdrew since it was saved.
+// @Description Gene of the current version of one or more panels that HGNC now names otherwise, or no longer has as such.
 type GenePanelHgncChange struct {
 	EnsemblID string `json:"ensembl_id" validate:"required"`
 	Symbol    string `json:"symbol" validate:"required"`
@@ -257,7 +258,8 @@ type HgncLookup struct {
 
 // HgncChanges marks the genes that HGNC names otherwise or no longer has. A gene saved without HGNC id is
 // looked up by its Ensembl id, and never marked withdrawn: HGNC may never have known it. A nil lookup, when
-// the HGNC data is not loaded, marks nothing.
+// the HGNC data is not loaded, marks nothing. Genes are sorted by symbol and Ensembl id: a gene saved with its
+// HGNC id in one panel and without it in another gives one change.
 func HgncChanges(genes []GenePanelUsedGene, lookup *HgncLookup) []GenePanelHgncChange {
 	changes := []GenePanelHgncChange{}
 	if lookup == nil {
@@ -277,13 +279,29 @@ func HgncChanges(genes []GenePanelUsedGene, lookup *HgncLookup) []GenePanelHgncC
 		default:
 			continue
 		}
+		if last := len(changes) - 1; last >= 0 && sameHgncChange(changes[last], change) {
+			panelIDs := append(slices.Clone(changes[last].PanelIDs), change.PanelIDs...)
+			slices.Sort(panelIDs)
+			changes[last].PanelIDs = panelIDs
+			continue
+		}
 		changes = append(changes, change)
 	}
 	return changes
 }
 
-// GenePanelExportMaxVersions bounds the sheets of one workbook.
-const GenePanelExportMaxVersions = 200
+func sameHgncChange(a, b GenePanelHgncChange) bool {
+	return a.EnsemblID == b.EnsemblID && a.Symbol == b.Symbol && a.Status == b.Status && a.CurrentSymbol == b.CurrentSymbol
+}
+
+const (
+	// GenePanelExportMaxVersions bounds the sheets of one workbook.
+	GenePanelExportMaxVersions = 200
+	// GenePanelExportMaxGenes bounds the genes of all the versions of one workbook.
+	GenePanelExportMaxGenes = 200_000
+	// GenePanelExportMaxCombinedCells bounds its combined sheet: distinct genes by versions.
+	GenePanelExportMaxCombinedCells = 2_000_000
+)
 
 // @Description Panel to export: the versions listed, or the current one when none is.
 type GenePanelExportItem struct {

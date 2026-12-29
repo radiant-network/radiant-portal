@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -89,11 +90,30 @@ func Test_GenePanelsWorkbook_LongCodesKeepTheirVersionAndStayDistinct(t *testing
 	assert.Equal(t, strings.Repeat("a", 24)+"_v1 (2)", sheets[3])
 }
 
+func Test_GenePanelsWorkbook_ACodeWithCharactersThatExcelRefusesIsAccepted(t *testing.T) {
+	sheets, rows := readWorkbook(t, types.LocaleEn, panelExport("'A/B:C", 1, "A"))
+
+	assert.Equal(t, []string{"Panels", "_A_B_C_v1"}, sheets)
+	assert.Equal(t, "'A/B:C", rows["Panels"][1][0])
+}
+
+func Test_GenePanelsWorkbook_ACombinedSheetTooLargeIsRefused(t *testing.T) {
+	big := types.GenePanelExport{Version: types.GenePanelVersion{Version: 1}}
+	for i := range types.GenePanelExportMaxCombinedCells/2 + 1 {
+		big.Version.Genes = append(big.Version.Genes, types.GenePanelGene{EnsemblID: strconv.Itoa(i)})
+	}
+
+	_, err := GenePanelsWorkbook(types.LocaleEn, []types.GenePanelExport{big, panelExport("EPI", 1, "A")})
+
+	assert.ErrorIs(t, err, types.ErrGenePanelExportTooLarge)
+}
+
 func Test_GenePanelsFileName(t *testing.T) {
 	now := time.Date(2026, 5, 4, 12, 0, 0, 0, time.UTC)
 	six := make([]types.GenePanelExport, 6)
 
 	assert.Equal(t, "panel_EPI_v2.xlsx", GenePanelsFileName([]types.GenePanelExport{panelExport("EPI", 2)}, now))
+	assert.Equal(t, "panel_EMPTY.xlsx", GenePanelsFileName([]types.GenePanelExport{{Panel: types.GenePanelSummary{Code: "EMPTY"}}}, now))
 	assert.Equal(t, "panels_EPI_v2_ONC_v1.xlsx", GenePanelsFileName([]types.GenePanelExport{panelExport("EPI", 2), panelExport("ONC", 1)}, now))
 	assert.Equal(t, "panels_6_ensembles_2026-05-04.xlsx", GenePanelsFileName(six, now))
 }

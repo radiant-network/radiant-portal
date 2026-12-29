@@ -5234,7 +5234,7 @@ export interface GenePanelGene {
     'symbol': string;
 }
 /**
- * Gene of the current version of one or more panels that HGNC renamed or withdrew since it was saved.
+ * Gene of the current version of one or more panels that HGNC now names otherwise, or no longer has as such.
  * @export
  * @interface GenePanelHgncChange
  */
@@ -16575,7 +16575,7 @@ export const GenePanelsApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
          * @param {string} tenant Tenant code
          * @param {GenePanelExportBody} genePanelExportBody Panels to export
@@ -16749,8 +16749,8 @@ export const GenePanelsApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
-         * @summary List the genes of the current versions that HGNC renamed or withdrew
+         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * @summary List the genes of the current versions whose HGNC name changed
          * @param {string} tenant Tenant code
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -17062,7 +17062,7 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
          * @param {string} tenant Tenant code
          * @param {GenePanelExportBody} genePanelExportBody Panels to export
@@ -17119,8 +17119,8 @@ export const GenePanelsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
-         * @summary List the genes of the current versions that HGNC renamed or withdrew
+         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * @summary List the genes of the current versions whose HGNC name changed
          * @param {string} tenant Tenant code
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -17237,7 +17237,7 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
             return localVarFp.deleteGenePanel(tenant, panelId, options).then((request) => request(axios, basePath));
         },
         /**
-         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
          * @summary Export gene panels to Excel
          * @param {string} tenant Tenant code
          * @param {GenePanelExportBody} genePanelExportBody Panels to export
@@ -17282,8 +17282,8 @@ export const GenePanelsApiFactory = function (configuration?: Configuration, bas
             return localVarFp.getGenePanels(tenant, options).then((request) => request(axios, basePath));
         },
         /**
-         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
-         * @summary List the genes of the current versions that HGNC renamed or withdrew
+         * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+         * @summary List the genes of the current versions whose HGNC name changed
          * @param {string} tenant Tenant code
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -17386,7 +17386,7 @@ export class GenePanelsApi extends BaseAPI {
     }
 
     /**
-     * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+     * Returns a workbook of the versions asked for, or of the current one of each panel when none is: a sheet that describes them, one sheet with the genes of each and, from two versions, a combined sheet that tells which gene is in which (1 or 0). The headers follow the request language. At most 200 versions and 200,000 genes, all versions added up. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
      * @summary Export gene panels to Excel
      * @param {string} tenant Tenant code
      * @param {GenePanelExportBody} genePanelExportBody Panels to export
@@ -17439,8 +17439,8 @@ export class GenePanelsApi extends BaseAPI {
     }
 
     /**
-     * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC no longer has it. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
-     * @summary List the genes of the current versions that HGNC renamed or withdrew
+     * Returns each gene with the panels that have it. A gene is `renamed` when its current HGNC symbol is not the one saved, `withdrawn` when HGNC withdrew it or merged it into another gene. A gene saved without HGNC ID, as those of the panels older than the versioning, is never `withdrawn`. Nothing is changed in the panels. Requires the `can_manage_analysis_catalog` or the `can_view_kb` action.
+     * @summary List the genes of the current versions whose HGNC name changed
      * @param {string} tenant Tenant code
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
