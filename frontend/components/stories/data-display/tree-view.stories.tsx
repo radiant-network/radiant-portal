@@ -161,6 +161,22 @@ function LargeTreeExample() {
   );
 }
 
+function SingleSelectionExample() {
+  const [selectedId, setSelectedId] = useState('HP:0000118/HP:0000598');
+
+  return (
+    <div data-example="single" className="w-full">
+      <TreeView
+        nodes={NODES}
+        aria-label="HPO terms, single selection"
+        defaultExpanded={['HP:0000118']}
+        selected={[selectedId]}
+        onSelect={node => setSelectedId(node.id)}
+      />
+    </div>
+  );
+}
+
 const BEHAVIORS: { behavior: CheckBehavior; title: string; description: string }[] = [
   {
     behavior: 'implied',
@@ -236,6 +252,10 @@ export const Default: Story = {
           <TreeView nodes={NODES} aria-label="HPO terms, read only" defaultExpanded={['HP:0000118']} />
         </div>
       </StorySection>
+
+      <StorySection title="Single selection" description="The selected and onSelect props, without checkboxes.">
+        <SingleSelectionExample />
+      </StorySection>
     </StoryShowcase>
   ),
   play: async ({ canvasElement }) => {
@@ -266,6 +286,7 @@ export const Default: Story = {
     const readonly = exampleOf(canvasElement, 'readonly');
     const root = readonly.getByRole('treeitem', { name: /Phenotypic abnormality/ });
     await expect(root).not.toHaveAttribute('aria-checked');
+    await expect(root).not.toHaveAttribute('aria-selected');
     await expect(root).toHaveAttribute('aria-expanded', 'true');
 
     root.focus();
@@ -278,6 +299,25 @@ export const Default: Story = {
     await expect(genitourinary).toHaveAttribute('aria-expanded', 'false');
     await userEvent.keyboard('{ArrowLeft}');
     await expect(root).toHaveFocus();
+
+    // Single selection: a click, or Enter on a leaf, selects one row; the chevron only opens it
+    const single = exampleOf(canvasElement, 'single');
+    const ear = single.getByRole('treeitem', { name: /Abnormality of the ear/ });
+    const nervous = single.getByRole('treeitem', { name: /nervous system/ });
+    await expect(ear).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(nervous);
+    await expect(nervous).toHaveAttribute('aria-selected', 'true');
+    await expect(ear).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    await expect(ear).toHaveAttribute('aria-selected', 'true');
+    await expect(nervous).toHaveAttribute('aria-selected', 'false');
+
+    const parent = single.getByRole('treeitem', { name: /genitourinary system/ });
+    await userEvent.click(parent.querySelector('[data-slot="tree-toggle"]')!);
+    await expect(parent).toHaveAttribute('aria-expanded', 'true');
+    await expect(parent).toHaveAttribute('aria-selected', 'false');
 
     // Large tree: a search opens the tree on the matches, and few rows are in the page
     const large = exampleOf(canvasElement, 'large');

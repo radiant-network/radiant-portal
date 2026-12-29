@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type MouseEvent, useCallback, useMemo, useRef, useState } from 'react';
 import { defaultRangeExtractor, type Range, useVirtualizer } from '@tanstack/react-virtual';
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 
 import { Checkbox } from '@/components/base/shadcn/checkbox';
 import { cn } from '@/components/lib/utils';
@@ -26,6 +26,10 @@ export type TreeViewProps = {
   defaultChecked?: string[];
   onCheckedChange?: (ids: string[], toggled: TreeNode) => void;
   checkBehavior?: CheckBehavior;
+  /** Node ids shown as selected */
+  selected?: string[];
+  /** Makes a row click, Space, or Enter on a leaf select the node, when the tree is not checkable */
+  onSelect?: (node: TreeNode) => void;
   className?: string;
 };
 
@@ -97,6 +101,8 @@ type TreeRowProps = {
   start: number;
   isExpanded: boolean;
   isFocusable: boolean;
+  /** Undefined outside the selection mode */
+  isSelected?: boolean;
   checkState?: NodeCheckState;
   registerRow: (id: string, element: HTMLDivElement | null) => void;
   measureRow: (element: HTMLDivElement | null) => void;
@@ -110,6 +116,7 @@ function TreeRow({
   start,
   isExpanded,
   isFocusable,
+  isSelected,
   checkState,
   registerRow,
   measureRow,
@@ -136,13 +143,16 @@ function TreeRow({
       aria-posinset={row.posInSet}
       aria-expanded={isParent ? isExpanded : undefined}
       aria-checked={checkState ? ARIA_CHECKED[String(checkState.checked)] : undefined}
-      aria-selected={false}
+      aria-selected={isSelected}
       tabIndex={isFocusable ? 0 : -1}
       data-slot="tree-item"
       onClick={onClick}
       onKeyDown={onKeyDown}
       style={{ marginInlineStart: `${(level - 1) * INDENT_REM}rem`, transform: `translateY(${start}px)` }}
-      className="absolute inset-x-0 top-0 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className={cn(
+        'absolute inset-x-0 top-0 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        { 'bg-accent font-medium': isSelected },
+      )}
     >
       {isParent ? (
         <ChevronRight
@@ -166,12 +176,13 @@ function TreeRow({
         {node.label}
         {node.description && <span className="ms-1 text-xs text-muted-foreground">{node.description}</span>}
       </span>
+      {isSelected && <Check className="ms-auto size-4 shrink-0 text-primary" />}
     </div>
   );
 }
 
 /**
- * Tree of nodes that open and close, with optional checkboxes. Follows the WAI-ARIA tree pattern.
+ * Tree of nodes that open and close, with optional checkboxes or selection. Follows the WAI-ARIA tree pattern.
  * The tree element scrolls and renders only the rows in view: bound its height with `className`, and its width comes from its parent.
  */
 function TreeView({
@@ -185,6 +196,8 @@ function TreeView({
   defaultChecked = NO_IDS,
   onCheckedChange,
   checkBehavior = 'implied',
+  selected = NO_IDS,
+  onSelect,
   className,
 }: TreeViewProps) {
   const [expandedIds, setExpandedIds] = useControllableState(expanded, defaultExpanded, onExpandedChange);
@@ -199,6 +212,7 @@ function TreeView({
     () => (checkable ? getCheckStates(nodes, checkedIds, checkBehavior) : undefined),
     [checkable, nodes, checkedIds, checkBehavior],
   );
+  const selectedIds = useMemo(() => new Set(selected), [selected]);
   // The focus goes back to the first row when the active one is hidden
   const activeIndex = useMemo(() => rows.findIndex(row => row.node.id === activeId), [rows, activeId]);
   const focusableId = activeIndex >= 0 ? activeId : rows[0]?.node.id;
@@ -258,19 +272,23 @@ function TreeView({
   };
 
   const toggleCheck = (node: TreeNode) => {
-    if (!checkable || checkStates?.get(node.id)?.disabled) return;
+    if (checkStates?.get(node.id)?.disabled) return;
     const nextIds = toggleChecked(nodes, checkedIds, node.id, checkBehavior);
     setCheckedIds(nextIds);
     onCheckedChange?.(nextIds, node);
   };
+
+  const selectNode = checkable ? undefined : onSelect;
+  // What a row click or Space does to the node, apart from opening it
+  const pickNode = checkable ? toggleCheck : selectNode;
 
   const handleClick = (row: VisibleRow) => (event: MouseEvent<HTMLDivElement>) => {
     const { id } = row.node;
     setActiveId(id);
     pendingFocusId.current = undefined;
     const isToggleClick = (event.target as Element).closest(`[data-slot="${TOGGLE_SLOT}"]`);
-    if (checkable && !isToggleClick) {
-      toggleCheck(row.node);
+    if (pickNode && !isToggleClick) {
+      pickNode(row.node);
     } else if (hasChildren(row.node)) {
       toggleExpanded(id);
     }
@@ -299,9 +317,10 @@ function TreeView({
         break;
       case 'Enter':
         if (isParent) toggleExpanded(id);
+        else selectNode?.(row.node);
         break;
       case ' ':
-        if (checkable) toggleCheck(row.node);
+        if (pickNode) pickNode(row.node);
         else if (isParent) toggleExpanded(id);
         break;
       default:
@@ -329,6 +348,7 @@ function TreeView({
               start={start}
               isExpanded={expandedIds.includes(row.node.id)}
               isFocusable={row.node.id === focusableId}
+              isSelected={selectNode ? selectedIds.has(row.node.id) : undefined}
               checkState={checkStates?.get(row.node.id)}
               registerRow={registerRow}
               measureRow={virtualizer.measureElement}
