@@ -436,6 +436,17 @@ describe('Deletion of a gene panel', () => {
     expect(deleted).toEqual(['1']);
   });
 
+  it('keeps the panel open when the deletion is cancelled', async () => {
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'MMG', exact: true }));
+    await userEvent.click(page.getByRole('dialog').getByRole('button', { name: 'Delete' }));
+
+    await userEvent.click(page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }));
+
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+  });
+
   it('names the analyses that prevent the deletion', async () => {
     worker.use(
       http.delete(`${PANELS_API}/:id`, () =>

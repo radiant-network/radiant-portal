@@ -27,6 +27,9 @@ type GenePanelSheetProps = {
   onRefresh: () => void;
 };
 
+/** The confirmations open outside of the sheet: a click or Escape in one must not close it. */
+const isAlertDialogOpen = () => !!document.querySelector('[role="alertdialog"]');
+
 function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelete, onRefresh }: GenePanelSheetProps) {
   const { t, language } = useI18n();
   const { tenant } = useTenant();
@@ -36,7 +39,16 @@ function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelet
 
   return (
     <Sheet open onOpenChange={onClose}>
-      <SheetContent side="right" className="flex flex-col gap-0 p-0 max-sm:w-full sm:max-w-3xl">
+      <SheetContent
+        side="right"
+        className="flex flex-col gap-0 p-0 max-sm:w-full sm:max-w-3xl"
+        onInteractOutside={event => {
+          if (isAlertDialogOpen()) event.preventDefault();
+        }}
+        onEscapeKeyDown={event => {
+          if (isAlertDialogOpen()) event.preventDefault();
+        }}
+      >
         <Tabs value={tab} onValueChange={value => onTabChange(value as GenePanelTab)} className="min-h-0 flex-1 gap-0">
           <SheetHeader className="border-b p-6">
             <SheetTitle className="flex flex-wrap items-center gap-2">
