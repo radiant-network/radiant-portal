@@ -14,6 +14,7 @@ import GenePanelGeneCountCell from './cells/gene-panel-gene-count-cell';
 import GenePanelLastVersionCell from './cells/gene-panel-last-version-cell';
 import GenePanelNameCell from './cells/gene-panel-name-cell';
 import GenePanelVersionCell from './cells/gene-panel-version-cell';
+import type { HgncChanges } from './gene-panels-utils';
 
 export type ListedGenePanel = GenePanelSummary & { searchedGene?: string };
 
@@ -21,12 +22,13 @@ const columnHelper = createAppColumnHelper<ListedGenePanel>();
 
 type GenePanelsColumnsOptions = {
   canManage: boolean;
+  hgncChanges: HgncChanges;
   actions: GenePanelActions;
 };
 
 export function getGenePanelsColumns(
   t: TFunction<string, undefined>,
-  { canManage, actions }: GenePanelsColumnsOptions,
+  { canManage, hgncChanges, actions }: GenePanelsColumnsOptions,
 ) {
   return [
     columnHelper.accessor(row => row.code, {
@@ -35,6 +37,7 @@ export function getGenePanelsColumns(
         <GenePanelNameCell
           panel={info.row.original}
           matchedGene={info.row.original.searchedGene}
+          hgncChangesCount={hgncChanges.countOfPanel(info.row.original.id)}
           onOpen={() => actions.onOpen(info.row.original, canManage ? 'information' : 'genes')}
         />
       ),

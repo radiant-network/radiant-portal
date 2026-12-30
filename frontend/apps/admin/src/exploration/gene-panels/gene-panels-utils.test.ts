@@ -5,6 +5,7 @@ import {
   applyChanges,
   compareGenes,
   type GeneRef,
+  indexHgncChanges,
   matchesGene,
   matchesPanel,
   NO_CHANGES,
@@ -125,5 +126,21 @@ describe('toggleComparedVersion', () => {
 
   it('adds a new panel last', () => {
     expect(toggleComparedVersion(sets, { panelId: 3, version: 4 }).at(-1)).toEqual({ panelId: 3, version: 4 });
+  });
+});
+
+describe('indexHgncChanges', () => {
+  const changes = indexHgncChanges([
+    { ensembl_id: 'ENSG1', symbol: 'AAA', status: 'renamed', current_symbol: 'AAA2', panel_ids: [1, 2] },
+    { ensembl_id: 'ENSG2', symbol: 'BBB', status: 'withdrawn', panel_ids: [1] },
+  ]);
+
+  it('finds the change of a gene saved under its former symbol only', () => {
+    expect(changes.ofGene(A)?.current_symbol).toBe('AAA2');
+    expect(changes.ofGene({ ...A, symbol: 'AAA2' })).toBeUndefined();
+  });
+
+  it('counts the changed genes of each panel', () => {
+    expect([1, 2, 3].map(changes.countOfPanel)).toEqual([2, 1, 0]);
   });
 });

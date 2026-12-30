@@ -1,12 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router';
 import logo from '@assets/logo/header.svg';
-import { ArchiveIcon, FolderIcon, SettingsIcon, UsersIcon } from 'lucide-react';
+import { ArchiveIcon, DnaIcon, FolderIcon, SettingsIcon, UsersIcon } from 'lucide-react';
 
 import MainNavbar from '@/components/base/navbar/main-navbar';
 import type { MainNavbarEntry } from '@/components/base/navbar/main-navbar-types';
 import { useI18n } from '@/components/hooks/i18n';
 import { useLocalPath } from '@/components/hooks/use-local-path';
-import { useCanAdministerTenant } from '@/components/hooks/use-tenant';
+import { useCanAdministerTenant, useCanOnlyViewGenePanels } from '@/components/hooks/use-tenant';
 
 type ProtectedNavbarProps = {
   placement: 'left' | 'right' | 'top';
@@ -18,6 +18,7 @@ const ProtectedNavbar = ({ placement, userDetails }: ProtectedNavbarProps) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const canAdministerTenant = useCanAdministerTenant();
+  const canOnlyViewGenePanels = useCanOnlyViewGenePanels();
   const localPath = useLocalPath();
 
   const adminLinks: MainNavbarEntry[] =
@@ -69,6 +70,17 @@ const ProtectedNavbar = ({ placement, userDetails }: ProtectedNavbarProps) => {
                 to: localPath('/file'),
                 as: Link,
                 active: pathname === localPath('/file'),
+              },
+            ]
+          : []),
+        ...(import.meta.env.APPS_ADMIN && canOnlyViewGenePanels
+          ? [
+              {
+                title: t('main_navbar.links.gene_panels'),
+                icon: <DnaIcon />,
+                to: localPath('/gene-panels'),
+                as: Link,
+                active: pathname === localPath('/gene-panels'),
               },
             ]
           : []),

@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/base/shadcn/skeleton';
 import { Switch } from '@/components/base/shadcn/switch';
 import type { Aggregation as AggregationConfig } from '@/components/cores/applications-config';
 import { useI18n } from '@/components/hooks/i18n';
+import { formatDate } from '@/components/lib/date';
 import { thousandNumberFormat } from '@/components/lib/number-format';
 
 import {
@@ -25,6 +26,7 @@ import {
   useQBHistory,
   useQBMultiselectValue,
 } from '../hooks/use-query-builder';
+import { useTenantGenePanels } from '../hooks/use-tenant-gene-panels';
 import { TermOperators } from '../type';
 
 import { getFacetSessionDictionary, setFacetSessionDictionary } from './libs/facet-storage';
@@ -108,6 +110,8 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
     withDictionary: isDictionaryEnabled,
   });
 
+  const { data: genePanels } = useTenantGenePanels({ enabled: !!field.panelCodes });
+
   const history = useQBHistory();
   const { activeQueryId } = useQBContext();
   const defaultItems = useQBMultiselectValue(field.key) as string[];
@@ -128,6 +132,16 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
   const [visibleItemsCount, setVisibleItemsCount] = useState(
     getVisibleItemsCount((apiAggregates ?? []).length, maxVisibleItems),
   );
+
+  /** The panels of the network change over time: tells which version the filter uses. */
+  const getPanelVersion = (key: string) => {
+    const panel = genePanels?.find(candidate => candidate.key === key);
+    if (!panel?.version || !panel.version_date) return undefined;
+    return t('common.facets.panel_version', {
+      version: panel.version,
+      date: formatDate(panel.version_date, t('common.date.year_month_day')),
+    });
+  };
 
   /**
    * Search function on all aggregates
@@ -361,6 +375,7 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
                   dataCy={`facet-checkbox-${field.key}-${item.key}`}
                   size="xs"
                   label={item.label}
+                  description={getPanelVersion(item.key)}
                   checked={selectedItems.some(f => f === item.key)}
                   count={item.count}
                   onCheckedChange={() => handleOnItemCheckedChange(item)}

@@ -26,7 +26,7 @@ import {
   NO_CHANGES,
   removeGenes,
 } from './gene-panels-utils';
-import { useGenePanelVersionGenes } from './use-gene-panels';
+import { useGenePanelHgncChanges, useGenePanelVersionGenes } from './use-gene-panels';
 import { useGenePanelsExport } from './use-gene-panels-export';
 
 type GenePanelGenesTabProps = {
@@ -59,6 +59,8 @@ function GenePanelGenesTab({
     error,
     isLoading,
   } = useGenePanelVersionGenes(tenant, { panelId: panel.id, version: panel.version });
+
+  const hgncChanges = useGenePanelHgncChanges(tenant);
 
   const [search, setSearch] = useState('');
   /** Undefined outside of the edition. */
@@ -187,7 +189,7 @@ function GenePanelGenesTab({
           selected={selectedIds.size}
           onClear={() => setSelectedIds(new Set())}
         />
-        <GenePanelGenesTable genes={shownGenes} isLoading={isLoading} selection={selection} />
+        <GenePanelGenesTable genes={shownGenes} hgncChanges={hgncChanges} isLoading={isLoading} selection={selection} />
       </div>
       {changes ? (
         <GenePanelDraftFooter

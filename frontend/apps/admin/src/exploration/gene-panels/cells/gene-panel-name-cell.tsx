@@ -11,10 +11,11 @@ type GenePanelNameCellProps = {
   panel: GenePanelSummary;
   /** Gene that the list was searched for and that the panel contains. */
   matchedGene?: string;
+  hgncChangesCount: number;
   onOpen: () => void;
 };
 
-function GenePanelNameCell({ panel, matchedGene, onOpen }: GenePanelNameCellProps) {
+function GenePanelNameCell({ panel, matchedGene, hgncChangesCount, onOpen }: GenePanelNameCellProps) {
   const { t, language } = useI18n();
 
   return (
@@ -28,6 +29,9 @@ function GenePanelNameCell({ panel, matchedGene, onOpen }: GenePanelNameCellProp
             <Check />
             {t('admin.gene_panels.list.contains', { symbol: matchedGene })}
           </Badge>
+        )}
+        {hgncChangesCount > 0 && (
+          <Badge variant="amber">{t('admin.gene_panels.hgnc.changes', { count: hgncChangesCount })}</Badge>
         )}
       </div>
       <span className="truncate text-sm text-muted-foreground">{localizedPanelName(panel, language)}</span>
