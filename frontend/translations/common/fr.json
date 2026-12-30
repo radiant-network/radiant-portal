@@ -1552,6 +1552,7 @@
     },
     "upload_id": {
       "clear": "Supprimer",
+      "error": "Impossible de reconnaître les identifiants. Réessayez.",
       "upload_a_file": "Téléverser un fichier",
       "summary_table": "Résumé ({{matched}} reconnus, {{unmatched}} inconnus)",
       "resume": "{{total}} identifiants soumis correspondant à {{unique}} identifiants uniques au système",
