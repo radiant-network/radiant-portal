@@ -97,6 +97,14 @@
     "gene_cell": {
       "add_to_query": "Ajouter {{symbol}} à la requête"
     },
+    "gene_panels": {
+      "actions": "Actions de {{code}}",
+      "open_genes_one": "{{value}} gène dans {{code}}",
+      "open_genes_other": "{{value}} gènes dans {{code}}",
+      "open_versions": "v{{version}}, versions de {{code}}",
+      "select_version": "Sélectionner la v{{version}}",
+      "select_all_versions": "Sélectionner toutes les versions"
+    },
     "gnomad_cell": {
       "common": "Fréquence de 1 % ou plus",
       "rare": "Fréquence inférieure à 1 %"
@@ -335,6 +343,75 @@
         "priority": "Priorité"
       }
     },
+    "gene_panels": {
+      "count_one": "{{count}} panel de gènes",
+      "count_other": "{{count}} panels de gènes",
+      "subtitle": "Les panels de gènes du réseau, avec leurs gènes et leurs versions.",
+      "clear_selection": "Effacer la sélection",
+      "details": "Détails",
+      "shown_of_total": "{{shown}} affichés sur {{total}}",
+      "load_error": "Impossible de charger le panel.",
+      "tabs": {
+        "information": "Informations",
+        "genes": "Gènes",
+        "versions": "Versions"
+      },
+      "table": {
+        "panel": "Panel",
+        "genes": "Gènes",
+        "version": "Version",
+        "last_version": "Dernière version",
+        "created_on": "Créé le"
+      },
+      "menu": {
+        "view_genes": "Voir les gènes",
+        "versions": "Historique des versions"
+      },
+      "list": {
+        "search": "Rechercher par code, libellé ou gène",
+        "contains": "contient {{symbol}}",
+        "total_one": "{{value}} panel",
+        "total_other": "{{value}} panels",
+        "selected_one": "{{value}} panel sélectionné",
+        "selected_other": "{{value}} panels sélectionnés",
+        "select_one": "Sélectionnez au moins un panel"
+      },
+      "fields": {
+        "code": "Code",
+        "label": "Libellé",
+        "description": "Description"
+      },
+      "genes": {
+        "symbol": "Symbole",
+        "ensembl_id": "ID Ensembl",
+        "since": "Présent depuis",
+        "search": "Filtrer les gènes",
+        "none": "Aucun gène pour l'instant",
+        "error": "Impossible de charger les gènes.",
+        "total_one": "{{value}} gène",
+        "total_other": "{{value}} gènes",
+        "added_one": "{{value}} gène ajouté",
+        "added_other": "{{value}} gènes ajoutés",
+        "removed_one": "{{value}} gène retiré",
+        "removed_other": "{{value}} gènes retirés",
+        "added_title": "Gènes ajoutés ({{value}})",
+        "removed_title": "Gènes retirés ({{value}})"
+      },
+      "versions": {
+        "current": "Courante",
+        "total_one": "{{value}} version",
+        "total_other": "{{value}} versions",
+        "selected_one": "{{value}} version sélectionnée",
+        "selected_other": "{{value}} versions sélectionnées",
+        "select_one": "Sélectionnez au moins une version"
+      },
+      "export": {
+        "action": "Exporter (Excel)",
+        "loading": "Préparation du fichier Excel…",
+        "success": "Fichier Excel téléchargé.",
+        "error": "Impossible d'exporter les panels."
+      }
+    },
     "organizations": {
       "add": "Ajouter une organisation",
       "count_one": "{{count}} organisation",
@@ -489,6 +566,7 @@
     },
     "sections": {
       "analysis_catalog": "Catalogue d'analyses",
+      "gene_panels": "Panels de gènes",
       "group_label": "Paramètres du réseau",
       "organizations": "Organisations",
       "roles": "Rôles et permissions",

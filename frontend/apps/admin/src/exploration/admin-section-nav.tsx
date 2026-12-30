@@ -1,4 +1,4 @@
-import { Building2Icon, FlaskConicalIcon, ShieldIcon, UsersIcon } from 'lucide-react';
+import { Building2Icon, DnaIcon, FlaskConicalIcon, ShieldIcon, UsersIcon } from 'lucide-react';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/base/shadcn/select';
 import { TabsList, TabsTrigger } from '@/components/base/shadcn/tabs';
@@ -10,6 +10,7 @@ export const ADMIN_SECTIONS = [
   { value: 'organizations', icon: Building2Icon, action: TENANT_ACTIONS.manageOrg },
   { value: 'roles', icon: ShieldIcon, action: TENANT_ACTIONS.manageRole },
   { value: 'analysis_catalog', icon: FlaskConicalIcon, action: TENANT_ACTIONS.manageAnalysisCatalog },
+  { value: 'gene_panels', icon: DnaIcon, action: TENANT_ACTIONS.manageAnalysisCatalog },
 ];
 
 export function useAdminSections() {
