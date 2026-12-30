@@ -56,6 +56,16 @@ export function useCanAdministerTenant() {
   return useHasAnyTenantAction(ADMIN_TENANT_ACTIONS);
 }
 
+const VIEW_KNOWLEDGE_BASE_ACTION = 'can_view_kb';
+
+/** True when the caller reads the gene panels on their own page: who manages them does it from the admin section. */
+export function useCanOnlyViewGenePanels() {
+  const tenantActions = useTenantActions();
+  return (
+    tenantActions.includes(VIEW_KNOWLEDGE_BASE_ACTION) && !tenantActions.includes(TENANT_ACTIONS.manageAnalysisCatalog)
+  );
+}
+
 /**
  * Org-scoped actions: granted per organization rather than tenant-wide.
  */

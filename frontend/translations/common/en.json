@@ -355,6 +355,7 @@
       "count_other": "{{count}} gene panels",
       "subtitle": "Create, edit and version the gene panels of the network.",
       "read_only": {
+        "title": "Gene Panels",
         "subtitle": "The gene panels of the network, with their genes and versions."
       },
       "clear_selection": "Clear selection",
@@ -527,6 +528,12 @@
           "common": "Common to All ({{value}})",
           "differences": "Differences ({{value}})"
         }
+      },
+      "hgnc": {
+        "renamed": "Renamed {{symbol}} by HGNC",
+        "withdrawn": "Withdrawn by HGNC",
+        "changes_one": "{{count}} HGNC change",
+        "changes_other": "{{count}} HGNC changes"
       }
     },
     "organizations": {
@@ -1744,7 +1751,8 @@
       "badge_wxs": "WXS",
       "zygosity_divider_parental_analysis": "Parental Analysis",
       "with_dictionary": "Dictionary",
-      "more": "More"
+      "more": "More",
+      "panel_version": "v{{version}}, {{date}}"
     },
     "upload_id": {
       "clear": "Clear",
@@ -3891,7 +3899,8 @@
       "dashboard": "Dashboard",
       "data_exploration": "Data Exploration",
       "studies": "Studies",
-      "variants": "Variants"
+      "variants": "Variants",
+      "gene_panels": "Gene Panels"
     },
     "actions": {
       "community": "Community",

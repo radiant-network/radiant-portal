@@ -1,3 +1,4 @@
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
@@ -5,6 +6,7 @@ import type { Aggregation } from '@/api/api';
 import { FacetConfigContext } from '@/components/base/query-builder/facets/hooks/use-facet-config';
 import { ApplicationId, FilterTypes, type PortalConfig } from '@/components/cores/applications-config';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
+import { worker } from '@/components/tests/setup-browser';
 import { clickDataCy } from '@/components/tests/table-filters';
 
 import { MultiSelectFacet } from './multiselect-facet';
@@ -65,6 +67,27 @@ describe('MultiSelectFacet', () => {
     });
 
     await expect.element(screen.getByText('onco')).toBeVisible();
+  });
+
+  it('shows the current version and date of each gene panel of the network', async () => {
+    worker.use(
+      http.get('*/api/:tenant/gene_panels', () =>
+        HttpResponse.json([
+          { key: 'EPILEP', label: 'Épilepsie', version: 3, version_date: '2026-11-20T12:00:00Z' },
+          { key: 'ONCO', label: 'Cancer' },
+        ]),
+      ),
+    );
+    const screen = await renderFacet(
+      [
+        { key: 'EPILEP', count: 3, label: 'Épilepsie' },
+        { key: 'ONCO', count: 1, label: 'Cancer' },
+      ],
+      { key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE, panelCodes: true },
+    );
+
+    await expect.element(screen.getByText('v3, 2026-11-20')).toBeVisible();
+    expect(screen.getByText(/^v\d/).elements()).toHaveLength(1);
   });
 
   it('keeps the matching values while searching, and all of them once the search is cleared', async () => {

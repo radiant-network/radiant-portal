@@ -10,7 +10,8 @@ import { Checkbox } from '@/components/base/shadcn/checkbox';
 import { useI18n } from '@/components/hooks/i18n';
 import { thousandNumberFormat } from '@/components/lib/number-format';
 
-import type { GeneRef } from './gene-panels-utils';
+import GenePanelGeneCell from './cells/gene-panel-gene-cell';
+import type { GeneRef, HgncChanges } from './gene-panels-utils';
 
 const ROWS_STEP = 200;
 
@@ -24,6 +25,7 @@ type GeneSelection = {
 
 type GenePanelGenesTableProps = {
   genes: ListedGene[];
+  hgncChanges: HgncChanges;
   isLoading?: boolean;
   /** Makes the list editable. */
   selection?: GeneSelection;
@@ -88,7 +90,7 @@ function getRemoveColumn(t: TFunction<string, undefined>, { onRemove }: GeneSele
   });
 }
 
-function GenePanelGenesTable({ genes, isLoading, selection }: GenePanelGenesTableProps) {
+function GenePanelGenesTable({ genes, hgncChanges, isLoading, selection }: GenePanelGenesTableProps) {
   const { t } = useI18n();
   const [rowsLimit, setRowsLimit] = useState(ROWS_STEP);
 
@@ -98,7 +100,9 @@ function GenePanelGenesTable({ genes, isLoading, selection }: GenePanelGenesTabl
         ...(selection ? [getSelectionColumn(t, genes, selection)] : []),
         columnHelper.accessor('symbol', {
           header: t('admin.gene_panels.genes.symbol'),
-          cell: info => <span className="font-semibold">{info.getValue()}</span>,
+          cell: info => (
+            <GenePanelGeneCell symbol={info.getValue()} hgncChange={hgncChanges.ofGene(info.row.original)} />
+          ),
         }),
         columnHelper.accessor('ensembl_id', {
           header: t('admin.gene_panels.genes.ensembl_id'),
@@ -110,7 +114,7 @@ function GenePanelGenesTable({ genes, isLoading, selection }: GenePanelGenesTabl
         }),
         ...(selection ? [getRemoveColumn(t, selection)] : []),
       ] as TableColumnDef<ListedGene, any>[],
-    [t, genes, selection],
+    [t, genes, hgncChanges, selection],
   );
 
   const visibleGenes = useMemo(() => genes.slice(0, rowsLimit), [genes, rowsLimit]);

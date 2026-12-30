@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 
-import type { ApiError, GenePanelDetail, GenePanelSummary, GenePanelVersionGene } from '@/api/api';
+import type { ApiError, GenePanelDetail, GenePanelHgncChange, GenePanelSummary, GenePanelVersionGene } from '@/api/api';
 import { tenantGenePanelsKey } from '@/components/base/query-builder/hooks/use-tenant-gene-panels';
 import { genePanelsApi } from '@/utils/api';
 
-import type { PanelVersionRef } from './gene-panels-utils';
+import { indexHgncChanges, type PanelVersionRef } from './gene-panels-utils';
 
 const SWR_OPTIONS = { revalidateOnFocus: false, shouldRetryOnError: false };
 
@@ -73,6 +73,15 @@ export function useComparedGenes(tenant: string, sets: PanelVersionRef[]) {
     () => Promise.all(sets.map(loadGenes)),
     { ...SWR_OPTIONS, revalidateIfStale: false },
   );
+}
+
+export function useGenePanelHgncChanges(tenant: string) {
+  const { data } = useSWR<GenePanelHgncChange[], ApiError>(
+    `${keyPrefix(tenant)}hgnc_changes`,
+    () => genePanelsApi.listGenePanelHgncChanges(tenant).then(response => response.data),
+    SWR_OPTIONS,
+  );
+  return useMemo(() => indexHgncChanges(data ?? []), [data]);
 }
 
 /** Reloads everything read about the panels, the panel names of the variant filters included. */

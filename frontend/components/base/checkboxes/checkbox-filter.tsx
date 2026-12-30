@@ -11,7 +11,7 @@ export const checkboxFilterVariants = tv({
   slots: {
     base: 'flex items-start gap-2 w-full max-w-[228px] cursor-pointer',
     label: 'first-letter:capitalize line-clamp-2 cursor-pointer max-w-[154px] whitespace-normal break-words',
-    description: 'w-full font-normal',
+    description: 'w-full font-normal first-letter:normal-case',
     icon: '',
   },
   variants: {

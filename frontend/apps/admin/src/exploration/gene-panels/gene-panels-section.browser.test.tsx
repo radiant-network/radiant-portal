@@ -88,6 +88,12 @@ beforeEach(() => {
       if (!searched) return HttpResponse.json([EPI, MMG]);
       return HttpResponse.json(searched.toUpperCase() === 'TTN' ? [{ ...MMG, matched_gene: 'TTN' }] : []);
     }),
+    http.get(`${PANELS_API}/hgnc_changes`, () =>
+      HttpResponse.json([
+        { ensembl_id: ACTA1.ensembl_id, symbol: 'ACTA1', status: 'renamed', current_symbol: 'ACTA9', panel_ids: [1] },
+        { ensembl_id: DMD.ensembl_id, symbol: 'DMD', status: 'withdrawn', panel_ids: [1] },
+      ]),
+    ),
     http.get(`${PANELS_API}/:id/versions/:version/genes`, ({ params }) =>
       HttpResponse.json(GENES[`${params.id}/${params.version}`]),
     ),
@@ -185,6 +191,13 @@ describe('List of the gene panels', () => {
     await expect.poll(() => columnTexts('table', 5)).toEqual(['2026-01-10', '2026-03-05']);
     await sortBy('table', 'Created On');
     await expect.poll(() => columnTexts('table', 5)).toEqual(['2026-03-05', '2026-01-10']);
+  });
+
+  it('tells how many genes of a panel HGNC changed', async () => {
+    await renderSection();
+
+    await expect.element(row('MMG').getByText('2 HGNC changes')).toBeInTheDocument();
+    await expect.element(row('EPI').getByText(/HGNC/)).not.toBeInTheDocument();
   });
 });
 
@@ -338,6 +351,19 @@ describe('Information of a gene panel', () => {
 });
 
 describe('Genes of a gene panel', () => {
+  it('marks the genes that HGNC renamed or withdrew, and keeps them', async () => {
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: '3 genes in MMG' }));
+    const sheet = page.getByRole('dialog');
+
+    await expect
+      .element(sheet.getByRole('row').filter({ hasText: 'ACTA1' }).getByText('Renamed ACTA9 by HGNC'))
+      .toBeInTheDocument();
+    await expect
+      .element(sheet.getByRole('row').filter({ hasText: 'DMD' }).getByText('Withdrawn by HGNC'))
+      .toBeInTheDocument();
+  });
+
   it('shows since which version each gene is present', async () => {
     await renderSection();
     await userEvent.click(page.getByRole('button', { name: '3 genes in MMG' }));

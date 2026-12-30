@@ -7,10 +7,10 @@ import { genePanelsApi } from '@/utils/api';
 export const tenantGenePanelsKey = (tenant: string) => `tenant-gene-panels-${tenant}`;
 
 /** Panels of the « My Network » filter, with their name and current version. */
-export function useTenantGenePanels() {
+export function useTenantGenePanels({ enabled = true }: { enabled?: boolean } = {}) {
   const { tenant } = useTenant();
   return useSWR<GenePanelFilterValue[]>(
-    tenantGenePanelsKey(tenant),
+    enabled ? tenantGenePanelsKey(tenant) : null,
     () => genePanelsApi.getGenePanels(tenant).then(response => response.data),
     { revalidateOnFocus: false },
   );

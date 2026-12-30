@@ -10,7 +10,11 @@ export const APP_ROUTES = {
     route('analysis', './routes/analysis/list.tsx'),
     route('analysis/set-operations', './routes/analysis/set-operations.tsx'),
   ],
-  ADMIN: [route('admin/', './routes/admin/list.tsx'), route('admin/features', './routes/admin/beta-features.tsx')],
+  ADMIN: [
+    route('admin/', './routes/admin/list.tsx'),
+    route('admin/features', './routes/admin/beta-features.tsx'),
+    route('gene-panels', './routes/admin/gene-panels.tsx'),
+  ],
   PATIENT: [
     route('patient/', './routes/patients/list.tsx'),
     route('patient/entity/:patientId', './routes/patients/entity.tsx'),

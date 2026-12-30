@@ -22,7 +22,7 @@ import GenePanelsFilters from './gene-panels-filters';
 import { genePanelsDefaultSettings, getGenePanelsColumns, type ListedGenePanel } from './gene-panels-table-settings';
 import GenePanelsToolbarButton from './gene-panels-toolbar-button';
 import { localizedPanelName, matchesPanel, type PanelVersionRef } from './gene-panels-utils';
-import { useGenePanels, useGenePanelsOfGene, useRefreshGenePanels } from './use-gene-panels';
+import { useGenePanelHgncChanges, useGenePanels, useGenePanelsOfGene, useRefreshGenePanels } from './use-gene-panels';
 import { useGenePanelsExport } from './use-gene-panels-export';
 
 type OpenedPanel = {
@@ -50,6 +50,7 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
 
   const { data: panels, error, isLoading } = useGenePanels(tenant);
   const panelsOfGene = useGenePanelsOfGene(tenant, useDebounce(search.trim(), 300));
+  const hgncChanges = useGenePanelHgncChanges(tenant);
 
   const listedPanels = useMemo<ListedGenePanel[]>(() => {
     if (!search.trim()) return panels ?? [];
@@ -107,7 +108,10 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
     onDelete: openDeleteConfirm,
   };
 
-  const columns = useMemo(() => getGenePanelsColumns(t, { canManage, actions }), [t, language, canManage, tenant]);
+  const columns = useMemo(
+    () => getGenePanelsColumns(t, { canManage, hgncChanges, actions }),
+    [t, language, canManage, hgncChanges, tenant],
+  );
 
   const handleCompare = (sets: PanelVersionRef[]) => {
     setOpenedPanel(undefined);

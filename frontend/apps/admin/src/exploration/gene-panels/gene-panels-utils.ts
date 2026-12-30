@@ -1,4 +1,4 @@
-import type { GenePanelGene, GenePanelSummary } from '@/api/api';
+import type { GenePanelGene, GenePanelHgncChange, GenePanelSummary } from '@/api/api';
 
 import { MAX_CODE_LENGTH, normalize, toCodeCharset } from '../organizations/organizations-utils';
 
@@ -117,4 +117,18 @@ export function toggleComparedVersion(sets: PanelVersionRef[], { panelId, versio
     ...nextVersions.map(next => ({ panelId, version: next })),
     ...others.slice(position),
   ];
+}
+
+const hgncKey = (gene: GeneRef) => `${gene.ensembl_id}/${gene.symbol}`;
+
+export type HgncChanges = {
+  ofGene: (gene: GeneRef) => GenePanelHgncChange | undefined;
+  countOfPanel: (panelId: number) => number;
+};
+
+export function indexHgncChanges(changes: GenePanelHgncChange[]): HgncChanges {
+  const byGene = new Map(changes.map(change => [hgncKey(change), change]));
+  const counts = new Map<number, number>();
+  changes.flatMap(change => change.panel_ids).forEach(id => counts.set(id, (counts.get(id) ?? 0) + 1));
+  return { ofGene: gene => byGene.get(hgncKey(gene)), countOfPanel: panelId => counts.get(panelId) ?? 0 };
 }
