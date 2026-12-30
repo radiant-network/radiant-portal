@@ -1551,6 +1551,7 @@
     },
     "upload_id": {
       "clear": "Clear",
+      "error": "Unable to match the identifiers. Try again.",
       "upload_a_file": "Upload a file",
       "summary_table": "Summary table ({{matched}} mapped, {{unmatched}} unmapped)",
       "resume": "{{total}} submitted identifiers mapped to {{unique}} unique system identifier",
