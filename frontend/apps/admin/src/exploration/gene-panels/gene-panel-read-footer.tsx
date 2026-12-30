@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Button } from '@/components/base/shadcn/button';
 import { SheetFooter } from '@/components/base/shadcn/sheet';
 import { useI18n } from '@/components/hooks/i18n';
@@ -6,9 +8,10 @@ type GenePanelReadFooterProps = {
   canManage: boolean;
   onClose: () => void;
   onDelete: () => void;
+  children?: ReactNode;
 };
 
-function GenePanelReadFooter({ canManage, onClose, onDelete }: GenePanelReadFooterProps) {
+function GenePanelReadFooter({ canManage, onClose, onDelete, children }: GenePanelReadFooterProps) {
   const { t } = useI18n();
 
   return (
@@ -20,9 +23,12 @@ function GenePanelReadFooter({ canManage, onClose, onDelete }: GenePanelReadFoot
       ) : (
         <span />
       )}
-      <Button type="button" variant="outline" onClick={onClose}>
-        {t('common.close')}
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('common.close')}
+        </Button>
+        {children}
+      </div>
     </SheetFooter>
   );
 }

@@ -1,29 +1,101 @@
 import { useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
+import { Trash2 } from 'lucide-react';
 
-import type { GenePanelVersionGene } from '@/api/api';
 import { createAppColumnHelper, type TableColumnDef } from '@/components/base/data-table/data-table';
 import DisplayTable from '@/components/base/data-table/display-table';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
+import { Checkbox } from '@/components/base/shadcn/checkbox';
 import { useI18n } from '@/components/hooks/i18n';
 import { thousandNumberFormat } from '@/components/lib/number-format';
 
+import type { GeneRef } from './gene-panels-utils';
+
 const ROWS_STEP = 200;
 
-type GenePanelGenesTableProps = {
-  genes: GenePanelVersionGene[];
-  isLoading: boolean;
+export type ListedGene = GeneRef & { since_version?: number };
+
+type GeneSelection = {
+  selectedIds: Set<string>;
+  onSelectedIdsChange: (ids: Set<string>) => void;
+  onRemove: (ids: string[]) => void;
 };
 
-const columnHelper = createAppColumnHelper<GenePanelVersionGene>();
+type GenePanelGenesTableProps = {
+  genes: ListedGene[];
+  isLoading?: boolean;
+  /** Makes the list editable. */
+  selection?: GeneSelection;
+};
 
-function GenePanelGenesTable({ genes, isLoading }: GenePanelGenesTableProps) {
+const columnHelper = createAppColumnHelper<ListedGene>();
+
+function toggled(ids: Set<string>, id: string) {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
+}
+
+function getSelectionColumn(
+  t: TFunction<string, undefined>,
+  genes: ListedGene[],
+  { selectedIds, onSelectedIdsChange }: GeneSelection,
+) {
+  const isAllSelected = genes.length > 0 && genes.every(gene => selectedIds.has(gene.ensembl_id));
+
+  return columnHelper.display({
+    id: 'selection',
+    header: () => (
+      <Checkbox
+        checked={isAllSelected}
+        aria-label={t('a11y.gene_panels.select_all_genes')}
+        onCheckedChange={() => {
+          const next = new Set(selectedIds);
+          genes.forEach(gene => (isAllSelected ? next.delete(gene.ensembl_id) : next.add(gene.ensembl_id)));
+          onSelectedIdsChange(next);
+        }}
+      />
+    ),
+    cell: info => (
+      <Checkbox
+        checked={selectedIds.has(info.row.original.ensembl_id)}
+        aria-label={t('a11y.gene_panels.select_gene', { symbol: info.row.original.symbol })}
+        onCheckedChange={() => onSelectedIdsChange(toggled(selectedIds, info.row.original.ensembl_id))}
+      />
+    ),
+    size: 40,
+  });
+}
+
+function getRemoveColumn(t: TFunction<string, undefined>, { onRemove }: GeneSelection) {
+  return columnHelper.display({
+    id: 'remove',
+    header: '',
+    cell: info => (
+      <Button
+        type="button"
+        iconOnly
+        size="xs"
+        variant="ghost"
+        aria-label={t('a11y.gene_panels.remove_gene', { symbol: info.row.original.symbol })}
+        onClick={() => onRemove([info.row.original.ensembl_id])}
+      >
+        <Trash2 />
+      </Button>
+    ),
+    size: 56,
+  });
+}
+
+function GenePanelGenesTable({ genes, isLoading, selection }: GenePanelGenesTableProps) {
   const { t } = useI18n();
   const [rowsLimit, setRowsLimit] = useState(ROWS_STEP);
 
   const columns = useMemo(
     () =>
       [
+        ...(selection ? [getSelectionColumn(t, genes, selection)] : []),
         columnHelper.accessor('symbol', {
           header: t('admin.gene_panels.genes.symbol'),
           cell: info => <span className="font-semibold">{info.getValue()}</span>,
@@ -34,10 +106,11 @@ function GenePanelGenesTable({ genes, isLoading }: GenePanelGenesTableProps) {
         }),
         columnHelper.accessor('since_version', {
           header: t('admin.gene_panels.genes.since'),
-          cell: info => <Badge variant="secondary">v{info.getValue()}</Badge>,
+          cell: info => info.getValue() && <Badge variant="secondary">v{info.getValue()}</Badge>,
         }),
-      ] as TableColumnDef<GenePanelVersionGene, any>[],
-    [t],
+        ...(selection ? [getRemoveColumn(t, selection)] : []),
+      ] as TableColumnDef<ListedGene, any>[],
+    [t, genes, selection],
   );
 
   const visibleGenes = useMemo(() => genes.slice(0, rowsLimit), [genes, rowsLimit]);

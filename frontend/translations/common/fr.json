@@ -102,6 +102,8 @@
       "open_genes_one": "{{value}} gène dans {{code}}",
       "open_genes_other": "{{value}} gènes dans {{code}}",
       "open_versions": "v{{version}}, versions de {{code}}",
+      "select_gene": "Sélectionner {{symbol}}",
+      "select_all_genes": "Sélectionner les gènes filtrés",
       "remove_gene": "Retirer {{symbol}}",
       "select_version": "Sélectionner la v{{version}}",
       "select_all_versions": "Sélectionner toutes les versions"
@@ -370,6 +372,7 @@
       },
       "menu": {
         "edit": "Modifier",
+        "edit_genes": "Modifier la liste de gènes",
         "view_genes": "Voir les gènes",
         "versions": "Historique des versions",
         "duplicate": "Dupliquer"
@@ -402,13 +405,21 @@
         "since": "Présent depuis",
         "search": "Filtrer les gènes",
         "add": "Ajouter des gènes",
+        "edit": "Modifier la liste de gènes",
+        "save": "Enregistrer…",
         "none": "Aucun gène pour l'instant",
         "loading": "Chargement des gènes…",
         "error": "Impossible de charger les gènes.",
         "unknown": "Ces gènes ne sont pas reconnus : {{genes}}",
+        "no_change": "Aucun changement",
         "remove_all": "Tout retirer",
+        "remove_selection": "Retirer la sélection",
+        "select_one": "Sélectionnez au moins un gène",
+        "at_least_one": "Le panel doit contenir au moins un gène",
         "total_one": "{{value}} gène",
         "total_other": "{{value}} gènes",
+        "selected_one": "{{value}} gène sélectionné",
+        "selected_other": "{{value}} gènes sélectionnés",
         "added_one": "{{value}} gène ajouté",
         "added_other": "{{value}} gènes ajoutés",
         "removed_one": "{{value}} gène retiré",
@@ -452,6 +463,28 @@
             "default": "Impossible de mettre à jour le panel."
           }
         }
+      },
+      "publish": {
+        "title": "Publier une nouvelle version ?",
+        "note": "Note de version (obligatoire)",
+        "note_placeholder": "Motif du changement, ex. revue annuelle, PanelApp v4.2",
+        "note_required": "Décrivez le motif du changement.",
+        "removed_warning_one": "{{value}} gène sera retiré du panel. Vérifiez que la liste est complète.",
+        "removed_warning_other": "{{value}} gènes seront retirés du panel. Vérifiez que la liste est complète.",
+        "history": "La version v{{version}} reste disponible dans l'historique des versions, pour la consulter et l'exporter.",
+        "outdated": "La version v{{version}} a été publiée entre-temps ({{author}}). Vos changements sont conservés et s'y appliquent maintenant. Vérifiez-les avant de publier.",
+        "submit": "Publier la v{{version}}",
+        "notifications": {
+          "success": "{{code}} : version v{{version}} publiée.",
+          "errors": {
+            "default": "Impossible de publier la version."
+          }
+        }
+      },
+      "discard": {
+        "title": "Abandonner vos changements ?",
+        "body": "Les changements de la liste de gènes ne sont pas publiés. Ils seront perdus.",
+        "submit": "Abandonner les changements"
       },
       "delete": {
         "action": "Supprimer",

@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchesGene, matchesPanel, toDuplicateCode, toPanelCode } from './gene-panels-utils';
+import {
+  addGenes,
+  applyChanges,
+  type GeneRef,
+  matchesGene,
+  matchesPanel,
+  NO_CHANGES,
+  removeGenes,
+  toDuplicateCode,
+  toPanelCode,
+} from './gene-panels-utils';
+
+const A = { ensembl_id: 'ENSG1', symbol: 'AAA' };
+const B = { ensembl_id: 'ENSG2', symbol: 'BBB' };
+const C = { ensembl_id: 'ENSG3', symbol: 'CCC' };
+
+const symbols = (genes: GeneRef[]) => genes.map(gene => gene.symbol);
 
 describe('Panel code', () => {
   it('is upper case, without accent or space', () => {
@@ -29,5 +45,41 @@ describe('matchesGene', () => {
     expect(matchesGene(gene, 'tt')).toBe(true);
     expect(matchesGene(gene, 'ensg00000155657')).toBe(true);
     expect(matchesGene(gene, 'DMD')).toBe(false);
+  });
+});
+
+describe('Gene changes', () => {
+  it('lists the added and removed genes and the resulting list', () => {
+    const result = applyChanges([A, B], { added: [C], removedIds: ['ENSG1'] });
+
+    expect(symbols(result.added)).toEqual(['CCC']);
+    expect(symbols(result.removed)).toEqual(['AAA']);
+    expect(symbols(result.genes)).toEqual(['BBB', 'CCC']);
+  });
+
+  it('leaves out a change that the current version already holds', () => {
+    const result = applyChanges([A, C], { added: [C], removedIds: ['ENSG2'] });
+
+    expect(result.added).toEqual([]);
+    expect(result.removed).toEqual([]);
+  });
+
+  it('counts only the genes that are not already in the list', () => {
+    const { changes, addedCount } = addGenes([A], NO_CHANGES, [A, B]);
+
+    expect(addedCount).toBe(1);
+    expect(symbols(changes.added)).toEqual(['BBB']);
+  });
+
+  it('is no change to remove a gene then add it back', () => {
+    const removed = removeGenes(NO_CHANGES, ['ENSG1']);
+
+    expect(addGenes([A], removed, [A]).changes).toEqual(NO_CHANGES);
+  });
+
+  it('is no change to add a gene then remove it', () => {
+    const { changes } = addGenes([A], NO_CHANGES, [B]);
+
+    expect(removeGenes(changes, ['ENSG2'])).toEqual(NO_CHANGES);
   });
 });

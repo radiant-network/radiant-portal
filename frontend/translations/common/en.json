@@ -102,6 +102,8 @@
       "open_genes_one": "{{value}} gene in {{code}}",
       "open_genes_other": "{{value}} genes in {{code}}",
       "open_versions": "v{{version}}, versions of {{code}}",
+      "select_gene": "Select {{symbol}}",
+      "select_all_genes": "Select the filtered genes",
       "remove_gene": "Remove {{symbol}}",
       "select_version": "Select v{{version}}",
       "select_all_versions": "Select all the versions"
@@ -370,6 +372,7 @@
       },
       "menu": {
         "edit": "Edit",
+        "edit_genes": "Edit gene list",
         "view_genes": "View genes",
         "versions": "Version history",
         "duplicate": "Duplicate"
@@ -402,13 +405,21 @@
         "since": "Since",
         "search": "Filter genes",
         "add": "Add genes",
+        "edit": "Edit gene list",
+        "save": "Save…",
         "none": "No genes yet",
         "loading": "Loading genes…",
         "error": "Unable to load the genes.",
         "unknown": "These genes are not recognised: {{genes}}",
+        "no_change": "No change",
         "remove_all": "Remove all",
+        "remove_selection": "Remove selection",
+        "select_one": "Select at least one gene",
+        "at_least_one": "The panel must contain at least one gene",
         "total_one": "{{value}} gene",
         "total_other": "{{value}} genes",
+        "selected_one": "{{value}} gene selected",
+        "selected_other": "{{value}} genes selected",
         "added_one": "{{value}} gene added",
         "added_other": "{{value}} genes added",
         "removed_one": "{{value}} gene removed",
@@ -452,6 +463,28 @@
             "default": "Unable to update the panel."
           }
         }
+      },
+      "publish": {
+        "title": "Publish a new version?",
+        "note": "Version note (required)",
+        "note_placeholder": "Reason for the change, e.g. annual review, PanelApp v4.2",
+        "note_required": "Describe the reason for the change.",
+        "removed_warning_one": "{{value}} gene will be removed from the panel. Check that the list is complete.",
+        "removed_warning_other": "{{value}} genes will be removed from the panel. Check that the list is complete.",
+        "history": "Version v{{version}} stays available in the version history, to view and export.",
+        "outdated": "Version v{{version}} was published in the meantime ({{author}}). Your changes are kept and now apply to it. Review them before you publish.",
+        "submit": "Publish v{{version}}",
+        "notifications": {
+          "success": "{{code}}: version v{{version}} published.",
+          "errors": {
+            "default": "Unable to publish the version."
+          }
+        }
+      },
+      "discard": {
+        "title": "Discard your changes?",
+        "body": "The changes to the gene list are not published. They will be lost.",
+        "submit": "Discard changes"
       },
       "delete": {
         "action": "Delete",
