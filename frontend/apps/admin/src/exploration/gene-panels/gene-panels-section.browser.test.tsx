@@ -452,6 +452,7 @@ describe('Genes of a gene panel', () => {
     await renderSection();
     await openMenu('MMG', 'Edit gene list');
     await userEvent.click(page.getByRole('checkbox', { name: 'Select the filtered genes' }));
+    await expect.element(page.getByText(/3 genes selected/)).toBeVisible();
     await userEvent.click(page.getByRole('button', { name: 'Remove selection' }));
 
     await expect.element(page.getByRole('dialog').getByText('3 genes removed')).toBeInTheDocument();

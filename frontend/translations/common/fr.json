@@ -423,6 +423,8 @@
         "at_least_one": "Le panel doit contenir au moins un gène",
         "total_one": "{{value}} gène",
         "total_other": "{{value}} gènes",
+        "selected_one": "{{value}} gène sélectionné",
+        "selected_other": "{{value}} gènes sélectionnés",
         "added_one": "{{value}} gène ajouté",
         "added_other": "{{value}} gènes ajoutés",
         "removed_one": "{{value}} gène retiré",
