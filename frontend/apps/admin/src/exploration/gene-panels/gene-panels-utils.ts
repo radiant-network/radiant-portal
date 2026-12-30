@@ -26,6 +26,11 @@ export type GeneChanges = {
 
 export const NO_CHANGES: GeneChanges = { added: [], removedIds: [] };
 
+export type ComparedGene = GeneRef & {
+  presence: boolean[];
+  count: number;
+};
+
 export function localizedPanelName(panel: PanelNames, language: string) {
   return (language === 'fr' && panel.name_fr) || panel.name_en;
 }
@@ -83,4 +88,33 @@ export function removeGenes(changes: GeneChanges, ids: string[]): GeneChanges {
     added: changes.added.filter(gene => !removedIds.has(gene.ensembl_id)),
     removedIds: [...changes.removedIds, ...ids.filter(id => !addedIds.has(id))],
   };
+}
+
+/** One row per gene of any of the lists, with the lists that contain it. */
+export function compareGenes(lists: GeneRef[][]): ComparedGene[] {
+  const rows = new Map<string, ComparedGene>();
+  lists.forEach((genes, index) =>
+    genes.forEach(({ ensembl_id, symbol }) => {
+      const row = rows.get(ensembl_id) ?? { ensembl_id, symbol, presence: lists.map(() => false), count: 0 };
+      if (!row.presence[index]) row.count += 1;
+      row.presence[index] = true;
+      rows.set(ensembl_id, row);
+    }),
+  );
+  return sortGenes([...rows.values()]);
+}
+
+/** Checks or unchecks a version of a panel, keeping the versions of a panel side by side in ascending order. */
+export function toggleComparedVersion(sets: PanelVersionRef[], { panelId, version }: PanelVersionRef) {
+  const versions = sets.filter(set => set.panelId === panelId).map(set => set.version);
+  const nextVersions = versions.includes(version)
+    ? versions.filter(candidate => candidate !== version)
+    : [...versions, version].sort((a, b) => a - b);
+  const position = versions.length > 0 ? sets.findIndex(set => set.panelId === panelId) : sets.length;
+  const others = sets.filter(set => set.panelId !== panelId);
+  return [
+    ...others.slice(0, position),
+    ...nextVersions.map(next => ({ panelId, version: next })),
+    ...others.slice(position),
+  ];
 }

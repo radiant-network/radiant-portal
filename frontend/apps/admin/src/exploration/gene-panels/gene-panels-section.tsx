@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
-import { Download, Plus } from 'lucide-react';
+import { Blend, Download, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import type { GenePanelSummary } from '@/api/api';
@@ -17,10 +17,11 @@ import { genePanelsApi } from '@/utils/api';
 import type { GenePanelActions } from './cells/gene-panel-actions-cell';
 import GenePanelCreateSheet from './gene-panel-create-sheet';
 import GenePanelSheet, { type GenePanelTab } from './gene-panel-sheet';
+import GenePanelsCompare from './gene-panels-compare';
 import GenePanelsFilters from './gene-panels-filters';
 import { genePanelsDefaultSettings, getGenePanelsColumns, type ListedGenePanel } from './gene-panels-table-settings';
 import GenePanelsToolbarButton from './gene-panels-toolbar-button';
-import { localizedPanelName, matchesPanel } from './gene-panels-utils';
+import { localizedPanelName, matchesPanel, type PanelVersionRef } from './gene-panels-utils';
 import { useGenePanels, useGenePanelsOfGene, useRefreshGenePanels } from './use-gene-panels';
 import { useGenePanelsExport } from './use-gene-panels-export';
 
@@ -31,7 +32,7 @@ type OpenedPanel = {
 };
 
 type GenePanelsSectionProps = {
-  /** Without it, the panels can only be read and exported. */
+  /** Without it, the panels can only be read, compared and exported. */
   canManage?: boolean;
 };
 
@@ -45,6 +46,7 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({});
   const [openedPanel, setOpenedPanel] = useState<OpenedPanel>();
   const [creation, setCreation] = useState<{ source?: GenePanelSummary }>();
+  const [comparedSets, setComparedSets] = useState<PanelVersionRef[]>();
 
   const { data: panels, error, isLoading } = useGenePanels(tenant);
   const panelsOfGene = useGenePanelsOfGene(tenant, useDebounce(search.trim(), 300));
@@ -107,6 +109,22 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
 
   const columns = useMemo(() => getGenePanelsColumns(t, { canManage, actions }), [t, language, canManage, tenant]);
 
+  const handleCompare = (sets: PanelVersionRef[]) => {
+    setOpenedPanel(undefined);
+    setComparedSets(sets);
+  };
+
+  if (comparedSets) {
+    return (
+      <GenePanelsCompare
+        panels={panels ?? []}
+        sets={comparedSets}
+        onSetsChange={setComparedSets}
+        onBack={() => setComparedSets(undefined)}
+      />
+    );
+  }
+
   return (
     <Card className="min-h-64">
       <CardHeader>
@@ -142,13 +160,22 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
             />
           }
           toolbarActions={
-            <GenePanelsToolbarButton
-              onClick={() => exportPanels(selectedPanels.map(panel => ({ panel_id: panel.id })))}
-              disabledReason={selectedPanels.length === 0 ? t('admin.gene_panels.list.select_one') : undefined}
-            >
-              <Download />
-              {t('admin.gene_panels.export.action')}
-            </GenePanelsToolbarButton>
+            <>
+              <GenePanelsToolbarButton
+                onClick={() => handleCompare(selectedPanels.map(({ id, version }) => ({ panelId: id, version })))}
+                disabledReason={selectedPanels.length < 2 ? t('admin.gene_panels.list.select_two') : undefined}
+              >
+                <Blend />
+                {t('admin.gene_panels.compare.action')}
+              </GenePanelsToolbarButton>
+              <GenePanelsToolbarButton
+                onClick={() => exportPanels(selectedPanels.map(panel => ({ panel_id: panel.id })))}
+                disabledReason={selectedPanels.length === 0 ? t('admin.gene_panels.list.select_one') : undefined}
+              >
+                <Download />
+                {t('admin.gene_panels.export.action')}
+              </GenePanelsToolbarButton>
+            </>
           }
           loadingStates={{ total: isLoading, list: isLoading }}
           hasError={!!error}
@@ -178,6 +205,7 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
             onClose={() => setOpenedPanel(undefined)}
             onDelete={() => openDeleteConfirm(openedPanel.summary)}
             onRefresh={refresh}
+            onCompare={handleCompare}
           />
         )}
       </CardContent>
