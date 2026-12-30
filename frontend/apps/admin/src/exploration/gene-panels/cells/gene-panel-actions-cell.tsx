@@ -1,4 +1,4 @@
-import { Copy, Download, EllipsisVertical, Eye, History, Pencil, Trash2 } from 'lucide-react';
+import { Copy, Download, EllipsisVertical, Eye, History, ListPlus, Pencil, Trash2 } from 'lucide-react';
 
 import type { GenePanelSummary } from '@/api/api';
 import { Button } from '@/components/base/shadcn/button';
@@ -14,7 +14,7 @@ import { useI18n } from '@/components/hooks/i18n';
 import type { GenePanelTab } from '../gene-panel-sheet';
 
 export type GenePanelActions = {
-  onOpen: (panel: GenePanelSummary, tab: GenePanelTab) => void;
+  onOpen: (panel: GenePanelSummary, tab: GenePanelTab, isGeneListEdited?: boolean) => void;
   onExport: (panel: GenePanelSummary) => void;
   onDuplicate: (panel: GenePanelSummary) => void;
   onDelete: (panel: GenePanelSummary) => void;
@@ -38,16 +38,23 @@ function GenePanelActionsCell({ panel, canManage, actions }: GenePanelActionsCel
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {canManage && (
-            <DropdownMenuItem onClick={() => actions.onOpen(panel, 'information')}>
-              <Pencil />
-              {t('admin.gene_panels.menu.edit')}
+          {canManage ? (
+            <>
+              <DropdownMenuItem onClick={() => actions.onOpen(panel, 'information')}>
+                <Pencil />
+                {t('admin.gene_panels.menu.edit')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => actions.onOpen(panel, 'genes', true)}>
+                <ListPlus />
+                {t('admin.gene_panels.menu.edit_genes')}
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <DropdownMenuItem onClick={() => actions.onOpen(panel, 'genes')}>
+              <Eye />
+              {t('admin.gene_panels.menu.view_genes')}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => actions.onOpen(panel, 'genes')}>
-            <Eye />
-            {t('admin.gene_panels.menu.view_genes')}
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => actions.onOpen(panel, 'versions')}>
             <History />
             {t('admin.gene_panels.menu.versions')}

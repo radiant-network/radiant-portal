@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 
 import UploadIdDialog, { type UploadIdEntry } from '@/components/base/dialog/upload-id-dialog';
-import { Button } from '@/components/base/shadcn/button';
+import { Button, type ButtonProps } from '@/components/base/shadcn/button';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import { genePanelsApi } from '@/utils/api';
@@ -10,9 +10,10 @@ import type { GeneRef } from './gene-panels-utils';
 
 type GenePanelUploadDialogProps = {
   onAdd: (genes: GeneRef[]) => void;
+  variant?: ButtonProps['variant'];
 };
 
-function GenePanelUploadDialog({ onAdd }: GenePanelUploadDialogProps) {
+function GenePanelUploadDialog({ onAdd, variant = 'outline' }: GenePanelUploadDialogProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
 
@@ -31,7 +32,7 @@ function GenePanelUploadDialog({ onAdd }: GenePanelUploadDialogProps) {
     <UploadIdDialog
       variant="symbol"
       trigger={
-        <Button type="button" size="sm" variant="outline">
+        <Button type="button" size="sm" variant={variant}>
           <Plus />
           {t('admin.gene_panels.genes.add')}
         </Button>

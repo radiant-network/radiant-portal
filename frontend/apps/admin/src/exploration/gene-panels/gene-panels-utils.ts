@@ -4,6 +4,9 @@ import { MAX_CODE_LENGTH, normalize, toCodeCharset } from '../organizations/orga
 
 export const PANEL_CODE_PATTERN = /^[A-Z][A-Z0-9_-]*$/;
 
+/** From this number of removed genes, the publication warns that the list may be incomplete. */
+export const REMOVED_GENES_WARNING = 10;
+
 const DUPLICATE_SUFFIX = '_COPIE';
 
 export type PanelNames = Pick<GenePanelSummary, 'name_en' | 'name_fr'>;
@@ -14,6 +17,14 @@ export type PanelVersionRef = {
 };
 
 export type GeneRef = Pick<GenePanelGene, 'ensembl_id' | 'symbol'>;
+
+/** Unsaved edition of a gene list, relative to the current version. */
+export type GeneChanges = {
+  added: GeneRef[];
+  removedIds: string[];
+};
+
+export const NO_CHANGES: GeneChanges = { added: [], removedIds: [] };
 
 export function localizedPanelName(panel: PanelNames, language: string) {
   return (language === 'fr' && panel.name_fr) || panel.name_en;
@@ -39,4 +50,37 @@ export function matchesGene(gene: GeneRef, search: string) {
 
 export function sortGenes<T extends GeneRef>(genes: T[]) {
   return [...genes].sort((a, b) => a.symbol.localeCompare(b.symbol) || a.ensembl_id.localeCompare(b.ensembl_id));
+}
+
+/** Genes added to and removed from `current`, and the resulting list. A change that `current` already holds is left out. */
+export function applyChanges<T extends GeneRef>(current: T[], changes: GeneChanges) {
+  const currentIds = new Set(current.map(gene => gene.ensembl_id));
+  const removedIds = new Set(changes.removedIds);
+  const added = changes.added.filter(gene => !currentIds.has(gene.ensembl_id));
+  const removed = current.filter(gene => removedIds.has(gene.ensembl_id));
+  const kept = current.filter(gene => !removedIds.has(gene.ensembl_id));
+  return { added: sortGenes(added), removed: sortGenes(removed), genes: sortGenes<GeneRef>([...kept, ...added]) };
+}
+
+export function addGenes(current: GeneRef[], changes: GeneChanges, genes: GeneRef[]) {
+  const listedIds = new Set(applyChanges(current, changes).genes.map(gene => gene.ensembl_id));
+  const newGenes = genes.filter(gene => !listedIds.has(gene.ensembl_id));
+  const newIds = new Set(newGenes.map(gene => gene.ensembl_id));
+  const restoredIds = new Set(changes.removedIds.filter(id => newIds.has(id)));
+  return {
+    changes: {
+      added: [...changes.added, ...newGenes.filter(gene => !restoredIds.has(gene.ensembl_id))],
+      removedIds: changes.removedIds.filter(id => !restoredIds.has(id)),
+    },
+    addedCount: newGenes.length,
+  };
+}
+
+export function removeGenes(changes: GeneChanges, ids: string[]): GeneChanges {
+  const addedIds = new Set(changes.added.map(gene => gene.ensembl_id));
+  const removedIds = new Set(ids);
+  return {
+    added: changes.added.filter(gene => !removedIds.has(gene.ensembl_id)),
+    removedIds: [...changes.removedIds, ...ids.filter(id => !addedIds.has(id))],
+  };
 }

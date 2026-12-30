@@ -27,6 +27,7 @@ import { useGenePanelsExport } from './use-gene-panels-export';
 type OpenedPanel = {
   summary: GenePanelSummary;
   tab: GenePanelTab;
+  isGeneListEdited: boolean;
 };
 
 type GenePanelsSectionProps = {
@@ -98,7 +99,7 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
     });
 
   const actions: GenePanelActions = {
-    onOpen: (summary, tab) => setOpenedPanel({ summary, tab }),
+    onOpen: (summary, tab, isGeneListEdited = false) => setOpenedPanel({ summary, tab, isGeneListEdited }),
     onExport: panel => exportPanels([{ panel_id: panel.id }]),
     onDuplicate: source => setCreation({ source }),
     onDelete: openDeleteConfirm,
@@ -173,7 +174,7 @@ function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
           <GenePanelSheet
             {...openedPanel}
             canManage={canManage}
-            onTabChange={tab => setOpenedPanel({ ...openedPanel, tab })}
+            onTabChange={tab => setOpenedPanel({ ...openedPanel, tab, isGeneListEdited: false })}
             onClose={() => setOpenedPanel(undefined)}
             onDelete={() => openDeleteConfirm(openedPanel.summary)}
             onRefresh={refresh}

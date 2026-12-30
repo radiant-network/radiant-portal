@@ -8,6 +8,7 @@ import type {
   GenePanelExportBody,
   GenePanelSummary,
   GenePanelVersionGene,
+  PublishGenePanelVersionRequest,
 } from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
 import { AlertDialogProvider } from '@/components/base/dialog/alert-dialog-provider';
@@ -137,6 +138,12 @@ async function uploadGenes() {
   await expect.element(dialog.getByRole('tab', { name: 'Unmatched (1)' })).toBeVisible();
   await expect.element(dialog.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled();
   await userEvent.click(dialog.getByRole('button', { name: 'Upload', exact: true }));
+}
+
+async function publishDraft(note: string) {
+  await userEvent.click(page.getByRole('button', { name: 'Save…' }));
+  await userEvent.fill(page.getByRole('textbox', { name: 'Version note (required)' }), note);
+  await userEvent.click(page.getByRole('button', { name: 'Publish v3' }));
 }
 
 describe('List of the gene panels', () => {
@@ -343,7 +350,7 @@ describe('Genes of a gene panel', () => {
   it('exports the whole current version when the genes are filtered', async () => {
     const exported = recordExports();
     await renderSection();
-    await openMenu('MMG', 'View genes');
+    await userEvent.click(page.getByRole('button', { name: '3 genes in MMG' }));
     const sheet = page.getByRole('dialog');
     await userEvent.fill(sheet.getByRole('textbox', { name: 'Filter genes' }), 'dm');
     await expect.element(sheet.getByText('1 shown of 3')).toBeVisible();
@@ -363,13 +370,138 @@ describe('Genes of a gene panel', () => {
     await renderSection();
 
     await userEvent.click(page.getByRole('button', { name: 'Actions of EPI' }));
-    await expect.element(page.getByRole('menuitem', { name: 'View genes' })).toBeVisible();
+    await expect.element(page.getByRole('menuitem', { name: 'Version history' })).toBeVisible();
     await expect.element(page.getByRole('menuitem', { name: 'Export (Excel)' })).not.toBeInTheDocument();
-    await userEvent.click(page.getByRole('menuitem', { name: 'View genes' }));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(page.getByRole('button', { name: '0 genes in EPI' }));
 
     await expect
       .element(page.getByRole('dialog').getByRole('button', { name: 'Export (Excel)' }))
       .toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('publishes the added and removed genes together, with a note', async () => {
+    const publish = recordRequests<PublishGenePanelVersionRequest>('post', `${PANELS_API}/:id/versions`, () =>
+      HttpResponse.json({ id: 1, version: 3, filters_refreshed: true }, { status: 201 }),
+    );
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await expect.element(page.getByRole('button', { name: 'Save…' })).toBeDisabled();
+    await userEvent.click(page.getByRole('button', { name: 'Remove TTN' }));
+    await uploadGenes();
+    await expect.element(page.getByText('1 gene added', { exact: true })).toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Save…' }));
+
+    await userEvent.click(page.getByRole('button', { name: 'Publish v3' }));
+    await expect.element(page.getByText('Describe the reason for the change.')).toBeInTheDocument();
+    expect(publish.requests).toHaveLength(0);
+
+    await userEvent.fill(page.getByRole('textbox', { name: 'Version note (required)' }), 'Review');
+    await userEvent.click(page.getByRole('button', { name: 'Publish v3' }));
+
+    await expect.poll(publish.lastBody).toEqual({
+      base_version: 2,
+      gene_ids: [ACTA1.ensembl_id, DMD.ensembl_id, RYR1.ensembl_id],
+      note: 'Review',
+    });
+    await expect.element(page.getByText('MMG: version v3 published.')).toBeInTheDocument();
+    await expect.element(page.getByRole('tab', { name: /^Versions/ })).toHaveAttribute('data-state', 'active');
+  });
+
+  it('keeps the changes when someone else published a version, and applies them to it', async () => {
+    recordRequests('post', `${PANELS_API}/:id/versions`, () => {
+      GENES['1/3'] = [ACTA1, DMD, TTN, RYR1];
+      worker.use(
+        http.get(`${PANELS_API}/1`, () =>
+          HttpResponse.json({ ...MMG_DETAIL, version: 3, version_author: 'Colleague', gene_count: 4 }),
+        ),
+      );
+      return HttpResponse.json({ status: 409, message: 'outdated' }, { status: 409 });
+    });
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await userEvent.click(page.getByRole('button', { name: 'Remove TTN' }));
+
+    await publishDraft('Review');
+
+    await expect.element(page.getByText(/Version v3 was published in the meantime \(Colleague\)/)).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Remove RYR1' })).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Remove TTN' })).not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Save…' }));
+
+    await expect.element(page.getByRole('textbox', { name: 'Version note (required)' })).toHaveValue('Review');
+    await expect.element(page.getByRole('button', { name: 'Publish v4' })).toBeEnabled();
+  });
+
+  it('warns when 10 genes or more are removed', async () => {
+    GENES['1/2'] = Array.from({ length: 11 }, (_, index) => gene(index + 10, `GENE${index}`));
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select the filtered genes' }));
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select GENE0' }));
+    await userEvent.click(page.getByRole('button', { name: 'Remove selection' }));
+
+    await userEvent.click(page.getByRole('button', { name: 'Save…' }));
+
+    await expect.element(page.getByText(/^10 genes will be removed from the panel\./)).toBeInTheDocument();
+    GENES['1/2'] = [ACTA1, DMD, TTN];
+  });
+
+  it('does not publish an empty list', async () => {
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select the filtered genes' }));
+    await userEvent.click(page.getByRole('button', { name: 'Remove selection' }));
+
+    await expect.element(page.getByRole('dialog').getByText('3 genes removed')).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Save…' })).toBeDisabled();
+    await userEvent.hover(page.getByRole('button', { name: 'Save…' }));
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('The panel must contain at least one gene');
+  });
+
+  it('asks once when the tab is changed with the keyboard', async () => {
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await userEvent.click(page.getByRole('button', { name: 'Remove TTN' }));
+    const confirmation = page.getByRole('alertdialog', { name: 'Discard your changes?' });
+
+    await userEvent.click(page.getByRole('tab', { name: /^Genes/ }));
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(confirmation).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(confirmation).not.toBeInTheDocument();
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await expect.element(confirmation).not.toBeInTheDocument();
+    await expect.element(page.getByText('1 gene removed', { exact: true })).toBeVisible();
+  });
+
+  it('asks before the changes are lost, by a change of tab or by closing', async () => {
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await userEvent.click(page.getByRole('button', { name: 'Remove TTN' }));
+    const confirmation = page.getByRole('alertdialog', { name: 'Discard your changes?' });
+
+    await userEvent.click(page.getByRole('tab', { name: /^Versions/ }));
+    await userEvent.click(confirmation.getByRole('button', { name: 'Cancel' }));
+    await expect.element(confirmation).not.toBeInTheDocument();
+    await expect.element(page.getByText('1 gene removed', { exact: true })).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(confirmation.getByRole('button', { name: 'Discard changes' }));
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('leaves without a question when nothing changed', async () => {
+    await renderSection();
+    await openMenu('MMG', 'Edit gene list');
+    await expect.element(page.getByRole('button', { name: 'Remove TTN' })).toBeVisible();
+
+    await userEvent.click(page.getByRole('tab', { name: /^Versions/ }));
+
+    await expect.element(page.getByRole('tab', { name: /^Versions/ })).toHaveAttribute('data-state', 'active');
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
   });
 });
 
@@ -474,6 +606,7 @@ describe('Read-only access', () => {
 
     await userEvent.click(page.getByRole('menuitem', { name: 'View genes' }));
     await expect.element(page.getByRole('dialog').getByText('TTN')).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Edit gene list' })).not.toBeInTheDocument();
     await expect.element(page.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 

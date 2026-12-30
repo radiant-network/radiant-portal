@@ -1,4 +1,7 @@
+import { useState } from 'react';
+
 import type { GenePanelSummary } from '@/api/api';
+import { alertDialog } from '@/components/base/dialog/alert-dialog-store';
 import { Alert, AlertDescription } from '@/components/base/shadcn/alert';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/base/shadcn/sheet';
@@ -20,25 +23,51 @@ export type GenePanelTab = 'information' | 'genes' | 'versions';
 type GenePanelSheetProps = {
   summary: GenePanelSummary;
   tab: GenePanelTab;
+  isGeneListEdited: boolean;
   canManage: boolean;
   onTabChange: (tab: GenePanelTab) => void;
   onClose: () => void;
   onDelete: () => void;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
 };
 
 /** The confirmations open outside of the sheet: a click or Escape in one must not close it. */
 const isAlertDialogOpen = () => !!document.querySelector('[role="alertdialog"]');
 
-function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelete, onRefresh }: GenePanelSheetProps) {
+function GenePanelSheet({
+  summary,
+  tab,
+  isGeneListEdited,
+  canManage,
+  onTabChange,
+  onClose,
+  onDelete,
+  onRefresh,
+}: GenePanelSheetProps) {
   const { t, language } = useI18n();
   const { tenant } = useTenant();
   const { data: panel, error } = useGenePanel(tenant, summary.id);
 
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
   const { version, gene_count: geneCount } = panel ?? summary;
 
+  const confirmLeave = (onLeave: () => void) => {
+    if (!hasUnsavedChanges) {
+      onLeave();
+      return;
+    }
+    alertDialog.open({
+      type: 'warning',
+      title: t('admin.gene_panels.discard.title'),
+      description: t('admin.gene_panels.discard.body'),
+      cancelProps: { children: t('common.cancel') },
+      actionProps: { variant: 'destructive', children: t('admin.gene_panels.discard.submit'), onClick: onLeave },
+    });
+  };
+
   return (
-    <Sheet open onOpenChange={onClose}>
+    <Sheet open onOpenChange={() => confirmLeave(onClose)}>
       <SheetContent
         side="right"
         className="flex flex-col gap-0 p-0 max-sm:w-full sm:max-w-3xl"
@@ -49,7 +78,11 @@ function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelet
           if (isAlertDialogOpen()) event.preventDefault();
         }}
       >
-        <Tabs value={tab} onValueChange={value => onTabChange(value as GenePanelTab)} className="min-h-0 flex-1 gap-0">
+        <Tabs
+          value={tab}
+          onValueChange={value => confirmLeave(() => onTabChange(value as GenePanelTab))}
+          className="min-h-0 flex-1 gap-0"
+        >
           <SheetHeader className="border-b p-6">
             <SheetTitle className="flex flex-wrap items-center gap-2">
               {summary.code}
@@ -96,7 +129,16 @@ function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelet
                 )}
               </TabsContent>
               <TabsContent value="genes" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                <GenePanelGenesTab panel={panel} canManage={canManage} onClose={onClose} onDelete={onDelete} />
+                <GenePanelGenesTab
+                  panel={panel}
+                  canManage={canManage}
+                  isEditedInitially={isGeneListEdited}
+                  onClose={onClose}
+                  onDelete={onDelete}
+                  onRefresh={onRefresh}
+                  onPublished={() => onTabChange('versions')}
+                  onUnsavedChange={setHasUnsavedChanges}
+                />
               </TabsContent>
               <TabsContent value="versions" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
                 <GenePanelVersionsTab panel={panel} canManage={canManage} onClose={onClose} onDelete={onDelete} />
