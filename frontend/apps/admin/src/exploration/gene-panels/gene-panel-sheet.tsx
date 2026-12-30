@@ -15,7 +15,7 @@ import GenePanelGenesTab from './gene-panel-genes-tab';
 import GenePanelInformationTab from './gene-panel-information-tab';
 import GenePanelReadOnlyInformation from './gene-panel-read-only-information';
 import GenePanelVersionsTab from './gene-panel-versions-tab';
-import { localizedPanelName } from './gene-panels-utils';
+import { localizedPanelName, type PanelVersionRef } from './gene-panels-utils';
 import { useGenePanel } from './use-gene-panels';
 
 export type GenePanelTab = 'information' | 'genes' | 'versions';
@@ -29,6 +29,7 @@ type GenePanelSheetProps = {
   onClose: () => void;
   onDelete: () => void;
   onRefresh: () => Promise<unknown>;
+  onCompare: (sets: PanelVersionRef[]) => void;
 };
 
 /** The confirmations open outside of the sheet: a click or Escape in one must not close it. */
@@ -43,6 +44,7 @@ function GenePanelSheet({
   onClose,
   onDelete,
   onRefresh,
+  onCompare,
 }: GenePanelSheetProps) {
   const { t, language } = useI18n();
   const { tenant } = useTenant();
@@ -141,7 +143,13 @@ function GenePanelSheet({
                 />
               </TabsContent>
               <TabsContent value="versions" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                <GenePanelVersionsTab panel={panel} canManage={canManage} onClose={onClose} onDelete={onDelete} />
+                <GenePanelVersionsTab
+                  panel={panel}
+                  canManage={canManage}
+                  onClose={onClose}
+                  onDelete={onDelete}
+                  onCompare={onCompare}
+                />
               </TabsContent>
             </>
           )}

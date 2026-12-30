@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Blend, Download } from 'lucide-react';
 
 import type { GenePanelDetail, GenePanelVersion } from '@/api/api';
 import { Badge } from '@/components/base/shadcn/badge';
@@ -13,6 +13,7 @@ import GenePanelChanges from './gene-panel-changes';
 import GenePanelReadFooter from './gene-panel-read-footer';
 import GenePanelsSelectionSummary from './gene-panels-selection-summary';
 import GenePanelsToolbarButton from './gene-panels-toolbar-button';
+import type { PanelVersionRef } from './gene-panels-utils';
 import { useGenePanelsExport } from './use-gene-panels-export';
 
 type VersionCardProps = {
@@ -60,9 +61,10 @@ type GenePanelVersionsTabProps = {
   canManage: boolean;
   onClose: () => void;
   onDelete: () => void;
+  onCompare: (sets: PanelVersionRef[]) => void;
 };
 
-function GenePanelVersionsTab({ panel, canManage, onClose, onDelete }: GenePanelVersionsTabProps) {
+function GenePanelVersionsTab({ panel, canManage, onClose, onDelete, onCompare }: GenePanelVersionsTabProps) {
   const { t } = useI18n();
   const exportPanels = useGenePanelsExport();
   const [selected, setSelected] = useState<number[]>([]);
@@ -90,13 +92,22 @@ function GenePanelVersionsTab({ panel, canManage, onClose, onDelete }: GenePanel
               onClear={() => setSelected([])}
             />
           </div>
-          <GenePanelsToolbarButton
-            onClick={() => exportPanels([{ panel_id: panel.id, versions: selectedVersions }])}
-            disabledReason={selected.length === 0 ? t('admin.gene_panels.versions.select_one') : undefined}
-          >
-            <Download />
-            {t('admin.gene_panels.export.action')}
-          </GenePanelsToolbarButton>
+          <div className="flex items-center gap-2">
+            <GenePanelsToolbarButton
+              onClick={() => onCompare(selectedVersions.map(version => ({ panelId: panel.id, version })))}
+              disabledReason={selected.length < 2 ? t('admin.gene_panels.versions.select_two') : undefined}
+            >
+              <Blend />
+              {t('admin.gene_panels.compare.action')}
+            </GenePanelsToolbarButton>
+            <GenePanelsToolbarButton
+              onClick={() => exportPanels([{ panel_id: panel.id, versions: selectedVersions }])}
+              disabledReason={selected.length === 0 ? t('admin.gene_panels.versions.select_one') : undefined}
+            >
+              <Download />
+              {t('admin.gene_panels.export.action')}
+            </GenePanelsToolbarButton>
+          </div>
         </div>
         <ol className="space-y-3">
           {panel.versions.map(version => (

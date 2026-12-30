@@ -55,6 +55,26 @@ export function useGenePanelVersionGenes(tenant: string, ref?: PanelVersionRef) 
   );
 }
 
+/** Genes of each version, in order. Only the ones not in the cache are requested. */
+export function useComparedGenes(tenant: string, sets: PanelVersionRef[]) {
+  const { cache, mutate } = useSWRConfig();
+
+  const loadGenes = async (ref: PanelVersionRef) => {
+    const key = versionGenesKey(tenant, ref);
+    const cached = cache.get(key)?.data as GenePanelVersionGene[] | undefined;
+    if (cached) return cached;
+    const genes = await fetchVersionGenes(tenant, ref);
+    await mutate(key, genes, { revalidate: false });
+    return genes;
+  };
+
+  return useSWR<GenePanelVersionGene[][], ApiError>(
+    `${keyPrefix(tenant)}compare/${sets.map(({ panelId, version }) => `${panelId}:${version}`).join(',')}`,
+    () => Promise.all(sets.map(loadGenes)),
+    { ...SWR_OPTIONS, revalidateIfStale: false },
+  );
+}
+
 /** Reloads everything read about the panels, the panel names of the variant filters included. */
 export function useRefreshGenePanels(tenant: string) {
   const { mutate } = useSWRConfig();
@@ -64,7 +84,8 @@ export function useRefreshGenePanels(tenant: string) {
       mutate(
         key =>
           typeof key === 'string' &&
-          (key === tenantGenePanelsKey(tenant) || (key.startsWith(keyPrefix(tenant)) && !key.includes('/versions/'))),
+          (key === tenantGenePanelsKey(tenant) ||
+            (key.startsWith(keyPrefix(tenant)) && !/\/(versions|compare)\//.test(key))),
       ),
     [mutate, tenant],
   );

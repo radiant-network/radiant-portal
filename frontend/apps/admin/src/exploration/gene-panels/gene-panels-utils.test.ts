@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   addGenes,
   applyChanges,
+  compareGenes,
   type GeneRef,
   matchesGene,
   matchesPanel,
   NO_CHANGES,
   removeGenes,
   toDuplicateCode,
+  toggleComparedVersion,
   toPanelCode,
 } from './gene-panels-utils';
 
@@ -81,5 +83,47 @@ describe('Gene changes', () => {
     const { changes } = addGenes([A], NO_CHANGES, [B]);
 
     expect(removeGenes(changes, ['ENSG2'])).toEqual(NO_CHANGES);
+  });
+});
+
+describe('compareGenes', () => {
+  it('counts the lists that contain each gene', () => {
+    expect(
+      compareGenes([
+        [B, A],
+        [B, C],
+      ]),
+    ).toEqual([
+      { ...A, presence: [true, false], count: 1 },
+      { ...B, presence: [true, true], count: 2 },
+      { ...C, presence: [false, true], count: 1 },
+    ]);
+  });
+
+  it('puts a gene renamed between two versions on one row', () => {
+    expect(compareGenes([[A], [{ ...A, symbol: 'AAA2' }]])).toEqual([{ ...A, presence: [true, true], count: 2 }]);
+  });
+});
+
+describe('toggleComparedVersion', () => {
+  const sets = [
+    { panelId: 1, version: 2 },
+    { panelId: 2, version: 1 },
+  ];
+
+  it('puts the versions of a panel side by side in ascending order', () => {
+    expect(toggleComparedVersion(sets, { panelId: 1, version: 1 })).toEqual([
+      { panelId: 1, version: 1 },
+      { panelId: 1, version: 2 },
+      { panelId: 2, version: 1 },
+    ]);
+  });
+
+  it('removes a version that is already compared', () => {
+    expect(toggleComparedVersion(sets, { panelId: 2, version: 1 })).toEqual([{ panelId: 1, version: 2 }]);
+  });
+
+  it('adds a new panel last', () => {
+    expect(toggleComparedVersion(sets, { panelId: 3, version: 4 }).at(-1)).toEqual({ panelId: 3, version: 4 });
   });
 });

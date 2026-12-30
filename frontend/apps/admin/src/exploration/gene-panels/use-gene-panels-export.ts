@@ -7,7 +7,17 @@ import { useTenant } from '@/components/hooks/use-tenant';
 import { getFilenameFromContentDisposition, saveBlob } from '@/components/lib/file-download';
 import { genePanelsApi } from '@/utils/api';
 
+import type { PanelVersionRef } from './gene-panels-utils';
+
 const FALLBACK_FILENAME = 'gene-panels.xlsx';
+
+export function toExportItems(sets: PanelVersionRef[]): GenePanelExportItem[] {
+  const versionsByPanel = new Map<number, number[]>();
+  sets.forEach(({ panelId, version }) =>
+    versionsByPanel.set(panelId, [...(versionsByPanel.get(panelId) ?? []), version]),
+  );
+  return [...versionsByPanel].map(([panel_id, versions]) => ({ panel_id, versions }));
+}
 
 /** Without `versions`, a panel is exported in its current version. */
 export function useGenePanelsExport() {

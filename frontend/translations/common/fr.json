@@ -106,7 +106,11 @@
       "select_all_genes": "Sélectionner les gènes filtrés",
       "remove_gene": "Retirer {{symbol}}",
       "select_version": "Sélectionner la v{{version}}",
-      "select_all_versions": "Sélectionner toutes les versions"
+      "select_all_versions": "Sélectionner toutes les versions",
+      "choose_versions": "Choisir les versions de {{code}}",
+      "remove_panel": "Retirer {{code}}",
+      "gene_present": "Présent",
+      "gene_absent": "Absent"
     },
     "gnomad_cell": {
       "common": "Fréquence de 1 % ou plus",
@@ -384,7 +388,8 @@
         "total_other": "{{value}} panels",
         "selected_one": "{{value}} panel sélectionné",
         "selected_other": "{{value}} panels sélectionnés",
-        "select_one": "Sélectionnez au moins un panel"
+        "select_one": "Sélectionnez au moins un panel",
+        "select_two": "Sélectionnez au moins 2 panels"
       },
       "fields": {
         "code": "Code",
@@ -433,7 +438,9 @@
         "total_other": "{{value}} versions",
         "selected_one": "{{value}} version sélectionnée",
         "selected_other": "{{value}} versions sélectionnées",
-        "select_one": "Sélectionnez au moins une version"
+        "select_one": "Sélectionnez au moins une version",
+        "select_two": "Sélectionnez au moins 2 versions",
+        "error": "Impossible de charger les versions."
       },
       "create": {
         "action": "Ajouter un panel",
@@ -469,7 +476,7 @@
         "note_required": "Décrivez le motif du changement.",
         "removed_warning_one": "{{value}} gène sera retiré du panel. Vérifiez que la liste est complète.",
         "removed_warning_other": "{{value}} gènes seront retirés du panel. Vérifiez que la liste est complète.",
-        "history": "La version v{{version}} reste disponible dans l'historique des versions, pour la consulter et l'exporter.",
+        "history": "La version v{{version}} reste disponible dans l'historique des versions, pour la consulter, la comparer et l'exporter.",
         "outdated": "La version v{{version}} a été publiée entre-temps ({{author}}). Vos changements sont conservés et s'y appliquent maintenant. Vérifiez-les avant de publier.",
         "submit": "Publier la v{{version}}",
         "notifications": {
@@ -502,6 +509,22 @@
         "loading": "Préparation du fichier Excel…",
         "success": "Fichier Excel téléchargé.",
         "error": "Impossible d'exporter les panels."
+      },
+      "compare": {
+        "action": "Comparer",
+        "title": "Comparaison de panels",
+        "subtitle": "Comparez les gènes de plusieurs panels, ou de plusieurs versions d'un même panel.",
+        "panels": "Panels",
+        "search_panel": "Rechercher un panel",
+        "select_all": "Tout sélectionner",
+        "presence": "Présence",
+        "none": "Aucun panel sélectionné",
+        "none_description": "Choisissez au moins un panel à comparer.",
+        "filters": {
+          "all": "Tous ({{value}})",
+          "common": "Communs à tous ({{value}})",
+          "differences": "Différences ({{value}})"
+        }
       }
     },
     "organizations": {

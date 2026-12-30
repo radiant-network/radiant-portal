@@ -594,6 +594,88 @@ describe('Deletion of a gene panel', () => {
   });
 });
 
+describe('Comparison of gene panels', () => {
+  const selectPanel = (code: string) =>
+    userEvent.click(row(code).getByRole('checkbox', { name: 'Select row', exact: true }));
+
+  it('compares the current versions of the selected panels', async () => {
+    await renderSection();
+    await expect.element(page.getByRole('button', { name: 'Compare' })).toHaveAttribute('aria-disabled', 'true');
+    await selectPanel('MMG');
+    await selectPanel('EPI');
+    await expect.element(page.getByText(/2 panels selected/)).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Compare' }));
+
+    await expect.element(page.getByRole('tab', { name: 'All (4)' })).toBeInTheDocument();
+    await expect.element(row('DMD')).toMatchTextContent(/2\/2$/);
+
+    await userEvent.click(page.getByRole('tab', { name: 'Common to All (1)' }));
+
+    await expect.poll(() => columnTexts('table')).toEqual(['DMD']);
+
+    await userEvent.click(page.getByRole('tab', { name: 'Differences (3)' }));
+
+    await expect.poll(() => columnTexts('table')).toEqual(['ACTA1', 'RYR1', 'TTN']);
+  });
+
+  it('adds a version of a compared panel and removes another panel without leaving the page', async () => {
+    await renderSection();
+    await selectPanel('MMG');
+    await selectPanel('EPI');
+    await userEvent.click(page.getByRole('button', { name: 'Compare' }));
+
+    await userEvent.click(page.getByRole('button', { name: 'Choose the versions of MMG' }));
+    await userEvent.click(page.getByRole('menuitemcheckbox', { name: /^v1/ }));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(page.getByRole('button', { name: 'Remove EPI' }));
+
+    await expect.element(page.getByRole('cell', { name: /^MMG v1/ })).toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: /^MMG v2/ })).toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: /^EPI/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('tab', { name: 'Common to All (2)' })).toBeInTheDocument();
+  });
+
+  it('adds a panel to the comparison, and exports the compared versions', async () => {
+    const exported = recordExports();
+    await renderSection();
+    await openMenu('MMG', 'Version history');
+    const compareButton = page.getByRole('dialog').getByRole('button', { name: 'Compare' });
+    await expect.element(compareButton).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select all the versions' }));
+    await userEvent.click(compareButton);
+    await expect.element(page.getByRole('cell', { name: /^MMG v1/ })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: /^Panels/ }));
+    await userEvent.click(page.getByRole('checkbox', { name: /EPI/ }));
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(page.getByRole('cell', { name: /^EPI v1/ })).toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Export (Excel)' }));
+    await expect.poll(exported.lastBody).toEqual({
+      panels: [
+        { panel_id: 1, versions: [1, 2] },
+        { panel_id: 2, versions: [1] },
+      ],
+    });
+  });
+
+  it('tells that the genes or the versions could not be loaded', async () => {
+    worker.use(
+      http.get(`${PANELS_API}/:id/versions/:version/genes`, () => new HttpResponse(null, { status: 500 })),
+      http.get(`${PANELS_API}/1`, () => new HttpResponse(null, { status: 500 })),
+    );
+    await renderSection();
+    await selectPanel('MMG');
+    await selectPanel('EPI');
+    await userEvent.click(page.getByRole('button', { name: 'Compare' }));
+
+    await expect.element(page.getByText('Unable to load the genes.')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Choose the versions of MMG' }));
+    await expect.element(page.getByText('Unable to load the versions.')).toBeVisible();
+  });
+});
+
 describe('Read-only access', () => {
   it('offers no action that changes a panel', async () => {
     await renderSection({ canManage: false });

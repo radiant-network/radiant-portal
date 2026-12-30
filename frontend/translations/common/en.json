@@ -106,7 +106,11 @@
       "select_all_genes": "Select the filtered genes",
       "remove_gene": "Remove {{symbol}}",
       "select_version": "Select v{{version}}",
-      "select_all_versions": "Select all the versions"
+      "select_all_versions": "Select all the versions",
+      "choose_versions": "Choose the versions of {{code}}",
+      "remove_panel": "Remove {{code}}",
+      "gene_present": "Present",
+      "gene_absent": "Absent"
     },
     "gnomad_cell": {
       "common": "Frequency of 1% or more",
@@ -384,7 +388,8 @@
         "total_other": "{{value}} panels",
         "selected_one": "{{value}} panel selected",
         "selected_other": "{{value}} panels selected",
-        "select_one": "Select at least one panel"
+        "select_one": "Select at least one panel",
+        "select_two": "Select at least 2 panels"
       },
       "fields": {
         "code": "Code",
@@ -433,7 +438,9 @@
         "total_other": "{{value}} versions",
         "selected_one": "{{value}} version selected",
         "selected_other": "{{value}} versions selected",
-        "select_one": "Select at least one version"
+        "select_one": "Select at least one version",
+        "select_two": "Select at least 2 versions",
+        "error": "Unable to load the versions."
       },
       "create": {
         "action": "Add panel",
@@ -469,7 +476,7 @@
         "note_required": "Describe the reason for the change.",
         "removed_warning_one": "{{value}} gene will be removed from the panel. Check that the list is complete.",
         "removed_warning_other": "{{value}} genes will be removed from the panel. Check that the list is complete.",
-        "history": "Version v{{version}} stays available in the version history, to view and export.",
+        "history": "Version v{{version}} stays available in the version history, to view, compare and export.",
         "outdated": "Version v{{version}} was published in the meantime ({{author}}). Your changes are kept and now apply to it. Review them before you publish.",
         "submit": "Publish v{{version}}",
         "notifications": {
@@ -502,6 +509,22 @@
         "loading": "Preparing the Excel file…",
         "success": "Excel file downloaded.",
         "error": "Unable to export the panels."
+      },
+      "compare": {
+        "action": "Compare",
+        "title": "Panel comparison",
+        "subtitle": "Compare the genes of several panels, or of several versions of a panel.",
+        "panels": "Panels",
+        "search_panel": "Search for a panel",
+        "select_all": "Select all",
+        "presence": "Presence",
+        "none": "No panel selected",
+        "none_description": "Choose at least one panel to compare.",
+        "filters": {
+          "all": "All ({{value}})",
+          "common": "Common to All ({{value}})",
+          "differences": "Differences ({{value}})"
+        }
       }
     },
     "organizations": {
