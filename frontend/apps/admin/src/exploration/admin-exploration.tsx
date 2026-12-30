@@ -59,7 +59,7 @@ export default function AdminExploration() {
               <AnalysisCatalogSection />
             </TabsContent>
             <TabsContent value="gene_panels">
-              <GenePanelsSection />
+              <GenePanelsSection canManage />
             </TabsContent>
           </main>
         </div>

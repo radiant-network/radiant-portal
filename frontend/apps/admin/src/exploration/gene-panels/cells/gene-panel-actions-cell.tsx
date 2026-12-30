@@ -1,4 +1,4 @@
-import { Download, EllipsisVertical, Eye, History } from 'lucide-react';
+import { Copy, Download, EllipsisVertical, Eye, History, Pencil, Trash2 } from 'lucide-react';
 
 import type { GenePanelSummary } from '@/api/api';
 import { Button } from '@/components/base/shadcn/button';
@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/base/shadcn/dropdown-menu';
 import { useI18n } from '@/components/hooks/i18n';
@@ -15,14 +16,17 @@ import type { GenePanelTab } from '../gene-panel-sheet';
 export type GenePanelActions = {
   onOpen: (panel: GenePanelSummary, tab: GenePanelTab) => void;
   onExport: (panel: GenePanelSummary) => void;
+  onDuplicate: (panel: GenePanelSummary) => void;
+  onDelete: (panel: GenePanelSummary) => void;
 };
 
 type GenePanelActionsCellProps = {
   panel: GenePanelSummary;
+  canManage: boolean;
   actions: GenePanelActions;
 };
 
-function GenePanelActionsCell({ panel, actions }: GenePanelActionsCellProps) {
+function GenePanelActionsCell({ panel, canManage, actions }: GenePanelActionsCellProps) {
   const { t } = useI18n();
 
   return (
@@ -34,6 +38,12 @@ function GenePanelActionsCell({ panel, actions }: GenePanelActionsCellProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {canManage && (
+            <DropdownMenuItem onClick={() => actions.onOpen(panel, 'information')}>
+              <Pencil />
+              {t('admin.gene_panels.menu.edit')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => actions.onOpen(panel, 'genes')}>
             <Eye />
             {t('admin.gene_panels.menu.view_genes')}
@@ -47,6 +57,22 @@ function GenePanelActionsCell({ panel, actions }: GenePanelActionsCellProps) {
               <Download />
               {t('admin.gene_panels.export.action')}
             </DropdownMenuItem>
+          )}
+          {canManage && (
+            <>
+              <DropdownMenuItem onClick={() => actions.onDuplicate(panel)}>
+                <Copy />
+                {t('admin.gene_panels.menu.duplicate')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => actions.onDelete(panel)}
+                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              >
+                <Trash2 />
+                {t('admin.gene_panels.delete.action')}
+              </DropdownMenuItem>
+            </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

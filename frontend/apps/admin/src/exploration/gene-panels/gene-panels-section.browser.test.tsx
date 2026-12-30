@@ -2,8 +2,15 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import type { GenePanelDetail, GenePanelExportBody, GenePanelSummary, GenePanelVersionGene } from '@/api/api';
+import type {
+  CreateGenePanelRequest,
+  GenePanelDetail,
+  GenePanelExportBody,
+  GenePanelSummary,
+  GenePanelVersionGene,
+} from '@/api/api';
 import i18n from '@/components/.storybook/i18n';
+import { AlertDialogProvider } from '@/components/base/dialog/alert-dialog-provider';
 import { Toaster } from '@/components/base/shadcn/sonner';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { recordRequests } from '@/components/tests/request-recorder';
@@ -86,6 +93,16 @@ beforeEach(() => {
     http.get(`${PANELS_API}/:id`, ({ params }) =>
       HttpResponse.json(params.id === '1' ? MMG_DETAIL : { ...EPI, versions: [] }),
     ),
+    http.post(`${PANELS_API}/match`, () =>
+      HttpResponse.json({
+        matched: [
+          { entry: 'RYR1', genes: [RYR1] },
+          { entry: RYR1.ensembl_id, genes: [RYR1] },
+          { entry: 'DMD', genes: [DMD] },
+        ],
+        unmatched: ['FOO1'],
+      }),
+    ),
   );
 });
 
@@ -93,12 +110,12 @@ afterEach(async () => {
   await i18n.changeLanguage('en');
 });
 
-async function renderSection() {
+async function renderSection({ canManage = true } = {}) {
   await renderWithProviders(
-    <>
-      <GenePanelsSection />
+    <AlertDialogProvider>
+      <GenePanelsSection canManage={canManage} />
       <Toaster />
-    </>,
+    </AlertDialogProvider>,
   );
   await expect.element(page.getByRole('button', { name: 'MMG', exact: true })).toBeInTheDocument();
 }
@@ -111,6 +128,15 @@ const row = (code: string) => page.getByRole('row').filter({ hasText: code });
 async function openMenu(code: string, item: string) {
   await userEvent.click(page.getByRole('button', { name: `Actions of ${code}` }));
   await userEvent.click(page.getByRole('menuitem', { name: item, exact: true }));
+}
+
+async function uploadGenes() {
+  await userEvent.click(page.getByRole('button', { name: 'Add genes' }));
+  const dialog = page.getByRole('dialog', { name: 'Upload a gene list' });
+  await userEvent.fill(dialog.getByRole('textbox'), 'RYR1 DMD FOO1');
+  await expect.element(dialog.getByRole('tab', { name: 'Unmatched (1)' })).toBeVisible();
+  await expect.element(dialog.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled();
+  await userEvent.click(dialog.getByRole('button', { name: 'Upload', exact: true }));
 }
 
 describe('List of the gene panels', () => {
@@ -155,17 +181,152 @@ describe('List of the gene panels', () => {
   });
 });
 
-describe('Information of a gene panel', () => {
-  it('shows the code, the label and the description', async () => {
+describe('Creation of a gene panel', () => {
+  it('creates v1 from the recognised genes, each added once', async () => {
+    const create = recordRequests<CreateGenePanelRequest>('post', PANELS_API, () =>
+      HttpResponse.json({ id: 3, version: 1, filters_refreshed: true }, { status: 201 }),
+    );
     await renderSection();
-    await openMenu('MMG', 'View genes');
+    await userEvent.click(page.getByRole('button', { name: 'Add panel' }));
+    await userEvent.fill(page.getByRole('textbox', { name: /^Code/ }), 'new panel');
+    await userEvent.fill(page.getByRole('textbox', { name: /^Label/ }), ' New panel ');
+    await uploadGenes();
+    await expect.element(page.getByRole('button', { name: 'Remove RYR1' })).toBeInTheDocument();
 
-    await userEvent.click(page.getByRole('tab', { name: 'Information' }));
+    await userEvent.click(page.getByRole('button', { name: 'Create panel' }));
 
-    const information = page.getByRole('tabpanel', { name: 'Information' });
-    await expect.element(information.getByText('MMG', { exact: true })).toBeVisible();
-    await expect.element(information.getByText('Muscle diseases')).toBeVisible();
-    await expect.element(information.getByText('Every muscle disease')).toBeVisible();
+    await expect.poll(create.lastBody).toEqual({
+      code: 'NEW_PANEL',
+      name_en: 'New panel',
+      name_fr: '',
+      description: '',
+      gene_ids: [DMD.ensembl_id, RYR1.ensembl_id],
+      note: 'Initial version.',
+    });
+    await expect.element(page.getByText('Panel NEW_PANEL created.')).toBeInTheDocument();
+  });
+
+  it('marks the code, the label and the genes as required, and not the description', async () => {
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'Add panel' }));
+
+    await expect.element(page.getByRole('textbox', { name: /^Code\s*\*$/ })).toBeInTheDocument();
+    await expect.element(page.getByRole('textbox', { name: 'Description', exact: true })).toBeInTheDocument();
+  });
+
+  it('refuses a code already used and an empty list without a request', async () => {
+    const create = recordRequests('post', PANELS_API, {});
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'Add panel' }));
+    await userEvent.fill(page.getByRole('textbox', { name: /^Code/ }), 'mmg');
+    await userEvent.fill(page.getByRole('textbox', { name: /^Label/ }), 'Copy');
+
+    await userEvent.click(page.getByRole('button', { name: 'Create panel' }));
+
+    await expect
+      .element(page.getByRole('textbox', { name: /^Code/ }))
+      .toHaveAccessibleDescription(/A panel with this code already exists\./);
+    await expect.element(page.getByText('Add at least one gene.')).toBeInTheDocument();
+    expect(create.requests).toHaveLength(0);
+  });
+
+  it('shows on the code field a code that someone else took in the meantime', async () => {
+    recordRequests('post', PANELS_API, () =>
+      HttpResponse.json({ status: 409, message: 'exists', detail: { field: 'code' } }, { status: 409 }),
+    );
+    await renderSection();
+    await openMenu('EPI', 'Duplicate');
+    await expect.element(page.getByRole('button', { name: 'Remove DMD' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Create panel' }));
+
+    await expect
+      .element(page.getByRole('textbox', { name: /^Code/ }))
+      .toHaveAccessibleDescription(/A panel with this code already exists\./);
+  });
+
+  it('duplicates a panel with its labels and genes, and names the source in the note', async () => {
+    const create = recordRequests<CreateGenePanelRequest>('post', PANELS_API, () =>
+      HttpResponse.json({ id: 3, version: 1, filters_refreshed: true }, { status: 201 }),
+    );
+    await renderSection();
+    await openMenu('MMG', 'Duplicate');
+    await expect.element(page.getByRole('button', { name: 'Remove TTN' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Create panel' }));
+
+    await expect.poll(create.lastBody).toEqual({
+      code: 'MMG_COPIE',
+      name_en: 'Muscle diseases (copy)',
+      name_fr: 'Maladies musculaires (copy)',
+      description: 'Every muscle disease',
+      gene_ids: [ACTA1.ensembl_id, DMD.ensembl_id, TTN.ensembl_id],
+      note: 'Initial version (copy of MMG v2).',
+      source_panel_id: 1,
+    });
+    await expect.element(page.getByText('Panel MMG_COPIE created.')).toBeInTheDocument();
+  });
+
+  it('warns that the panel is saved when the filters could not be refreshed', async () => {
+    recordRequests('post', PANELS_API, () =>
+      HttpResponse.json({ id: 3, version: 1, filters_refreshed: false }, { status: 201 }),
+    );
+    await renderSection();
+    await openMenu('EPI', 'Duplicate');
+    await expect.element(page.getByRole('button', { name: 'Remove DMD' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Create panel' }));
+
+    await expect.element(page.getByText(/The change is saved, but the variant filters/)).toBeInTheDocument();
+  });
+
+  it('tells that the genes of the duplicated panel could not be loaded', async () => {
+    worker.use(http.get(`${PANELS_API}/:id/versions/:version/genes`, () => new HttpResponse(null, { status: 500 })));
+    await renderSection();
+
+    await openMenu('MMG', 'Duplicate');
+
+    await expect.element(page.getByText('Unable to load the genes.')).toBeVisible();
+  });
+});
+
+describe('Information of a gene panel', () => {
+  function recordUpdates() {
+    const bodies: unknown[] = [];
+    worker.use(
+      http.put(`${PANELS_API}/:id`, async ({ request }) => {
+        bodies.push(await request.json());
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+    return bodies;
+  }
+
+  it('updates both labels of a panel that has a French one, and never the code', async () => {
+    const bodies = recordUpdates();
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'MMG', exact: true }));
+    await expect.element(page.getByRole('textbox', { name: 'Code' })).toBeDisabled();
+
+    await userEvent.fill(page.getByRole('textbox', { name: /^Label \(French\)/ }), 'Muscles');
+    await userEvent.click(page.getByRole('button', { name: 'Save', exact: true }));
+
+    await expect
+      .poll(() => bodies)
+      .toEqual([{ name_en: 'Muscle diseases', name_fr: 'Muscles', description: 'Every muscle disease' }]);
+    await expect.element(page.getByText('Panel MMG updated.')).toBeInTheDocument();
+  });
+
+  it('sends no request when nothing changed', async () => {
+    const bodies = recordUpdates();
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'EPI', exact: true }));
+    await expect.element(page.getByRole('textbox', { name: /^Label/ })).toHaveValue('Epilepsy');
+
+    await userEvent.click(page.getByRole('button', { name: 'Save', exact: true }));
+
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+    expect(bodies).toHaveLength(0);
   });
 });
 
@@ -252,5 +413,79 @@ describe('Export of the gene panels', () => {
     await userEvent.click(page.getByRole('dialog').getByRole('button', { name: 'Export (Excel)' }));
 
     await expect.poll(exported.lastBody).toEqual({ panels: [{ panel_id: 1, versions: [1, 2] }] });
+  });
+});
+
+describe('Deletion of a gene panel', () => {
+  it('deletes the panel once confirmed', async () => {
+    const deleted: unknown[] = [];
+    worker.use(
+      http.delete(`${PANELS_API}/:id`, ({ params }) => {
+        deleted.push(params.id);
+        return HttpResponse.json({ id: 1, version: 2, filters_refreshed: true });
+      }),
+    );
+    await renderSection();
+    await openMenu('MMG', 'Delete');
+    await expect.element(page.getByRole('alertdialog')).toMatchTextContent(/with its version history/);
+    expect(deleted).toHaveLength(0);
+
+    await userEvent.click(page.getByRole('button', { name: 'Delete panel' }));
+
+    await expect.element(page.getByText('Panel MMG deleted.')).toBeInTheDocument();
+    expect(deleted).toEqual(['1']);
+  });
+
+  it('keeps the panel open when the deletion is cancelled', async () => {
+    await renderSection();
+    await userEvent.click(page.getByRole('button', { name: 'MMG', exact: true }));
+    await userEvent.click(page.getByRole('dialog').getByRole('button', { name: 'Delete' }));
+
+    await userEvent.click(page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }));
+
+    await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+  });
+
+  it('names the analyses that prevent the deletion', async () => {
+    worker.use(
+      http.delete(`${PANELS_API}/:id`, () =>
+        HttpResponse.json({ status: 409, message: 'in use', detail: { analyses: ['WGA', 'RGDI'] } }, { status: 409 }),
+      ),
+    );
+    await renderSection();
+    await openMenu('MMG', 'Delete');
+
+    await userEvent.click(page.getByRole('button', { name: 'Delete panel' }));
+
+    await expect.element(page.getByText(/the analysis catalog uses it \(WGA, RGDI\)/)).toBeInTheDocument();
+  });
+});
+
+describe('Read-only access', () => {
+  it('offers no action that changes a panel', async () => {
+    await renderSection({ canManage: false });
+    await expect.element(page.getByRole('button', { name: 'Add panel' })).not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'Actions of MMG' }));
+    await expect.element(page.getByRole('menuitem', { name: 'View genes' })).toBeInTheDocument();
+    const items = page.getByRole('menuitem').elements();
+    expect(items.map(item => item.textContent)).toEqual(['View genes', 'Version history', 'Export (Excel)']);
+
+    await userEvent.click(page.getByRole('menuitem', { name: 'View genes' }));
+    await expect.element(page.getByRole('dialog').getByText('TTN')).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('shows the code, the label and the description', async () => {
+    await renderSection({ canManage: false });
+    await openMenu('MMG', 'View genes');
+
+    await userEvent.click(page.getByRole('tab', { name: 'Information' }));
+
+    const information = page.getByRole('tabpanel', { name: 'Information' });
+    await expect.element(information.getByText('MMG', { exact: true })).toBeVisible();
+    await expect.element(information.getByText('Muscle diseases')).toBeVisible();
+    await expect.element(information.getByText('Every muscle disease')).toBeVisible();
   });
 });

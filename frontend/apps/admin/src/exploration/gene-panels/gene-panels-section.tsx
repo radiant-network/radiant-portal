@@ -1,21 +1,27 @@
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Trans } from 'react-i18next';
+import { Download, Plus } from 'lucide-react';
+import { toast } from 'sonner';
 
 import type { GenePanelSummary } from '@/api/api';
 import DataTable from '@/components/base/data-table/data-table';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/base/shadcn/card';
+import { alertDialog } from '@/components/base/dialog/alert-dialog-store';
+import { Button } from '@/components/base/shadcn/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/base/shadcn/card';
 import { Skeleton } from '@/components/base/shadcn/skeleton';
 import { useI18n } from '@/components/hooks/i18n';
 import { useTenant } from '@/components/hooks/use-tenant';
 import { useDebounce } from '@/components/hooks/useDebounce';
+import { genePanelsApi } from '@/utils/api';
 
 import type { GenePanelActions } from './cells/gene-panel-actions-cell';
+import GenePanelCreateSheet from './gene-panel-create-sheet';
 import GenePanelSheet, { type GenePanelTab } from './gene-panel-sheet';
 import GenePanelsFilters from './gene-panels-filters';
 import { genePanelsDefaultSettings, getGenePanelsColumns, type ListedGenePanel } from './gene-panels-table-settings';
 import GenePanelsToolbarButton from './gene-panels-toolbar-button';
-import { matchesPanel } from './gene-panels-utils';
-import { useGenePanels, useGenePanelsOfGene } from './use-gene-panels';
+import { localizedPanelName, matchesPanel } from './gene-panels-utils';
+import { useGenePanels, useGenePanelsOfGene, useRefreshGenePanels } from './use-gene-panels';
 import { useGenePanelsExport } from './use-gene-panels-export';
 
 type OpenedPanel = {
@@ -23,14 +29,21 @@ type OpenedPanel = {
   tab: GenePanelTab;
 };
 
-function GenePanelsSection() {
+type GenePanelsSectionProps = {
+  /** Without it, the panels can only be read and exported. */
+  canManage?: boolean;
+};
+
+function GenePanelsSection({ canManage = false }: GenePanelsSectionProps) {
   const { t, language } = useI18n();
   const { tenant } = useTenant();
   const exportPanels = useGenePanelsExport();
+  const refresh = useRefreshGenePanels(tenant);
 
   const [search, setSearch] = useState('');
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({});
   const [openedPanel, setOpenedPanel] = useState<OpenedPanel>();
+  const [creation, setCreation] = useState<{ source?: GenePanelSummary }>();
 
   const { data: panels, error, isLoading } = useGenePanels(tenant);
   const panelsOfGene = useGenePanelsOfGene(tenant, useDebounce(search.trim(), 300));
@@ -46,12 +59,52 @@ function GenePanelsSection() {
 
   const selectedPanels = (panels ?? []).filter(panel => rowSelection[panel.id] && panel.version > 0);
 
+  const deletePanel = async (panel: GenePanelSummary) => {
+    try {
+      const { data } = await genePanelsApi.deleteGenePanel(tenant, panel.id);
+      toast.success(t('admin.gene_panels.delete.notifications.success', { code: panel.code }));
+      if (!data.filters_refreshed) toast.warning(t('admin.gene_panels.filters_not_refreshed'));
+      setOpenedPanel(undefined);
+      setRowSelection(({ [panel.id]: _deleted, ...others }) => others);
+    } catch (error: any) {
+      const analyses: string[] | undefined = error?.response?.data?.detail?.analyses;
+      toast.error(
+        analyses
+          ? t('admin.gene_panels.delete.notifications.errors.in_use', { analyses: analyses.join(', ') })
+          : t('admin.gene_panels.delete.notifications.errors.default'),
+      );
+    }
+    refresh();
+  };
+
+  const openDeleteConfirm = (panel: GenePanelSummary) =>
+    alertDialog.open({
+      type: 'error',
+      title: t('admin.gene_panels.delete.title'),
+      description: (
+        <Trans
+          i18nKey="admin.gene_panels.delete.body"
+          values={{ code: panel.code, label: localizedPanelName(panel, language) }}
+          components={{ b: <strong /> }}
+        />
+      ),
+      cancelProps: { children: t('common.cancel') },
+      actionProps: {
+        variant: 'destructive',
+        dataCy: 'delete-gene-panel-confirm-button',
+        children: t('admin.gene_panels.delete.submit'),
+        onClick: () => deletePanel(panel),
+      },
+    });
+
   const actions: GenePanelActions = {
     onOpen: (summary, tab) => setOpenedPanel({ summary, tab }),
     onExport: panel => exportPanels([{ panel_id: panel.id }]),
+    onDuplicate: source => setCreation({ source }),
+    onDelete: openDeleteConfirm,
   };
 
-  const columns = useMemo(() => getGenePanelsColumns(t, actions), [t, language, tenant]);
+  const columns = useMemo(() => getGenePanelsColumns(t, { canManage, actions }), [t, language, canManage, tenant]);
 
   return (
     <Card className="min-h-64">
@@ -59,7 +112,17 @@ function GenePanelsSection() {
         <CardTitle size="xl">
           {isLoading ? <Skeleton className="h-5 w-40" /> : t('admin.gene_panels.count', { count: panels?.length ?? 0 })}
         </CardTitle>
-        <CardDescription>{t('admin.gene_panels.subtitle')}</CardDescription>
+        <CardDescription>
+          {t(canManage ? 'admin.gene_panels.subtitle' : 'admin.gene_panels.read_only.subtitle')}
+        </CardDescription>
+        {canManage && (
+          <CardAction>
+            <Button disabled={!panels} onClick={() => setCreation({})}>
+              <Plus />
+              {t('admin.gene_panels.create.action')}
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="space-y-2">
         <DataTable
@@ -98,11 +161,22 @@ function GenePanelsSection() {
           enableFullscreen
           tableIndexResultPosition="hidden"
         />
+        {creation && (
+          <GenePanelCreateSheet
+            panels={panels ?? []}
+            source={creation.source}
+            onClose={() => setCreation(undefined)}
+            onSaved={refresh}
+          />
+        )}
         {openedPanel && (
           <GenePanelSheet
             {...openedPanel}
+            canManage={canManage}
             onTabChange={tab => setOpenedPanel({ ...openedPanel, tab })}
             onClose={() => setOpenedPanel(undefined)}
+            onDelete={() => openDeleteConfirm(openedPanel.summary)}
+            onRefresh={refresh}
           />
         )}
       </CardContent>

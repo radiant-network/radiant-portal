@@ -57,10 +57,12 @@ function VersionCard({ version, isCurrent, isSelected, onToggle }: VersionCardPr
 
 type GenePanelVersionsTabProps = {
   panel: GenePanelDetail;
+  canManage: boolean;
   onClose: () => void;
+  onDelete: () => void;
 };
 
-function GenePanelVersionsTab({ panel, onClose }: GenePanelVersionsTabProps) {
+function GenePanelVersionsTab({ panel, canManage, onClose, onDelete }: GenePanelVersionsTabProps) {
   const { t } = useI18n();
   const exportPanels = useGenePanelsExport();
   const [selected, setSelected] = useState<number[]>([]);
@@ -108,7 +110,7 @@ function GenePanelVersionsTab({ panel, onClose }: GenePanelVersionsTabProps) {
           ))}
         </ol>
       </div>
-      <GenePanelReadFooter onClose={onClose} />
+      <GenePanelReadFooter canManage={canManage} onClose={onClose} onDelete={onDelete} />
     </>
   );
 }

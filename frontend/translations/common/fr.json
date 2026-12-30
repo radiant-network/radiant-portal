@@ -102,6 +102,7 @@
       "open_genes_one": "{{value}} gène dans {{code}}",
       "open_genes_other": "{{value}} gènes dans {{code}}",
       "open_versions": "v{{version}}, versions de {{code}}",
+      "remove_gene": "Retirer {{symbol}}",
       "select_version": "Sélectionner la v{{version}}",
       "select_all_versions": "Sélectionner toutes les versions"
     },
@@ -346,11 +347,15 @@
     "gene_panels": {
       "count_one": "{{count}} panel de gènes",
       "count_other": "{{count}} panels de gènes",
-      "subtitle": "Les panels de gènes du réseau, avec leurs gènes et leurs versions.",
+      "subtitle": "Créez, modifiez et versionnez les panels de gènes du réseau.",
+      "read_only": {
+        "subtitle": "Les panels de gènes du réseau, avec leurs gènes et leurs versions."
+      },
       "clear_selection": "Effacer la sélection",
       "details": "Détails",
       "shown_of_total": "{{shown}} affichés sur {{total}}",
       "load_error": "Impossible de charger le panel.",
+      "filters_not_refreshed": "La modification est enregistrée, mais les filtres de variants peuvent encore utiliser les gènes précédents. Ne la refaites pas : contactez le soutien si les filtres ne sont pas à jour d'ici quelques minutes.",
       "tabs": {
         "information": "Informations",
         "genes": "Gènes",
@@ -364,8 +369,10 @@
         "created_on": "Créé le"
       },
       "menu": {
+        "edit": "Modifier",
         "view_genes": "Voir les gènes",
-        "versions": "Historique des versions"
+        "versions": "Historique des versions",
+        "duplicate": "Dupliquer"
       },
       "list": {
         "search": "Rechercher par code, libellé ou gène",
@@ -378,16 +385,28 @@
       },
       "fields": {
         "code": "Code",
+        "code_hint": "Lettres majuscules, chiffres, traits de soulignement et tirets. Ne peut pas être modifié après la création.",
+        "code_read_only": "Les filtres enregistrés utilisent le code : il ne peut pas être modifié.",
         "label": "Libellé",
-        "description": "Description"
+        "label_en": "Libellé (anglais)",
+        "label_fr": "Libellé (français)",
+        "label_hint": "Dans la langue de votre choix. Affiché tel quel à tous les utilisateurs, peu importe la langue de leur interface.",
+        "description": "Description",
+        "description_placeholder": "Indications, portée du panel… (facultatif)",
+        "genes": "Gènes",
+        "genes_hint": "Ajoutez des gènes en collant une liste d'identifiants ou en téléversant un fichier. La liste deviendra la version v1 du panel."
       },
       "genes": {
         "symbol": "Symbole",
         "ensembl_id": "ID Ensembl",
         "since": "Présent depuis",
         "search": "Filtrer les gènes",
+        "add": "Ajouter des gènes",
         "none": "Aucun gène pour l'instant",
+        "loading": "Chargement des gènes…",
         "error": "Impossible de charger les gènes.",
+        "unknown": "Ces gènes ne sont pas reconnus : {{genes}}",
+        "remove_all": "Tout retirer",
         "total_one": "{{value}} gène",
         "total_other": "{{value}} gènes",
         "added_one": "{{value}} gène ajouté",
@@ -395,7 +414,9 @@
         "removed_one": "{{value}} gène retiré",
         "removed_other": "{{value}} gènes retirés",
         "added_title": "Gènes ajoutés ({{value}})",
-        "removed_title": "Gènes retirés ({{value}})"
+        "removed_title": "Gènes retirés ({{value}})",
+        "already_listed_one": "{{count}} gène déjà dans la liste",
+        "already_listed_other": "{{count}} gènes déjà dans la liste"
       },
       "versions": {
         "current": "Courante",
@@ -404,6 +425,46 @@
         "selected_one": "{{value}} version sélectionnée",
         "selected_other": "{{value}} versions sélectionnées",
         "select_one": "Sélectionnez au moins une version"
+      },
+      "create": {
+        "action": "Ajouter un panel",
+        "title": "Ajouter un panel",
+        "description": "Un panel est une liste de gènes nommée et versionnée.",
+        "submit": "Créer le panel",
+        "note": "Version initiale.",
+        "notifications": {
+          "success": "Panel {{code}} créé.",
+          "errors": {
+            "default": "Impossible de créer le panel."
+          }
+        }
+      },
+      "duplicate": {
+        "label": "{{label}} (copie)",
+        "note": "Version initiale (copie de {{code}} v{{version}})."
+      },
+      "edit": {
+        "submit": "Enregistrer",
+        "no_version": "Modifier le libellé ou la description ne crée pas de version. Seul un changement de la liste de gènes en crée une.",
+        "notifications": {
+          "success": "Panel {{code}} mis à jour.",
+          "errors": {
+            "default": "Impossible de mettre à jour le panel."
+          }
+        }
+      },
+      "delete": {
+        "action": "Supprimer",
+        "title": "Supprimer ce panel ?",
+        "body": "<b>{{code}} — {{label}}</b> sera supprimé définitivement, avec son historique de versions.",
+        "submit": "Supprimer le panel",
+        "notifications": {
+          "success": "Panel {{code}} supprimé.",
+          "errors": {
+            "default": "Impossible de supprimer le panel.",
+            "in_use": "Ce panel ne peut pas être supprimé : le catalogue d'analyses l'utilise ({{analyses}})."
+          }
+        }
       },
       "export": {
         "action": "Exporter (Excel)",
@@ -743,6 +804,8 @@
         "min_2": "2 caractères minimum",
         "max_50": "50 caractères maximum",
         "analysis_code_exists": "Une analyse avec ce code existe déjà.",
+        "panel_code_exists": "Un panel avec ce code existe déjà.",
+        "at_least_one_gene": "Ajoutez au moins un gène.",
         "at_least_one_lab": "Sélectionnez au moins un laboratoire.",
         "unknown_condition": "Cette condition n'est pas dans MONDO.",
         "unknown_lab": "Sélectionnez uniquement des laboratoires de diagnostic de ce réseau.",

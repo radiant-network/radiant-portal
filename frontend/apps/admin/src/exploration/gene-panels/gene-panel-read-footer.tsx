@@ -3,14 +3,23 @@ import { SheetFooter } from '@/components/base/shadcn/sheet';
 import { useI18n } from '@/components/hooks/i18n';
 
 type GenePanelReadFooterProps = {
+  canManage: boolean;
   onClose: () => void;
+  onDelete: () => void;
 };
 
-function GenePanelReadFooter({ onClose }: GenePanelReadFooterProps) {
+function GenePanelReadFooter({ canManage, onClose, onDelete }: GenePanelReadFooterProps) {
   const { t } = useI18n();
 
   return (
-    <SheetFooter className="border-t p-6 flex-row items-center justify-end sm:justify-end">
+    <SheetFooter className="border-t p-6 flex-row items-center justify-between sm:justify-between">
+      {canManage ? (
+        <Button type="button" variant="destructive" onClick={onDelete}>
+          {t('admin.gene_panels.delete.action')}
+        </Button>
+      ) : (
+        <span />
+      )}
       <Button type="button" variant="outline" onClick={onClose}>
         {t('common.close')}
       </Button>

@@ -9,6 +9,7 @@ import { useTenant } from '@/components/hooks/use-tenant';
 import { thousandNumberFormat } from '@/components/lib/number-format';
 
 import GenePanelGenesTab from './gene-panel-genes-tab';
+import GenePanelInformationTab from './gene-panel-information-tab';
 import GenePanelReadOnlyInformation from './gene-panel-read-only-information';
 import GenePanelVersionsTab from './gene-panel-versions-tab';
 import { localizedPanelName } from './gene-panels-utils';
@@ -19,11 +20,17 @@ export type GenePanelTab = 'information' | 'genes' | 'versions';
 type GenePanelSheetProps = {
   summary: GenePanelSummary;
   tab: GenePanelTab;
+  canManage: boolean;
   onTabChange: (tab: GenePanelTab) => void;
   onClose: () => void;
+  onDelete: () => void;
+  onRefresh: () => void;
 };
 
-function GenePanelSheet({ summary, tab, onTabChange, onClose }: GenePanelSheetProps) {
+/** The confirmations open outside of the sheet: a click or Escape in one must not close it. */
+const isAlertDialogOpen = () => !!document.querySelector('[role="alertdialog"]');
+
+function GenePanelSheet({ summary, tab, canManage, onTabChange, onClose, onDelete, onRefresh }: GenePanelSheetProps) {
   const { t, language } = useI18n();
   const { tenant } = useTenant();
   const { data: panel, error } = useGenePanel(tenant, summary.id);
@@ -32,7 +39,16 @@ function GenePanelSheet({ summary, tab, onTabChange, onClose }: GenePanelSheetPr
 
   return (
     <Sheet open onOpenChange={onClose}>
-      <SheetContent side="right" className="flex flex-col gap-0 p-0 max-sm:w-full sm:max-w-3xl">
+      <SheetContent
+        side="right"
+        className="flex flex-col gap-0 p-0 max-sm:w-full sm:max-w-3xl"
+        onInteractOutside={event => {
+          if (isAlertDialogOpen()) event.preventDefault();
+        }}
+        onEscapeKeyDown={event => {
+          if (isAlertDialogOpen()) event.preventDefault();
+        }}
+      >
         <Tabs value={tab} onValueChange={value => onTabChange(value as GenePanelTab)} className="min-h-0 flex-1 gap-0">
           <SheetHeader className="border-b p-6">
             <SheetTitle className="flex flex-wrap items-center gap-2">
@@ -73,13 +89,17 @@ function GenePanelSheet({ summary, tab, onTabChange, onClose }: GenePanelSheetPr
           {panel && (
             <>
               <TabsContent value="information" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                <GenePanelReadOnlyInformation panel={panel} />
+                {canManage ? (
+                  <GenePanelInformationTab panel={panel} onClose={onClose} onDelete={onDelete} onSaved={onRefresh} />
+                ) : (
+                  <GenePanelReadOnlyInformation panel={panel} />
+                )}
               </TabsContent>
               <TabsContent value="genes" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                <GenePanelGenesTab panel={panel} onClose={onClose} />
+                <GenePanelGenesTab panel={panel} canManage={canManage} onClose={onClose} onDelete={onDelete} />
               </TabsContent>
               <TabsContent value="versions" className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                <GenePanelVersionsTab panel={panel} onClose={onClose} />
+                <GenePanelVersionsTab panel={panel} canManage={canManage} onClose={onClose} onDelete={onDelete} />
               </TabsContent>
             </>
           )}
