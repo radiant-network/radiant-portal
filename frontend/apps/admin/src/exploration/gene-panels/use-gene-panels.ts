@@ -1,12 +1,24 @@
-import { useMemo } from 'react';
-import useSWR from 'swr';
+import { useCallback, useMemo } from 'react';
+import useSWR, { useSWRConfig } from 'swr';
 
 import type { ApiError, GenePanelDetail, GenePanelSummary, GenePanelVersionGene } from '@/api/api';
+import { tenantGenePanelsKey } from '@/components/base/query-builder/hooks/use-tenant-gene-panels';
 import { genePanelsApi } from '@/utils/api';
+
+import type { PanelVersionRef } from './gene-panels-utils';
 
 const SWR_OPTIONS = { revalidateOnFocus: false, shouldRetryOnError: false };
 
 const keyPrefix = (tenant: string) => `gene-panels-${tenant}/`;
+
+const versionGenesKey = (tenant: string, { panelId, version }: PanelVersionRef) =>
+  `${keyPrefix(tenant)}${panelId}/versions/${version}`;
+
+async function fetchVersionGenes(tenant: string, { panelId, version }: PanelVersionRef) {
+  if (version === 0) return [];
+  const response = await genePanelsApi.getGenePanelVersionGenes(tenant, panelId, version);
+  return response.data;
+}
 
 export function useGenePanels(tenant: string) {
   return useSWR<GenePanelSummary[], ApiError>(
@@ -34,11 +46,26 @@ export function useGenePanel(tenant: string, panelId: number) {
   );
 }
 
-/** A version never changes: its genes are requested once. A panel without version has none. */
-export function useGenePanelVersionGenes(tenant: string, panelId: number, version: number) {
+/** A version never changes: its genes are requested once. */
+export function useGenePanelVersionGenes(tenant: string, ref?: PanelVersionRef) {
   return useSWR<GenePanelVersionGene[], ApiError>(
-    version > 0 ? `${keyPrefix(tenant)}${panelId}/versions/${version}` : null,
-    () => genePanelsApi.getGenePanelVersionGenes(tenant, panelId, version).then(response => response.data),
+    ref ? versionGenesKey(tenant, ref) : null,
+    () => fetchVersionGenes(tenant, ref!),
     { ...SWR_OPTIONS, revalidateIfStale: false },
+  );
+}
+
+/** Reloads everything read about the panels, the panel names of the variant filters included. */
+export function useRefreshGenePanels(tenant: string) {
+  const { mutate } = useSWRConfig();
+
+  return useCallback(
+    () =>
+      mutate(
+        key =>
+          typeof key === 'string' &&
+          (key === tenantGenePanelsKey(tenant) || (key.startsWith(keyPrefix(tenant)) && !key.includes('/versions/'))),
+      ),
+    [mutate, tenant],
   );
 }

@@ -19,7 +19,15 @@ export type ListedGenePanel = GenePanelSummary & { searchedGene?: string };
 
 const columnHelper = createAppColumnHelper<ListedGenePanel>();
 
-export function getGenePanelsColumns(t: TFunction<string, undefined>, actions: GenePanelActions) {
+type GenePanelsColumnsOptions = {
+  canManage: boolean;
+  actions: GenePanelActions;
+};
+
+export function getGenePanelsColumns(
+  t: TFunction<string, undefined>,
+  { canManage, actions }: GenePanelsColumnsOptions,
+) {
   return [
     columnHelper.accessor(row => row.code, {
       id: 'panel',
@@ -27,7 +35,7 @@ export function getGenePanelsColumns(t: TFunction<string, undefined>, actions: G
         <GenePanelNameCell
           panel={info.row.original}
           matchedGene={info.row.original.searchedGene}
-          onOpen={() => actions.onOpen(info.row.original, 'genes')}
+          onOpen={() => actions.onOpen(info.row.original, canManage ? 'information' : 'genes')}
         />
       ),
       header: t('admin.gene_panels.table.panel'),
@@ -82,7 +90,7 @@ export function getGenePanelsColumns(t: TFunction<string, undefined>, actions: G
     }),
     columnHelper.display({
       id: 'actions',
-      cell: info => <GenePanelActionsCell panel={info.row.original} actions={actions} />,
+      cell: info => <GenePanelActionsCell panel={info.row.original} canManage={canManage} actions={actions} />,
       header: '',
       size: 56,
       minSize: 56,

@@ -17,14 +17,20 @@ import { useGenePanelsExport } from './use-gene-panels-export';
 
 type GenePanelGenesTabProps = {
   panel: GenePanelDetail;
+  canManage: boolean;
   onClose: () => void;
+  onDelete: () => void;
 };
 
-function GenePanelGenesTab({ panel, onClose }: GenePanelGenesTabProps) {
+function GenePanelGenesTab({ panel, canManage, onClose, onDelete }: GenePanelGenesTabProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
   const exportPanels = useGenePanelsExport();
-  const { data: genes, error, isLoading } = useGenePanelVersionGenes(tenant, panel.id, panel.version);
+  const {
+    data: genes,
+    error,
+    isLoading,
+  } = useGenePanelVersionGenes(tenant, { panelId: panel.id, version: panel.version });
   const [search, setSearch] = useState('');
 
   const shownGenes = useMemo(() => (genes ?? []).filter(gene => matchesGene(gene, search)), [genes, search]);
@@ -54,7 +60,7 @@ function GenePanelGenesTab({ panel, onClose }: GenePanelGenesTabProps) {
         />
         <GenePanelGenesTable genes={shownGenes} isLoading={isLoading} />
       </div>
-      <GenePanelReadFooter onClose={onClose} />
+      <GenePanelReadFooter canManage={canManage} onClose={onClose} onDelete={onDelete} />
     </>
   );
 }

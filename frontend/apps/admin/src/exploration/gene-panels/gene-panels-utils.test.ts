@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchesGene, matchesPanel } from './gene-panels-utils';
+import { matchesGene, matchesPanel, toDuplicateCode, toPanelCode } from './gene-panels-utils';
+
+describe('Panel code', () => {
+  it('is upper case, without accent or space', () => {
+    expect(toPanelCode('épilepsie rare')).toBe('EPILEPSIE_RARE');
+  });
+
+  it('keeps the whole suffix of a duplicate within 50 characters', () => {
+    expect(toDuplicateCode('MMG')).toBe('MMG_COPIE');
+    expect(toDuplicateCode('A'.repeat(50))).toBe(`${'A'.repeat(44)}_COPIE`);
+  });
+});
 
 describe('matchesPanel', () => {
   it('finds a panel by its French name without the accents', () => {
